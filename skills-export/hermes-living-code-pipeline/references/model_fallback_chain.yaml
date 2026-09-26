@@ -1,0 +1,25 @@
+# Model fallback chain for Living Code agents
+# Ordered by preference (highest to lowest)
+
+# Primary: Nvidia models (super fast, configured by user)
+- model: nvidia/nemotron-3-super-120b-a3b
+  provider: nvidia
+
+# Secondary: Nvidia ultra model (backup)
+- model: nvidia/nemotron-3-ultra-550b-a55b
+  provider: nvidia
+
+# Tertiary: Ollama local models
+- model: qwen2.5-coder:7b
+  provider: ollama
+- model: deepseek-coder-v2:16b
+  provider: ollama
+
+# Quaternary: Lemonade local models
+- model: DeepSeek-Qwen3-8B-GGUF
+  provider: lemonade
+
+# Notes:
+# - The chain tries each in order until one succeeds
+# - If a specific model/provider is provided to the wrapper, it's tried first
+# - All models should be capable of code generation and agent tasks

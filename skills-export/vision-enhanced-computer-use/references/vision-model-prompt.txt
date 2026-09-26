@@ -1,0 +1,1 @@
+For each of the seven menu items in the left navigation panel (Projects, Cameras, Detectors, Executors, Alarms, Notifiers, System), provide the bounding box as percentages of image width and height: x_min%, y_min%, x_max%, y_max% where (0%,0%) is top-left. Return a JSON object with keys as the English label and values as an array of four numbers [x_min, y_min, x_max, y_max].

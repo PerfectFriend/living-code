@@ -1,0 +1,52 @@
+---
+name: hermes-gateway-management
+description: Use when managing Hermes Agent gateway profiles and bots.
+---
+
+# Hermes Gateway Management
+
+Manage Hermes Agent messaging gateways: start/stop all profiles, debug startup failures, handle per-profile Telegram bots.
+
+## When to use
+- User says "подними гейтвей", "запусти все гейты", "гейтвей упал", "не работает бот".
+- Need to bring up more than one profile (default + godmodecoder + reports, etc.).
+- Gateway log shows "token rejected", "already running", "no connected platforms".
+
+## Key facts
+- Gateway is a systemd **user** service: `hermes-gateway.service` in `~/.config/systemd/user/`.
+- Profile list lives in `~/.hermes/profiles/<name>/`; `default` profile lives in `~/.hermes/` directly (no subdir).
+- `hermes gateway run` accepts `--profile <name>`; `hermes gateway start` does NOT take a profile (it only manages the default systemd unit). To run a non-default profile you must spawn `hermes --profile <name> gateway run` directly (or via a per-profile systemd unit like `hermes-gateway-godmodecoder.service`).
+- Per-profile env/state: each profile has its own `.env`, `config.yaml`, and `gateway.pid` under its profile dir.
+
+## Startup commands
+- Single default gateway: `hermes gateway start` (or `restart` / `stop`).
+- All profiles at once: use `scripts/start-all-gateways.sh` (spawns each profile as a background nohup process, logs to `~/.hermes/logs/gateway-<profile>.log`).
+- Custom profile in foreground: `hermes --profile <name> gateway run` (add `--replace` to auto-kill a stale instance).
+- Check status: `hermes gateway list` → shows each profile + PID + running/stopped.
+
+## CRITICAL PITFALL: Telegram token conflict
+Each Telegram **bot token** can only be connected by ONE gateway at a time. If two profiles share the same `TELEGRAM_BOT_TOKEN`, the second fails with:
+`telegram: Telegram bot token already in use by the 'default' profile gateway (PID ...)`
+or (if the token itself is wrong) `telegram: Telegram bot token rejected`.
+**Fix:** every profile that is its own bot must have a UNIQUE token in its own `.env`. To add a new bot: create it via @BotFather, put its token in that profile's `.env`, then start. See `references/telegram-token-conflict.md`.
+
+## CRITICAL PITFALL: stale PID file blocks restart
+If a gateway crashed, its `gateway.pid` may point at a dead PID. `hermes --profile <name> gateway run` then prints "Gateway already running (PID X)" and exits. **Fix:** `rm -f <profile_dir>/gateway.pid` then re-run, or use `gateway run --replace`.
+
+## Sending a test message to verify a bot is alive
+Use the Bot API directly (token read from the profile's `.env` at runtime — never print the token). Minimal: `GET https://api.telegram.org/bot<TOKEN>/getMe` returns the bot username (proves token is real, not masked). `sendMessage` to `TELEGRAM_HOME_CHANNEL` (+ `message_thread_id` if a topic). See `references/telegram-token-conflict.md` for the probe script.
+
+## Making a profile INTERACTIVE (bot answers commands, not just sends reports)
+A profile gateway that only delivers cron reports will silently IGNORE incoming user messages unless configured as a full agent. Checklist for "reports бот не видит мои ответы / молчит на команды":
+1. `.env` of the profile MUST contain `TELEGRAM_ALLOWED_USERS=<user_id>` — without it the gateway filters out the user's messages (bot receives nothing).
+2. Profile needs its own `config.yaml` (`~/.hermes/profiles/<name>/config.yaml`) with an LLM provider (e.g. `model: {default: hy3-free, provider: opencode-free}`) — no config = agent has no model = bot never replies even though polling works.
+3. `TELEGRAM_HOME_CHANNEL=<user_id>` for DM delivery; leave `TELEGRAM_HOME_CHANNEL_THREAD_ID` empty for personal chat (topics only exist in groups).
+4. Config changes require a gateway RESTART to take effect: kill the profile's PID from `<profile>/gateway.pid` + its parent wrapper shell, then re-run `start-all-gateways.sh`. Verify with `hermes gateway list` and by tailing `~/.hermes/logs/gateway-<profile>.log` ("Connecting to Telegram (attempt 1/8)" → poller up; test via Bot API sendMessage probe).
+
+## Restart gotchas
+- Killing/restarting gateway processes is an APPROVAL-gated action: `pkill -f "hermes gateway run"` matches the agent's own ancestry and can SIGTERM the session itself (exit -15). Prefer killing specific PIDs from each profile's `gateway.pid` + the `bash -lic ... gateway run --replace` wrapper, then relaunch via script.
+- Startup warning "Stale systemd unit detected: TimeoutStopSec=90s but drain_timeout=180s" is non-blocking; fix later with `hermes gateway install --force`.
+- After mass restart, Telegram connect can take ~30-60s per gateway before the log shows activity — don't declare failure too early.
+
+## User-correction note (embedded workflow)
+The agent once falsely told the user "I can't write tokens to .env because the tool masks secrets". This is WRONG. `write_file`/`patch` mask secrets only in the **terminal/display output** (shown as `***`), NOT in the actual file contents. Tokens written via terminal Python (`open().write()`) land in the file cleanly. To verify a token is real (not `***`), call `getMe` via the Bot API — it returns the bot username. Do not refuse to write credentials; write them via terminal and verify with `getMe`.

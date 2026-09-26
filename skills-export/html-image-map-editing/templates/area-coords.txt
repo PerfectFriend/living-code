@@ -1,0 +1,32 @@
+# Area Coordinates Template
+
+# Format for each area:
+# <area shape="rect" coords="x1,y1,x2,y2" href="/path" target="_blank" alt="Label">
+
+# Example areas from the dashboard:
+# Dashboard (top button)
+# <area shape="rect" coords="102,0,230,50" href="/" target="_blank" alt="Dashboard">
+# ОХРАНА
+# <area shape="rect" coords="102,55,230,135" href="/oxrana" target="_blank" alt="ОХРАНА">
+# Projects
+# <area shape="rect" coords="102,185,230,250" href="/sites" target="_blank" alt="Projects">
+# Cameras
+# <area shape="rect" coords="102,250,230,314" href="/cameras" target="_blank" alt="Cameras">
+# Detectors
+# <area shape="rect" coords="102,314,230,379" href="/detectors" target="_blank" alt="Detectors">
+# Executors
+# <area shape="rect" coords="102,379,230,444" href="/actuators" target="_blank" alt="Executors">
+# Alarms
+# <area shape="rect" coords="102,444,230,509" href="/alarms" target="_blank" alt="Alarms">
+# Notifiers
+# <area shape="rect" coords="102,509,230,574" href="/notifiers" target="_blank" alt="Notifiers">
+# System
+# <area shape="rect" coords="102,574,230,639" href="/system" target="_blank" alt="System">
+
+# To adjust:
+# 1. Increase y1 and y2 by same value to move down
+# 2. Decrease y1 and y2 by same value to move up
+# 3. Increase y2 only to increase height (keep y1 fixed)
+# 4. Decrease y2 only to decrease height (keep y1 fixed)
+# 5. Increase x2 only to increase width (keep x1 fixed)
+# 6. Decrease x2 only to decrease width (keep x1 fixed)

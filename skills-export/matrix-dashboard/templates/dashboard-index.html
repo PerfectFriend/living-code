@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matrix Dashboard • Placeholder</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <div class="matrix-container">
+    <canvas id="matrixCanvas"></canvas>
+    <div class="dashboard-overlay">
+      <div class="dashboard">
+        <aside class="sidebar" id="sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-logo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              Matrix Dashboard
+            </div>
+            <div class="sidebar-tagline">Transport Node</div>
+          </div>
+          <nav class="sidebar-nav">
+            <div class="nav-section">
+              <div class="nav-section-title">Pages</div>
+              <button class="nav-item active" data-page="home">Home</button>
+            </div>
+            <div class="nav-section">
+              <div class="nav-section-title">Stats</div>
+              <button class="nav-item" data-page="stats">Statistics</button>
+            </div>
+          </nav>
+        </aside>
+        <main class="main" id="main">
+          <!-- Page content loaded here -->
+          <div class="stats-grid" id="statsGrid">
+            <!-- Stats will be populated by JS -->
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
