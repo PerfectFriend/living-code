@@ -30,6 +30,14 @@ Hermes и потерю диска**: всё, что нужно для запус
 
 Карта — в `orchestration/models.yaml`.
 
+## Laya — внешний судья типизированных решений
+
+Внешний модуль, **НЕ входит в контекст Hermes** (контексты агентов 64к+, Laya принимает ≤8к).
+Гейт осмысленности UI (5 осей + ship_decision), триаж находок, вердикт, скоринг топиков —
+через `orchestration/scripts/laya_bridge.py`. Чекпоинт: `~/LivingCode/models/laya-multilingual`
+(647M, 100+ языков вкл. русский), venv: `~/LivingCode/venvs/laya` (torch 2.14.0+cpu, laya 0.3.20).
+Детали и уроки валидации: [LAYA.md](LAYA.md).
+
 ## Восстановление с нуля
 
 ```bash
