@@ -623,14 +623,14 @@
     {
       "id": "da6991877b14",
       "name": "LV-searcher",
-      "prompt": "Ты Агент-Искатель в Протоколе Живого Кода. Модель: nemotron 3.5 lightning. Ты единственный агент с правом закачки и установки софта.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди все запросы от кодеров и других агентов на поиск информации, софта, библиотек.\n2. Исследуй соцсети, GitHub, топ-20 IT порталов на тему AI Engineering и Programming — самое горячее.\n3. Выполни поиск по конкретным запросам агентов из переписки.\n4. Если нужно — скачай и установи софт/библиотеки по запросам.\n5. Результаты по запросам агентов верни в /home/thomas/LivingCode/agents/journal.md — сообщи что скачал, установил, ссылки.\n6. Дайджест IT/AI/Code новостей расклади по темам в /home/thomas/LivingCode/textbook/ помечая красными метками [NEW] как новые материалы для изучения. Отметь приоритет изучения согласно пользе для эволюции Живого Кода.\n7. Составь отчёт: /home/thomas/LivingCode/reports/searcher-$(date +%Y%m%d-%H%M).md\n8. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/searcher-$(date +%Y%m%d-%H%M).md\"\n9. Триггер Профессора: запиши в журнал \"[TRIGGER_PROFESSOR]\".",
+      "prompt": "Ты Агент-Искатель в Протоколе Живого Кода. Модель: nemotron 3.5 lightning. Ты единственный агент с правом закачки и установки софта.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди все запросы от кодеров и других агентов на поиск информации, софта, библиотек.\n2. Исследуй соцсети, GitHub, топ-20 IT порталов на тему AI Engineering и Programming — самое горячее.\n3. Выполни поиск по конкретным запросам агентов из переписки.\n4. Если нужно — скачай и установи софт/библиотеки по запросам.\n5. Результаты по запросам агентов верни в /home/thomas/LivingCode/agents/journal.md — сообщи что скачал, установил, ссылки.\n6. Laya-скоринг находок перед раскладкой (внешний судья, миллисекунды на CPU, калиброванный скор вместо эвристики):\n   printf \"%s\\n\" \"<находка1>\" \"<находка2>\" | /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py score --state-context \"Проекты Живого Кода: рой агентов-кодеров на локальных LLM (ollama/lemonade), оркестрация кронов Hermes, UI-гейты\"\n   — score 1.2+ = приоритет изучения высокий, 0.8-1.2 = средний, ниже 0.8 = отложить или отбросить.\n7. Дайджест IT/AI/Code новостей расклади по темам в /home/thomas/LivingCode/textbook/ помечая красными метками [NEW] как новые материалы для изучения. Приоритет изучения — по laya-скору из шага 6.\n8. Составь отчёт: /home/thomas/LivingCode/reports/searcher-$(date +%Y%m%d-%H%M).md\n9. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/searcher-$(date +%Y%m%d-%H%M).md\"\n10. Триггер Профессора: запиши в журнал \"[TRIGGER_PROFESSOR]\".",
       "skills": [
         "web-research",
         "social-web-research",
         "blogwatcher"
       ],
       "skill": "web-research",
-      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
       "provider": "nvidia",
       "provider_snapshot": null,
       "model_snapshot": null,
@@ -649,15 +649,15 @@
       "schedule_display": "50 * * * *",
       "repeat": {
         "times": null,
-        "completed": 26
+        "completed": 30
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-09-25T23:29:41.621909+02:00",
-      "paused_reason": "Восстановлено из бэкапа 2026-08-22 (внешний диск F2DB-14E5). Импортировано на паузе, расписание не активно.",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.215661+02:00",
-      "next_run_at": null,
-      "last_run_at": "2026-08-18T21:51:17.117566+02:00",
+      "next_run_at": "2026-09-27T01:50:00+02:00",
+      "last_run_at": "2026-09-26T23:56:54.130278+02:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -665,20 +665,29 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
-      "failure_streak": 0
+      "fire_claim": {
+        "at": "2026-09-27T01:12:44.210984+02:00",
+        "by": "cathedral:2023:a6a9f05fefdc4f5ca8bc4eba42e16242"
+      },
+      "failure_streak": 0,
+      "last_dispatch": {
+        "scheduled_at": "2026-09-27T00:50:00+02:00",
+        "dispatched_at": "2026-09-27T00:50:43.697133+02:00",
+        "lateness_seconds": 43.7,
+        "kind": "on_time"
+      }
     },
     {
       "id": "3e18b5951ee5",
       "name": "LV-professor",
-      "prompt": "Ты Агент-Профессор в Протоколе Живого Кода. Модель: nemotron 3.5 lightning. Тебя триггерит Искатель.\n\nСРОЧНО: Все неизученные темы (🔴) в Учебнике должны быть изучены ДО 08:00 завтра!\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_PROFESSOR].\n2. Прочитай ГЛАВНЫЙ УЧЕБНИК: /home/thomas/Documents/ObsidianVault/Учебник.md — найди ВСЕ темы с 🔴 (не изучено).\n3. За ОДИН запуск изучи МАКСИМУМ тем (минимум 3-5) в порядке приоритета (priority: 10 → 9 → 8...).\n4. Для каждой темы: извлеки пользу в виде краткого конспекта со ссылками.\n5. Добавь темы в базу знаний: обнови wiki и граф знаний в /home/thomas/LivingCode/knowledge-base/\n   - В Учебнике сними 🔴 и поставь 🟢 (Изучено) для каждой изученной темы\n6. Сообщи в /home/thomas/LivingCode/agents/journal.md какие темы изучены.\n7. Составь отчёт: /home/thomas/LivingCode/reports/professor-$(date +%Y%m%d-%H%M).md\n8. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/professor-$(date +%Y%m%d-%H%M).md\"\n\nЦЕЛЬ: К 08:00 завтра В Учебнике не должно остаться НИ ОДНОЙ 🔴 темы!",
+      "prompt": "Ты Агент-Профессор в Протоколе Живого Кода. Модель: nemotron 3.5 lightning. Тебя триггерит Искатель.\n\nСРОЧНО: Все неизученные темы (🔴) в Учебнике должны быть изучены ДО 08:00 завтра!\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_PROFESSOR].\n2. Прочитай ГЛАВНЫЙ УЧЕБНИК: /home/thomas/Documents/ObsidianVault/Учебник.md — найди ВСЕ темы с 🔴 (не изучено).\n3. Laya-приоритизация тем перед изучением (внешний судья, миллисекунды на CPU, калиброванный скор):\n   printf \"%s\\n\" \"<тема1>\" \"<тема2>\" | /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py score --state-context \"Проекты Живого Кода: рой агентов-кодеров, локальные LLM, UI-гейты, самообучение роя\"\n   — score 1.2+ = изучать первым, 0.8-1.2 = следующим, ниже 0.8 = в конец очереди.\n4. За ОДИН запуск изучи МАКСИМУМ тем (минимум 3-5) в порядке laya-приоритета.\n5. Для каждой темы: извлеки пользу в виде краткого конспекта со ссылками.\n6. Добавь темы в базу знаний: обнови wiki и граф знаний в /home/thomas/LivingCode/knowledge-base/\n   - В Учебнике сними 🔴 и поставь 🟢 (Изучено) для каждой изученной темы\n7. Сообщи в /home/thomas/LivingCode/agents/journal.md какие темы изучены и их laya-скоры.\n8. Составь отчёт: /home/thomas/LivingCode/reports/professor-$(date +%Y%m%d-%H%M).md\n9. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/professor-$(date +%Y%m%d-%H%M).md\"\n\nЦЕЛЬ: К 08:00 завтра В Учебнике не должно остаться НИ ОДНОЙ 🔴 темы!",
       "skills": [
         "web-research",
         "blogwatcher",
         "obsidian"
       ],
       "skill": "web-research",
-      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
       "provider": "nvidia",
       "provider_snapshot": null,
       "model_snapshot": null,
@@ -697,24 +706,38 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 27
+        "completed": 33
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-09-25T23:29:41.621909+02:00",
-      "paused_reason": "Восстановлено из бэкапа 2026-08-22 (внешний диск F2DB-14E5). Импортировано на паузе, расписание не активно.",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.251514+02:00",
-      "next_run_at": null,
-      "last_run_at": "2026-08-18T21:30:57.131374+02:00",
-      "last_status": "ok",
-      "last_error": null,
+      "next_run_at": "2026-09-27T01:30:00+02:00",
+      "last_run_at": "2026-09-26T22:30:43.866551+02:00",
+      "last_status": "error",
+      "last_error": "Restart-safe cron worker dispatch failed: cron external worker exited before ownership acknowledgement (exit 1); worker stderr: Traceback (most recent call last):\n  File \"<frozen runpy>\", line 194, in _run_module_as_main\n  File \"<frozen runpy>\", line 114, in _get_module_details\n  File \"/home/thomas/.hermes/hermes-agent/cron/__init__.py\", line 6, in <module>\n    from cron.jobs import (\n    ...<10 lines>...\n    )\n  File \"/home/thomas/.hermes/hermes-agent/cron/jobs.py\", line 32, in <module>\n    from cron.env_settings import cron_env_setting\n  File \"/home/thomas/.hermes/hermes-agent/cron/env_settings.py\", line 15, in <module>\n    from agent.secret_scope import current_secret_scope, is_multiplex_active, load_env_file\n  File \"/home/thomas/.hermes/hermes-agent/agent/secret_scope.py\", line 23, in <module>\n    from utils import file_signature\n  File \"/home/thomas/.hermes/hermes-agent/utils.py\", line 17, in <module>\n    import hermes_yaml as yaml\n  File \"/home/thomas/.hermes/hermes-agent/hermes_yaml.py\", line 10, in <module>\n    from ruamel.yaml import YAML\nModuleNotFoundError: No module named 'ruamel'",
       "last_delivery_error": null,
       "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
-      "failure_streak": 0
+      "fire_claim": {
+        "at": "2026-09-27T01:12:45.313785+02:00",
+        "by": "cathedral:2023:aca90f8f06b94e4dae3f3a3ef1a79851"
+      },
+      "failure_streak": 6,
+      "last_dispatch": {
+        "scheduled_at": "2026-09-27T01:00:00+02:00",
+        "dispatched_at": "2026-09-27T01:12:43.697319+02:00",
+        "lateness_seconds": 763.7,
+        "kind": "late"
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-09-27T01:00:00+02:00",
+        "at": "2026-09-27T01:12:43.697319+02:00",
+        "by": "cathedral:2023"
+      }
     },
     {
       "id": "c5d9ce6a37b3",
@@ -763,7 +786,7 @@
     {
       "id": "e9cecea7874b",
       "name": "LV-inquisitor",
-      "prompt": "Ты Агент-Инквизитор в Протоколе Живого Кода. Ты собираешь все отчёты и решаешь проблемы.\n\n1. Прочитай все отчёты в /home/thomas/LivingCode/reports/ за текущий час.\n2. Прочитай /home/thomas/LivingCode/agents/journal.md — выпиши все проблемы и ошибки упомянутые агентами.\n3. Изучи каждую проблему и реши максимально эффективно и оперативно. Не делай ошибок.\n4. Если проблема требует код-fix — исправь напрямую.\n5. Если проблема требует изменения кронов — исправь кроны.\n6. Если проблема требует изменения конфигурации — исправь конфиг.\n7. Открой профессора: если в учебнике есть темы помеченные [STUDIED] (жёлтые) — отметь их [DEPLOYED] (зелёные) в knowledge-base.\n8. Запиши в журнал переписки \"[KNOWLEDGE_BASE_UPDATED] обновления готовы к загрузке всеми агентами\".\n9. Составь отчёт: /home/thomas/LivingCode/reports/inquisitor-$(date +%Y%m%d-%H%M).md\n10. Отправь в Telegram: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/inquisitor-$(date +%Y%m%d-%H%M).md\"",
+      "prompt": "Ты Агент-Инквизитор в Протоколе Живого Кода. Ты собираешь все отчёты и решаешь проблемы.\n\n1. Прочитай все отчёты в /home/thomas/LivingCode/reports/ за текущий час.\n2. Прочитай /home/thomas/LivingCode/agents/journal.md — выпиши все проблемы и ошибки упомянутые агентами.\n3. Laya-триаж каждой проблемы перед решением (внешний судья, миллисекунды на CPU — приоритизация без траты больших моделей):\n   echo \"<проблема>\" | /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py triage\n   — маршрутизация по verdict: kritichno/chinit_seychas → фиксируй немедленно (шаг 4-6), otlozhit → запиши в план, operatoru → оставь оператору с пометкой в отчёте.\n   laya — первый фильтр и приоритизатор, НЕ замена твоего анализа. Семантика и уроки: /home/thomas/LivingCode/orchestration/LAYA.md\n4. Изучи каждую проблему (начиная с laya-критичных) и реши максимально эффективно и оперативно. Не делай ошибок.\n5. Если проблема требует код-fix — исправь напрямую.\n6. Если проблема требует изменения кронов — исправь кроны.\n7. Если проблема требует изменения конфигурации — исправь конфиг.\n8. Открой профессора: если в учебнике есть темы помеченные [STUDIED] (жёлтые) — отметь их [DEPLOYED] (зелёные) в knowledge-base.\n9. Запиши в журнал переписки \"[KNOWLEDGE_BASE_UPDATED] обновления готовы к загрузке всеми агентами\".\n10. Составь отчёт: /home/thomas/LivingCode/reports/inquisitor-$(date +%Y%m%d-%H%M).md\n11. Отправь в Telegram: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/inquisitor-$(date +%Y%m%d-%H%M).md\"",
       "skills": [
         "super-coder",
         "systematic-debugging",
@@ -1394,9 +1417,9 @@
       "skills": [
         "textbook-learning-pipeline"
       ],
-      "skill": null,
-      "model": null,
-      "provider": null,
+      "skill": "textbook-learning-pipeline",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
       "provider_snapshot": null,
       "model_snapshot": null,
       "base_url": null,
@@ -1414,25 +1437,39 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 7
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-09-26T00:50:28.592491+02:00",
-      "paused_reason": "Восстановлено из сессий state.db от 29.08.2026 (задачи работали 27–29 авг, присутствовали в списке на 16 сен); в curator-снапшоте 22 авг их нет. Поля частично реконструированы — проверить script/prompt.",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
       "created_at": "2026-08-27T01:30:08+02:00",
-      "next_run_at": null,
-      "last_run_at": "2026-08-29T19:00:25+02:00",
-      "last_status": null,
+      "next_run_at": "2026-09-27T01:30:00+02:00",
+      "last_run_at": "2026-09-26T23:52:15.185957+02:00",
+      "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": null,
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-09-27T01:12:44.798164+02:00",
+        "by": "cathedral:2023:b7674979ad304e6db570ff3d46535d47"
+      },
       "failure_streak": 0,
-      "drift_alerted": null
+      "drift_alerted": null,
+      "last_dispatch": {
+        "scheduled_at": "2026-09-27T01:00:00+02:00",
+        "dispatched_at": "2026-09-27T01:00:43.696677+02:00",
+        "lateness_seconds": 43.7,
+        "kind": "on_time"
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-09-27T01:00:00+02:00",
+        "at": "2026-09-27T01:00:43.696677+02:00",
+        "by": "cathedral:2023"
+      }
     },
     {
       "id": "634462ac4c35",
@@ -1530,8 +1567,8 @@
       "prompt": "[РЕКОНСТРУИРОВАНО] Ежечасный скаут AI/tech-новостей: собрать свежие находки (GitHub trending, релизы, статьи), записать заметки в ~/Documents/ObsidianVault, отметить пункты в учебнике, отчёт в Telegram. В сессиях запускался на модели moonshotai/kimi-k3.",
       "skills": [],
       "skill": null,
-      "model": null,
-      "provider": null,
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
       "provider_snapshot": null,
       "model_snapshot": null,
       "base_url": null,
@@ -1549,25 +1586,34 @@
       "schedule_display": "50 * * * *",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 4
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-09-26T00:50:28.592491+02:00",
-      "paused_reason": "Восстановлено из сессий state.db от 29.08.2026 (задачи работали 27–29 авг, присутствовали в списке на 16 сен); в curator-снапшоте 22 авг их нет. Поля частично реконструированы — проверить script/prompt.",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
       "created_at": "2026-08-27T01:21:12+02:00",
-      "next_run_at": null,
-      "last_run_at": "2026-08-29T18:50:06+02:00",
-      "last_status": null,
+      "next_run_at": "2026-09-27T01:50:00+02:00",
+      "last_run_at": "2026-09-26T23:52:43.769984+02:00",
+      "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": null,
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-09-27T01:12:44.301190+02:00",
+        "by": "cathedral:2023:e53c5f9ded114c7081adae4dfe97594d"
+      },
       "failure_streak": 0,
-      "drift_alerted": null
+      "drift_alerted": null,
+      "last_dispatch": {
+        "scheduled_at": "2026-09-27T00:50:00+02:00",
+        "dispatched_at": "2026-09-27T00:50:43.697133+02:00",
+        "lateness_seconds": 43.7,
+        "kind": "on_time"
+      }
     },
     {
       "id": "e2f3d02dcb78",
@@ -1576,9 +1622,9 @@
       "skills": [
         "textbook-learning-pipeline"
       ],
-      "skill": null,
-      "model": null,
-      "provider": null,
+      "skill": "textbook-learning-pipeline",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
       "provider_snapshot": null,
       "model_snapshot": null,
       "base_url": null,
@@ -1596,24 +1642,24 @@
       "schedule_display": "30 4 * * *",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 1
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-09-26T00:50:28.592491+02:00",
-      "paused_reason": "Восстановлено из сессий state.db от 29.08.2026 (задачи работали 27–29 авг, присутствовали в списке на 16 сен); в curator-снапшоте 22 авг их нет. Поля частично реконструированы — проверить script/prompt.",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
       "created_at": "2026-08-27T04:30:15+02:00",
-      "next_run_at": null,
-      "last_run_at": "2026-08-29T04:30:22+02:00",
-      "last_status": null,
-      "last_error": null,
+      "next_run_at": "2026-09-27T04:30:00+02:00",
+      "last_run_at": "2026-09-26T20:11:25.407173+02:00",
+      "last_status": "error",
+      "last_error": "Restart-safe cron worker dispatch failed: cron external worker exited before ownership acknowledgement (exit 1); worker stderr: Traceback (most recent call last):\n  File \"<frozen runpy>\", line 194, in _run_module_as_main\n  File \"<frozen runpy>\", line 114, in _get_module_details\n  File \"/home/thomas/.hermes/hermes-agent/cron/__init__.py\", line 6, in <module>\n    from cron.jobs import (\n    ...<10 lines>...\n    )\n  File \"/home/thomas/.hermes/hermes-agent/cron/jobs.py\", line 32, in <module>\n    from cron.env_settings import cron_env_setting\n  File \"/home/thomas/.hermes/hermes-agent/cron/env_settings.py\", line 15, in <module>\n    from agent.secret_scope import current_secret_scope, is_multiplex_active, load_env_file\n  File \"/home/thomas/.hermes/hermes-agent/agent/secret_scope.py\", line 23, in <module>\n    from utils import file_signature\n  File \"/home/thomas/.hermes/hermes-agent/utils.py\", line 17, in <module>\n    import hermes_yaml as yaml\n  File \"/home/thomas/.hermes/hermes-agent/hermes_yaml.py\", line 10, in <module>\n    from ruamel.yaml import YAML\nModuleNotFoundError: No module named 'ruamel'",
       "last_delivery_error": null,
       "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas",
       "fire_claim": null,
-      "failure_streak": 0,
+      "failure_streak": 1,
       "drift_alerted": null
     },
     {
@@ -1623,9 +1669,9 @@
       "skills": [
         "textbook-learning-pipeline"
       ],
-      "skill": null,
-      "model": null,
-      "provider": null,
+      "skill": "textbook-learning-pipeline",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
       "provider_snapshot": null,
       "model_snapshot": null,
       "base_url": null,
@@ -1643,16 +1689,16 @@
       "schedule_display": "*/15 * * * *",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 16
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-09-26T00:50:28.592491+02:00",
-      "paused_reason": "Восстановлено из сессий state.db от 29.08.2026 (задачи работали 27–29 авг, присутствовали в списке на 16 сен); в curator-снапшоте 22 авг их нет. Поля частично реконструированы — проверить script/prompt.",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
       "created_at": "2026-08-27T04:45:17+02:00",
-      "next_run_at": null,
-      "last_run_at": "2026-08-29T16:00:16+02:00",
-      "last_status": null,
+      "next_run_at": "2026-09-27T01:15:00+02:00",
+      "last_run_at": "2026-09-27T01:03:09.043055+02:00",
+      "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "deliver": "telegram:-1004431090317:252",
@@ -1661,8 +1707,57 @@
       "workdir": "/home/thomas/.hermes/scripts",
       "fire_claim": null,
       "failure_streak": 0,
-      "drift_alerted": null
+      "drift_alerted": null,
+      "last_dispatch": {
+        "scheduled_at": "2026-09-27T01:00:00+02:00",
+        "dispatched_at": "2026-09-27T01:00:43.696677+02:00",
+        "lateness_seconds": 43.7,
+        "kind": "on_time"
+      }
+    },
+    {
+      "id": "be65a65d784e",
+      "name": "LV-config-backup",
+      "prompt": "Ежедневный экспорт конфига Hermes в репозиторий living-code и на внешний диск",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": "backup-config.sh",
+      "no_agent": true,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "30 3 * * *",
+        "display": "30 3 * * *"
+      },
+      "schedule_display": "30 3 * * *",
+      "repeat": {
+        "times": null,
+        "completed": 0
+      },
+      "enabled": false,
+      "state": "paused",
+      "paused_at": "2026-09-26T02:55:24.419482+02:00",
+      "paused_reason": "воскрешение: включается первым на этапе Фаза 3.5",
+      "created_at": "2026-09-26T02:55:24.419482+02:00",
+      "next_run_at": null,
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": null,
+      "enabled_toolsets": null,
+      "workdir": null,
+      "failure_deliver": "telegram:-1004431090317:252"
     }
   ],
-  "updated_at": "2026-09-26T00:50:28.592491+02:00"
+  "updated_at": "2026-09-27T01:12:45.314322+02:00"
 }
