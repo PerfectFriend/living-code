@@ -128,8 +128,29 @@ cat ~/build/README.md   # актуальный список версий и пу
   `rbxtsc init` не существует; `npm init roblox-ts` интерактивен и через пайп не работает.
 - **`luau-analyze` по умолчанию в nonstrict** и пропускает `local n: number = "строка"`.
   Ошибки типов ловятся только с `--mode=strict`.
-- **AVD‑каталог**: AVD лежит в `~/build/android-avd`, `~/.android/avd` — симлинк
+- **AVD‑каталог**: AVD лежат в `~/build/android-avd`, `~/.android/avd` — симлинк
   на него; `ANDROID_AVD_HOME` в `env.sh` указывает туда же.
+- **`avdmanager create avd` в этой сборке не работает**: классический avdmanager
+  (2021) не понимает новые метаданные system-image и падает с
+  `Error: Package path is not valid. Valid system image paths are: null`,
+  даже с `ANDROID_SDK_ROOT` и полным путём к образу. Рабочий способ — скопировать
+  существующий AVD и поправить `config.ini`:
+  `cp -r pixel35.avd phone35.avd` + свой `.ini` со `path=...` , затем в config.ini
+  задать `hw.lcd.width/height/density` (1080x2340/420), `hw.ramSize=4096`,
+  `disk.dataPartition.size=8192M`, `avd.name`/`avd.id`.
+- **Эмулятор запускается быстро и с GPU**: `-gpu auto` поднимает Vulkan на
+  AMD Radeon 780M (RADV), холодная загрузка Android 15 — 5–10 с. Обёртка для
+  повседневного использования: `android-emu start|stop|status|apps|shot`
+  (по умолчанию AVD `phone35`; без `DISPLAY`/`WAYLAND_DISPLAY` сам добавляет `-no-window`).
+- **Проверка приложения на эмуляторе** (надёжный порядок): `adb install -r app.apk` →
+  `adb shell cmd package resolve-activity --brief <pkg>` → `am start -W -n <activity>` →
+  `adb shell pidof <pkg>` → `dumpsys gfxinfo <pkg> | grep 'Total frames rendered'`
+  → `adb exec-out screencap -p > shot.png`. Живой `pid` + растущие кадры = работает.
+- **Capacitor/WebView-приложения первые ~30 c дают чёрный экран** (грузится web-слой) —
+  не считать это падением: смотреть `logcat --pid`, там будут `Capacitor: Handling local request`
+  и `EGL_emulation: app_time_stats` с 60 fps.
+- **Скриншоты эмулятора для vision-модели надо ужимать** (`convert shot.png -resize 360x`):
+  PNG в 1080x2340 весит 2–5 МБ и валит запрос по таймауту.
 - **Долгие установки — только фоновыми скриптами.** Инлайн-команды с циклами,
   подстановками и пайпами сканер безопасности помечает как многосоставные и требует
   подтверждения на каждую; в неинтерактивном окне это 5-минутный таймаут и провал.
