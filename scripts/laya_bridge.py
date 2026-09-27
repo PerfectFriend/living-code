@@ -141,6 +141,54 @@ def compact_result(result: dict) -> dict:
     return out
 
 
+def _warm_url() -> str:
+    return os.environ.get("LAYA_WARM_URL") or f"http://127.0.0.1:{os.environ.get('LAYA_PORT', '8731')}"
+
+
+def _try_warm(args) -> str | None:
+    """Отдаёт запрос тёплому сервису Laya. None — если сервиса нет (тогда локальный путь).
+
+    Сервис исполняет тот же `main()` против уже загруженной модели, поэтому результат
+    побитово тот же, что при холодном запуске; на хосте экономится загрузка чекпоинта.
+    """
+    import urllib.error
+    import urllib.request
+
+    argv = [args.mode]
+    if args.max_chars is not None:
+        argv += ["--max-chars", str(args.max_chars)]
+    if args.lang:
+        argv += ["--lang", str(args.lang)]
+    if args.state_context:
+        argv += ["--state-context", str(args.state_context)]
+
+    if args.mode == "raw":
+        src = args.raw or args.file
+        if not src:
+            return None                      # пусть локальный путь выдаст ту же ошибку
+        try:
+            with open(src, "r", encoding="utf-8", errors="replace") as f:
+                payload = f.read()
+        except OSError:
+            return None
+    else:
+        payload = read_input(args)
+
+    body = json.dumps({"argv": argv, "text": payload}, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(f"{_warm_url()}/call", data=body,
+                                 headers={"Content-Type": "application/json; charset=utf-8"},
+                                 method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=float(os.environ.get("LAYA_WARM_TIMEOUT", "300"))) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, OSError, ValueError):
+        return None                          # сервис не поднят/упал → тихий фолбэк на локальный путь
+    if not isinstance(data, dict) or not data.get("ok"):
+        return data.get("stdout") if isinstance(data, dict) else None
+    out = data.get("stdout") or ""
+    return out if out.strip() else None
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="laya_bridge — внешний модуль Laya для Живого Кода")
     p.add_argument("mode", choices=["ui_gate", "triage", "verdict", "score", "raw"])
@@ -152,7 +200,19 @@ def main() -> int:
     p.add_argument("--state-context", default=None,
                    help="для score: контекст, добавляемый к каждой строке (проекты, тема)")
     p.add_argument("--raw", help="для режима raw: JSON-файл с {state, questions}")
+    p.add_argument("--no-service", action="store_true",
+                   help="не обращаться к тёплому сервису Laya (LAYA_WARM=0 — то же самое)")
     args = p.parse_args()
+
+    # Тёплый сервис (laya_service.py) — если поднят, считает он; иначе локальный путь.
+    # LAYA_IN_SERVICE=1 выставляет сервис: тогда вложенный вызов не идёт по HTTP обратно
+    # в сервис (это была причина вечного зависания на LOCK).
+    if (not args.no_service and os.environ.get("LAYA_IN_SERVICE") != "1"
+            and os.environ.get("LAYA_WARM", "1").lower() not in ("0", "false", "no")):
+        warm = _try_warm(args)
+        if warm is not None:
+            print(warm, flush=True)
+            return 0
 
     try:
         router = build_router(args)
