@@ -1,5 +1,5 @@
 #!/bin/bash
-# Роль закреплена за моделью: nvidia/nemotron-3-ultra-550b-a55b (nvidia)
+# Роль закреплена за моделью: z-ai/glm-5.3-flash (nvidia)
 # Обслуживающие роли идут на быстрой deepseek-v4.1-flash: судит Laya,
 # а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-elemental-life-2 job [2e4da3acd07b] — восстановлена из промпта задачи
@@ -22,4 +22,4 @@ EOF
 
 NEXT_JOB_ID="bf9ae9bb523d"
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "z-ai/glm-5.3-flash" "nvidia"
