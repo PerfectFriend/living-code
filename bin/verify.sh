@@ -41,8 +41,8 @@ for j in jobs:
     prompt = (j.get("prompt") or "")
     if bad_paths.search(prompt):
         problems.append(f"{name}: в промпте хардкод пути (C:\\Users / GodModeCoder / python-в-script)")
-    if str(script or "") and (" " in str(script) or "/" in str(script)):
-        problems.append(f"{name}: --script должен быть именем файла внутри ~/.hermes/scripts, а не '{script}'")
+    if str(script or "") and (" " in str(script) or str(script).startswith("/")):
+        problems.append(f"{name}: --script должен быть путём внутри ~/.hermes/scripts, а не '{script}'")
 
 print("\nСимлинк ~/.hermes/scripts:", "OK" if scripts_dir.is_symlink() else "НЕ СИМЛИНК (скрипты вне git!)")
 if not scripts_dir.is_symlink():
