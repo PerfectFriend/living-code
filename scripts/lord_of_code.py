@@ -2,10 +2,18 @@
 #!/usr/bin/env python3
 import os
 import subprocess
+import sys
 import datetime
 import re
 import time
 from pathlib import Path
+
+# Safety guard (2026-09-29): the walker below must never stamp '# HOT'/'# COLD'
+# into a file where that line is invalid (Dart/XML/Kotlin/C++/SVG/lock/CSV...).
+# Canonical implementation lives in orchestration/scripts/marker_guard.py so the
+# sibling walker (update_all_markers.py) cannot drift from it.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from marker_guard import marker_safe  # noqa: E402
 
 
 def update_file_markers(filepath, hot_threshold_seconds=2*24*3600):
@@ -14,6 +22,9 @@ def update_file_markers(filepath, hot_threshold_seconds=2*24*3600):
     If the file is modified within the hot_threshold_seconds, it's hot, else cold.
     The marker is a single line at the very top: either '# HOT' or '# COLD'.
     """
+    # Refuse formats where a leading '#' line is invalid or destructive.
+    if not marker_safe(filepath):
+        return
     try:
         # Get the file's modification time
         mtime = os.path.getmtime(filepath)

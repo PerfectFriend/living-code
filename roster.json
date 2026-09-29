@@ -1,0 +1,275 @@
+{
+  "_generated": "2026-09-29T17:28:50.228061+02:00",
+  "roles": {
+    "LV-extinction-check": {
+      "cron_id": "9a0002295b51",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/living-code-extinction-check.sh",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-graph-pulse-export": {
+      "cron_id": "d63b06c71b4b",
+      "enabled": false,
+      "no_agent": true,
+      "script": "export_graph_to_vault.py",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/.hermes/scripts"
+    },
+    "LV-backup-skills-to-flash": {
+      "cron_id": "1d5f814c6b5a",
+      "enabled": false,
+      "no_agent": true,
+      "script": "backup-skills-to-flash.py",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/.hermes/scripts"
+    },
+    "LV-coder-superguard": {
+      "cron_id": "9773866ed22c",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_superguard.sh",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode/Projects/superguard"
+    },
+    "LV-coder-elemental-life": {
+      "cron_id": "f9365e6513e5",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_elemental_life.sh",
+      "model": "z-ai/glm-5.3",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode/Projects/elemental-life"
+    },
+    "LV-coder-cybertarot": {
+      "cron_id": "ecc3105fe44d",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_cybertarot.sh",
+      "model": "moonshotai/kimi-k3",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode/Projects/cybertarot"
+    },
+    "LV-coder-elemental-life-2": {
+      "cron_id": "2e4da3acd07b",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_elemental_life_2.sh",
+      "model": "z-ai/glm-5.3-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode/Projects/elemental-life-2"
+    },
+    "LV-auditor": {
+      "cron_id": "bf9ae9bb523d",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_auditor.sh",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-lord-of-code": {
+      "cron_id": "12aa48017088",
+      "enabled": true,
+      "no_agent": false,
+      "script": "lord_of_code.py",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-producer": {
+      "cron_id": "3afe931bdf6c",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_producer.sh",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-artist": {
+      "cron_id": "004fdb156a82",
+      "enabled": false,
+      "no_agent": false,
+      "script": null,
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-dj-musician": {
+      "cron_id": "a1efc19ab826",
+      "enabled": false,
+      "no_agent": false,
+      "script": null,
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-searcher": {
+      "cron_id": "da6991877b14",
+      "enabled": true,
+      "no_agent": false,
+      "script": null,
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-professor": {
+      "cron_id": "3e18b5951ee5",
+      "enabled": true,
+      "no_agent": false,
+      "script": null,
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-journal-comm": {
+      "cron_id": "c5d9ce6a37b3",
+      "enabled": false,
+      "no_agent": true,
+      "script": "journal_comm.sh",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/.hermes/scripts"
+    },
+    "LV-inquisitor": {
+      "cron_id": "e9cecea7874b",
+      "enabled": false,
+      "no_agent": false,
+      "script": null,
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-supervisor": {
+      "cron_id": "e169a2b3db99",
+      "enabled": false,
+      "no_agent": false,
+      "script": null,
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-cycle-start": {
+      "cron_id": "e8d24ce90705",
+      "enabled": true,
+      "no_agent": true,
+      "script": "cycle_start_cron.py",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/.hermes/scripts"
+    },
+    "LV-vault-sync": {
+      "cron_id": "ad747df8b74b",
+      "enabled": false,
+      "no_agent": true,
+      "script": "vault_sync.sh",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/.hermes/scripts"
+    },
+    "LV-model-sync": {
+      "cron_id": "9b02899a0169",
+      "enabled": false,
+      "no_agent": true,
+      "script": "sync_models.sh",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/.hermes/scripts"
+    },
+    "LV-node-health": {
+      "cron_id": "e6738e2b9396",
+      "enabled": false,
+      "no_agent": true,
+      "script": "node_health.py",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-night-artist": {
+      "cron_id": "e70975dcbd0b",
+      "enabled": false,
+      "no_agent": true,
+      "script": "scripts/artist_entry.py --project elemental-life --cycle 9999 --force",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-night-musician": {
+      "cron_id": "4625865cc4dc",
+      "enabled": false,
+      "no_agent": true,
+      "script": "scripts/musician_entry.py --project elemental-life --cycle 9999 --force",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "Профессор — Textbook Learning Pipeline": {
+      "cron_id": "14e04b3ed88f",
+      "enabled": true,
+      "no_agent": false,
+      "script": null,
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": null
+    },
+    "Искатель — AI/Tech Digest Scout": {
+      "cron_id": "bd9cca826ef4",
+      "enabled": true,
+      "no_agent": false,
+      "script": null,
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": null
+    },
+    "Topic252 → Учебник конвейер": {
+      "cron_id": "e635a66c3e95",
+      "enabled": true,
+      "no_agent": false,
+      "script": "topic252_to_textbook.py",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/.hermes/scripts"
+    },
+    "LV-config-backup": {
+      "cron_id": "be65a65d784e",
+      "enabled": false,
+      "no_agent": true,
+      "script": "backup-config.sh",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": null
+    }
+  }
+}

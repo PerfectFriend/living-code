@@ -45,7 +45,7 @@ if [ "$DISK_OK" = "1" ]; then
     log "rsync knowledge-base → $DEST/knowledge-base/ (без .git)"
     # Копия PLAN_AUDIT, journal, QUEUE
     mkdir -p "$DEST/state-$STAMP"
-    for f in "$ORC/PLAN_AUDIT.md" "$HOME/LivingCode/agents/journal.md" "$ORC/QUEUE.md"; do
+    for f in "$HOME/LivingCode/PLAN_AUDIT.md" "$HOME/LivingCode/agents/journal.md" "$HOME/LivingCode/QUEUE.md" "$HOME/LivingCode/EVOLUTION_PLAN.md"; do
         [ -f "$f" ] && cp "$f" "$DEST/state-$STAMP/" && log "копия: $(basename "$f")"
     done
     # jobs.json + config.yaml (свежие, из живого ~/.hermes)
