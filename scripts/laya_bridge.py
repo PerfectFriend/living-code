@@ -48,12 +48,18 @@ UI_QUESTIONS = {
     "krasivo": {"type": "score",
                 "instructions": "Выглядит ли интерфейс аккуратно и красиво?",
                 "criteria": ["некрасиво", "терпимо", "красиво"]},
+    # Контракт-вопросы (Фаза 2, по паспорту UI Finish-Gate Reviewer): генеричность
+    # и скрытый workflow — НЕ вкусовщина, а наблюдаемые признаки interchangeable-UI.
+    "genericen": {"type": "noul",
+                  "instructions": "Мог бы этот интерфейс принадлежать любому продукту (генеричные dashboard-карточки, декоративные градиенты, сетки без иерархии)?"},
+    "skryt_workflow": {"type": "noul",
+                       "instructions": "Скрывает ли интерфейс реальный workflow пользователя (заменяет доменное действие generic hero/dashboard/галереей)?"},
     "ship": {"type": "noul",
              "instructions": "Стоит ли доработать этот интерфейс перед выпуском в продакшн?"},
 }
 
 # Интерпретация noul для ship: noul = P(«да, стоит доработать»).
-# ship-решение: все score-оси ≥ порога И noul < 0.5 (уверенное «нет доработки»).
+# ship-решение (Фаза 2): все score-оси ≥ 1.0 И dorabotka < 0.5 И контракт-вопросы < 0.5.
 # Замечено при валидации: формулировки-одобрения («стоит ли пропускать?»)
 # сатурируются в yes и ненадёжны; «стоит ли доработать?» различает корректно.
 
@@ -277,12 +283,22 @@ def main() -> int:
             axes = ["udobno", "funkcionalno", "dostupno", "ponyatno", "krasivo"]
             scores = {k: a[k].get("score") for k in axes if k in a and a[k].get("score") is not None}
             noul = a.get("ship", {}).get("noul")
-            violations = [k for k, v in scores.items() if v < 1.0]
+            # Контракт-вопросы (Фаза 2, паспорт UI Finish-Gate Reviewer): noul = P(«да»).
+            genericen = a.get("genericen", {}).get("noul")
+            skryt = a.get("skryt_workflow", {}).get("noul")
+            contract = {"genericen": genericen, "skryt_workflow": skryt}
+            contract_violations = [k for k, v in contract.items() if v is not None and v >= 0.5]
+            violations = [k for k, v in scores.items() if v < 1.0] + contract_violations
+            # Гейт PASS/HOLD (формула плана): все 5 осей ≥ 1.0 И dorabotka < 0.5
+            # И контракт-вопросы < 0.5; иначе HOLD с замечаниями-нарушителями.
             out["ship_decision"] = {
                 "pass": bool(scores) and all(v >= 1.0 for v in scores.values())
-                        and (noul is not None and noul < 0.5),
+                        and (noul is not None and noul < 0.5)
+                        and not contract_violations,
                 "violations": violations,
                 "need_rework_p": noul,
+                "contract": contract,
+                "contract_verdict": "PASS" if not contract_violations else "HOLD",
             }
         if args.mode == "verdict" and "answers" in out:
             d = out["answers"].get("dorabotka", {}).get("noul")
