@@ -23,13 +23,13 @@ ORC = pathlib.Path.home() / "LivingCode/orchestration"
 ROSTER = ORC / "roster.json"
 HERMES_JOBS = pathlib.Path.home() / ".hermes/cron/jobs.json"
 
-ALLOWED_PROVIDER = "nvidia"
-ALLOWED_MODELS = {
-    "deepseek-ai/deepseek-v4.1-flash",
-    "z-ai/glm-5.3",
-    "moonshotai/kimi-k3",
-    "z-ai/glm-5.3-flash",
-}
+ALLOWED_PAIRS = frozenset({
+    ("stealth/space-bunny-alpha", "openrouter"),     # основная (решение владельца 01.10.2026)
+    ("deepseek-ai/deepseek-v4.1-flash", "nvidia"),   # фолбэк 1
+    ("z-ai/glm-5.3", "nvidia"),                      # фолбэк 2
+    ("moonshotai/kimi-k3", "nvidia"),                # фолбэк 3
+    ("z-ai/glm-5.3-flash", "nvidia"),                # фолбэк 4
+})
 
 
 def build_roster() -> dict:
@@ -78,8 +78,8 @@ def check(roster: dict) -> tuple[list[str], list[str]]:
             if not sp.exists():
                 errors.append(f"разрыв: скрипт роли '{name}' не существует: {script}")
         model, provider = r.get("model"), r.get("provider")
-        if model and (model not in ALLOWED_MODELS or provider != ALLOWED_PROVIDER):
-            errors.append(f"модель вне белого списка у '{name}': {model} ({provider})")
+        if model and (model, provider) not in ALLOWED_PAIRS:
+            errors.append(f"модель/провайдер вне белого списка у '{name}': {model} ({provider})")
         # Пин в Hermes = сами значения model/provider в задаче (_job_route_pinned):
         # поле pinned не хранится. no_agent-роли ходят через собственный движок —
         # им пин не нужен; агент-модовым (no_agent=False) без model/provider нельзя.

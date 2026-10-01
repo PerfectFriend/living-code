@@ -29,17 +29,18 @@ LLAMA_CPP_URL = os.environ.get("LLAMA_CPP_URL", "http://localhost:8081/v1/chat/c
 LLAMA_CPP_MODEL = os.environ.get("LLAMA_CPP_MODEL", "deepseek-coder-v2-16b")
 
 # ═══════════════════════════════════════════════════════════════════════
-# БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (решение владельца, 28.09.2026)
-# Разрешён единственный провайдер — NVIDIA — и ровно четыре модели.
-# Всё остальное запрещено: nemotron, локальный llama.cpp, другие вендоры.
+# БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 01.10.2026 решением владельца)
+# Основная модель всех кронов — Space Bunny Alpha (OpenRouter, бесплатная,
+# контекст 1M, латентность 2-3 с). Четыре модели NVIDIA остаются разрешёнными
+# как фолбэк. Всё остальное запрещено (nemotron, llama.cpp, прочие вендоры).
 # ═══════════════════════════════════════════════════════════════════════
-ALLOWED_PROVIDER = "nvidia"
-ALLOWED_MODELS = (
-    "deepseek-ai/deepseek-v4.1-flash",  # Coder 1 + вся обслуга роя
-    "z-ai/glm-5.3",                     # Coder 2
-    "moonshotai/kimi-k3",               # Coder 3
-    "z-ai/glm-5.3-flash",               # Coder 4
-)
+ALLOWED_PAIRS = frozenset({
+    ("stealth/space-bunny-alpha", "openrouter"),  # основная: все кроны
+    ("deepseek-ai/deepseek-v4.1-flash", "nvidia"),  # фолбэк 1
+    ("z-ai/glm-5.3", "nvidia"),                     # фолбэк 2
+    ("moonshotai/kimi-k3", "nvidia"),               # фолбэк 3
+    ("z-ai/glm-5.3-flash", "nvidia"),               # фолбэк 4
+})
 
 
 def call_llama_cpp_direct(
@@ -130,27 +131,22 @@ def main():
         prompt = prompt + russian_instruction
     
     # ═══════════════════════════════════════════════════════════════════
-    # БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (решение владельца, 28.09.2026)
-    # Единственный разрешённый провайдер — NVIDIA, ровно четыре модели.
+    # БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 01.10.2026): основная
+    # модель — Space Bunny Alpha (OpenRouter); NVIDIA-четвёрка — фолбэк.
     # Ветка локального llama.cpp отключена: это запрещённый провайдер.
     # ═══════════════════════════════════════════════════════════════════
-    if provider is None:
-        provider = ALLOWED_PROVIDER
-    if provider != ALLOWED_PROVIDER:
-        print(f"⛔ Провайдер '{provider}' ЗАПРЕЩЁН протоколом Живого Кода. "
-              f"Разрешён только '{ALLOWED_PROVIDER}'. Роль не выполнена.")
-        sys.exit(2)
-    if model is None:
-        model = ALLOWED_MODELS[0]
-    if model not in ALLOWED_MODELS:
-        print(f"⛔ Модель '{model}' ЗАПРЕЩЕНА протоколом Живого Кода. "
-              f"Разрешены: {', '.join(ALLOWED_MODELS)}. Роль не выполнена.")
+    DEFAULT_PAIR = ("stealth/space-bunny-alpha", "openrouter")
+    model = model or DEFAULT_PAIR[0]
+    provider = provider or DEFAULT_PAIR[1]
+    if (model, provider) not in ALLOWED_PAIRS:
+        print(f"⛔ Пара '{model}' / '{provider}' ЗАПРЕЩЕНА протоколом Живого Кода. "
+              f"Разрешены: {sorted(f'{m} ({p})' for m, p in ALLOWED_PAIRS)}. Роль не выполнена.")
         sys.exit(2)
 
-    # Цепочка фолбэков = только белый список, всё через NVIDIA.
-    fallback_chain = [(m, ALLOWED_PROVIDER) for m in ALLOWED_MODELS]
-    if (model, ALLOWED_PROVIDER) not in fallback_chain:
-        fallback_chain.insert(0, (model, ALLOWED_PROVIDER))
+    # Цепочка фолбэков = только белый список; основная модель первая.
+    fallback_chain = sorted(ALLOWED_PAIRS, key=lambda mp: 0 if mp[0].startswith("stealth/space-bunny") else 1)
+    fallback_chain.remove((model, provider))
+    fallback_chain.insert(0, (model, provider))
     
     last_error = None
     for attempt, (m, p) in enumerate(fallback_chain, 1):

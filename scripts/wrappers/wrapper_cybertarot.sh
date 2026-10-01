@@ -1,5 +1,5 @@
 #!/bin/bash
-# Роль закреплена за моделью: moonshotai/kimi-k3 (nvidia)
+# Роль закреплена за моделью: stealth/space-bunny-alpha (openrouter) — фолбэк: NVIDIA-четвёрка
 # Обслуживающие роли идут на быстрой deepseek-v4.1-flash: судит Laya,
 # а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-cybertarot job [ecc3105fe44d] — восстановлена из промпта задачи
@@ -22,4 +22,4 @@ EOF
 
 NEXT_JOB_ID="bf9ae9bb523d"
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "moonshotai/kimi-k3" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "stealth/space-bunny-alpha" "openrouter"

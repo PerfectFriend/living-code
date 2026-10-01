@@ -1,5 +1,5 @@
 #!/bin/bash
-# Роль закреплена за моделью: deepseek-ai/deepseek-v4.1-flash (nvidia)
+# Роль закреплена за моделью: stealth/space-bunny-alpha (openrouter) — фолбэк: NVIDIA-четвёрка
 # Обслуживающие роли идут на быстрой deepseek-v4.1-flash: судит Laya,
 # а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for Auditor job
@@ -28,4 +28,4 @@ EOF
 NEXT_JOB_ID="12aa48017088"  # LV-lord-of-code
 
 # Run the python living code agent wrapper with the prompt and next job ID
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "deepseek-ai/deepseek-v4.1-flash" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "stealth/space-bunny-alpha" "openrouter"
