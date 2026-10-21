@@ -30,7 +30,12 @@ import urllib.request
 
 ENV_FILE = os.path.expanduser("~/.hermes/.env")
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-DEFAULT_MODEL = "deepseek-ai/deepseek-v4.1-flash"  # белый список протокола: только NVIDIA
+# GLM-семейство (приказ владельца 21.10.2026). Взят именно -flash: проверено
+# 21.10.2026, NVIDIA-эндпоинт отдаёт logprobs ТОЛЬКО на z-ai/glm-5.3-flash —
+# нечёткий z-ai/glm-5.3 отвечает, но без logprobs («logprobs отсутствуют»),
+# а moonshotai/kimi-k3 — HTTP 410 Gone. Не проверять «на глаз»: decider
+# ломается молча (normalize_options → None).
+DEFAULT_MODEL = "z-ai/glm-5.3-flash"
 
 
 def load_env():

@@ -7,7 +7,9 @@ Wrapper for Living Code agents that implements:
 """
 
 import os
+import re
 import sys
+import shutil
 import subprocess
 import time
 import json
@@ -29,18 +31,130 @@ LLAMA_CPP_URL = os.environ.get("LLAMA_CPP_URL", "http://localhost:8081/v1/chat/c
 LLAMA_CPP_MODEL = os.environ.get("LLAMA_CPP_MODEL", "deepseek-coder-v2-16b")
 
 # ═══════════════════════════════════════════════════════════════════════
-# БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 01.10.2026 решением владельца)
-# Основная модель всех кронов — Space Bunny Alpha (OpenRouter, бесплатная,
-# контекст 1M, латентность 2-3 с). Четыре модели NVIDIA остаются разрешёнными
-# как фолбэк. Всё остальное запрещено (nemotron, llama.cpp, прочие вендоры).
+# БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 03.10.2026 решением владельца)
+# Только два семейства: Space Bunny / Muse у живых провайдеров как основная
+# очередь, NVIDIA-четвёрка как гарантированный хвост. Всё остальное запрещено
+# (nemotron, llama.cpp, ollama, мёртвые Muse — см. HISTORICALLY_DEAD).
 # ═══════════════════════════════════════════════════════════════════════
 ALLOWED_PAIRS = frozenset({
-    ("stealth/space-bunny-alpha", "openrouter"),  # основная: все кроны
-    ("deepseek-ai/deepseek-v4.1-flash", "nvidia"),  # фолбэк 1
-    ("z-ai/glm-5.3", "nvidia"),                     # фолбэк 2
-    ("moonshotai/kimi-k3", "nvidia"),               # фолбэк 3
-    ("z-ai/glm-5.3-flash", "nvidia"),               # фолбэк 4
+    ("space-bunny-free", "opencode-zen"),              # ✓200 — дефолт Hermes, свой пул
+    ("space-bunny-alpha", "kiosapi"),                 # ✓200 — своя квота kiosapi
+    ("muse-spark-1.3-contributor", "kiosapi"),        # ✓200 — резерв kiosapi
+    ("stealth/space-bunny-alpha", "openrouter"),      # ✓200, но 1000/сутки
+    # ── NVIDIA, поколение nemotron-3.x / stepfun / muse-glimmer ──────────────
+    # Старый запрет nemotron («119 с на первый токен») относился к прежнему
+    # поколению; замер живьём 22.10.2026 (прямой POST, три прогона) снял его:
+    ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia"),   # ✓ 0.9–17 с, content всегда; hermes chat 6 с
+    ("stepfun-ai/step-5-preview", "nvidia"),           # ✓ 2–23 с, лаконичный (55 ток.)
+    ("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "nvidia"),  # ✓ 0.9–5.9 с, агентный
+    ("meta/muse-glimmer-30b", "nvidia"),               # ✓ 4.5–12.5 с, творческий
+    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),  # ✓ 0.5–5.9 с, content только при max_tokens≥512
+    ("z-ai/glm-5.3-flash", "nvidia"),                  # ✓200 'OK' — единственный с logprobs (decider)
+    # moonshotai/kimi-k3 удалён 21.10.2026: HTTP 410 «end of life 2026-10-15».
+    # deepseek-ai/deepseek-v4.1-flash выведен 21.10.2026 по приказу владельца
+    # («не deepseek, а GLM 5.3 везде ставь») — жив, но медленнее; не возвращать.
+    ("z-ai/glm-5.3", "nvidia"),                       # хвост: 6 с на коротких, 120–150 с таймаут на ≥128 ток.
 })
+
+# Удалённые по решению владельца 03.10.2026 — проверены запросом, не по списку.
+# Держим списком, чтобы никто не вернул их в пул:
+#   muse-spark-1.1              codecraft   → HTTP 502
+#   muse-spark-1.2/1.3-contributor-free  opencode-zen → HTTP 403 вне OpenCode CLI
+#   meta/muse-spark-1.2/1.3     openrouter  → HTTP 403 до 18+ подтверждения
+HISTORICALLY_DEAD = frozenset({
+    ("muse-spark-1.1", "codecraft"),
+    ("muse-spark-1.2-contributor-free", "opencode-zen"),
+    ("muse-spark-1.3-contributor-free", "opencode-zen"),
+    ("meta/muse-spark-1.2", "openrouter"),
+    ("meta/muse-spark-1.3", "openrouter"),
+})
+assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), "мёртвая модель попала в белый список"
+
+# Пул быстрых бесплатных моделей. У КАЖДОЙ СВОЯ суточная квота (у OpenRouter —
+# 1000 запросов, limit_source: openrouter_free_tier_daily, суффикс с именем
+# модели). Раньше все кроны сидели на одной Space Bunny и выжигали её квоту
+# за часы — после чего КАЖДЫЙ крон получал 429 и висел в таймауте. Ротация
+# по пулу умножает суточный запас. nemotron вычищен: opencode-zen отдаёт 402
+# «Insufficient account funds» на платные nemotron-3.x, NVIDIA отдаёт 119 с на
+# первый токен. Вместо них — резервные space-bunny/muse с ДРУГИХ провайдеров:
+# у каждого своя квота, выжигание одной не роняет остальных.
+# Приказ владельца 21.10.2026: ВСЕ роли — GLM 5.3 (z-ai/glm-5.3) @ NVIDIA.
+# Заменяет DeepSeek v4.1 flash: живой тест 21.10 — GLM ответил за 63 с (холодный
+# старт) и 28 с (тёплый), DeepSeek висел 600 с и умирал на KeyboardInterrupt.
+# Пул NVIDIA-only: мёртвые space-bunny/muse/qwen ВЫВЕДЕНЫ из ротации — прогон
+# LV-coder-project1 03:00 20.10 сжёг 3421с бюджета на таймаутах мёртвых эндпоинтов,
+# не добравшись до живого хвоста. Пары остаются в ALLOWED_PAIRS: вернутся к жизни —
+# вернуть их сюда ПОСЛЕ хвоста NVIDIA, не первой строкой.
+FREE_POOL = (
+    # Карта назначений 22.10.2026 — замер живьём (reports/nvidia_free_models_speed_2026-10-21.md):
+    # первичная nemotron-3-ultra — самая надёжная из живых (0.9–17 с, content всегда непуст);
+    # glm-5.3 (бывшая первичная по приказу 21.10.2026) опущена в хвост: на ответах ≥128 ток.
+    # стабильно таймаут 120–150 с — именно это валило ночные прогоны 20.10.
+    ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia"),   # кодеры, судьи (аудитор/владыка/laya), профессор, ui-gate
+    ("stepfun-ai/step-5-preview", "nvidia"),           # короткие вердикты: продюсер, супервизор
+    ("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "nvidia"),  # агентные роли с инструментами: искатель
+    ("meta/muse-glimmer-30b", "nvidia"),               # творческие: ночной художник, ночной музыкант
+    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),  # массовые простые задачи (reasoning-тяжёлая)
+    ("z-ai/glm-5.3-flash", "nvidia"),                  # logprobs-утилита + запасной фолбэк
+    # moonshotai/kimi-k3 удалён 21.10.2026: HTTP 410 «end of life 2026-10-15»
+    # (проверено живым запросом). Больше в пул не возвращать.
+    ("z-ai/glm-5.3", "nvidia"),                        # хвост: только сверхкороткие ответы
+)
+
+# ── Бюджет квоты Space Bunny ────────────────────────────────────────────
+# У OpenRouter free-tier суточный лимит 1000 запросов на free-модели
+# (X-RateLimit-Limit: 1000, limit_source: openrouter_free_tier_daily).
+# Рой его выжигает за часы, после чего ВСЕ роли получают HTTP 429 и висят
+# в таймаутах. Поэтому: получив 429, движок запоминает момент сброса квоты
+# и до него идёт сразу в локальную модель, не тратя время на мёртвый путь.
+BUDGET_STATE = Path.home() / ".hermes/cron/lv_provider_budget.json"
+
+
+# Таймаут одного вызова агента. ВАЖНО: он обязан быть заметно МЕНЬШЕ
+# лимита самого крона (cron script_timeout_seconds = 3600 — это ЖЁСТКИЙ
+# максимум), иначе внешний процесс убивается раньше, чем отработает цепочка
+# фолбэков. Провайдеры получают таймаут из PROVIDER_TIMEOUTS (см. ниже).
+# При старом 1800 s первая модель съедала весь лимит крона, и следующие
+# 4 фолбэка не запускались вовсе — отсюда «Script timed out after 3600s».
+#
+# Задача кодера (10 циклов эволюции) физически не укладывается в 600 s:
+# прогоны 2026-10-02 20:08–20:53 честно отработали все 5 моделей и умерли
+# на таймауте каждую. Поэтому таймаут считается от бюджета крона и делится
+# между моделями, с приоритетом основной (openrouter — единственный
+# провайдер, подтверждённый живым: nvidia-модели отвечают, но 53 s на
+# «скажи OK» означают ~40+ минут на 10 циклов и не влезают в крон).
+# Абсолютный путь к hermes: кроны запускаются с пустым/минимальным PATH,
+# из-за чего `hermes` раньше не находился (FileNotFoundError).
+HERMES_BIN = shutil.which("hermes") or "/home/thomas/.hermes/venv/bin/hermes"
+
+# Задача кодера — ОДИН цикл эволюции за запуск (45–60 мин по замыслу
+# владельца), а не 10 циклов. Таймаут считается от бюджета запуска;
+# жёсткий максимум — cron.script_timeout_seconds (config.yaml, дефолт
+# 3600; поднят до 14400 = 4 ч, см. `hermes config set`), и внешний процесс
+# убивается РАНЬШЕ, чем отработает цепочка фолбэков.
+# Прогон 2026-10-02 20:08–20:53 отработал все модели и умер на таймауте
+# каждую — потому что задача была «10 циклов», что в 3600 s не влезает.
+CRON_BUDGET = int(os.environ.get("LIVING_CODE_CRON_BUDGET", "13800"))
+
+
+# Таймаут на один прогон агента — по классу провайдера, а не «бюджет поделить
+# на всех». Провайдеры слишком разные: Space Bunny отвечает за секунды,
+# локальная модель — за десятки секунд, NVIDIA — за минуты.
+# Под ОДИН цикл: основной провайдер обязан получить достаточно на полный
+# цикл (код + тест + коммит + отчёт), остальным — меньше, они только
+# подстраховка на случай, если основной не ответил.
+PROVIDER_TIMEOUTS = {
+    "openrouter": 3300,  # 55 мин — хватает на полный цикл, это основная модель
+    "opencode-zen": 3300,  # 55 мин — длинные прогоны допустимы
+    "nvidia": 2700,       # 45 мин = слот ролей; 1200 резало РАБОТАЮЩИХ агентов
+                          # (кодер 03:00 20.10 правил файлы и был убит на 1200-й секунде)
+}
+
+
+def agent_timeout_for(provider: str) -> int:
+    """Таймаут прогона для конкретного провайдера (с учётом env-переопределения)."""
+    default = PROVIDER_TIMEOUTS.get(provider, 600)
+    return int(os.environ.get("LIVING_CODE_AGENT_TIMEOUT", default))
 
 
 def call_llama_cpp_direct(
@@ -91,51 +205,197 @@ def call_llama_cpp_direct(
         return 1, "", f"Failed to call llama.cpp: {e}"
 
 
-def run_hermes_agent(prompt, model=None, provider=None):
-    """Run hermes agent with given prompt and optional model/provider."""
-    cmd = ['hermes', 'chat']
+def load_budget_state() -> dict:
+    """Состояние квоты провайдеров (когда Space Bunny снова оживёт)."""
+    try:
+        return json.loads(BUDGET_STATE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_budget_state(state: dict) -> None:
+    try:
+        BUDGET_STATE.parent.mkdir(parents=True, exist_ok=True)
+        BUDGET_STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception as e:
+        print(f"не удалось сохранить бюджет: {e}")
+
+
+def quota_exhausted(state: dict, model: str) -> bool:
+    """Исчерпана ли сейчас суточная квота КОНКРЕТНОЙ модели пула.
+
+    Квоты у бесплатных моделей OpenRouter независимые (в ошибке лимит
+    подписан именем модели: free-models-per-day-<model>), поэтому состояние
+    ведём по каждой модели отдельно — иначе одна выжженная модель глушила бы
+    весь пул.
+    """
+    entry = (state.get("models") or {}).get(model)
+    if not entry:
+        return False
+    try:
+        return time.time() < float(entry.get("until") or 0)
+    except Exception:
+        return False
+
+
+def mark_quota_exhausted(model: str, output: str) -> float:
+    """Помечает квоту модели исчерпанной; возвращает момент сброса (epoch).
+
+    Сброс берём из заголовка X-RateLimit-Reset, если он есть в выводе,
+    иначе — ближайшая полночь UTC (стандартный сброс free-tier).
+    """
+    reset = None
+    try:
+        m = re.search(r'X-RateLimit-Reset"?\s*:\s*"?(\d{9,13})', output)
+        if m:
+            raw = int(m.group(1))
+            reset = raw / 1000.0 if raw > 10**11 else float(raw)
+    except Exception:
+        pass
+    if not reset:
+        now = time.time()
+        reset = (now // 86400 + 1) * 86400  # ближайшая полночь UTC
+    state = load_budget_state()
+    models = state.setdefault("models", {})
+    models[model] = {"until": reset, "marked_at": time.time(),
+                     "reason": "HTTP 429 free-models-per-day"}
+    save_budget_state(state)
+    return reset
+
+
+def is_quota_error(text: str) -> bool:
+    """Суточная квота выжжена (а НЕ кратковременный троттлинг).
+
+    Важно различать: OpenRouter отдаёт 429 и когда исчерпана СУТОЧНАЯ квота
+    (в теле есть 'free-models-per-day' — тогда модель мертва до полуночи UTC),
+    и когда сработал per-minute лимит (это проходит за секунды). Раньше
+    движок помечал суточно-мёртвой любую модель, поймавшую троттлинг, и
+    глушил работоспособные модели до конца суток.
+    """
+    t = (text or "").lower()
+    return "free-models-per-day" in t
+
+
+def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=None):
+    """Run hermes agent with given prompt and optional model/provider.
+
+    ВАЖНО: любой сбой возвращается как CompletedProcess с ненулевым
+    returncode, а НЕ бросается наружу. Иначе TimeoutExpired/FileNotFoundError
+    убивают процесс ворпера до того, как отработает цепочка фолбэков,
+    и следующий агент в конвейере не триггерится никогда.
+
+    skills: список имён скиллов, которые нужно ПРЕДЗАГРУЗИТЬ агенту
+    (`hermes chat -s`), чтобы он умел работать ими без поиска по каталогу.
+    Флаг повторяемый: -s obsidian -s agent-reach.
+    """
+    cmd = [HERMES_BIN, 'chat']
     if model:
         cmd.extend(['-m', model])
     if provider:
         cmd.extend(['--provider', provider])
+    for sk in (skills or []):
+        cmd.extend(['-s', sk])
     cmd.extend(['-q', prompt])  # -q for prompt (query)
-    
-    print(f"Running: {' '.join(cmd)}")
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
-    return result
+
+    timeout = timeout or agent_timeout_for(provider or "openrouter")
+    print(f"Running (timeout {timeout}s, skills={list(skills or []) or '—'}): "
+          f"hermes chat -m {model} --provider {provider}")
+    started = time.time()
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        msg = (f"TIMEOUT after {timeout}s: model={model} provider={provider}. "
+               f"Переход к следующей модели в цепочке фолбэков.")
+        print(msg)
+        return subprocess.CompletedProcess(cmd, 124, "", msg)
+    except FileNotFoundError:
+        msg = (f"hermes не найден в PATH (cwd={os.getcwd()}, PATH={os.environ.get('PATH','')[:200]}). "
+               f"Абсолютный путь к бинарю: {HERMES_BIN}")
+        print(msg)
+        return subprocess.CompletedProcess(cmd, 127, "", msg)
+    except Exception as e:
+        msg = f"{type(e).__name__}: {e} (прошло {time.time()-started:.0f}s)"
+        print(msg)
+        return subprocess.CompletedProcess(cmd, 1, "", msg)
 
 
 def trigger_next_cron_job(job_id):
-    """Trigger a cron job to run now."""
-    if not job_id:
-        return
-    cmd = ['hermes', 'cron', 'run', job_id]
-    print(f"Triggering next cron job: {' '.join(cmd)}")
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    return result
+    """Запустить следующее задание крона в фоне, НЕ дожидаясь его конца.
+
+    Исторически здесь стоял subprocess.run(..., timeout=120). Это ломало всю
+    цепочку: hermes cron run выполняет задание СИНХРОННО (агент работает
+    десятки минут), поэтому на 120-й секунде Python убивал только что
+    запущенного Аудитора — тот успевал стартовать и молча умирал. Кодер
+    затем рапортовал «цепочка отработана», а аудита в журнале не было.
+
+    Теперь next-job стартует ОТДЕЛЕННЫМ процессом и не связан с таймаутом
+    кодера: кодер закончил свой слот — цепочка ещё работает.
+    """
+    if not job_id or job_id == "None":
+        return None
+    cmd = [HERMES_BIN, 'cron', 'run', job_id]
+    # 20.10.2026: once-job цепочки после первого же прогона уходит в
+    # state=completed (terminal), и `cron run` отказывает навсегда:
+    # "Cannot run: job ... is completed (terminal)". Ровно так же
+    # отказывает выключенный once-job ("Job is paused/disabled; resume
+    # it before running" — лог 19.10 23:57). Оба случая лечатся
+    # штатным re-arm: `hermes cron resume <id> --run-now` (создаёт новое
+    # вхождение и ставит его на ближайший тик).
+    try:
+        import json as _json
+        with open(os.path.expanduser('~/.hermes/cron/jobs.json')) as fh:
+            reg = _json.load(fh)
+        jobs_list = reg.get('jobs', []) if isinstance(reg, dict) else reg
+        tgt = next((j for j in (jobs_list or []) if j.get('id') == job_id), None)
+        if tgt and (tgt.get('schedule') or {}).get('kind') == 'once':
+            if tgt.get('state') in ('completed', 'error') or not tgt.get('enabled'):
+                cmd = [HERMES_BIN, 'cron', 'resume', job_id, '--run-now']
+    except Exception as e:
+        print(f"registry pre-check failed ({type(e).__name__}: {e}); using cron run")
+    print(f"Triggering next cron job (background): {' '.join(cmd)}")
+    log_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        f"trigger_{job_id}.log")
+    try:
+        with open(log_path, "wb") as log_fh:
+            return subprocess.Popen(
+                cmd,
+                stdout=log_fh,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,  # не убивается вместе с кодером
+            )
+    except Exception as e:
+        print(f"Failed to spawn next job: {type(e).__name__}: {e}")
+        return None
 
 
 def main():
     if len(sys.argv) < 4:
-        print("Usage: living_code_agent_wrapper.py <prompt> <next_job_id> [model] [provider]")
+        print("Usage: living_code_agent_wrapper.py <prompt> <next_job_id> [model] [provider] [skills_csv]")
         sys.exit(1)
     
     prompt = sys.argv[1]
     next_job_id = sys.argv[2] if sys.argv[2] != 'None' else None
     model = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != 'None' else None
     provider = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != 'None' else None
+    # Пятый аргумент (необязательный): CSV имён скиллов для предзагрузки,
+    # напр. "obsidian,agent-reach". Позволяет агенту сразу уметь ими работать.
+    skills_csv = sys.argv[5] if len(sys.argv) > 5 else ''
+    skills = [s.strip() for s in skills_csv.split(',') if s.strip()] or None
     
     # Ensure Russian language enforcement
     russian_instruction = "\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не используй английский."
     if russian_instruction not in prompt:
         prompt = prompt + russian_instruction
     
-    # ═══════════════════════════════════════════════════════════════════
-    # БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 01.10.2026): основная
-    # модель — Space Bunny Alpha (OpenRouter); NVIDIA-четвёрка — фолбэк.
-    # Ветка локального llama.cpp отключена: это запрещённый провайдер.
-    # ═══════════════════════════════════════════════════════════════════
-    DEFAULT_PAIR = ("stealth/space-bunny-alpha", "openrouter")
+    # ═══════════════════════════════════════════════════════════════════════
+    # БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 22.10.2026, карта назначений
+    # по поручению владельца «сам придумай карту назначеных моделей»): основная —
+    # nemotron-3-ultra @ NVIDIA (замер 22.10: 0.9–17 с, content всегда);
+    # роль каждой модели — в обёртках и FREE_POOL. GLM 5.3 опущена в хвост
+    # (таймауты 120–150 с на ответах ≥128 ток.). Локальный llama.cpp запрещён.
+    # ═══════════════════════════════════════════════════════════════════════
+    DEFAULT_PAIR = ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia")
     model = model or DEFAULT_PAIR[0]
     provider = provider or DEFAULT_PAIR[1]
     if (model, provider) not in ALLOWED_PAIRS:
@@ -143,34 +403,105 @@ def main():
               f"Разрешены: {sorted(f'{m} ({p})' for m, p in ALLOWED_PAIRS)}. Роль не выполнена.")
         sys.exit(2)
 
-    # Цепочка фолбэков = только белый список; основная модель первая.
-    fallback_chain = sorted(ALLOWED_PAIRS, key=lambda mp: 0 if mp[0].startswith("stealth/space-bunny") else 1)
-    fallback_chain.remove((model, provider))
-    fallback_chain.insert(0, (model, provider))
-    
+    # Цепочка фолбэков. Порядок: запрошенная пара → остальные модели пула
+    # (у каждой своя суточная квота, выжженные пропускаем) → хвост NVIDIA.
+    # Локальная пара (space-bunny-free @ opencode-zen) убрана 21.10.2026:
+    # HTTP 410 «deprecated» + на этом развёртывании нет ключа opencode-zen
+    # (minimax-m3.1-flash-free — «authentication failed»). Самопадение модели
+    # в `hermes chat` теперь ловится внутренним фолбэком Hermes на GLM 5.3,
+    # поэтому мёртвые пары в цепи только жгут бюджет — их тут быть не должно.
+    state = load_budget_state()
+    # Предпочтение внутри NVIDIA-хвоста: сначала самые надёжные с полным content.
+    _NVIDIA_PREF = {
+        "nvidia/nemotron-3-ultra-550b-a55b": 0,
+        "stepfun-ai/step-5-preview": 1,
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": 2,
+        "meta/muse-glimmer-30b": 3,
+        "nvidia/nemotron-3.5-lightning-30b-a3b": 4,
+        "z-ai/glm-5.3-flash": 5,
+        "z-ai/glm-5.3": 6,
+    }
+    nvidia_pairs = sorted(
+        (mp for mp in ALLOWED_PAIRS if mp[1] == "nvidia"),
+        key=lambda mp: _NVIDIA_PREF.get(mp[0], 9),
+    )
+
+    pool = [p for p in FREE_POOL if not quota_exhausted(state, p[0])]
+    dead = [p[0] for p in FREE_POOL if quota_exhausted(state, p[0])]
+    want = (model, provider)
+    if want in FREE_POOL:
+        chain = ([want] if want in pool else []) + [p for p in pool if p != want] + nvidia_pairs
+    else:
+        chain = pool + nvidia_pairs
+    seen = set()
+    fallback_chain = [p for p in chain if not (p in seen or seen.add(p))]
+
+    if dead:
+        print(f"⚠️  Квота выжжена у: {', '.join(dead)} — иду мимо них до сброса (полночь UTC).")
+    if not pool:
+        print("⚠️  Весь быстрый пул исчерпан на сегодня — работаю на локальной/NVIDIA.")
+
     last_error = None
+    started_all = time.time()
+    print(f"Цепочка: {[m for m, _ in fallback_chain]} | бюджет {CRON_BUDGET}s")
     for attempt, (m, p) in enumerate(fallback_chain, 1):
-        print(f"Attempt {attempt}: Trying model={m}, provider={p} via Hermes")
-        result = run_hermes_agent(prompt, model=m, provider=p)
-        
+        elapsed = time.time() - started_all
+        remaining = CRON_BUDGET - elapsed
+        if remaining < 150:
+            print(f"⏳ Бюджет исчерпан ({elapsed:.0f}s из {CRON_BUDGET}s) — останавливаю цепочку, "
+                  f"осталось моделей: {len(fallback_chain) - attempt + 1}")
+            break
+        agent_timeout = min(agent_timeout_for(p), int(remaining - 60))
+        print(f"Attempt {attempt}/{len(fallback_chain)}: model={m}, provider={p}, timeout={agent_timeout}s")
+        result = run_hermes_agent(prompt, model=m, provider=p, timeout=agent_timeout,
+                                  skills=skills)
+        combined = f"{result.stdout or ''}\n{result.stderr or ''}"
+
+        # 429 → квота ЭТОЙ модели выжжена: помечаем и сразу к следующей, без сна
+        if is_quota_error(combined):
+            reset_at = mark_quota_exhausted(m, combined)
+            print(f"⛔ HTTP 429: квота '{m}' исчерпана. Сброс ~"
+                  f"{time.strftime('%H:%M %d.%m', time.localtime(reset_at))} — беру следующую модель.")
+            last_error = f"429 rate limit ({m})"
+            continue
+
         if result.returncode == 0:
             print("Success with Hermes!")
             print(result.stdout)
-            # If there's a next job, trigger it
             if next_job_id:
                 trigger_result = trigger_next_cron_job(next_job_id)
-                if trigger_result.returncode == 0:
-                    print(f"Triggered next job {next_job_id}")
+                # Popen отдаёт returncode=None — процесс ещё жив, это НЕ ошибка.
+                # Прежний код ждал 0 и печатал «Failed to trigger next job: None»
+                # даже при УСПЕШНОМ запуске следующего агента (лог Project1 03:37).
+                if trigger_result is None:
+                    print("Failed to trigger next job: Popen не вернул процесс")
                 else:
-                    print(f"Failed to trigger next job: {trigger_result.stderr}")
+                    pid = getattr(trigger_result, "pid", "?")
+                    print(f"Triggered next job {next_job_id} (pid {pid}, detached)")
             sys.exit(0)
         else:
-            last_error = result.stderr
-            print(f"Attempt failed: {last_error}")
+            # hermes chat пишет диагностику («Error: Unknown skill(s): …») в
+            # STDOUT, а не в stderr. Печатая только stderr, движок маскировал
+            # реальную причину пустым «Attempt failed: » и уводил на 8 моделей
+            # подряд, ни одна из которых не могла помочь (см. лог Профессора
+            # 2026-10-03_04-00-51: все 8 попыток, пустая причина).
+            last_error = (result.stderr or result.stdout or "").strip() or "без вывода"
+            print(f"Attempt failed: {last_error[-1200:]}")
+            if "Unknown skill" in (result.stdout or ""):
+                # Конфигурационная ошибка: следующая модель её не исправит.
+                print("⛔ Скилл не резолвится — падаю сразу, а не перебираю пул.")
+                sys.exit(2)
             time.sleep(2)
-    
+
     # All attempts failed
     print(f"All fallback attempts failed. Last error: {last_error}")
+    # Ψ-FIX 19.10.2026: если забег был реальным (>=600с работы), цепочка
+    # ВСЁ РАВНО должна получить управление — частичный цикл идёт на аудит.
+    # Конфигурационные сбои (<600s, все тумблеры мертвы) триггер не запускают.
+    if next_job_id and (time.time() - started_all) >= 600:
+        print(f"[hermes_wrapper] забег реально шёл {time.time() - started_all:.0f}s "
+              f"— триггер цепочки сохраняю несмотря на падение пула")
+        trigger_next_cron_job(next_job_id)
     sys.exit(1)
 
 

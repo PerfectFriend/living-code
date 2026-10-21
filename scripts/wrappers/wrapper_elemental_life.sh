@@ -1,6 +1,6 @@
 #!/bin/bash
-# Роль закреплена за моделью: stealth/space-bunny-alpha (openrouter) — фолбэк: NVIDIA-четвёрка
-# Обслуживающие роли идут на быстрой deepseek-v4.1-flash: судит Laya,
+# Роль закреплена за моделью: z-ai/glm-5.3 (nvidia) — приказ владельца 20.10.2026
+# Обслуживающие роли идут на быстрой z-ai/glm-5.3: судит Laya,
 # а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-elemental-life job [f9365e6513e5] — восстановлена из промпта задачи
 # Laya-хуки: согласно карте интеграции роли кодер/продюсер Laya не решают
@@ -22,4 +22,4 @@ EOF
 
 NEXT_JOB_ID="bf9ae9bb523d"
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "stealth/space-bunny-alpha" "openrouter"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"

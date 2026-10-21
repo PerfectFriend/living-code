@@ -9,7 +9,8 @@
   2. Каждая роль с no_agent=True имеет script, и скрипт существует на диске
      (крон без скрипта = разрыв непрерывности — как wrapper_auditor 18 авг).
   3. Каждая роль pinned на разрешённую модель белого списка протокола
-     (только NVIDIA: deepseek-v4.1-flash, glm-5.3, kimi-k3, glm-5.3-flash).
+     (карта назначений 22.10.2026: nemotron-3-ultra — основная; step-5,
+     nano-omni, muse-glimmer, lightning, glm-5.3-flash, glm-5.3 — по ролям).
   4. Крон без пина модели (drift_skip) — предупреждение, не падение.
 
 Использование: check_roster.py [--update]  (--update перезаписывает roster.json с диска)
@@ -24,11 +25,17 @@ ROSTER = ORC / "roster.json"
 HERMES_JOBS = pathlib.Path.home() / ".hermes/cron/jobs.json"
 
 ALLOWED_PAIRS = frozenset({
-    ("stealth/space-bunny-alpha", "openrouter"),     # основная (решение владельца 01.10.2026)
-    ("deepseek-ai/deepseek-v4.1-flash", "nvidia"),   # фолбэк 1
-    ("z-ai/glm-5.3", "nvidia"),                      # фолбэк 2
-    ("moonshotai/kimi-k3", "nvidia"),                # фолбэк 3
-    ("z-ai/glm-5.3-flash", "nvidia"),                # фолбэк 4
+    ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia"),  # основная (карта назначений 22.10.2026)
+    ("stepfun-ai/step-5-preview", "nvidia"),          # короткие вердикты: продюсер, супервизор
+    ("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "nvidia"),  # агентные роли: искатель
+    ("meta/muse-glimmer-30b", "nvidia"),              # творческие роли
+    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),  # массовые простые
+    ("z-ai/glm-5.3-flash", "nvidia"),                # logprobs-утилита
+    ("stealth/space-bunny-alpha", "openrouter"),     # исторический резерв
+    # moonshotai/kimi-k3 вычеркнут 22.10.2026: HTTP 410 «end of life 2026-10-15».
+    # deepseek-ai/deepseek-v4.1-flash выведен 21.10.2026 по приказу владельца
+    # («не deepseek, а GLM 5.3 везде ставь») — в белый список не возвращать.
+    ("z-ai/glm-5.3", "nvidia"),                      # хвост (сверхкороткие ответы)
 })
 
 

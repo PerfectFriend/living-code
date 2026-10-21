@@ -128,7 +128,9 @@ def build_hot_summary(project_path, max_files=5, per_file=800):
 
 JOURNAL_PATH = '/home/thomas/LivingCode/agents/journal.md'
 REPORTS_DIR = '/home/thomas/LivingCode/reports'
-PROJECTS_ROOT = '/home/thomas/LivingCode/Projects'
+LIVING_CODE_ROOT = '/home/thomas/LivingCode'
+PROJECTS_ROOT = LIVING_CODE_ROOT  # Ψ-FIX 19.10.2026: проекты протокола лежат в корне
+TG_SEND = '/home/thomas/LivingCode/orchestration/scripts/tg_send.py'
 
 # Значения, которые никогда не являются именем проекта: подстановки-заглушки,
 # оставленные человеком/агентом в прозе («последний [TRIGGER_LORD] — от 24.09»).
@@ -163,33 +165,68 @@ def parse_last_trigger(journal):
     return None
 
 
-def update_hot_cold_markers(project_path, projects_root=PROJECTS_ROOT):
-    # Only process files under Projects/ subdirectories (actual project code)
-    # Skip root-level scripts, configs, logs, nodes/, etc.
-    #
-    # ВАЖНО (2026-09-29): projects_root обязан быть параметром. Раньше корень был
-    # захардкожен и аргумент project_path игнорировался — вызов из теста или из
-    # другого каталога всё равно обходил и правил ЖИВОЕ дерево Projects/.
-    projects_root = Path(projects_root)
-    if not projects_root.exists():
-        return
-
-    for project_dir in projects_root.iterdir():
-        if not project_dir.is_dir():
-            continue
-        for root, dirs, files in os.walk(project_dir):
-            # Skip hidden dirs and common non-code dirs
-            dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('__pycache__', 'node_modules', 'venv', 'env', '.git', 'build', 'dist', 'target')]
-            for file in files:
-                filepath = os.path.join(root, file)
-                # Skip non-source files by extension
-                if file.endswith(('.json', '.log', '.md', '.txt', '.sh', '.bak', '.backup', '.pyc', '.pyo')):
-                    continue
-                update_file_markers(filepath)
+def _first_marker(path):
+    try:
+        with open(path, errors='replace') as f:
+            return f.readline().strip()
+    except OSError:
+        return None
 
 
-def main(journal_path=JOURNAL_PATH, reports_dir=REPORTS_DIR,
-         projects_root=PROJECTS_ROOT, do_send=True):
+def update_hot_cold_markers(project_path):
+    """Флип HOT/COLD ТОЛЬКО внутри каталога одного проекта.
+
+    Ψ-FIX 19.10.2026: раньше обход шёл по ВСЕМ проектам projects_root и
+    игнорировал project_path — заморозка одного проекта задевала маркеры
+    остальных. Теперь скоуп ровно один проект; корневые скрипты/отчёты
+    протокола не трогаются.
+    Возвращает (просмотрено файлов, переключено маркеров).
+    """
+    if not project_path or not os.path.isdir(project_path):
+        return 0, 0
+    walked = flipped = 0
+    for root, dirs, files in os.walk(project_path):
+        # Skip hidden dirs and common non-code dirs
+        dirs[:] = [d for d in dirs if not d.startswith('.') and d not in
+                   ('__pycache__', 'node_modules', 'venv', 'env', '.git',
+                    'build', 'dist', 'target')]
+        for file in files:
+            filepath = os.path.join(root, file)
+            # Skip non-source files by extension
+            if file.endswith(('.json', '.log', '.md', '.txt', '.sh', '.bak',
+                              '.backup', '.pyc', '.pyo')):
+                continue
+            walked += 1
+            before = _first_marker(filepath)
+            update_file_markers(filepath)
+            if _first_marker(filepath) != before:
+                flipped += 1
+    return walked, flipped
+
+
+def resolve_project_path(project, root=LIVING_CODE_ROOT):
+    """Project1..4 лежат в корне ~/LivingCode; легаси-проекты — в Projects/."""
+    for base in (root, os.path.join(root, 'Projects')):
+        candidate = os.path.join(base, project)
+        if os.path.isdir(candidate):
+            return candidate
+    return None
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description='Lord of Code: заморозка HOT→COLD')
+    ap.add_argument('--project', help='имя проекта (Project1..Project4); '
+                                      'по умолчанию берётся из журнала')
+    ap.add_argument('--projects-root', default=LIVING_CODE_ROOT,
+                    help='корень, где лежат каталоги проектов')
+    ap.add_argument('--journal', default=JOURNAL_PATH)
+    ap.add_argument('--no-send', action='store_true',
+                    help='не слать отчёт в телеграм')
+    args = ap.parse_args(argv)
+    journal_path, reports_dir = args.journal, REPORTS_DIR
+    projects_root = args.projects_root
+
     if not os.path.exists(journal_path):
         print(f'Journal not found: {journal_path}')
         return
@@ -197,7 +234,7 @@ def main(journal_path=JOURNAL_PATH, reports_dir=REPORTS_DIR,
         journal = f.read()
     print(f'Journal length: {len(journal)}')
     print(f'First 100 chars: {repr(journal[:100])}')
-    project = parse_last_trigger(journal)
+    project = args.project or parse_last_trigger(journal)
     if project is None:
         # Холостой проход: живого триггера нет. Отчёт-заглушка не пишется,
         # [TRIGGER_PRODUCER] не выставляется — их ставит Владыка после заморозки.
@@ -205,15 +242,15 @@ def main(journal_path=JOURNAL_PATH, reports_dir=REPORTS_DIR,
         print('Idle pass: no report, no [TRIGGER_PRODUCER] written')
         return
     print(f'Last trigger: {project}')
-    # Determine project path
-    project_path = os.path.join(projects_root, project)
-    if not os.path.exists(project_path):
-        print(f'Project path not found: {project_path}')
-        # Don't fallback to root - skip marker updates
+    # Determine project path (root ~/LivingCode, затем легаси Projects/)
+    project_path = resolve_project_path(project, projects_root)
+    if not project_path:
+        print(f'Project path not found for: {project}')
         project_path = None
-    # Update hot/cold markers only if valid project
+    # Update hot/cold markers only if valid project (скоуп — только этот проект)
     if project_path:
-        update_hot_cold_markers(project_path, projects_root=projects_root)
+        walked, flipped = update_hot_cold_markers(project_path)
+        print(f'Hot/cold pass: files={walked} flipped={flipped}')
     # Laya-вердикт по hot-коду (детерминированный суд, миллисекунды на CPU)
     laya_verdict_block = ''
     if project_path:
@@ -253,14 +290,16 @@ def main(journal_path=JOURNAL_PATH, reports_dir=REPORTS_DIR,
             f.write(laya_verdict_block)
         f.write('\n---\n')
         f.write('Report generated by Lord Agent.\n')
-    # Send report via hermes send to specific telegram topic
-    if do_send:
-        send_cmd = ['hermes', 'send', '--to', 'telegram:-1004431090317:252', f'MEDIA:{report_path}']
-        res = subprocess.run(send_cmd, capture_output=True, text=True)
+    # Отчёт в телеграм — через tg_send.py (Bot API): профиль default процесса
+    # крона не имеет TELEGRAM_BOT_TOKEN, hermes send в нём не работает (Ψ-FIX).
+    if not args.no_send:
+        res = subprocess.run(['python3', TG_SEND, f'MEDIA:{report_path}',
+                              f'Lord report: {project}'],
+                             capture_output=True, text=True)
         if res.returncode != 0:
             print(f'Failed to send report: {res.stderr}')
         else:
-            print('Report sent via hermes send')
+            print('Report sent via tg_send (Bot API)')
     # [TRIGGER_PRODUCER] НЕ пишем: по протоколу его выставляет Владыка Кода после
     # фактической заморозки HOT→COLD. Обёртка, писавшая его каждый час, наплодила
     # ~14 дублей «[TRIGGER_PRODUCER] elemental-life-2» при нуле заморозок.
