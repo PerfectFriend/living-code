@@ -10,4 +10,4 @@ PROMPT=$(cat "$DIR/wrappers/prompts/lord_of_code.txt")
 
 NEXT_JOB_ID="3afe931bdf6c"  # LV-producer — конец цепочки аудитор→владыка→продюсер
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"

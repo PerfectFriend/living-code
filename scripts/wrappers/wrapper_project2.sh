@@ -11,4 +11,4 @@ export LIVING_CODE_CRON_BUDGET=3480
 PROMPT=$(cat "$DIR/wrappers/prompts/project2.txt")
 NEXT_JOB_ID="f683abe80fb5"  # LV-auditor
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "z-ai/glm-5.3" "nvidia"

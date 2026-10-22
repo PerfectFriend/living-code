@@ -7,4 +7,4 @@ set -o pipefail
 DIR=/home/thomas/LivingCode/orchestration/scripts
 PROMPT=$(cat "$DIR/wrappers/prompts/professor_textbook.txt")
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"

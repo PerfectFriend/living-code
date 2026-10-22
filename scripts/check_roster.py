@@ -36,6 +36,7 @@ ALLOWED_PAIRS = frozenset({
     # deepseek-ai/deepseek-v4.1-flash выведен 21.10.2026 по приказу владельца
     # («не deepseek, а GLM 5.3 везде ставь») — в белый список не возвращать.
     ("z-ai/glm-5.3", "nvidia"),                      # хвост (сверхкороткие ответы)
+    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),  # проверки/аудит (приказ 22.10)
 })
 
 

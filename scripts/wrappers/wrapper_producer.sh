@@ -9,7 +9,7 @@ DIR=/home/thomas/LivingCode/orchestration/scripts
 export LIVING_CODE_CRON_BUDGET=900
 PROMPT=$(cat "$DIR/wrappers/prompts/producer.txt")
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "" "stepfun-ai/step-5-preview" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"
 ENGINE_RC=$?
 echo "[producer] движок завершился rc=$ENGINE_RC"
 /usr/bin/python3 "$DIR/cycle_close.py"

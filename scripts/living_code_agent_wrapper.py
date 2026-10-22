@@ -50,6 +50,9 @@ ALLOWED_PAIRS = frozenset({
     ("meta/muse-glimmer-30b", "nvidia"),               # ✓ 4.5–12.5 с, творческий
     ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),  # ✓ 0.5–5.9 с, content только при max_tokens≥512
     ("z-ai/glm-5.3-flash", "nvidia"),                  # ✓200 'OK' — единственный с logprobs (decider)
+    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),  # ✓ 0.8–8 с; thinking гасится в hermes, финал чист;
+                                                      #   по умолчанию думает (текст в reasoning_content) —
+                                                      #   для ролей проверки/аудита по приказу владельца 22.10
     # moonshotai/kimi-k3 удалён 21.10.2026: HTTP 410 «end of life 2026-10-15».
     # deepseek-ai/deepseek-v4.1-flash выведен 21.10.2026 по приказу владельца
     # («не deepseek, а GLM 5.3 везде ставь») — жив, но медленнее; не возвращать.
@@ -389,11 +392,12 @@ def main():
         prompt = prompt + russian_instruction
     
     # ═══════════════════════════════════════════════════════════════════════
-    # БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 22.10.2026, карта назначений
-    # по поручению владельца «сам придумай карту назначеных моделей»): основная —
-    # nemotron-3-ultra @ NVIDIA (замер 22.10: 0.9–17 с, content всегда);
-    # роль каждой модели — в обёртках и FREE_POOL. GLM 5.3 опущена в хвост
-    # (таймауты 120–150 с на ответах ≥128 ток.). Локальный llama.cpp запрещён.
+    # БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 22.10.2026 вечер, приказ
+    # владельца: «ставь на кодеров модель glm 5.3, а на проверки и аудит —
+    # nemotron 3.5 super VL»): кодеры → z-ai/glm-5.3 (длинная генерация таймаутит
+    # 120–150 с на ≥128 ток., но движок держит 1800-с бюджеты на попытку и
+    # фолбэк-цепочку), проверки/аудит → nemotron-3.5-super-vl (0.8–8 с,
+    # финальный content чистый после reasoning). Локальный llama.cpp запрещён.
     # ═══════════════════════════════════════════════════════════════════════
     DEFAULT_PAIR = ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia")
     model = model or DEFAULT_PAIR[0]
@@ -414,6 +418,7 @@ def main():
     # Предпочтение внутри NVIDIA-хвоста: сначала самые надёжные с полным content.
     _NVIDIA_PREF = {
         "nvidia/nemotron-3-ultra-550b-a55b": 0,
+        "nvidia/nemotron-3.5-super-vl-120b-a12b": 1,
         "stepfun-ai/step-5-preview": 1,
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": 2,
         "meta/muse-glimmer-30b": 3,
