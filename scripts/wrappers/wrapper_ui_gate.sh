@@ -19,6 +19,6 @@ PROMPT='Ты UI Finish-Gate Reviewer в Протоколе Живого Кода
 
 Важно: Всё общение и отчёты должны вестись исключительно на русском языке.'
 
-NEXT_JOB_ID="bf9ae9bb523d"   # после UI-гейта работает Аудитор
+NEXT_JOB_ID="f683abe80fb5"   # после UI-гейта работает Аудитор
 
 /usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"
