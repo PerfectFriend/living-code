@@ -451,7 +451,11 @@ def main():
             print(f"⏳ Бюджет исчерпан ({elapsed:.0f}s из {CRON_BUDGET}s) — останавливаю цепочку, "
                   f"осталось моделей: {len(fallback_chain) - attempt + 1}")
             break
-        agent_timeout = min(agent_timeout_for(p), int(remaining - 60))
+        # Потолок на попытку: зависшая модель не должна съедать весь бюджет —
+        # оставляем резерв на фолбэки. Только для бюджетов ≥1800s: у коротких
+        # (1200s) резерв РЕЖЕТ реальные прогоны (кодер 20.10 был убит на 1200s).
+        reserve = min(900, CRON_BUDGET // 3) if CRON_BUDGET >= 1800 else 0
+        agent_timeout = min(agent_timeout_for(p), int(remaining - 60), int(CRON_BUDGET - reserve))
         print(f"Attempt {attempt}/{len(fallback_chain)}: model={m}, provider={p}, timeout={agent_timeout}s")
         result = run_hermes_agent(prompt, model=m, provider=p, timeout=agent_timeout,
                                   skills=skills)
