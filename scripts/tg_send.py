@@ -91,8 +91,11 @@ def main(argv):
     chat_id = os.environ.get('TG_CHAT_ID', DEFAULT_CHAT_ID)
     thread_id = os.environ.get('TG_THREAD_ID', DEFAULT_THREAD_ID)
 
-    if argv[1].startswith('MEDIA:'):
-        path = argv[1][len('MEDIA:'):]
+    if argv[1].startswith(('MEDIA:', 'PHOTO:')):
+        photo = argv[1].startswith('PHOTO:')
+        method = 'sendPhoto' if photo else 'sendDocument'
+        filekey = 'photo' if photo else 'document'
+        path = argv[1][len('PHOTO:') if photo else len('MEDIA:'):]
         caption = argv[2] if len(argv) > 2 else ''
         try:
             with open(path, 'rb') as f:
@@ -101,8 +104,8 @@ def main(argv):
             print(f'tg_send: не читается файл {path}: {e}', file=sys.stderr)
             return 1
         fields = {'chat_id': chat_id, 'message_thread_id': thread_id, 'caption': caption}
-        files = {'document': (os.path.basename(path), blob)}
-        res = api_call(token, 'sendDocument', fields, files)
+        files = {filekey: (os.path.basename(path), blob)}
+        res = api_call(token, method, fields, files)
     else:
         fields = {'chat_id': chat_id, 'message_thread_id': thread_id,
                   'disable_web_page_preview': 'true', 'text': argv[1]}

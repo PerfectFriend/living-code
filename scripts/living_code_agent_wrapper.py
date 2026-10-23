@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import time
 import json
+from datetime import datetime
 from pathlib import Path
 
 # Add local scripts to path
@@ -129,7 +130,22 @@ BUDGET_STATE = Path.home() / ".hermes/cron/lv_provider_budget.json"
 # «скажи OK» означают ~40+ минут на 10 циклов и не влезают в крон).
 # Абсолютный путь к hermes: кроны запускаются с пустым/минимальным PATH,
 # из-за чего `hermes` раньше не находился (FileNotFoundError).
-HERMES_BIN = shutil.which("hermes") or "/home/thomas/.hermes/venv/bin/hermes"
+# Фолбэк-кандидаты: реальные места установки на этой машине
+# (~/.hermes/venv/bin/hermes не существует — мёртвый путь убран 23.10.2026).
+def _resolve_hermes_bin() -> str:
+    found = shutil.which("hermes")
+    if found:
+        return found
+    for _cand in (
+        "/home/thomas/.local/bin/hermes",
+        "/home/thomas/.hermes/hermes-agent/.hermes/bin/hermes",
+    ):
+        if os.path.isfile(_cand) and os.access(_cand, os.X_OK):
+            return _cand
+    return "/home/thomas/.local/bin/hermes"
+
+
+HERMES_BIN = _resolve_hermes_bin()
 
 # Задача кодера — ОДИН цикл эволюции за запуск (45–60 мин по замыслу
 # владельца), а не 10 циклов. Таймаут считается от бюджета запуска;
@@ -373,27 +389,250 @@ def trigger_next_cron_job(job_id):
         return None
 
 
-def deliver_role_digest(agent_stdout: str) -> None:
-    """Краткий отчёт роли в Telegram-топик (включается env LIVING_CODE_TELEGRAM).
+TG_SEND_PY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tg_send.py")
+# Отчёты слотов кладём файлами сюда (владелец получает .md документом, не текстом).
+REPORTS_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "reports")
 
-    Кодеры обязаны быть видимыми: хозяин должен видеть их отчёты в топике 252,
-    не заходя в машину. Шлём компактный хвост вывода модели (лимит Telegram
-    4096 символов — режем сами). Неуспешный send НЕ валим забег — только метка.
-    """
-    target = os.environ.get("LIVING_CODE_TELEGRAM", "").strip()
-    if not target:
+
+def apply_target_env(target: str) -> None:
+    """Перевести 'telegram:<chat>:<thread>' из обёрток в переменные tg_send.py."""
+    if not target.startswith("telegram:"):
         return
-    label = os.environ.get("LIVING_CODE_ROLE", "Роль Живого Кода")
-    tail = (agent_stdout or "").strip()[-3500:]
-    if not tail:
-        tail = "(пустой вывод модели — слот прошёл без текстового итога)"
-    msg = f"🛠 {label} — слот завершён\n\n{tail}"
+    parts = target.split(":")
+    if len(parts) >= 2 and parts[1]:
+        os.environ["TG_CHAT_ID"] = parts[1]
+    if len(parts) >= 3 and parts[2]:
+        os.environ["TG_THREAD_ID"] = parts[2]
+
+
+def extract_slot_report(agent_stdout: str) -> str:
+    """Выдрать структурированный отчёт слота из вывода агента.
+
+    Контракт кодера (п.7 промпта): последнее сообщение — блок
+    'СДЕЛАНО ЗА ЧАС / ПЛАН НА СЛЕДУЮЩИЙ ЧАС / ИЗМЕНЕНИЯ В КОДЕ / ПРОВЕРКА КОДА'.
+    Hermes добивает вывод служебным футером ('Resume this session', 'Session:',
+    линия из '─') — режем по нему, иначе в Telegram уедет мусор. Контракта нет
+    (слот сорвался иначе) — отдаём хвост 3500 символов, чтобы отчёт всё равно был.
+    """
+    text = (agent_stdout or "").strip()
+    if not text:
+        return ""
+    idx = text.rfind("СДЕЛАНО ЗА ЧАС")
+    if idx == -1:
+        return text[-3500:]
+    block = text[idx:]
+    for marker in ("\n────", "\nResume this session", "\nSession:"):
+        pos = block.find(marker)
+        if pos != -1:
+            block = block[:pos]
+    return block.strip()[-3500:]
+
+
+def _tg_deliver(msg: str, label: str, target: str) -> bool:
+    """Доставка отчёта в Telegram: tg_send.py (Bot API напрямую) + резерв hermes send.
+
+    Почему не голый hermes send: 23.10.2026 аудитор застал его мёртвым из
+    контекста крона и отправил отчёт только через tg_send.py (message_id=29602,
+    чат -1004431090317, тред 252). tg_send ещё и печатает message_id, поэтому
+    успех проверяем по коду выхода доставки, а не по факту запуска процесса
+    (прежний код печатал «отправлен», даже когда send падал — ложный успех).
+    Неуспешная доставка НЕ валит забег — только честная метка в лог.
+    """
+    if not os.path.exists(TG_SEND_PY):
+        print(f"[telegram] НЕ отправлен ({label}): нет {TG_SEND_PY}")
+    else:
+        try:
+            proc = subprocess.run([sys.executable, TG_SEND_PY, msg],
+                                  capture_output=True, text=True, timeout=90)
+        except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
+            print(f"[telegram] НЕ отправлен ({label}) через tg_send: "
+                  f"{type(e).__name__}: {e}")
+        else:
+            if proc.returncode == 0:
+                detail = (proc.stdout or "").strip().splitlines()
+                tail_log = detail[-1] if detail else ""
+                print(f"[telegram] доставлено ({label}) {tail_log}".rstrip())
+                return True
+            print(f"[telegram] tg_send не доставил ({label}), rc={proc.returncode}: "
+                  f"{(proc.stderr or proc.stdout or '').strip()[-300:]}")
+    # Резервный канал: hermes send. Жив не всегда, но если tg_send лёг — пробуем.
     try:
-        subprocess.run(["hermes", "send", "--to", target, msg],
-                       capture_output=True, timeout=90)
-        print(f"[telegram] отчёт отправлен в {target}")
-    except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
-        print(f"[telegram] НЕ отправлен ({type(e).__name__}: {e}) — забегу не мешает")
+        alt = subprocess.run([HERMES_BIN, "send", "--to", target, msg],
+                             capture_output=True, text=True, timeout=90)
+        if alt.returncode == 0:
+            print(f"[telegram] доставлено резервом hermes send ({label})")
+            return True
+        print(f"[telegram] резерв hermes send тоже не доставил ({label}), "
+              f"rc={alt.returncode}: {(alt.stderr or alt.stdout or '').strip()[-300:]}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[telegram] резерв hermes send упал ({label}): {type(e).__name__}: {e}")
+    return False
+
+
+def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
+    """Отчёт слота роли: MD-файл (+PNG-превью) документом в Telegram-топик 252.
+
+    Главное правило владельца (23.10.2026, «давай только главное правило»):
+    отчёты кодеров СНАЧАЛА пишутся в MD-файл (лучше с красивой картинкой),
+    и затем файл отправляется в группу 252. Отправляем от бота GodModeCoder
+    (@node2report_bot, токен в ~/.hermes/.env — tg_send.py без явного токена
+    взял бы профиль thomas, это не тот бот). Текстовый канал _tg_deliver —
+    резерв. Неуспех доставки не валит забег.
+    """
+    target = os.environ.get("LIVING_CODE_TELEGRAM",
+                            "telegram:-1004431090317:252").strip()
+    apply_target_env(target)
+    label = os.environ.get("LIVING_CODE_ROLE", "Роль Живого Кода")
+    body = extract_slot_report(agent_stdout)
+    if not body:
+        body = "(пустой вывод модели — слот прошёл без текстового итога)"
+
+    md_path = _write_report_md(body, label, model)
+    png_path = _render_report_png(md_path, body, label, model) if md_path else None
+
+    token = _godmodecoder_token()
+    if md_path and token and os.path.exists(TG_SEND_PY):
+        env = dict(os.environ, TG_BOT_TOKEN=token)
+        cap = f"🛠 {label} — отчёт слота · {model or '—'}"
+        try:
+            proc = subprocess.run([sys.executable, TG_SEND_PY, f"MEDIA:{md_path}", cap],
+                                  capture_output=True, text=True, timeout=90, env=env)
+            if proc.returncode == 0:
+                print(f"[telegram] MD-отчёт доставлен ({label}) "
+                      f"{(proc.stdout or '').strip().splitlines()[-1:][0] if (proc.stdout or '').strip() else ''}".rstrip())
+            else:
+                print(f"[telegram] MD-документ не ушёл ({label}): "
+                      f"{(proc.stderr or proc.stdout or '').strip()[-300:]}")
+                proc = None
+            if proc is not None and proc.returncode == 0 and png_path:
+                r2 = None
+                for attempt, delay in enumerate((2, 5), start=1):
+                    time.sleep(delay)
+                    try:
+                        r2 = subprocess.run([sys.executable, TG_SEND_PY, f"PHOTO:{png_path}",
+                                             f"превью — {label}"],
+                                            capture_output=True, text=True, timeout=90, env=env)
+                    except Exception as e2:  # noqa: BLE001
+                        print(f"[telegram] PNG-превью, попытка {attempt}: "
+                              f"{type(e2).__name__}: {e2}")
+                        continue
+                    if r2.returncode == 0:
+                        break
+                    # 429 Too Many Requests — Telegram душит серию; ретрай с паузой
+                    if "429" in (r2.stderr or "") and attempt == 1:
+                        continue
+                print(f"[telegram] PNG-превью: "
+                      f"{'доставлено' if (r2 and r2.returncode == 0) else 'не ушло: ' + ((r2.stderr if r2 else '') or '').strip()[-200:]}")
+            if proc is not None and proc.returncode == 0:
+                return
+        except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
+            print(f"[telegram] ошибка документ-канала ({type(e).__name__}: {e})")
+
+    # Резерв: текстовый канал машины (tg_send.py без токена / hermes send).
+    _tg_deliver(f"🛠 {label} — слот завершён\n\n{body}", label, target)
+
+
+def _write_report_md(body: str, label: str, model: str):
+    """MD-файл отчёта в каталоге отчётов; None при ошибке записи."""
+    reports_dir = os.environ.get("LIVING_CODE_REPORTS_DIR",
+                                 "/home/thomas/LivingCode/reports")
+    ts = datetime.now().strftime("%Y%m%d-%H%M")
+    slug = re.sub(r"[^\w-]+", "-", label.lower()).strip("-") or "role"
+    path = os.path.join(reports_dir, f"{slug}-{ts}.md")
+    try:
+        os.makedirs(reports_dir, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(f"# 🛠 Отчёт — {label}\n\n")
+            fh.write(f"**Модель:** {model or '—'} · **Когда:** "
+                     f"{datetime.now().strftime('%d.%m.%Y %H:%M')}\n\n---\n\n")
+            fh.write(body + "\n")
+        print(f"[report] MD записан: {path}")
+        return path
+    except OSError as e:
+        print(f"[report] MD НЕ записан ({e})")
+        return None
+
+
+def _godmodecoder_token():
+    """Токен бота GodModeCoder (@node2report_bot) из ~/.hermes/.env. Не печатать!"""
+    path = os.path.join(os.path.expanduser("~"), ".hermes", ".env")
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                if line.startswith("TELEGRAM_BOT_TOKEN="):
+                    return line.strip().split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return None
+
+
+def _render_report_png(md_path: str, body: str, label: str, model: str):
+    """PNG-превью отчёта через headless chromium; None — если рендер не удался."""
+    chrome = os.environ.get("CHROME_BIN") or shutil.which("chromium") \
+        or shutil.which("google-chrome") or shutil.which("chromium-browser")
+    if not chrome or not body:
+        return None
+    html_path = md_path[:-3] + ".html"
+    png_path = md_path[:-3] + ".png"
+    try:
+        with open(html_path, "w", encoding="utf-8") as fh:
+            fh.write(_report_html(body, label, model))
+        est_h = max(900, min(8000, 320 + 26 * (body.count("\n") + 12)))
+        subprocess.run(
+            [chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
+             "--disable-dev-shm-usage", "--hide-scrollbars",
+             f"--screenshot={png_path}", f"--window-size=1000,{est_h}",
+             "file://" + html_path],
+            capture_output=True, timeout=120)
+        if os.path.exists(png_path) and os.path.getsize(png_path) > 5000:
+            print(f"[report] PNG-превью: {png_path}")
+            return png_path
+    except Exception as e:  # noqa: BLE001 — превью опционально
+        print(f"[report] PNG-превью не удалось ({type(e).__name__}: {e})")
+    return None
+
+
+def _report_html(body: str, label: str, model: str) -> str:
+    """Мини-конвертер отчёта в самодостаточный HTML (тёмная тема, без сети)."""
+    import html as _html
+    out, in_code = [], False
+    for raw in body.split("\n"):
+        esc = _html.escape(raw)
+        if esc.startswith("```"):
+            out.append("</pre>" if in_code else "<pre>")
+            in_code = not in_code
+            continue
+        if in_code:
+            out.append(esc)
+        elif esc.startswith("### "):
+            out.append(f"<h3>{esc[4:]}</h3>")
+        elif esc.startswith("## "):
+            out.append(f"<h2>{esc[3:]}</h2>")
+        elif esc.startswith("# "):
+            out.append(f"<h1>{esc[2:]}</h1>")
+        elif esc.startswith(("- ", "* ")):
+            out.append(f"<li>{esc[2:]}</li>")
+        elif esc.strip() in ("---", "***"):
+            out.append("<hr>")
+        else:
+            out.append(f"<p>{esc or '&nbsp;'}</p>")
+    content = "\n".join(out)
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
+body{{background:#0d1117;color:#e6edf3;font-family:-apple-system,'Segoe UI',Roboto,
+'Fira Sans',sans-serif;margin:0;padding:28px 34px;width:932px}}
+h1{{color:#58a6ff;font-size:26px;margin:0 0 6px}}
+h2{{color:#79c0ff;font-size:20px;border-bottom:1px solid #21262d;padding-bottom:6px}}
+h3{{color:#a5d6ff;font-size:16px}} pre{{background:#161b22;border:1px solid #30363d;
+border-radius:8px;padding:14px;font-family:'JetBrains Mono',Consolas,monospace;
+font-size:13px;white-space:pre-wrap;color:#d2a8ff;overflow:hidden}}
+p{{margin:6px 0;line-height:1.5;font-size:14px}} hr{{border:0;border-top:1px solid #21262d}}
+li{{margin:3px 0;font-size:14px}} .meta{{color:#8b949e;font-size:12px;margin-bottom:14px}}
+</style></head><body>
+<div class="meta">GodModeCoder · Живой Код · {model or ''}</div>
+<h1>🛠 {label}</h1>
+{content}
+</body></html>"""
 
 
 def main():
@@ -501,7 +740,7 @@ def main():
         if result.returncode == 0:
             print("Success with Hermes!")
             print(result.stdout)
-            deliver_role_digest(result.stdout or "")
+            deliver_role_digest(result.stdout or "", model or "")
             if next_job_id:
                 trigger_result = trigger_next_cron_job(next_job_id)
                 # Popen отдаёт returncode=None — процесс ещё жив, это НЕ ошибка.
@@ -536,6 +775,15 @@ def main():
         print(f"[hermes_wrapper] забег реально шёл {time.time() - started_all:.0f}s "
               f"— триггер цепочки сохраняю несмотря на падение пула")
         trigger_next_cron_job(next_job_id)
+    # Отчёт о провале тоже должен быть виден: иначе падение слота выглядит
+    # как «кодер молчит» (ЛВ-кейсы 22.10 — таймауты пула у Project4).
+    _fail_target = os.environ.get("LIVING_CODE_TELEGRAM", "").strip()
+    if _fail_target:
+        apply_target_env(_fail_target)
+        _fail_label = os.environ.get("LIVING_CODE_ROLE", "Роль Живого Кода")
+        _fail_msg = (f"❌ {_fail_label} — слот ПРОВАЛЕН (все модели пула)\n"
+                     f"Причина: {str(last_error or 'без вывода')[-800:]}")
+        _tg_deliver(_fail_msg, f"{_fail_label} / провал слота", _fail_target)
     sys.exit(1)
 
 
