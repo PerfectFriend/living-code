@@ -373,6 +373,29 @@ def trigger_next_cron_job(job_id):
         return None
 
 
+def deliver_role_digest(agent_stdout: str) -> None:
+    """Краткий отчёт роли в Telegram-топик (включается env LIVING_CODE_TELEGRAM).
+
+    Кодеры обязаны быть видимыми: хозяин должен видеть их отчёты в топике 252,
+    не заходя в машину. Шлём компактный хвост вывода модели (лимит Telegram
+    4096 символов — режем сами). Неуспешный send НЕ валим забег — только метка.
+    """
+    target = os.environ.get("LIVING_CODE_TELEGRAM", "").strip()
+    if not target:
+        return
+    label = os.environ.get("LIVING_CODE_ROLE", "Роль Живого Кода")
+    tail = (agent_stdout or "").strip()[-3500:]
+    if not tail:
+        tail = "(пустой вывод модели — слот прошёл без текстового итога)"
+    msg = f"🛠 {label} — слот завершён\n\n{tail}"
+    try:
+        subprocess.run(["hermes", "send", "--to", target, msg],
+                       capture_output=True, timeout=90)
+        print(f"[telegram] отчёт отправлен в {target}")
+    except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
+        print(f"[telegram] НЕ отправлен ({type(e).__name__}: {e}) — забегу не мешает")
+
+
 def main():
     if len(sys.argv) < 4:
         print("Usage: living_code_agent_wrapper.py <prompt> <next_job_id> [model] [provider] [skills_csv]")
@@ -478,6 +501,7 @@ def main():
         if result.returncode == 0:
             print("Success with Hermes!")
             print(result.stdout)
+            deliver_role_digest(result.stdout or "")
             if next_job_id:
                 trigger_result = trigger_next_cron_job(next_job_id)
                 # Popen отдаёт returncode=None — процесс ещё жив, это НЕ ошибка.

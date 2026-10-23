@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -109,6 +110,8 @@ def health() -> dict:
 
 def promotion_check() -> list[str]:
     """Кандидаты на промоушен: у проекта есть отчёт Владыки (код признан горячим)."""
+    verdict_re = re.compile(r"ВЕРДИКТ:\s*([\w-]+)\s*[—-]\s*(ГОРЯЧИЙ|ХОЛОДНЫЙ|ВЕРНУТЬ)",
+                            re.IGNORECASE)
     out = []
     lords = sorted(REPORTS.glob("lord*.md"))[-3:]
     for f in lords:
@@ -116,7 +119,20 @@ def promotion_check() -> list[str]:
             txt = f.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        verdict = "холодный" if "холодн" in txt.lower() else ("горячий" if "горяч" in txt.lower() else "неясно")
+        m = verdict_re.search(txt)
+        if m:
+            verdict = f"{m.group(2).lower()} ({m.group(1)})"
+        else:
+            # Фолбэк на старые отчёты; «hot/cold» по-английски вердиктом не считать
+            low = txt.lower()
+            if "холодн" in low:
+                verdict = "холодный (старый формат)"
+            elif "горяч" in low:
+                verdict = "горячий (старый формат)"
+            elif re.search(r"\bhot/cold\b|\bhot cold\b", low):
+                verdict = "неясно (Владыка не записал строку ВЕРДИКТ)"
+            else:
+                verdict = "неясно"
         out.append(f"{f.name}: {verdict}")
     return out or ["отчётов Владыки нет"]
 
