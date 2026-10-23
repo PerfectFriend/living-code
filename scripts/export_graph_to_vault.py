@@ -1,4 +1,4 @@
-#!/home/thomas/bin/python3
+#!/home/thomas/build/bin/python3
 """Крон-обёртка для авто-экспорта эволюционного графа в Obsidian Vault.
 Запускается Hermes cron каждые 6ч (no_agent=true, deliver=local)."""
 import sys
@@ -10,7 +10,7 @@ VAULT = Path.home() / "Documents" / "ObsidianVault"
 SCRIPT = Path.home() / "Projects" / "GodModeCoder" / "scripts" / "export_graph_to_obsidian.py"
 CONFIG = Path.home() / "Projects" / "GodModeCoder" / "Graph.yaml"
 VERIFY_SCRIPT = Path.home() / "Projects" / "GodModeCoder" / "scripts" / "hermes-verify-all-linux.py"
-PYTHON = Path(sys.executable)
+PYTHON = Path("/home/thomas/build/bin/python3")  # cron-safe interpreter: cron's PATH python lacks PyYAML (#122222-pattern); build python has it and runs the full pipeline
 
 def main():
     print(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] Starting graph pulse export...")
