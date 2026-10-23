@@ -8,7 +8,7 @@ description: Find HF models by VRAM, context, quantization via CLI/API.
 ## When to Use
 - Need models fitting specific VRAM (8/16/24GB)
 - Need native 64k/128k/1M context models
-- Need GGUF for llama.cpp/ollama
+- Need GGUF for on-disk model discovery
 - Compare MoE vs dense for coding
 
 ## Prerequisites
@@ -176,6 +176,4 @@ hf auth login
 ```
 
 ## Related Skills
-- `llama-cpp` — GGUF inference
 - `ollama-amd-gpu-deployment` — AMD ROCm + Ollama
-- `local-llm-server-management` — 24/7 llama.cpp

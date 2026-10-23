@@ -17,8 +17,8 @@ description: User prefers Russian informal tone, high autonomy, concise direct a
 - Consult the user before major changes (e.g., deleting files, changing core config).
 - Report outcomes to Telegram topic 252.
 - Ban Apple: do not produce anything for iOS/macOS.
-- Keep llama.cpp locally for code review (deepseek-coder-v2-16b Q4_0 on AMD 780M).
-- Run Hermes with opencode-free provider + llama fallback.
+- Локальный llama.cpp ЗАПРЕЩЁН (VRAM/swap, зависания). Компрессор: nvidia/nemotron-3.5-lightning-30b-a3b.
+- Run Hermes with remote providers only (nous / opencode-zen); no local llama fallback.
 - Own GodModePolyBot under dry_run invariant.
 - Avoid Nemotron Ultra 550/lightning models (called saboteurs).
 - GLOBAL BAN on fake functionality: do not simulate or pretend work is done when it is not.

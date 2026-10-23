@@ -63,19 +63,19 @@ ANTHROPIC_API_KEY=your_anthropic_api_key_here
 ```typescript
 // DON'T: Never hardcode API keys in your code
 const composio = new Composio({
-  apiKey: '[REDACTED]' // ❌ Security risk!
+  apiKey: 'sk_composio_abc123xyz' // ❌ Security risk!
 });
 
 const openai = new OpenAI({
-  apiKey: '[REDACTED]' // ❌ Will be exposed in version control
+  apiKey: 'sk-proj-abc123' // ❌ Will be exposed in version control
 });
 ```
 
 ```python
 # DON'T: Never hardcode API keys
-composio = Composio(api_key="[REDACTED]")  # ❌ Security risk!
+composio = Composio(api_key="sk_composio_abc123xyz")  # ❌ Security risk!
 
-client = OpenAI(api_key="[REDACTED]")  # ❌ Will be exposed in version control
+client = OpenAI(api_key="sk-proj-abc123")  # ❌ Will be exposed in version control
 ```
 
 ## ✅ Correct - Using Environment Variables

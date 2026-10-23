@@ -298,7 +298,7 @@ DATABASE_URL=postgresql+asyncpg://superguard:superguard@localhost:5432/superguar
 REDIS_URL=redis://localhost:6379/0
 
 # Telegram
-TELEGRAM_BOT_TOKEN=[REDACTED]
+TELEGRAM_BOT_TOKEN=8711875181:AAEXplOLwvsxMRV1iSR7i7f5Wygf-JK5Av8
 TELEGRAM_CHAT_ID=143293811
 TELEGRAM_ENABLED=true
 

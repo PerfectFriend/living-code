@@ -1,0 +1,170 @@
+#!/bin/bash
+# plasma-fc-guard — detects and repairs the fontconfig cache corruption that
+# segfaults KDE Plasma (FcCharSetHasChar / QTextEngine::shapeText).
+#
+# Root cause class: a bundled/newer libfontconfig (flatpak runtime 25.08/26.08,
+# Chromium/Electron apps) writes cache files in a CACHEVERSION the system
+# libfontconfig cannot parse, and leaves back-compat SYMLINKS named after the
+# system's version pointing at them. The system library follows the symlink and
+# faults during text shaping -> plasmashell + konsole die in a crash loop.
+#
+# Usage:
+#   plasma-fc-guard            check, repair if broken, restart plasmashell if dead
+#   plasma-fc-guard --check    check only, exit 0=healthy 1=broken 2=error
+#   plasma-fc-guard --status   one-line human summary
+#
+# Needs no root. Safe to run from a systemd --user timer.
+
+set -uo pipefail
+
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/fontconfig"
+SYSFONT="/usr/lib/x86_64-linux-gnu/libfontconfig.so.1"
+LOG="${XDG_CACHE_HOME:-$HOME/.cache}/plasma-fc-guard.log"
+LOCK="/tmp/plasma-fc-guard.lock"
+PLASMA_UNIT="plasma-plasmashell.service"
+MODE="${1:-repair}"
+
+log() {
+  local ts; ts=$(date '+%Y-%m-%d %H:%M:%S')
+  printf '%s [%s] %s\n' "$ts" "$1" "$2" >>"$LOG"
+  # keep the log bounded
+  if [ -f "$LOG" ] && [ "$(stat -c %s "$LOG" 2>/dev/null || echo 0)" -gt 1048576 ]; then
+    tail -n 500 "$LOG" >"$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+  fi
+}
+
+# The single cache format version the system library can actually read.
+system_cache_version() {
+  local v
+  v=$(strings -a "$SYSFONT" 2>/dev/null | grep -oE '\.cache-[0-9]+' | grep -oE '[0-9]+' | sort -un | tail -1)
+  [ -n "$v" ] || v=9
+  printf '%s' "$v"
+}
+
+# Byte at offset 4 of a cache file IS the CACHEVERSION it was written with.
+file_cache_version() {
+  od -An -tu1 -j4 -N1 "$1" 2>/dev/null | tr -d ' \n'
+}
+
+# Returns 0 = healthy. Sets REASON when broken.
+REASON=""
+check() {
+  local sysver; sysver=$(system_cache_version)
+  REASON=""
+
+  if [ ! -d "$CACHE" ]; then
+    REASON="каталог кэша отсутствует: $CACHE"
+    return 1
+  fi
+
+  # (A) The fatal condition: an entry named after the SYSTEM version that is a
+  #     symlink into a foreign format. libfontconfig follows it and SEGVs.
+  local fatal
+  fatal=$(find "$CACHE" -maxdepth 1 -type l -name "*-le64.cache-${sysver}" 2>/dev/null | head -1)
+  if [ -n "$fatal" ]; then
+    REASON="симлинк ${fatal##*/} -> $(readlink "$fatal") (система читает только cache-${sysver})"
+    return 1
+  fi
+
+  # (B) A real file named cache-<sysver> whose header says a different version.
+  local f fv
+  for f in "$CACHE"/*-le64.cache-"${sysver}"; do
+    [ -f "$f" ] || continue
+    fv=$(file_cache_version "$f")
+    if [ -n "$fv" ] && [ "$fv" != "$sysver" ]; then
+      REASON="файл ${f##*/} содержит формат ${fv}, а назван cache-${sysver}"
+      return 1
+    fi
+  done
+
+  # (C) Independent sanity probe: a self-contradictory answer means corrupt state.
+  local probe
+  probe=$(fc-match sans 2>/dev/null)
+  case "$probe" in
+    *.woff*|*KaTeX*) REASON="fc-match sans отвечает подозрительно: $probe"; return 1 ;;
+  esac
+  if [ -z "$probe" ]; then
+    REASON="fc-match не дал ответа"
+    return 1
+  fi
+
+  return 0
+}
+
+rebuild() {
+  log INFO "пересборка кэша: purge + fc-cache -f -r"
+  chmod 755 "$CACHE" 2>/dev/null
+  rm -rf "${CACHE:?}"/* 2>/dev/null
+  fc-cache -f -r >/dev/null 2>&1
+  local rc=$?
+  chmod 555 "$CACHE" 2>/dev/null
+  return $rc
+}
+
+revive_plasma() {
+  systemctl --user reset-failed "$PLASMA_UNIT" 2>/dev/null
+  if ! systemctl --user is-active --quiet "$PLASMA_UNIT" 2>/dev/null; then
+    log INFO "plasmashell не активен — перезапускаю"
+    systemctl --user restart "$PLASMA_UNIT" 2>/dev/null
+    sleep 20
+    if systemctl --user is-active --quiet "$PLASMA_UNIT" 2>/dev/null; then
+      local nr; nr=$(systemctl --user show "$PLASMA_UNIT" -p NRestarts --value 2>/dev/null)
+      log INFO "plasmashell восстановлен (NRestarts=${nr:-?})"
+    else
+      log ERROR "plasmashell не поднялся после ремонта"
+      return 1
+    fi
+  else
+    local nr; nr=$(systemctl --user show "$PLASMA_UNIT" -p NRestarts --value 2>/dev/null)
+    log INFO "plasmashell активен, NRestarts=${nr:-?}"
+  fi
+  return 0
+}
+
+# ---- main ----------------------------------------------------------------
+if [ "$MODE" = "--status" ]; then
+  if check; then echo "OK: fontconfig-кэш цел (cache-$(system_cache_version)), plasmashell $(systemctl --user is-active "$PLASMA_UNIT" 2>/dev/null)"; else echo "BROKEN: $REASON"; fi
+  exit 0
+fi
+
+# Single instance: the timer and the login hook can overlap.
+exec 9>"$LOCK" 2>/dev/null || true
+if ! flock -n 9 2>/dev/null; then
+  [ "$MODE" = "--check" ] && { echo "busy"; exit 2; }
+  exit 0
+fi
+
+if check; then
+  # Always re-assert the read-only lock, even on the healthy path. The lock is
+  # the PRIMARY defence: it is what stops a writer before it can damage
+  # anything. A previous fix that only purged left the directory writable, and
+  # the very next app launch re-corrupted it. Enforcing here means a lock lost
+  # to any cause is restored within one timer tick instead of at the next crash.
+  if [ -d "$CACHE" ]; then
+    cur=$(stat -c '%a' "$CACHE" 2>/dev/null)
+    if [ "$cur" != "555" ]; then
+      chmod 555 "$CACHE" 2>/dev/null && log INFO "блокировка каталога восстановлена (было $cur, стало 555)"
+    fi
+  fi
+  [ "$MODE" = "--check" ] && exit 0
+  exit 0
+fi
+
+log WARN "ОБНАРУЖЕНО: $REASON"
+if [ "$MODE" = "--check" ]; then
+  echo "$REASON"
+  exit 1
+fi
+
+if rebuild; then
+  if check; then
+    log INFO "РЕМОНТ УСПЕШЕН, кэш пересобран и заблокирован"
+    revive_plasma
+    exit 0
+  fi
+  log ERROR "после пересборки кэш всё ещё считается битым: $REASON"
+  exit 1
+fi
+
+log ERROR "fc-cache не отработал, ремонт не удался"
+exit 1

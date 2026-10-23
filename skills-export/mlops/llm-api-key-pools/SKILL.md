@@ -75,6 +75,13 @@ PITFALL (found 2026-08): Cloudflare-fronted endpoints (opencode.ai/zen, groq) re
 | `sk-or-...` | openrouter | https://openrouter.ai/api/v1 |
 
 - opencode-zen provider aliases: `opencode`, `zen` (so the *session provider* "opencode" IS the opencode-zen pool).
+
+⚠️ **The two alias maps point in OPPOSITE directions — do not "rename" the pool toward what config says.** `hermes_cli.providers.ALIASES` (providers.py `_ALIAS_GROUPS`) maps `"opencode-zen" -> "opencode"` (canonical = `opencode`), but `_plugin_aliases()` maps `'opencode' -> 'opencode-zen'`. The runtime request path uses the PLUGIN map, so:
+- `config.yaml` may say `model.provider: opencode` while `auth.json` keys the pool `"opencode-zen"`, and that is CORRECT, not a stale leftover.
+- `load_pool("opencode")` returns an empty pool (`has_credentials=False`); `load_pool("opencode-zen")` returns the real 12 entries. Check with `read_credential_pool(<name>)` row counts before concluding a pool is empty.
+- `credential_pool_matches_provider("opencode-zen", "opencode")` is **False** — it only special-cases custom `providers.<key>` slugs, so never assume alias-equality between a pool key and a runtime provider.
+- `resolve_runtime_pool_key("opencode", ...)` returns `opencode` (no alias applied); it is used on the fallback-reactivation path, NOT for normal request auth. Don't infer the auth pool from its output.
+To see which pool a live session really uses: `hermes auth list` (pool names) and the runtime's `provider:` line — the runtime reports the plugin-mapped name.
 - A key can pass the models-200 check on MULTIPLE providers — that's the trap. e.g. `sk-` opencode keys returned 200 on openrouter's unauthenticated models endpoint → they were wrongly pooled there first; the chat-completions probe (401) exposed it, then the pool had to be cleaned.
 
 ## Capacity planning (how many agents can run 24/7)

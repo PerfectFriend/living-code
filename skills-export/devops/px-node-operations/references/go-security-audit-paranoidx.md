@@ -21,7 +21,7 @@
 
 ### HIGH
 3. **Host-header spoofing → auth bypass** (`internal/middleware/middleware.go:32-47`). `IsLocalOrOnionAccess` checks `strings.HasSuffix(r.Host, ".onion"/".local")`. Client controls Host. `curl -H "Host: x.onion" http://<node>:8080/api/treasury/state` → 200. Fix: validate `r.RemoteAddr` IP, not Host; for onion access use reverse-proxy whitelist.
-4. **Hardcoded WebRTC secret** (`internal/webrtc/webrtc.go:99`): `secret = "[REDACTED]"` default. Generate per-install, store in `secrets.json` (gitignored).
+4. **Hardcoded WebRTC secret** (`internal/webrtc/webrtc.go:99`): `secret = "kgQk2982rPZScVKSI9gIuPOhroefjRgt3rRr1Y1f"` default. Generate per-install, store in `secrets.json` (gitignored).
 5. **`/api/rotate` bash RCE-vector** (`cmd/ParanoidX/main.go:1147-1199`): builds sh script from `$HOME`/`$SIMPLEX_SRC` env, runs `bash`. Guarded only by the spoofable middleware. Fix: fixed paths via config; check exit code.
 
 ### MEDIUM

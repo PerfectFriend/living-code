@@ -77,5 +77,5 @@ Make it executable: `chmod +x delete-non-pinned-sessions.sh`
 - `scripts/delete-non-pinned-sessions.sh` – ready-to-run script.
 
 ### Related Skills
-- `llamacpp-provider-setup` – for configuring local LLM provider.
+
 - `xtts-voice-cloning` – for voice output (uses Piper TTS).

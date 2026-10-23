@@ -129,6 +129,9 @@ Unread articles (2):
 
 ## Notes
 
+- **Hermes host (~/build toolchain), HeadlessWork/Ubuntu:** install with `go install github.com/JulienTant/blogwatcher-cli/cmd/blogwatcher-cli@latest` → lands in `GOPATH/bin` = `/home/thomas/build/go-path/bin` (already in PATH via `~/build/env.sh`), then `command -v blogwatcher-cli` works with no export. Prefer that over the release tarball: **tar extraction is blocked by the security scanner in cron runs** (no user to approve).
+- **Feed auto-discovery fails on some sites** (`No feed or scraper configured`): re-add with explicit `--feed-url`. Known-good: Simon Willison `https://simonwillison.net`, HuggingFace `https://huggingface.co/blog`, GitHub Blog `https://github.blog`, GitHub Changelog `https://github.blog/changelog/feed/`, Ollama `https://ollama.com/blog`, Cloudflare `https://blog.cloudflare.com`, Vercel `https://vercel.com/atom` (1612 items — noisy, filter by date), OpenAI `https://openai.com/news/rss.xml`. Known-bad: `anthropic.com/rss.xml` (404), `blog.langchain.com/rss/` (301).
+- **Filtering by date is not a flag**: `blogwatcher-cli articles --all` prints `Published:` lines; parse that output (a 3-day window over 10 feeds still yields ~40 relevant items).
 - Auto-discovers RSS/Atom feeds from blog homepages when no `--feed-url` is provided.
 - Falls back to HTML scraping if RSS fails and `--scrape-selector` is configured.
 - Categories from RSS/Atom feeds are stored and can be used to filter articles.

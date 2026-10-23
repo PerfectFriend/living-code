@@ -50,9 +50,9 @@ frame rotation, requirements.txt gaps, track-ID matching for require_frames.
 
 ## Pitfalls & fixes (2026-08-28 session)
 - **The API server is owned by systemd, NOT by manual uvicorn.** A manual
-  `uvicorn app.main:app --reload --port 3001` (or background terminal launch)
+  `uvicorn app.main:app --reload --port 8000` (or background terminal launch)
   spawns a SECOND master that races the systemd unit `superguard-api.service`
-  for port 3001 (Restart=always), producing 5 zombie masters and a doubled
+  `superguard-api.service` for port 8000 (Restart=always), producing 5 zombie masters and a doubled
   detection singleton. **Fix when restarting:** `sudo systemctl restart
   superguard-api.service` — never launch uvicorn by hand in the same session
   that also has the unit running. Kill stray masters with
@@ -94,6 +94,17 @@ frame rotation, requirements.txt gaps, track-ID matching for require_frames.
   API stalls each cycle (observed /health timeouts). Wrap in
   `asyncio.to_thread`. Still open as of 2026-08-26.
 
+## Secrets: never trust a response to be safe
+`Actuator.config` and `Notifier.config` are Fernet-encrypted at rest, and the
+API masks credentials in every response (see
+`references/secret-exposure-paths.md`). Two traps when editing these
+endpoints: a masked value coming back from the UI must mean "unchanged", not
+"set to ********" — otherwise a rename silently destroys the stored Tuya key
+or bot token; and `Camera.stream_url` is still returned as stored, embedded
+`rtsp://user:pass@` and all. Do not log it, and do not blank it in a response
+— that breaks video playback. Playback should move to MediaMTX, which is
+already proxied at `/stream/`.
+
 ## Project Structure\n```
 app/
 ├── api/v1/endpoints/     # REST endpoints
@@ -113,7 +124,7 @@ app/
 ## Common Commands
 ```bash
 # Run API
-cd superguard-api && python -m uvicorn app.main:app --reload --port 3001
+cd superguard-api && python -m uvicorn app.main:app --reload --port 8000
 
 # Tests (system python3, no venv needed)
 python3 -m pytest tests/ -q
@@ -125,7 +136,7 @@ python3 -m pytest tests/ -q
 # 5 failures per (username|ip) within 300s -> HTTP 429 lockout for 120s.
 
 # Test metrics
-curl localhost:3001/metrics
+curl localhost:8000/metrics
 
 # Provision Tuya credentials (real keys from DB history / sguard.env.backup)
 python provision_tuya.py --update --actuator <id> --device-id <id> --local-key <key>
@@ -138,13 +149,13 @@ python /tmp/tuya_verify_real.py
 # never inline them in commands or docs.
 SG_USER=$(grep '^SG_API_ADMIN_USER=' .env | cut -d= -f2-)
 SG_PASS=$(grep '^SG_API_ADMIN_PASSWORD=' .env | cut -d= -f2-)
-curl -s -X POST http://localhost:3001/api/v1/auth/login \
+curl -s -X POST http://localhost:8000/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d "{\"username\":\"$SG_USER\",\"password\":\"$SG_PASS\"}" | python3 -c "
 import sys, json; token = json.load(sys.stdin)['access_token']
 import urllib.request
 req = urllib.request.Request(
-  'http://localhost:3001/api/v1/sites/00bab373-4b0b-4a82-899b-316b493f0935/actuators',
+  'http://localhost:8000/api/v1/sites/00bab373-4b0b-4a82-899b-316b493f0935/actuators',
   headers={'Authorization': f'Bearer {token}'}
 )
 print(json.loads(urllib.request.urlopen(req, timeout=10).read()))

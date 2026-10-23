@@ -14,7 +14,7 @@ Use when configuring Hermes Agent, managing skills, updating Kurilka, or perform
 - **Safety**: Require explicit confirmation before any file/directory deletion.
 - **Reporting**: Use Telegram topic 252 for reports.
 - **Platforms**: Ban Apple (no iOS/macOS); target Linux, Windows, Android, Web.
-- **LLM**: Keep llama.cpp locally (deepseek-coder-v2-16b Q4_0 on AMD 780M) for code review; run Hermes with opencode-free provider + llama.cpp fallback.
+- **LLM**: Локальный llama.cpp ЗАПРЕЩЁН как провайдер Hermes и как fallback — вызывает зависания комьютера (VRAM/swap). Компрессия сессий: nvidia/nemotron-3.5-lightning-30b-a3b. Код-ревью — только удалённые провайдеры.
 - **Projects**: Own GodModePolyBot under dry_run invariant.
 - **Models**: Explicitly avoid Nemotron Ultra 550/lightning models (call them saboteurs/very weak coders).
 - **Integrity**: GLOBAL BAN on fake functionality; hate when models simulate completion without real code.

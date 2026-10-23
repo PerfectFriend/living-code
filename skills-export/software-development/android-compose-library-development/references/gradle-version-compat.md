@@ -94,3 +94,14 @@ which bot is IN the target group before sending: `getChat?chat_id=<id>` per
 token. The wrong token returns "chat not found" — that means bot not member,
 NOT group gone. Send APKs via sendDocument multipart with chat_id +
 message_thread_id for forum topics. Verify identity with getMe first.
+
+## KMP + AGP mixed module pitfalls (verified build-breakers)
+
+- **Never use `configurations.all { exclude kotlin-stdlib* }` globally** — strips `kotlin-stdlib` transitively from `kotlinx-coroutines-core`, making `MutableStateFlow`, `stateIn`, `SharingStarted` unresolved in `androidMain` even though `--debug` shows the coroutine JAR on `debugCompileClasspath`. Narrow exclusions to specific modules (`security-crypto` only).
+
+- **Room 2.6.1 `room-compiler` is incompatible with Kotlin 2.1.20+** — produces kotlinx-metadata v2.1.0 but Kotlin 2.1.20 supports max v2.0.0 (`Metadata instance has version 2.1.0, while maximum supported version is 2.0.0`). Remove `room-compiler` from kapt dependencies when using Kotlin 2.1.20+ with Room 2.6.1.
+
+- **`kapt()` inside `sourceSets { androidMain { dependencies { } } }` does not register annotation processors** — use the top-level `dependencies {}` block instead. `add("kapt", ...)` also failed with KMP + AGP compatibility issues.
+
+- **Don't apply `kotlin("android")` alongside `kotlin("multiplatform")`** — Gradle plugin conflict; KMP modules use only `kotlin("multiplatform")` with `com.android.library` applied separately.
+

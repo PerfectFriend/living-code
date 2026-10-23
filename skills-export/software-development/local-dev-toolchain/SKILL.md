@@ -99,6 +99,10 @@ cat ~/build/README.md   # актуальный список версий и пу
 - **uv-managed Python помечен `EXTERNALLY-MANAGED`** — `pip install` в него запрещён
   намеренно. Ставить: `uv venv` + `uv pip install` (в проект) или `uv tool install`
   (CLI-инструменты, шимы в `~/build/tools/uv-bin`). Обычный `python3.12 -m venv` тоже работает.
+  Сторонние лаунчеры (`start-*.sh`), ставящие зависимости через `pip install --user`
+  при первом запуске, на этой машине падают с `externally-managed-environment` —
+  чинить их локальную копию: приоритет существующего `.venv/bin/python`, при
+  отсутствии создать venv и ставить requirements в него.
 - **`uv tool install` падает с `Failed to create executable directory`, если
   `UV_TOOL_BIN_DIR` существует как симлинк/файл** — должен быть каталогом.
 - **Скрипты-генераторы (README и т.п.): экранируйте обратные кавычки** в строках
@@ -151,6 +155,24 @@ cat ~/build/README.md   # актуальный список версий и пу
   и `EGL_emulation: app_time_stats` с 60 fps.
 - **Скриншоты эмулятора для vision-модели надо ужимать** (`convert shot.png -resize 360x`):
   PNG в 1080x2340 весит 2–5 МБ и валит запрос по таймауту.
+- **`dumpsys gfxinfo` НЕ показывает кадры Flutter-приложений** — у них своя
+  поверхность (Impeller), в счётчике остаётся `Total frames rendered: 1`. Признак
+  живого Flutter-приложения: `flutter: Using the Impeller rendering backend`,
+  `The Dart VM service is listening on …`, `FlutterJNI: Sending viewport metrics`,
+  а по картинке — ненулевая средняя яркость (`convert shot.png -colorspace Gray
+  -format '%[fx:mean*100]' info:`).
+- **`flutter devices` видит эмулятор только пока он запущен** — сначала
+  `android-emu start`, потом любые flutter-команды; иначе в списке будут только
+  linux/chrome и это выглядит как поломка Android-тулчейна.
+- **`CARGO_TARGET_DIR` подменяет `target/`** и задан в `env.sh`
+  (`~/build/cache/cargo-target`). Поэтому после `cargo build --target …` бинарник
+  НЕ в `./target/` — искать в `$CARGO_TARGET_DIR/<triple>/debug/`.
+- **Кросс-сборка под Windows с Linux**: работает для консольных/сервисных
+  приложений — C/C++ (mingw-w64), Go (`GOOS=windows`), Rust
+  (`rustup target add x86_64-pc-windows-gnu` + линкер mingw в `.cargo/config.toml`),
+  .NET (`dotnet publish -r win-x64`). НЕ работает: Flutter Windows desktop
+  («only supported on Windows hosts»), WPF/WinForms/MAUI (нужен Windows SDK),
+  MSI/NSIS-установщики (нужен wine), iOS/macOS (нужен Xcode).
 - **Долгие установки — только фоновыми скриптами.** Инлайн-команды с циклами,
   подстановками и пайпами сканер безопасности помечает как многосоставные и требует
   подтверждения на каждую; в неинтерактивном окне это 5-минутный таймаут и провал.

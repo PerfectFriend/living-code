@@ -1,6 +1,13 @@
 ---
 name: hermes-living-code-pipeline
 description: Manages Living Code pipeline with fallbacks and voice.
+version: 1.2.0
+author: thomas
+license: MIT
+metadata:
+  hermes:
+    tags: [living-code, cron, model-assignment, orchestration]
+    related_skills: [hermes-agent, agent-swarm-cron-operations]
 ---
 
 # Hermes Living Code Pipeline Skill
@@ -63,14 +70,102 @@ Use when you need to:
 - **Voice not changing**: Ensure `piper` provider is selected and voice package downloaded.
 - **Model fallback not triggering**: Check that wrapper script includes fallback chain and error handling.
 - **Cron job fails with "no model configured"**: Verify both `model` and `provider` fields are set on the cron job (not relying solely on config default).
-- **Agent not triggering next**: Confirm wrapper script calls `hermes cron run <next_job_id>` on success.
+- **Agent not triggering next**: Confirm wrapper script calls `hermes cron run <next_job_id>` on success — and re-arms once-kind targets: `cron run` on a once-job works exactly once before the job seals itself (`state=completed`, terminal), so the engine must fall back to `hermes cron resume <id> --run-now` when the registry shows the target terminal or disabled. State table and probe recipe: skill `agent-swarm-cron-operations`, `references/once-job-trigger-lifecycle.md`.
 - **Journal parsing fails**: Wrapper uses `grep -o '\[TRIGGER_LORD\] [a-zA-Z0-9-]*'` – ensure journal format matches.
+
+## Триггеры Владыки — парсинг журнала (уроки 29 сен 2026, `lord_of_code.py`)
+
+- **Триггер = только ОТДЕЛЬНАЯ строка** `[TRIGGER_LORD] project` (регекс с `^…$` и MULTILINE). Поиск
+  подстроки по всему журналу ловит УПОМИНАНИЯ маркера в прозе — включая записи самого Владыки
+  («последний [TRIGGER_LORD] — от 24.09») → проект `—` → поток отчётов-заглушек. Запись роли
+  отравляет парсер той же роли (self-poisoning): цитируя маркер в отчёте, не оставляй его один на строке.
+- **Триггер потребляется вердиктом**: искать только ПОСЛЕ последнего заголовка вердикта Владыки
+  (`^#{1,3}\s*\[.*\]\s*Lord of Code`). Иначе последний живой триггер «переоткрывается» каждый час.
+- **`[TRIGGER_PRODUCER]` ставит Владыка после фактической заморозки**, не скрипт-обёртка: авто-запись
+  каждый час дала ~14 дублей при нуле заморозок.
+- **Холостой проход ничего не пишет**: ни отчёта-заглушки, ни журнальной строки, ни маркеров.
+- **Обход маркеров обязан брать корень параметром** (`update_hot_cold_markers(…, projects_root=…)`):
+  захардкоженный `/home/thomas/LivingCode/Projects` при вызове из теста правит живое дерево
+  (вписал `# HOT` в `generated_plugins.cmake` проекта elemental-life-2 — вставка откатывалась).
+  Проверка изоляции: sha256 всех файлов `Projects/` до/после прогона тестов.
+- **`orchestration/` в `.gitignore` с первой строки** — код конвейера вне git и без бэкапов.
+  Перед правкой живого скрипта делать `.orig-<дата>` + патч: откат = `cp .orig-… script.py`.
+- Тесты конвейера: `pytest orchestration/tests/ -q` (venv-питон `/home/thomas/build/bin/pytest`).
+
+## Карта назначений моделей по ролям
+
+- Модель роли живёт в ЧЕТЫРЁХ местах синхронно: 3-й/4-й аргумент `living_code_agent_wrapper.py` в обёртке (no_agent-задачи), поле model/provider крона — действует ТОЛЬКО для agent-kind задач, белый список ALLOWED_PAIRS — своя копия и в движке, и в check_roster.py, и FREE_POOL движка: «want» становится первой моделью фолбэк-цепочки только при (model, provider) ∈ FREE_POOL — если модель есть лишь в ALLOWED_PAIRS, движок молча идёт по старому порядку и дописывает want последним. Рассинхрон копий = «роль вне whitelist» или потерянный приоритет.
+- Перед раздачей — замер живьём: бесплатные модели умирают (HTTP 410 EOL), а HTTP 200 ≠ ответ — reasoning-модели при малом max_tokens возвращают пустой content. Пробовать с max_tokens ≥ 1024, считать content и долю пустых, не статус. Модель, тратящая 6 tool calls на одно слово, — не универсальный работяга. Второй механизм пустого content — текст уходит в reasoning_content: у NVIDIA nemotron-3.5-family гасить thinking (`chat_template_kwargs: {"thinking": false}`) — тогда ответ в content за ~1 с; финальный content проверять ещё и через реальный путь исполнения (`hermes chat -m <m> --provider <p>`), не только сырым API — reasoning-хвост движок не читает.
+- Критерии раздачи: вердикты → самая надёжная и лаконичная; поиск → модель, сама зовущая инструменты; кодеры и судьи → сильнейшее рассуждение (вердикт решает судьбу цикла); творческие → творческий профиль; logprobs-утилита → единственная модель провайдера с logprobs. Служебные no_agent-кроны (health/sync/backup) LLM не зовут — им модель не нужна.
+- Перепин agent-крона: `hermes cron edit <id> --model <m> --provider <p> --pin`.
+- Верификация после раздачи: py_compile движка и check_roster → `check_roster.py --update` (0 ошибок) → смоук первичной модели через движок (тривиальный вопрос, rc=0).
+- Прогон «по старой цепочке» ≠ патч не встал: процесс, стартовавший до записи файла, держит старый код до своего конца (cron `last=` — это финиш, не старт). Сравнивать время старта прогона с mtime правленого файла, а не перепатчивать уже вставший патч.
+- Искатель: X.com и прочие соцресурсы — ВСЕГДА через скилл agent-reach (вшито в `wrapper_searcher.sh`, приказ в `prompts/searcher.txt`); блок про «каналы, закрытые по логину» не возвращать и не смягчать — это прямой приказ владельца; X закрыт, пока cookies не заведены в `~/.agent-reach/`.
+- Пуш orchestration — только ребейзом на origin/main (история пересобрана: те же тексты под другими SHA; форс запрещён): `git rebase --onto origin/main <parent-моего-коммита> main && git push origin main`.
+- Команда, вставшая в ожидании аппрува владельца и упавшая по таймауту, не перезапускается и не добивается тем же исходом через другой инструмент (patch/write_file/execute_code) — обход молчаливого блока раздражает владельца; зафиксировать открытый пункт и идти дальше. Перед `git add -A` сверить `git status --short`: tmp_*/.hermes-tmp* в коммит не идут (если попали — `git reset --soft HEAD~1`, `git reset -q HEAD -- 'scripts/tmp_*'`, перекоммит). Дрейф вне своих файлов в `git diff origin/main main --stat` в коммит не включать: в skills-export локально лежат живые ключи, на remote они заредактированы — там авторитетен remote.
+- Рецепт замера и критерии-таблица: `references/model-assignment.md`; пробник: `scripts/probe_provider_models.py`.
 
 ## References
 
+- `references/model-assignment.md` – рецепт замера и раздачи моделей по ролям
 - `references/living_code_wrapper_template.sh` – Base wrapper script for agents
 - `references/model_fallback_chain.yaml` – Ordered fallback model/provider list
 - `references/cron_job_ids.md` – Mapping of agent names to cron job IDs
+
+## Тёплый сервис Laya (production-путь, с 27 сен 2026)
+
+- Роли ходят в `laya_bridge.py`, а тот — в **тёплый сервис** `laya_service.py` (systemd `laya-warm`, порт 8731).
+  Холодный запуск 6.9 с → тёплый `ui_gate` 0.36 с, `verdict` 0.19 с, `score` 10 строк 0.71 с.
+- Политика памяти: модель живёт в RAM, при простое > 2 ч выгружается (~1.2 ГБ назад ОС), следующий
+  вызов поднимает её лениво (0.5 с из page cache). Сторож `memory_guard.py` снимает модель досрочно,
+  если у узла кончается RAM.
+- Мост падает обратно на локальный путь, если сервис не поднят; `--no-service`/`LAYA_WARM=0` — принудительно локально.
+  **Внутри сервиса вложенный вызов обязан идти с `--no-service`**: иначе мост уходит по HTTP обратно
+  в сервис и ждёт сам себя на локе (признак: GET отвечает мгновенно, любой POST висит, счётчик вызовов не растёт).
+- Замеры, API, грабли: `orchestration/LAYA_WARM_SERVICE.md`; память узла — `orchestration/ORCHESTRATION_MEMORY.md`.
+
+## UI Gate — контракт-вопросы (Фаза 2, с 29 сен 2026)
+
+- `ui_gate` содержит 8 вопросов: 5 score-осей + 3 noul (genericen, skryt_workflow, ship).
+  Гейт: PASS = все оси ≥ 1.0 И ship < 0.5 И контракт-вопросы < 0.5; иначе HOLD + violations.
+- Тест 3 кейсов (29 сен): генеричный dashboard → HOLD (genericen 0.93 ✓); продуктовый UI
+  СуперГард → HOLD только по genericen 0.76 (skryt_workflow 0.008 ✓, но noul-верботика
+  модели читает описание как «работа нужна»); сломанный UI → contract PASS, словлен
+  через ship 0.86 (спасает общий гейт pass=false).
+- **Грабли**: (1) noul-формулировки о СОСТОЯНИИ («мог бы принадлежать любому продукту?»)
+  сатурируются у описательного текста — потому гейт всегда опирается И на score-оси,
+  И на ship; (2) тёплый сервис исполняет код из памяти при старте — после правки
+  laya_bridge нужен рестарт laya-warm (systemctl --user restart laya-warm), иначе
+  контракт-вопросы молча не попадают в ответ (answers без новых ключей — маркер).
+
+## Эволюция промптов по паспортам Agency (Фаза 5, с 29 сен 2026)
+
+- Владыка: качественные гейты между фазами (заморозка только при тесты ✓ И нет [СР] И
+  laya-verdict.stabilen=true), max-retry 2 → эскалация оператору.
+- Аудитор: severity-классы 🔴/🟡/💭, one review complete feedback, be specific + explain
+  why, suggest don't demand, praise good code, laya-триаж маршрутизирует находки.
+- Искатель/Профессор: шаг agency_router при незнакомой задаче (search → load <slug>).
+- Промпты живут в jobs.json (поле prompt задач); правка — редактированием jobs.json,
+  планировщик перечитывает его каждый тик (без рестарта). Nemotron-упоминания вычищены.
+
+## Laya Bridge — внешний судья (с 26 сен 2026)
+
+- `~/LivingCode/orchestration/scripts/laya_bridge.py`: режимы ui_gate (5 осей осмысленности UI + ship_decision), triage, verdict, score (--state-context), raw. Запускать ТОЛЬКО питоном venv laya.
+- **НЕ входит в контекст Hermes** (агенты 64к+, Laya принимает ≤8к): bridge режет head+tail до 4000 симв., назад летит компактный JSON-вердикт.
+- noul-формулировки-одобрения («стоит ли пропускать/заниматься?») сатурируются в yes и ненадёжны — надёжна только семантика «стоит ли доработать?» (порог 0.5).
+- Одинаковые вопросы в батче дают одинаковые ответы — построчный скоринг (строка = state); score требует контекста в state (--state-context).
+- venv: ~/LivingCode/venvs/laya (torch 2.14.0+cpu, laya 0.3.20); чекпоинт: ~/LivingCode/models/laya-multilingual (647M, RU вкл.). Восстановление и уроки валидации: ~/LivingCode/orchestration/LAYA.md.
+- **Карта интеграции в рой (27 сен)**: Владыка (lord_of_code.py — laya-вердикт по hot-коду, деградация без падения), Аудитор (wrapper_auditor.sh шаг 5 — triage+ui_gate), Искатель (LV-searcher шаг 6 — score топиков), Профессор (LV-professor шаг 3 — приоритизация 🔴-тем), Инквизитор (LV-inquisitor шаг 3 — triage проблем). living_code_agent_wrapper.py восстановлен в ~/.hermes/scripts (был утерян — wrapper_auditor падал).
+- **Структура репо**: ~/LivingCode — родитель (пуш только в PerfectFriend/GodModeCoder, CLI-доступ закрыт — браузерный workflow); ~/LivingCode/orchestration — клон DarkPushkin/living-code, пушится по HTTPS. Живые скрипты дублируются в orchestration/scripts для долговечности.
+
+## Graph-pulse мост и vault-экспорт
+
+- Крон-валидатор исполняет только скрипты внутри scripts-каталога крона; симлинк-запись резолвится к цели вне каталога и блокируется. Мост: реальная копия в scripts-каталоге + `cd "$(dirname "$0")" && exec python3 <script> "$@"` по голому имени.
+- `cp источник <симлинк>` пишет СКВОЗЬ симлинк (внешняя цель остаётся старой копией) — сначала rm симлинка, потом cp.
+- Копия скрипта между проектами несёт старые абсолютные пути внутри: при file-not-found grep-ать копию по старому корню проекта и править ВСЕ константы (SCRIPT/CONFIG/VERIFY_SCRIPT/VAULT), включая verify-скрипты, зовущиеся сабпроцессами.
+- `from frontmatter import Frontmatter` — это PyPI-пакет `frontmatter`; `python-frontmatter` даёт модуль с тем же именем `frontmatter`, но другим API (`load()`) и они конфликтуют — сначала импорт в скрипте, потом установка.
+- Vault-репо после переустановки ОС: задать repo-local identity (`git -C <vault> config user.name/user.email`) — иначе автокоммиты экспортёра падают с exit 128.
+- Утраченный конфиг vault (`.obsidian/graph.json` и т.п.) восстанавливать из истории vault: `git log --all --oneline -- <path>` → `git show <sha>:<path>` — подлинник вместо пересочинения.
 
 ## Related Skills
 

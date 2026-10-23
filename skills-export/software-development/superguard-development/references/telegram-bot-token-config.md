@@ -14,12 +14,12 @@ Multiple places in the codebase use Telegram bot tokens:
 ## Required Environment Variables
 ```bash
 # .env (FastAPI app)
-TELEGRAM_BOT_TOKEN=[REDACTED]
+TELEGRAM_BOT_TOKEN=8711875181:AAEXplOLwvsxMRV1iSR7i7f5Wygf-JK5Av8
 TELEGRAM_CHAT_ID=143293811
 TELEGRAM_ENABLED=true
 
 # sguard.env (standalone config)
-SG_TELEGRAM_BOT_TOKEN=[REDACTED]
+SG_TELEGRAM_BOT_TOKEN=8711875181:AAEXplOLwvsxMRV1iSR7i7f5Wygf-JK5Av8
 SG_CHAT_ID=143293811
 ```
 
@@ -44,7 +44,7 @@ python3 -c "
 import asyncio
 from telegram import Bot
 async def test():
-    bot = Bot(token='[REDACTED]')
+    bot = Bot(token='8711875181:AAEXplOLwvsxMRV1iSR7i7f5Wygf-JK5Av8')
     me = await bot.get_me()
     print(f'Bot: @{me.username}')
     await bot.send_message(chat_id=143293811, text='Test')

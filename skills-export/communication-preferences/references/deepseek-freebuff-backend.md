@@ -12,14 +12,14 @@ custom_providers:
       deepseek-v4:
         context_length: 128000
         thinking: true
-    api_key: "[REDACTED]"
+    api_key: "c3f59580-48da-4774-8769-6e1698087d7b"
     description: "DeepSeek V4 via Freebuff backend (codebuff.com)"
 ```
 
 **How it works**:
 - Hermes `custom_providers` mechanism intercepts LLM requests
 - Requests are routed to `https://www.codebuff.com/api/v1/chat/completions`
-- Auth token `[REDACTED]` validates the session
+- Auth token `c3f59580-48da-4774-8769-6e1698087d7b` validates the session
 - DeepSeek V4 responds with completions
 
 **Known quirks**:

@@ -11,6 +11,7 @@ Manages the Living Code Ecosystem supervisor system, which monitors cron jobs, a
 Use when you need to manage, fix, or understand the Living Code Ecosystem supervisor system, including:
 - Fixing cron job wrapper script quoting issues
 - Updating model preferences in living_code_agent_wrapper.py
+- Migrating the model family across the whole protocol (engine, wrappers, cron registry, roster)
 - Ensuring reports generate in Russian language only
 - Sending reports as file attachments (MEDIA:/) not text messages
 - Troubleshooting supervisor-related cron job failures
@@ -20,7 +21,7 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
 ### 1. Living Code Supervisor Script
 - File: `/home/thomas/.hermes/scripts/living-code-supervisor.py`
 - Responsible for generating supervisor reports in Russian language only
-- Sends reports as file attachments via `hermes send --to telegram "MEDIA:/path/to/report.md"`
+- Delivers reports as file attachments ONLY via the protocol sender: `python3 /home/thomas/LivingCode/orchestration/scripts/tg_send.py "MEDIA:/path/to/report.md"` — `hermes send` is retired and silently delivers nothing
 - Never sends plain text messages for reports
 
 ### 2. Cron Job Wrapper Scripts
@@ -36,11 +37,11 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
   3. Выбери 10 пунктов из плана аудита.
   4. Выполни 10 циклов аудита проектов: проверь код, тесты, документацию. Не делай ошибок.
   5. Составь отчёт: /home/thomas/LivingCode/reports/auditor-$(date +%Y%m%d-%H%M).md
-  6. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/auditor-$(date +%Y%m%d-%H%M).md\"
+  6. Отправь Инквизитору: /usr/bin/python3 /home/thomas/LivingCode/orchestration/scripts/tg_send.py "MEDIA:/home/thomas/LivingCode/reports/auditor-$(date +%Y%m%d-%H%M).md"
   7. Оставь заметку в журнале переписке о проделанной работе, обратившись по имени к Владыке.
   8. Триггер Владыки: запиши в журнал \"[TRIGGER_LORD] lord-of-code\"."
   NEXT_JOB_ID="12aa48017088"
-  MODEL="nvidia/nemotron-3-super-120b-a12b"
+  MODEL="z-ai/glm-5.3"
   PROVIDER="nvidia"
   /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "$MODEL" "$PROVIDER"
   ```
@@ -49,13 +50,14 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
 - File: `/home/thomas/.hermes/scripts/living_code_agent_wrapper.py`
 - Fallback chain should prioritize working models:
   ```python
-  fallback_chain = [
-      ('nvidia/nemotron-3-super-120b-a12b', 'nvidia'),  # Primary working model
-      ('nvidia/nemotron-3.5-lightning-30b-a3b', 'nvidia'),  # Secondary fallback
-      # ... other fallbacks
-  ]
+  FREE_POOL = (
+      ("z-ai/glm-5.3", "nvidia"),                     # первичная модель
+      ("z-ai/glm-5.3-flash", "nvidia"),               # живой фолбэк
+  )
+  ALLOWED_PAIRS = frozenset({...})                    # whitelist: пара вне списка = exit(2) до запуска
+  DEFAULT_PAIR = ("z-ai/glm-5.3", "nvidia")
   ```
-- First model in chain should be the one confirmed working by user
+- First in pool — the model the owner confirmed ALIVE by a probe whose log holds the actual answer (rc=0 alone proves nothing). Full model-migration procedure below
 
 ### 4. Report Generation
 - All reports must be in Russian language only
@@ -68,16 +70,119 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
 - Updated living_code_agent_wrapper.py fallback chain to prioritize nvidia/nemotron-3-super-120b-a12b
 - Fixed living-code-supervisor.py report generation to output Russian only
 - Fixed monitor_llm_keys.sh to send reports as file attachments with Russian content
-- All cron jobs updated to use model nvidia/nemotron-3-super-120b-a12b
+- The pool/registry model is set by owner order — check the live value in the engine's FREE_POOL and the cron registry, not in this section
 
 ## Verification Steps
 1. Check cron job runs successfully: `hermes cron run <job_id>`
 2. Verify report generated in Russian: `ls -l /home/thomas/.hermes/reports/ | head -5`
-3. Confirm report is file attachment: `hermes send --to telegram "MEDIA:/home/thomas/.hermes/reports/latest_report.md"`
+3. Confirm delivery went through tg_send.py and the sender printed `tg_send: ok → message_id=...`
 4. Check no plain text messages are sent for reports
 
+## Lord of Code (hourly) — проверяй свежесть триггера, а не только код
+
+`lord_of_code.py` (pre-run script) берёт **последнюю** строку `[TRIGGER_LORD]` из журнала и всегда обходит
+ПРОЕКТЫ ВСЕГО `/home/thomas/LivingCode/Projects` (аргумент `project_path` в `update_hot_cold_markers()` игнорируется).
+Следствия, которые надо учитывать в прогоне:
+- Если новых `[TRIGGER_LORD]` нет, задача отрабатывается холостым циклом: один и тот же триггер, один и тот же отчёт
+  (шаблон ~687 байт от скрипта) и дубли `[TRIGGER_PRODUCER]` в журнале. Перед работой сверь дату триггера с датой
+  последних коммитов проекта — триггер может быть старее кода.
+- mtime-обход перештамповывает `# HOT`/`# COLD` по времени изменения файла, поэтому **перезаписывает решение
+  Владыки о заморозке** (наблюдалось: коммит freeze `# COLD` затем перекрыт `# HOT` и закоммичен). Маркер `# HOT`
+  в `PLAN.md` и `last_auditor_status: code_frozen` в `STATE.json` могут противоречить — верь git log + прогонам, а не маркеру.
+- Скрипты маркировки и кроны — зона оператора; агент их не правит, только фиксирует дефект в отчёте/журнале.
+
+## Рецепт честного вердикта Владыки (проверено)
+
+1. `git log --pretty='%h %ad %s' --date=iso -8` + `git status --porcelain` + `git diff --stat` — что вообще лежит в горячем слое.
+2. Прогнать тесты **своим** интерпретатором, снимающим вопрос «pytest не в PATH»: `pytest` этого хоста — `/home/thomas/build/bin/pytest`;
+   `python3 -m pytest` из Hermes-store падает `No module named pytest` и даёт ложный вывод «тестов нет».
+3. Пробники писать файлом в `~/.hermes/cache/scratch/` (проектное дерево не трогать), а НЕ через `python3 -c` — в cron
+   инлайн-python и составные `for`-циклы блокируются сканером.
+4. Заморозка HOT→COLD допустима только при зелёных тестах и закрытом аудите; при красном дереве — отказ + чек-лист
+   кодеру, и **никакого** `[TRIGGER_PRODUCER]`.
+5. Свои находки помечать классом ([СР]/[Н]) и отделять «подтверждено прогоном» от «похоже»; ложную тревогу снимать
+   явно в журнале (признак сеньора — не отчёт об ошибке, а доказательство).
+
+## Skill name collision: `hermes chat -s obsidian` роняет запуск
+
+`~/.hermes/skills/` содержит ДВА скилла с именем `obsidian` — локальный `./obsidian` и builtin
+`note-taking/obsidian`. Резолвер видит коллизию и отказывается угадывать:
+
+    Error: Unknown skill(s): obsidian
+    # точная диагностика из tools/skills_tool.skill_view:
+    Ambiguous skill name 'obsidian': 2 skills match ... Refusing to guess
+
+Рабочее имя — **полное** `note-taking/obsidian`; тела обоих файлов идентичны, различается только
+frontmatter. Проверка: `hermes chat -s note-taking/obsidian -q "пинг"` против `-s obsidian`.
+
+ГЛАВНОЕ: `hermes chat` пишет эту ошибку в **STDOUT**, а не в stderr. Если движок печатает только
+`result.stderr`, причина теряется и все попытки фолбэка выглядят одинаково пустыми — выглядит как
+«провайдер умер», хотя провайдер жив. Поэтому в `living_code_agent_wrapper.py` при ошибке читать
+`(stderr or stdout)`, а на `Unknown skill` падать сразу (`sys.exit(2)`), не перебирая пул: следующая
+модель конфигурационную ошибку не исправит.
+
+Тот же класс ошибок — у триггера. `subprocess.Popen` отдаёт `returncode is None` (процесс ещё жив);
+проверка `trigger_result.returncode == 0` печатала «Failed to trigger next job: None» даже при успешном
+запуске следующего агента. Признак успеха — непустой `Popen`, а не код возврата.
+
+## Расписания: неприменимая дата ломает И ручной запуск
+
+`0 0 31 2 *` роняет `compute_next_run` в `cron/jobs.py` — `CroniterBadDateError` там НЕ перехвачен,
+поэтому даже `hermes cron run <id>` для такого задания даёт `Ran now: failed` без объяснения.
+Для trigger-only заданий (аудитор, Владыка, продюсер, Laya, ui-gate) использовать one-shot:
+
+    {'kind': 'once', 'run_at': '2099-01-01T00:00:00+02:00', 'display': 'never — только по триггеру'}
+
+`enabled=False` для ручного запуска тоже не годится: `hermes cron run` отвечает «resume it first».
+
+**Но one-shot одноразов**: первый же `cron run` (триггер из обёртки) исполняет задание и
+законсервирует его (`state=completed`, terminal) — все последующие `cron run` отказывают
+«Cannot run: job … is completed (terminal)», цепочка живёт ровно один цикл. Путь триггера
+обязан перевзводить цель: если в реестре once-job в `state=completed`/`error` или
+`enabled=false` — звать `hermes cron resume <id> --run-now` (новое вхождение на ближайший
+тик). Взвод без запуска — `resume <id> --at 2099-01-01T00:00:00+02:00`; голый `resume <id>`
+на paused once-job — НЕ «включение»: catch-up может поставить задание на реальный прогон.
+Таблица состояний и рецепт проверки на probe-job — скилл `agent-swarm-cron-operations`,
+`references/once-job-trigger-lifecycle.md`.
+Проверять «живой» триггер надо сравнением с PID, а не `Ran now` из stdout — для заданий с длинным
+скриптом он показывает итог по прошествии минут.
+
+## Ошибки, маскируемые провайдером
+
+Перед выводом «виноват провайдер» проверить руками ровно ту команду, что строит движок:
+`hermes chat -m <model> --provider <p> -s <skill> -q "Скажи ровно: ПИНГ"`. Пустой stderr при
+живом провайдере = ошибка уходит в stdout (см. выше) либо тестовое окружение наследует
+`LIVING_CODE_AGENT_TIMEOUT` в дочерний `hermes cron run` (отсюда массовые таймауты по 100 s) —
+запускать с `env -u LIVING_CODE_AGENT_TIMEOUT`.
+
+## Миграция модели протокола (движок → обёртки → реестр)
+
+Приказ владельца меняет модель сразу ВСЕХ ролей — правки рассыпаны по всему пути, частичное
+применение даёт смесь моделей в цепочке. Полный проход по порядку:
+
+1. Движок `scripts/living_code_agent_wrapper.py`: `FREE_POOL` (первичная + живые фолбэки),
+   `DEFAULT_PAIR`, whitelist `ALLOWED_PAIRS` — пара вне whitelist = `sys.exit(2)` ДО запуска.
+   Пару с HTTP 410 (end-of-life) из пула вычистить: мёртвое звено жжёт бюджет слота.
+2. Обёртки: механический `sed -i 's/<старая>/<новая>/g' wrapper_*.sh`, затем подчистить
+   устаревшие комментарии в шапках; после правки — `for f in wrapper_*.sh; do bash -n "$f"; done`.
+3. CI-гейт `check_roster.py`: его `ALLOWED_PAIRS` должен совпадать с движковым, иначе гейт
+   краснеет на живой конфигурации.
+4. Реестр кронов: цикл `hermes cron edit <id> --model M --provider P` по всем id из jobs.json;
+   верификация — `grep -o '"model": *"[^"]*"' jobs.json | sort | uniq -c`. Остатки старой
+   модели внутри `last_error` — история прогонов, не конфиг: не переписывать.
+5. Снимок: `python3 check_roster.py --update` (roster.json генерируется из живого реестра),
+   затем прогон гейта обязан выйти rc=0.
+6. Смоук движка: `LIVING_CODE_CRON_BUDGET=600 timeout 500 python3 living_code_agent_wrapper.py
+   "Ответь ровно одним словом: готов" None M P > ~/.hermes/cache/scratch/engine_smoke.log 2>&1` —
+   доказательство успеха: строка `Success with Hermes!` и фактический ответ В ФАЙЛЕ (любой
+   хвостовой фильтре в пайпе съедает строку ответа, проба «молчит»).
+7. `rm -rf __pycache__` + `py_compile` — в старых .pyc остаются строки прежней модели.
+8. Глобальный конфиг Hermes (`moa`, `fallback_providers`) — через `hermes config set`; прямую
+   правку файла агенту отказывает guard. Мёртвые пары из фолбэков конфига вычистить.
+   Коммит прохода — в репозиторий `orchestration` (remote origin).
+
 ## Troubleshooting
-- If seeing "unexpected EOF while looking for matching '"': Fix wrapper script quoting
+- If seeing "unexpected EOF while looking for matching '": Fix wrapper script quoting
 - If seeing HTTP 404 errors: Verify model name in living_code_agent_wrapper.py fallback chain
 - If seeing "has no model configured": Ensure cron job has --model and --provider set
 - If reports are English: Check report generation script for Russian language output

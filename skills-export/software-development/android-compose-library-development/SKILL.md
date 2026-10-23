@@ -149,7 +149,7 @@ ls library/build/outputs/aar/*.aar    # Verify artifact
 - `references/ime-service-template.kt` — Boilerplate InputMethodService
 - `references/gradle-setup-checklist.md` — Step-by-step module creation
 - `references/android-security-crypto-api.md` — security-crypto 1.1.0-alpha06 MasterKey API quirks (ParanoidStore fix)
-- `references/gradle-version-compat.md` — AGP↔Gradle version gates, AGP 8.5 downgrade cascade, Robolectric setup, android-stub jars for plain-Kotlin guest modules, mass TextField→secure-wrapper migration recipe
+- `references/gradle-version-compat.md` — AGP↔Gradle version gates, AGP 8.5 downgrade cascade, Robolectric setup, android-stub jars for plain-Kotlin guest modules, mass TextField→secure-wrapper migration recipe, KMP + AGP mixed module pitfalls (kotlin-stdlib exclusion, Room compiler metadata, kapt in sourceSets)
 - `references/pxstore-exchange-protocol-v11.md` — PXStoreExchange multi-agent APK delivery protocol (roles, guest contract, RC stage, production pipeline, anti-collusion)
 - `references/guest-container-poc-findings.md` — live PoC traps: dexdump FQN tricks (@JvmStatic object), signature drift View/Int, zero-permission manifest rule, recipient-side shipping checklist
 - `references/cathedral-bot-delivery.md` — Telegram-delivery of APKs to New Saint Crypto Inquizition (@CathedralMaster_bot, not config.yaml bot): exact curl recipe, forum topic 23616, trap of two bot tokens on host

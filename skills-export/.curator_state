@@ -1,9 +1,9 @@
 {
-  "last_report_path": null,
-  "last_run_at": "2026-09-25T11:31:33.488920+00:00",
-  "last_run_duration_seconds": null,
-  "last_run_summary": "deferred first run — curator seeded, will run after one interval; use `hermes curator run --dry-run` to preview now",
-  "last_run_summary_shown_at": null,
+  "last_report_path": "/home/thomas/.hermes/logs/curator/20261016-184113",
+  "last_run_at": "2026-10-16T18:41:13.311098+00:00",
+  "last_run_duration_seconds": 69.476267,
+  "last_run_summary": "auto: 6 marked stale; llm: skipped (consolidation off)",
+  "last_run_summary_shown_at": "2026-10-16T18:41:13.311098+00:00",
   "paused": false,
-  "run_count": 0
+  "run_count": 3
 }

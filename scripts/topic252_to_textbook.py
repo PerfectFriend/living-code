@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from topic252_queue import (DB_PATH, URL_RE, mark_processed, pending,  # noqa: E402
                             stats)
+from textbook_lock import TextbookLock  # noqa: E402
 
 # --------------------------------------------------------------------- конфиг
 DEFAULT_VAULTS = [
@@ -229,38 +230,42 @@ def patch_textbook(fname: str, topic: str, section_header: str, date_str: str) -
 
     ВАЖНО: якоримся НЕ на заголовок раздела (однажды это уже съело §20),
     а на границы блока: от строки заголовка до следующего `### ` / конца файла.
+    Использует TextbookLock для предотвращения гонок записи.
     """
-    text = INDEX.read_text(encoding="utf-8")
-    if fname in text:
-        print(f"  = {fname} уже в индексе — пропуск")
-        return False
-    lines = text.splitlines()
-    start = None
-    for i, line in enumerate(lines):
-        if line.rstrip() == section_header.rstrip():
-            start = i
-            break
-    if start is None:                       # раздела ещё нет — создаём в конце
-        entry_line = (f"- [x] [{topic}]({fname}) — 🟢 #topic252:{date_str}")
-        new_text = text.rstrip() + f"\n\n{MISC_HEADER}\n{entry_line}\n"
-        INDEX.write_text(new_text, encoding="utf-8")
-        print(f"  + раздел отсутствовал, создан Misc с записью {fname}")
-        return True
-    end = len(lines)
-    for j in range(start + 1, len(lines)):
-        if lines[j].startswith("### "):
-            end = j
-            break
-    # найти последнюю непустую строку блока, чтобы вставить сразу под ней
-    ins = end
-    for j in range(end - 1, start, -1):
-        if lines[j].strip():
-            ins = j + 1
-            break
-    entry_line = f"- [x] [{topic}]({fname}) — 🟢 #topic252:{date_str}"
-    lines.insert(ins, entry_line)
-    INDEX.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return True
+    def _transform(text: str) -> str:
+        if fname in text:
+            print(f"  = {fname} уже в индексе — пропуск")
+            return text  # No change
+        lines = text.splitlines()
+        start = None
+        for i, line in enumerate(lines):
+            if line.rstrip() == section_header.rstrip():
+                start = i
+                break
+        if start is None:                       # раздела ещё нет — создаём в конце
+            entry_line = (f"- [x] [{topic}]({fname}) — 🟢 #topic252:{date_str}")
+            new_text = text.rstrip() + f"\n\n{MISC_HEADER}\n{entry_line}\n"
+            print(f"  + раздел отсутствовал, создан Misc с записью {fname}")
+            return new_text
+        end = len(lines)
+        for j in range(start + 1, len(lines)):
+            if lines[j].startswith("### "):
+                end = j
+                break
+        # найти последнюю непустую строку блока, чтобы вставить сразу под ней
+        ins = end
+        for j in range(end - 1, start, -1):
+            if lines[j].strip():
+                ins = j + 1
+                break
+        entry_line = f"- [x] [{topic}]({fname}) — 🟢 #topic252:{date_str}"
+        lines.insert(ins, entry_line)
+        return "\n".join(lines) + "\n"
+    
+    with TextbookLock(str(INDEX)) as lock:
+        new_text = lock.read_write(_transform)
+        # Check if anything changed
+        return new_text != lock.read()
 
 
 def append_digest(rows: list[dict]) -> None:

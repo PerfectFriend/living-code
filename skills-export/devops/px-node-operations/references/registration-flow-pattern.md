@@ -21,7 +21,7 @@ Content-Type: application/json
 ```json
 {
   "id": 7,
-  "token": "[REDACTED]",
+  "token": "e00ff3a49e28246dc92a3e5e2c80202abf5bb443e608ac2f4643ededf1528b86",
   "created_by": 1,
   "created_at": 1787420463,
   "expires_at": 1788025263,
@@ -35,7 +35,7 @@ POST /api/auth/register
 Content-Type: application/json
 
 {
-  "invite_token": "[REDACTED]",
+  "invite_token": "e00ff3a49e28246dc92a3e5e2c80202abf5bb443e608ac2f4643ededf1528b86",
   "username": "operator1",
   "password": "OperatorPass#123"
 }

@@ -52,6 +52,27 @@ sed -i 's|/home/user/legacy|/home/user/new|g' docker/startup.sh
 - **Feature flags** (royal.enabled): Keep if still relevant to active system
 - **External deps**: Check if still needed
 
+### 5b. Confirm "dead" before deleting — the grep trap
+
+A module path that fails to resolve is not proof the module is unused. Before
+removing anything, check all four:
+
+1. **Package vs. module**: `ls the_dir/` — is `cameras.py` a file or a package
+   with its own `__init__.py` and submodules? A failed `ls cameras.py` says
+   nothing if `cameras/` exists.
+2. **Actually importable**: `PYTHONPATH=. python -c 'import pkg.sub'` succeeds?
+   If it imports, working code still depends on it.
+3. **Who references it**: grep the whole repo *excluding* backup/ and
+   `__pycache__`. Archived copies in `backup/2026*/` inflate hit counts and
+   hide the real callers.
+4. **What consumes its side effects**: a watchdog polling a status file that
+   no writer produces is dead even though it imports cleanly. Dead means
+   "nothing drives it", not "it fails to import".
+
+Corollary: dead *branches* in a launcher or config can be removed cheaply;
+a dead *package* cannot be removed on a grep. Removing the branch stops the
+foot-gun; removing the package needs someone to have read it.
+
 ### 6. Verification Loop
 ```bash
 go build ./...

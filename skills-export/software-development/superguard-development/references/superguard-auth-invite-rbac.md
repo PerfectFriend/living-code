@@ -12,7 +12,7 @@ POST /api/v1/auth/admin/invites
   "expires_days": 7
 }
 ```
-Returns token: `[REDACTED]`
+Returns token: `YZThOtMWo5kNwuL9vyxlNTTUFxvGYCVSkpYmR0MlRj0`
 
 ### 2. User Registers with Invite
 ```bash
@@ -22,7 +22,7 @@ POST /api/v1/auth/register
   "email": "operator1@example.com",
   "password": "TestPass123",
   "full_name": "Operator One",
-  "invite_token": "[REDACTED]"
+  "invite_token": "YZThOtMWo5kNwuL9vyxlNTTUFxvGYCVSkpYmR0MlRj0"
 }
 ```
 

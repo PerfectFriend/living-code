@@ -22,9 +22,7 @@ Both walkers import this module:
 import os
 
 SAFE_SUFFIXES = (
-    '.py', '.pyi', '.sh', '.bash', '.zsh', '.yaml', '.yml', '.toml', '.ini',
-    '.cfg', '.conf', '.properties', '.cmake', '.txt', '.md', '.rst', '.env',
-    '.gitignore', '.gitattributes', '.desktop', '.service', '.tmpl', '.j2',
+    '.md', '.rst', '.txt',
 )
 SHEBANG_EXCEPTIONS = ('gradlew', 'gradlew.bat', 'configure')
 

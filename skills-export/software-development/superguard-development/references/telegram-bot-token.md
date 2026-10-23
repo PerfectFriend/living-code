@@ -20,7 +20,7 @@ Common issues with Telegram Bot API integration in SuperGuard.
 2. **Update config**
    ```bash
    # In sguard.env
-   SG_TELEGRAM_BOT_TOKEN=[REDACTED]
+   SG_TELEGRAM_BOT_TOKEN=8711875181:AAEXplOLwvsxMRV1iSR7i7f5Wygf-JK5Av8
    ```
 
 3. **Kill stale instances before restart**

@@ -77,6 +77,24 @@ Cron-джоб: `e635a66c3e95` (`*/15 * * * *`), deliver в `telegram:-1004431090
    со словом delete/file (включая `rm -f`, SQL `DELETE FROM`). Тестовые файлы
    не удаляются автоматом — жди явного «удали» от пользователя.
 
+## Восстановление 2026-09-26 (что изменилось в реализации)
+
+- Скрипты: `topic252_queue.py`, `topic252_fetch.py`, `topic252_to_textbook.py`
+  в `~/.hermes/scripts` (симлинк на `/home/thomas/LivingCode/orchestration/scripts`,
+  закоммичены в git — иначе не попадают в бэкапы).
+- `SECTIONS` больше НЕ хардкод: заголовки читаются из `Учебник.md` регуляркой
+  `^###\s+([0-9]+[a-z]?)\.` → питрит байтового рассинхрона закрыт.
+- `SECTION_KEYWORDS` ключуется по НОМЕРУ раздела (`"9"`, `"5b"`, `"27"`).
+- Вставка в индекс — по границам блока (до следующего `### ` / EOF), не по заголовку.
+- env-переопределения (для тестов и не только): `TEXTBOOK_VAULT`, `TOPIC252_DB`,
+  `TOPIC252_DIGEST`. Vault-путь резолвится сам: `~/Документы/ObsidianVault` →
+  fallback `~/Documents/ObsidianVault` → ошибка.
+- Проверка живой цепочки без бота:
+  `TEXTBOOK_VAULT=/tmp/tv TOPIC252_DB=/tmp/q.db python3 topic252_fetch.py manual --file msg.txt`
+  → `python3 topic252_to_textbook.py` → смотри файл в vault, строку `#topic252:` в
+  `Учебник.md` и `topic252_digest.md`. Пустая очередь → `NO_NEW_MESSAGES` (exit 0).
+- Не протестировано: режимы `bot`/`webhook` (нужен токен отдельного бота).
+
 ## Как расширять
 
 - Новый раздел Учебника → добавь в `SECTIONS` (точная строка заголовка) и
