@@ -1,3 +1,5 @@
 #!/usr/bin/env bash
-# Мост для крона LV-graph-pulse-export: оригинал в GodModeCoder (вне scripts-каталога).
-exec python3 /home/thomas/Projects/GodModeCoder/scripts/export_graph_to_vault.py "$@"
+# Мост для крона LV-graph-pulse-export: экспортёр — реальная копия в scripts-каталоге
+# (валидатор крона не резолвит скрипты вне каталога; оригинал в GodModeCoder).
+cd "$(dirname "$0")" || exit 1
+exec python3 export_graph_to_vault.py "$@"

@@ -6,10 +6,10 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-VAULT = Path.home() / "ObsidianVault"
-SCRIPT = Path.home() / "GodModeCoder" / "scripts" / "export_graph_to_obsidian.py"
-CONFIG = Path.home() / "GodModeCoder" / "Graph.yaml"
-VERIFY_SCRIPT = Path.home() / "GodModeCoder" / "scripts" / "hermes-verify-all-linux.py"
+VAULT = Path.home() / "Documents" / "ObsidianVault"
+SCRIPT = Path.home() / "Projects" / "GodModeCoder" / "scripts" / "export_graph_to_obsidian.py"
+CONFIG = Path.home() / "Projects" / "GodModeCoder" / "Graph.yaml"
+VERIFY_SCRIPT = Path.home() / "Projects" / "GodModeCoder" / "scripts" / "hermes-verify-all-linux.py"
 PYTHON = Path(sys.executable)
 
 def main():
