@@ -1,6 +1,6 @@
 ---
 name: session-management
-description: Manage Hermes sessions (list, delete, pin)
+description: Manage Hermes sessions (list, delete, pin, recover lost)
 tags: [session, management, cli]
 ---
 ## Manage Hermes Sessions
@@ -37,11 +37,15 @@ To delete every session that is **not** pinned:
 
 #### Pin a Session
 ```bash
-hermes pin add <session_id>
+hermes sessions pin <session_id>
 ```
 To unpin:
 ```bash
-hermes pin remove <session_id>
+hermes sessions unpin <session_id>
+```
+To list pinned sessions:
+```bash
+hermes sessions pinned [--json]
 ```
 
 ### Example: Delete All Non-Pinned Sessions (Script)
@@ -54,7 +58,7 @@ Save the following as `delete-non-pinned-sessions.sh` and run it:
 # Get list of all session IDs
 all_sessions=$(hermes sessions list | awk 'NR>2 {print $NF}')
 # Get list of pinned session IDs
-pinned_sessions=$(hermes pin list 2>/dev/null | awk 'NR>2 {print $NF}' || echo "")
+pinned_sessions=$(hermes sessions pinned 2>/dev/null | awk 'NR>2 {print $NF}' || echo "")
 
 # Delete each session that is not pinned
 for sid in $all_sessions; do
@@ -68,9 +72,25 @@ Make it executable: `chmod +x delete-non-pinned-sessions.sh`
 
 ### Notes
 - The `hermes sessions list` output includes a header and a separator line; the session ID is the last column.
-- `hermes pin list` shows pinned sessions; if the command fails (no pins), it returns an empty list.
+- `hermes sessions pinned` shows pinned sessions; if there are none, it returns an empty list.
 - Always verify before deleting; you can omit `--yes` to confirm interactively.
 - Deleting a session removes it permanently; you cannot recover it unless you have a backup.
+
+### Recover a "Vanished" Session
+A session missing from the Desktop sidebar is almost never deleted. Diagnose first, then restore:
+1. Find it: `session_search` tool with `query=<keywords>`, or `hermes sessions browse --limit 500 | grep -i <title>`.
+2. Check why it vanished (read-only, no writes while Hermes runs):
+   ```bash
+   sqlite3 "file:$HOME/.hermes/state.db?mode=ro" \
+     "SELECT archived, pinned, hidden, end_reason, compression_failure_error FROM sessions WHERE id='<id>'"
+   ```
+   - `end_reason='session_reset'` → the window was reset (/new or auto): the conversation is intact but no longer listed; the successor session carries `parent_session_id = <id>`.
+   - `archived=1` or `hidden=1` → soft-hidden; run `hermes sessions repair --check-only` and read `hermes sessions recover --help` before touching anything.
+   - `compression_failure_error` set (e.g. `backoff:ceiling_exhausted`) → the session hit the compression ceiling: do NOT continue it; restore into a fresh session instead.
+3. Restore the information:
+   - Full transcript: `hermes sessions export --format md --session-id <id>` (writes `<hermes home>/session-exports/<id>-session.md`).
+   - Read pieces in-chat: `session_search` tool with `session_id` + `around_message_id`, or the link `@session:default/<id>`.
+4. Nothing in the DB? Fall back to the flash-drive backup (`/run/media/thomas/F2DB-14E5`, `backups/home_thomas/`) for an older state.db.
 
 ### References
 - `references/session-commands.md` – quick reference table.

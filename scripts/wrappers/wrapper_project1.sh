@@ -8,6 +8,9 @@
 set -o pipefail
 DIR=/home/thomas/LivingCode/orchestration/scripts
 export LIVING_CODE_CRON_BUDGET=3480
+# Отчёт слота → Telegram-топик 252 (приказ владельца: кодеры должны быть видимы).
+export LIVING_CODE_TELEGRAM="telegram:-1004431090317:252"
+export LIVING_CODE_ROLE="Кодер Project1"
 PROMPT=$(cat "$DIR/wrappers/prompts/project1.txt")
 NEXT_JOB_ID="f683abe80fb5"  # LV-auditor
 

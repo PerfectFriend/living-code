@@ -19,14 +19,30 @@ Use when you need to send a report or message to a specific Telegram topic/chat 
 6. **Log locally**: Optionally append a copy to a local log file (e.g., `~/forge-history.md`) for records.
 7. **Repeat**: For periodic updates, integrate into cron or autonomous loop with appropriate intervals.
 
+## Report-file delivery (owner's standing rule)
+
+Role/agent reports (coders, auditors, autonomous-loop roles) are NOT delivered as bare text. Standing rule: FIRST write the report to a Markdown file, THEN send the file itself to the target topic as a document, plus a rendered PNG preview.
+
+1. Write `<role>-<YYYYMMDD-HHMM>.md` into the reports dir: header (role, model, when), then the structured report body.
+2. Render a preview PNG: wrap the body in a self-contained dark-theme HTML and run headless chromium — `chromium --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars --screenshot=<png> --window-size=1000,<h> file://<html>` with `h ≈ 320 + 26 × line_count` (clamp 900..8000). Preview is optional — skip silently if no chromium.
+3. Send the document, then the photo, via the direct Bot API (recipe: `references/file-report-delivery.md`, HTML shell: `templates/report-preview.html`). The Bot API pattern survives cron contexts where `hermes send` has no token, returns `ok:true`/`message_id` you can assert on, and carries files.
+4. If the document send fails, fall back to a compact text message (≤3500 chars) via `hermes send` or plain sendMessage.
+5. Delivery failure must never crash the run — catch, log an honest label, continue.
+
 ## Pitfalls
+- **Wrong bot identity in multi-profile setups**: token auto-detection (env var → profile .env files in a fixed order) may resolve to a different bot than the one the report should come from. When the sender identity matters, pass the token explicitly via env from the intended profile's .env — read it at runtime, never print it. Identify which profile owns which bot by probing `GET api.telegram.org/bot<token>/getMe` per profile and reading the returned `username`.
+- **429 Too Many Requests** on back-to-back sends (document then photo): sleep ~2 s before the second send and retry once after ~5 s.
+- **Verify delivery by exit code / `ok:true`**, not by absence of an exception — a fire-and-forget subprocess that failed looks identical to one that sent.
 - **Shell escaping**: Messages containing special characters (like backticks, quotes, dollar signs) may break the command. Use plain text without shell metatypes.
 - **File paths in message**: Including paths like `/home/thomas/forge-history.md` can cause "Permission denied" errors because the shell tries to interpret them. Either omit paths or use basenames only.
 - **Rate limits**: Telegram may throttle if sending too frequently; respect minimum intervals (e.g., 30 seconds).
 - **Missing config**: If `bot_token` is not set, the send will fail silently; verify via `hermes config get telegram.bot_token`.
+- **Cron context**: `hermes send` from a cron profile can lack `TELEGRAM_BOT_TOKEN` (the token lives in the profile env, not the global one) — a send verified interactively may still fail when cron runs it. In cron-spawned code check the return code (not just absence of an exception) and, on missing token, fall back to the Bot API directly (`POST api.telegram.org/bot<token>/sendMessage`).
+- **Message length**: Telegram rejects messages over 4096 chars and `hermes send` does not split — cap or split long reports yourself (a ~3500-char tail with a header leaves safe margin).
 - **Topic vs chat**: Ensure you include `:<topic_id>` if sending to a topic; otherwise message goes to chat main thread.
 
 ## References
+- See `references/file-report-delivery.md` for the MD→PNG→document pipeline: Bot API sender pattern (multipart, MEDIA:/PHOTO: prefixes, target env), token/bot-identity mapping across profiles, renderer flags.
 - See `references/hermes-send-command.md` for detailed examples of `hermes send` usage.
 - See `references/telegram-format.md` for guidance on Russian informal tone and concise messaging.
 

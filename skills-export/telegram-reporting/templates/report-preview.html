@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{background:#0d1117;color:#e6edf3;font-family:-apple-system,'Segoe UI',Roboto,
+'Fira Sans',sans-serif;margin:0;padding:28px 34px;width:932px}
+h1{color:#58a6ff;font-size:26px;margin:0 0 6px}
+h2{color:#79c0ff;font-size:20px;border-bottom:1px solid #21262d;padding-bottom:6px}
+h3{color:#a5d6ff;font-size:16px} pre{background:#161b22;border:1px solid #30363d;
+border-radius:8px;padding:14px;font-family:'JetBrains Mono',Consolas,monospace;
+font-size:13px;white-space:pre-wrap;color:#d2a8ff;overflow:hidden}
+p{margin:6px 0;line-height:1.5;font-size:14px} hr{border:0;border-top:1px solid #21262d}
+li{margin:3px 0;font-size:14px} .meta{color:#8b949e;font-size:12px;margin-bottom:14px}
+</style></head><body>
+<div class="meta">{{APP_LABEL}} · {{MODEL}}</div>
+<h1>{{TITLE}}</h1>
+{{CONTENT}}
+</body></html>
+
+<!--
+Usage: replace {{APP_LABEL}} (e.g. machine/dept name), {{MODEL}}, {{TITLE}} (role + emoji),
+{{CONTENT}} with the body converted from markdown:
+  - ``` fence toggles <pre>/</pre>; lines inside stay escaped raw text
+  - '# ', '## ', '### ' → h1/h2/h3; '- '/'* ' → <li>; '---'/'***' → <hr>; else <p>
+  - HTML-escape every line before conversion
+Render: chromium --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage
+  --hide-scrollbars --screenshot=out.png --window-size=1000,<h> file://this.html
+  h = max(900, min(8000, 320 + 26 * (newlines + 12)))
+-->

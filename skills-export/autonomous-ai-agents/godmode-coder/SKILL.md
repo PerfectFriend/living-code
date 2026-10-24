@@ -59,6 +59,8 @@ auto_load_skills:
 **GitHub авторизован на пользователе `PerfectFriend`** — полный доступ к репозиториям.
 Любая сессия может пушить через `git cli` без дополнительных настроек.
 
+> **Два аккаунта в ключнице:** git-хелпер отдаёт токен АКТИВНОГО аккаунта gh. Если активен `PerfectFriend`, приватные репо `DarkPushkin` выглядят как `remote: Repository not found`. Не переключай активный аккаунт глобально (другие процессы пушат под ним) — пушь со скоуп-хелпером на один вызов; рецепт в скилле `github-auth` (Troubleshooting).
+
 ### Основные репозитории:
 | Репозиторий | GitHub URL | Flash Remote | Назначение |
 |---|---|---|---|
@@ -108,16 +110,24 @@ Pinned jobs (2026-08-17):
 
 Now cron executes normally instead of being skipped.
 
+### ⚔️ Совместная эволюция — машина правит свои скрипты ПОКА ты работаешь
+
+Собственные субагенты машины эволюционируют `~/LivingCode/orchestration/scripts/` параллельно с сессией:
+
+- Patch-инструмент отказывается писать с предупреждением «file was modified by sibling subagent — read the file before writing» — это СИГНАЛ перечитать файл и встроить свою правку ПОВЕРХ чужой, а не повторно применить свою версию.
+- Перед добавлением возможности ищи готовый хук в движке (grep по имени роли/отчёта) — машина могла построить его между твоими чтениями; интегрируйся с её хелперами, не плоди параллельную реализацию.
+- Коммить и пушь мелкими шагами: долгая локальная работа без коммита повышает шанс rebase-конфликта с ночной эволюцией.
+
 ### 📊 Report Delivery Format (2026-08-17)
 
 **Problem:** Cron reports arriving as plain text messages in Telegram, English language, file content not visible.
 
-**Solution:** All cron jobs must generate `.md` report files and send via `MEDIA:/` file attachment with Russian-only content.
+**Solution:** Cron jobs generate `.md` report files (plus a rendered PNG preview) and send the FILE via the direct Bot API sender with Russian-only content. Do NOT deliver from cron via `hermes send` — a cron-spawned send lacks the profile token and dies silently; the direct Bot API sender (`~/LivingCode/orchestration/scripts/tg_send.py`, stdlib-only) works from cron, exits 0 only on `ok:true`, supports `MEDIA:` (sendDocument) and `PHOTO:` (sendPhoto), and takes the target from `TG_CHAT_ID`/`TG_THREAD_ID` env (defaults = the protocol topic). Full pipeline recipe: skill `telegram-reporting`, раздел «Report-file delivery» и его recipe-файл.
 
 **Pattern:** 
 1. Generate report file: `report_file="/home/thomas/.hermes/reports/llm_keys_$(date '+%Y%m%d_%H%M%S').md"`
 2. Write content fully in Russian, no English
-3. Send: `hermes send --to telegram "MEDIA:$report_file"`
+3. Send the file: `TG_BOT_TOKEN=$(grep '^TELEGRAM_BOT_TOKEN=' <intended-bot-profile>/.env | cut -d= -f2) tg_send.py "MEDIA:$report_file" "подпись"` — pass the token explicitly when sender identity matters; read at runtime, never printed
 4. Never use `hermes send -t "telegram:chat_id"` for report content
 
 **Affected scripts:** `monitor_llm_keys.sh` and any cron wrapper that sends summary output.

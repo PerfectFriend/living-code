@@ -21,13 +21,13 @@ When you need to set up or verify that Hermes cron jobs deliver their output to 
    ```
    Replace `<job_id>` with the job’s ID (from `hermes cron list`).
 
-3. **Ensure script wrappers output Russian**  
+3. **Ensure script wrappers output Russian and deliver files themselves**   
    Edit each wrapper script (typically in `~/.hermes/scripts/wrappers/`) to:
    - Include a prompt reminder:  
      ```bash
      Важно: Всё общение и отчёты должны вестись исключительно на русском языке. Не используй английский.
      ```
-   - Use the `hermes send --to telegram:<chat_id>:<topic_id> "MEDIA:/path/to/report.md"` command to send the report as a media attachment.
+   - Deliver the report FROM THE ROLE'S OWN CODE, not via `hermes send` in the cron context — a cron-spawned `hermes send` can lack the token entirely (in this deployment the auditor's send died exactly this way; only the direct Bot API script delivered). Use the direct Bot API sender pattern (`tg_send.py`-style, see `telegram-reporting` skill → `references/file-report-delivery.md`): write MD → send document. `hermes send` is acceptable interactively or as a last-resort fallback.
    - Trigger the next cron job in the pipeline (if using the Living Code Protocol) with `hermes cron run <next_job_id>` after sending.
 
 4. **Verify script permissions**  
@@ -51,6 +51,8 @@ When you need to set up or verify that Hermes cron jobs deliver their output to 
    Then check the Telegram group/topic for the media attachment (report) and that the next job in the chain is triggered.
 
 ## Pitfalls
+- **`deliver: 'local'` in jobs.json = zero Telegram delivery** — the job's output stays on the machine and nothing tells you. When "reports don't arrive", grep the jobs' `deliver` field FIRST (python json over `~/.hermes/cron/jobs.json`); switching is `hermes cron edit <job_id> --deliver "telegram:<chat>:<topic>"`.
+- **Long cron stdout + delivery → media-attachment drop** — the gateway converts oversized output to a file attachment, and the media path policy can silently drop it (`last_delivery_error: 'N media attachment(s) dropped by media path policy'`) while the run itself shows ok. For long outputs prefer role-level file delivery (the role writes an MD and sends it itself) over relying on cron stdout delivery.
 - **Using `origin` instead of explicit target** – `origin` sends back to the chat where the cron was triggered, not necessarily the desired group/topic. Always specify the full `telegram:<chat_id>:<topic_id>`.
 - **Missing `.md` extension in MEDIA path** – The `hermes send` command expects a valid path; ensure the report file exists and ends with `.md`.
 - **Incorrect script path in cron** – If using a wrapper script, ensure the `script:` field points to the correct wrapper (e.g., `wrappers/wrapper_superguard.sh`).

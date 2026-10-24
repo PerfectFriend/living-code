@@ -109,6 +109,30 @@ Types: `feat`, `fix`, `refactor`, `docs`, `test`, `ci`, `chore`, `perf`
 git push -u origin HEAD
 ```
 
+#### Push Recovery When Local `.git` Pack Is Corrupt
+
+Symptom: `git push` fails with `did not receive expected object` / `remote unpack failed: index-pack failed` even though `git fsck --full` exits 0. The local object pack has a broken reference that `fsck` can't repair but blocks transfer.
+
+Workaround — bypass the corrupt local pack entirely:
+
+```bash
+# 1. Clone the remote repo fresh into a temp dir
+rm -rf /tmp/git-push-recovery
+git clone https://github.com/OWNER/REPO.git /tmp/git-push-recovery
+
+# 2. Copy working-tree files (NOT .git) from the broken repo
+rsync -av --exclude='.git' --exclude='.gradle' --exclude='build' /path/to/broken/repo/ /tmp/git-push-recovery/
+
+# 3. Fresh commit and push from the clean clone
+cd /tmp/git-push-recovery
+git config user.name "Agent Name" && git config user.email "agent@domain.com"
+git add -A
+git commit -m "description of changes"
+git push origin HEAD:branch-name
+```
+
+Never `cp -r .git` from the broken repo into the fresh clone — that carries the corrupt pack object with it.
+
 ### Create the PR
 
 **With gh:**

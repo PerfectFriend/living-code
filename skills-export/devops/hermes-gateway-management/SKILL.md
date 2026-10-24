@@ -36,6 +36,9 @@ If a gateway crashed, its `gateway.pid` may point at a dead PID. `hermes --profi
 ## Sending a test message to verify a bot is alive
 Use the Bot API directly (token read from the profile's `.env` at runtime — never print the token). Minimal: `GET https://api.telegram.org/bot<TOKEN>/getMe` returns the bot username (proves token is real, not masked). `sendMessage` to `TELEGRAM_HOME_CHANNEL` (+ `message_thread_id` if a topic). See `references/telegram-token-conflict.md` for the probe script.
 
+## Mapping profiles to bot identities
+The user may refer to a bot by its BotFather name while profile dirs carry unrelated names — profile name ≠ bot name. To find which profile owns which bot: read `TELEGRAM_BOT_TOKEN` from every candidate .env (`~/.hermes/.env` for the default profile + each `~/.hermes/profiles/<name>/.env` — the default one is easy to forget) and call `GET api.telegram.org/bot<token>/getMe`; the response's `username`/`first_name` is the bot's identity. Read tokens at runtime only — never print or log them. A successful getMe also proves the token is live; 401 means dead/revoked.
+
 ## Making a profile INTERACTIVE (bot answers commands, not just sends reports)
 A profile gateway that only delivers cron reports will silently IGNORE incoming user messages unless configured as a full agent. Checklist for "reports бот не видит мои ответы / молчит на команды":
 1. `.env` of the profile MUST contain `TELEGRAM_ALLOWED_USERS=<user_id>` — without it the gateway filters out the user's messages (bot receives nothing).

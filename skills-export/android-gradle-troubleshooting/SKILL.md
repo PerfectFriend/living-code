@@ -55,6 +55,14 @@ Alternatively, create `local.properties` in the project root:
 sdk.dir=/home/thomas/Android/Sdk
 ```
 
+## 5. KMP Module with Both `kotlin("multiplatform")` and `com.android.library`
+
+Symptom: `:common:compileDebugKotlinAndroid` fails with `unresolved reference` for coroutines (`MutableStateFlow`, `stateIn`), Compose Material3, and stdlib (`toUnsignedInt`) — even though `./gradlew --debug` shows the dependencies in `debugCompileClasspath`.
+
+**Diagnosis:** When a KMP module declares both `kotlin("multiplatform")` and `id("com.android.library")`, AGP takes over Android compilation and ignores KMP `sourceSets` dependencies (`api()`/`implementation()` in `commonMain`, `androidMain`). They appear in `debugCompileClasspath` via `--debug` but never reach the Kotlin compiler classpath.
+
+This is a diagnostic clue, not a verified fix. Do not attempt to remove `com.android.library` unless you have confirmed it won't break desktop targets, `multiplatformResources`, or `buildConfig` generation — those require AGP.
+
 ### 4. Ambiguous Kotlin Compile Tasks
 Error: `Cannot locate tasks that match ':app:compileDebugKotlin' as task 'compileDebugKotlin' is ambiguous.`
 
