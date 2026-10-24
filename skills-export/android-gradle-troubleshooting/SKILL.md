@@ -55,7 +55,36 @@ Alternatively, create `local.properties` in the project root:
 sdk.dir=/home/thomas/Android/Sdk
 ```
 
-## 5. KMP Module with Both `kotlin("multiplatform")` and `com.android.library`
+### 4. CI step fails with `Failed to find package 'tools'`
+Symptom: the `android-actions/setup-android@v3` step exits 1 with
+`Warning: Failed to find package 'tools'` and every later step (lint, tests,
+assemble, APK upload) is skipped, so the job fails before it touches your code.
+The action's default input is `packages: 'tools platform-tools'`, and the legacy
+`tools` package was removed from the SDK repository.
+
+**Fix:** name the packages explicitly, matching `compileSdk`:
+```yaml
+- uses: android-actions/setup-android@v3
+  with:
+    packages: 'platform-tools platforms;android-36.1 build-tools;36.0.0'
+```
+`compileSdk { version = release(36) { minorApiLevel = 1 } }` needs
+`platforms;android-36.1`, not `platforms;android-36`. Confirm an id before pinning
+it: `sdkmanager --list | grep 'platforms;android-36'`.
+
+### 5. Roborazzi golden fails intermittently ("image is changed", a few pixels)
+Symptom: `verifyRoborazziDebug` fails right after a successful
+`recordRoborazziDebug`, and the diff sits in a different spot every run.
+Cause: the component draws random content (`(1..20).random()`, `Random.Default`),
+so no two renders can ever match — the golden is untestable by construction.
+
+**Fix:** add a determinism seam: a `random: Random = Random.Default` parameter on
+the composable, threaded into the drawing code, and pass `Random(0xF00D)` from the
+test. Default behaviour is unchanged, so the change is additive and safe. To find
+the culprit, diff the recorded image against `app/build/outputs/roborazzi/<name>_actual.png`
+with Pillow and print the bounding box of the differing pixels.
+
+### 6. KMP module with both `kotlin("multiplatform")` and `com.android.library`
 
 Symptom: `:common:compileDebugKotlinAndroid` fails with `unresolved reference` for coroutines (`MutableStateFlow`, `stateIn`), Compose Material3, and stdlib (`toUnsignedInt`) — even though `./gradlew --debug` shows the dependencies in `debugCompileClasspath`.
 
@@ -76,6 +105,7 @@ After applying fixes, run:
 Expect `BUILD SUCCESSFUL`.
 
 ## Pitfalls
+- A linter task reporting `UP-TO-DATE` right after you edited files means Gradle decided the inputs did not change; re-run it with `--rerun-tasks` before claiming the gate is green.
 - Forgetting to re-run `./gradlew wrapper` after changing `distributionUrl` leaves the old wrapper JAR in place.
 - Setting ANDROID_HOME but not exporting it (or using wrong path) leads to persistent SDK location errors.
 - Mixing Windows and Unix line endings in scripts can cause intermittent failures; ensure all scripts are Unix line endings when working in Linux containers.

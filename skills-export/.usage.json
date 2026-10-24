@@ -6,14 +6,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-24T00:50:48.928943+00:00",
-    "last_viewed_at": "2026-10-24T00:50:48.923723+00:00",
+    "last_used_at": "2026-10-24T03:54:54.831514+00:00",
+    "last_viewed_at": "2026-10-24T03:50:18.557754+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 154,
-    "view_count": 21
+    "use_count": 162,
+    "view_count": 23
   },
   "agent-swarm-cron-operations": {
     "archived_at": null,
@@ -68,16 +68,16 @@
     "created_at": "2026-10-24T00:11:28.543338+00:00",
     "created_by": null,
     "first_seen_at": null,
-    "last_patched_at": "2026-10-24T00:11:56.347234+00:00",
+    "last_patched_at": "2026-10-24T04:13:38.492411+00:00",
     "last_reused_patch_generation": 1,
-    "last_used_at": "2026-10-24T00:11:59.769967+00:00",
-    "last_viewed_at": "2026-10-24T00:11:59.761065+00:00",
-    "patch_count": 1,
-    "patch_generation": 1,
+    "last_used_at": "2026-10-24T04:10:53.857598+00:00",
+    "last_viewed_at": "2026-10-24T04:10:53.852812+00:00",
+    "patch_count": 3,
+    "patch_generation": 3,
     "pinned": false,
     "state": "active",
-    "use_count": 2,
-    "view_count": 2
+    "use_count": 3,
+    "view_count": 3
   },
   "android-transport-layer": {
     "archived_at": null,
@@ -118,13 +118,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-23T23:40:03.802530+00:00",
+    "last_used_at": "2026-10-24T03:40:03.548681+00:00",
     "last_viewed_at": null,
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 16,
+    "use_count": 18,
     "view_count": 0
   },
   "autonomous-ai-agents/godmode-coder": {
@@ -214,13 +214,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-24T00:30:03.634811+00:00",
+    "last_used_at": "2026-10-24T04:30:04.487233+00:00",
     "last_viewed_at": null,
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 16,
+    "use_count": 18,
     "view_count": 0
   },
   "capability-gap-audit": {
@@ -294,13 +294,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-24T00:30:03.141364+00:00",
+    "last_used_at": "2026-10-24T04:30:03.545392+00:00",
     "last_viewed_at": null,
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 16,
+    "use_count": 18,
     "view_count": 0
   },
   "code-audit": {
@@ -310,14 +310,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-04T21:48:52.195226+00:00",
-    "last_viewed_at": "2026-10-04T21:48:52.189019+00:00",
+    "last_used_at": "2026-10-24T02:58:23.789942+00:00",
+    "last_viewed_at": "2026-10-24T02:58:23.787039+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 1,
-    "view_count": 1
+    "use_count": 2,
+    "view_count": 2
   },
   "comfyui": {
     "archived_at": null,
@@ -326,13 +326,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-24T00:30:03.410083+00:00",
+    "last_used_at": "2026-10-24T04:30:03.812621+00:00",
     "last_viewed_at": "2026-10-03T16:23:42.114345+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 33,
+    "use_count": 37,
     "view_count": 1
   },
   "communication-preferences": {
@@ -518,13 +518,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-24T00:30:03.889144+00:00",
+    "last_used_at": "2026-10-24T04:30:05.001192+00:00",
     "last_viewed_at": null,
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 16,
+    "use_count": 18,
     "view_count": 0
   },
   "github": {
@@ -694,14 +694,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-23T13:49:50.836570+00:00",
-    "last_viewed_at": "2026-10-23T13:49:50.831770+00:00",
+    "last_used_at": "2026-10-24T02:39:36.068575+00:00",
+    "last_viewed_at": "2026-10-24T02:39:36.063792+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 20,
-    "view_count": 20
+    "use_count": 21,
+    "view_count": 21
   },
   "hermes-authorization-management": {
     "archived_at": null,
@@ -790,14 +790,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-10-23T20:46:58.213680+00:00",
     "last_reused_patch_generation": 24,
-    "last_used_at": "2026-10-23T21:48:21.605627+00:00",
-    "last_viewed_at": "2026-10-23T21:48:21.598053+00:00",
+    "last_used_at": "2026-10-24T04:02:14.540091+00:00",
+    "last_viewed_at": "2026-10-24T04:02:14.529728+00:00",
     "patch_count": 24,
     "patch_generation": 24,
     "pinned": false,
     "state": "active",
-    "use_count": 48,
-    "view_count": 48
+    "use_count": 49,
+    "view_count": 49
   },
   "hermes-llm-key-management": {
     "archived_at": null,
@@ -1014,14 +1014,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-10-20T22:52:40.022040+00:00",
     "last_reused_patch_generation": 12,
-    "last_used_at": "2026-10-23T21:48:21.617725+00:00",
-    "last_viewed_at": "2026-10-23T21:48:21.608647+00:00",
+    "last_used_at": "2026-10-24T04:02:14.535043+00:00",
+    "last_viewed_at": "2026-10-24T04:02:14.518182+00:00",
     "patch_count": 12,
     "patch_generation": 12,
     "pinned": false,
     "state": "active",
-    "use_count": 38,
-    "view_count": 38
+    "use_count": 39,
+    "view_count": 39
   },
   "llm-api-key-pools": {
     "archived_at": null,
@@ -1062,14 +1062,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-21T21:00:40.269810+00:00",
-    "last_viewed_at": "2026-10-21T21:00:40.266937+00:00",
+    "last_used_at": "2026-10-24T03:58:36.935546+00:00",
+    "last_viewed_at": "2026-10-24T03:58:36.929747+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 15,
-    "view_count": 15
+    "use_count": 16,
+    "view_count": 16
   },
   "llm-key-pools": {
     "archived_at": null,
@@ -1263,6 +1263,22 @@
     "use_count": 1,
     "view_count": 1
   },
+  "note-taking/obsidian": {
+    "archived_at": null,
+    "created_at": "2026-10-24T03:16:46.020038+00:00",
+    "created_by": null,
+    "first_seen_at": null,
+    "last_patched_at": null,
+    "last_reused_patch_generation": 0,
+    "last_used_at": "2026-10-24T03:16:46.023105+00:00",
+    "last_viewed_at": "2026-10-24T03:16:46.020050+00:00",
+    "patch_count": 0,
+    "patch_generation": 0,
+    "pinned": false,
+    "state": "active",
+    "use_count": 1,
+    "view_count": 1
+  },
   "obsidian": {
     "archived_at": null,
     "created_at": "2026-10-03T01:03:22.737205+00:00",
@@ -1270,14 +1286,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-24T00:52:40.290259+00:00",
-    "last_viewed_at": "2026-10-24T00:50:31.526919+00:00",
+    "last_used_at": "2026-10-24T04:30:04.523514+00:00",
+    "last_viewed_at": "2026-10-24T03:50:15.810845+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 298,
-    "view_count": 21
+    "use_count": 312,
+    "view_count": 22
   },
   "obsidian-graph-engineering": {
     "archived_at": null,
@@ -1702,13 +1718,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-23T23:40:03.220008+00:00",
+    "last_used_at": "2026-10-24T03:40:03.029810+00:00",
     "last_viewed_at": null,
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 16,
+    "use_count": 18,
     "view_count": 0
   },
   "suno-playlist-downloader": {
@@ -1734,13 +1750,13 @@
     "first_seen_at": null,
     "last_patched_at": "2026-10-01T22:30:32.612408+00:00",
     "last_reused_patch_generation": 3,
-    "last_used_at": "2026-10-24T00:35:03.305414+00:00",
+    "last_used_at": "2026-10-24T04:35:02.943812+00:00",
     "last_viewed_at": "2026-10-03T21:09:30.900902+00:00",
     "patch_count": 3,
     "patch_generation": 3,
     "pinned": false,
     "state": "active",
-    "use_count": 71,
+    "use_count": 75,
     "view_count": 8
   },
   "superguard-api-development": {
@@ -1926,14 +1942,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-24T01:02:22.787769+00:00",
-    "last_viewed_at": "2026-10-24T01:02:22.783454+00:00",
+    "last_used_at": "2026-10-24T04:03:52.834203+00:00",
+    "last_viewed_at": "2026-10-24T04:03:52.831030+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 73,
-    "view_count": 73
+    "use_count": 76,
+    "view_count": 76
   },
   "superpowers:using-git-worktrees": {
     "archived_at": null,
@@ -1990,14 +2006,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-10-24T00:35:03.562339+00:00",
-    "last_viewed_at": "2026-10-01T20:38:13.562717+00:00",
+    "last_used_at": "2026-10-24T04:35:03.269312+00:00",
+    "last_viewed_at": "2026-10-24T03:58:36.924720+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 32,
-    "view_count": 3
+    "use_count": 37,
+    "view_count": 4
   },
   "telegram-bot-api-usage": {
     "archived_at": null,
