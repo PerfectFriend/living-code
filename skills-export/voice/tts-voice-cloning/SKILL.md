@@ -77,14 +77,21 @@ ffmpeg -y -i output.wav -c:a libopus -b:a 12k -vbr on output.ogg
 - **⚠️ Message thread ID**: When replying in a forum topic, include `message_thread_id` in Telegram API calls
 - **⚠️ User skill is read-only**: `xtts-voice-cloning` skill cannot be patched (created_by=None)
 
-## Alternatives (no GPU)
+## Alternatives (no GPU) — verified local engines
 
-| Provider | Quality | Cost |
-|---|---|---|
-| **ElevenLabs** | High | Paid |
-| **Piper** | Good | Free, local |
-| **Edge TTS** | Basic | Free |
-| **NeuTTS/Piper nano** | Good | Free, CPU |
+| Engine | Russian quality | Cost | Notes |
+|---|---|---|---|
+| **Kokoro-ru** | Best of the local set | Free, local | 3 voices; needs espeak-ng data merged with the model's `ru_dict` |
+| **Silero v3 ru** | Clean, neural | Free, local | 6 speakers; model file is a torch.package |
+| **Piper ru_RU** | Even but flatter | Free, local | 4 voices, 22.05 kHz mono; lightest and most robust |
+| **XTTS v2** | Best for cloning | Free, local | CPU-only; ~8 GB free RAM needed or the OOM killer takes it (exit 137) |
+| **NeuTTS Air** | Cloning, GGUF | Free, local | Built into Hermes as provider `neutts` |
+| **Edge TTS** | Basic | Free | Cloud endpoint — needs working outbound access to Microsoft |
+| **ElevenLabs** | High | Paid | API key required |
+
+Evaluation order: synthesize the same reference phrase in every candidate, ASR-check it
+with faster-whisper, normalize loudness, deliver MP3 samples and let the user pick by ear.
+Recipes and pitfalls: `voice-processing/references/local-russian-tts-engines.md`.
 
 ## 6. Audio Enhancement for MP3 (Bass Boost)  
 For creating MP3 with enhanced bass (as requested: "Делай mp3 всегда, но каким-то прикольным голосом, мужским басом"):

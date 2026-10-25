@@ -18,7 +18,7 @@ description: User prefers Russian informal tone, high autonomy, concise direct a
 - Report outcomes to Telegram topic 252.
 - Ban Apple: do not produce anything for iOS/macOS.
 - Локальный llama.cpp ЗАПРЕЩЁН (VRAM/swap, зависания). Компрессор: nvidia/nemotron-3.5-lightning-30b-a3b.
-- Run Hermes with remote providers only (nous / opencode-zen); no local llama fallback.
+- Run Hermes with remote providers only; no local llama.cpp fallback. Don't hardcode a provider list — read the active config and project policy instead.
 - Own GodModePolyBot under dry_run invariant.
 - Avoid Nemotron Ultra 550/lightning models (called saboteurs).
 - GLOBAL BAN on fake functionality: do not simulate or pretend work is done when it is not.
@@ -41,6 +41,8 @@ description: User prefers Russian informal tone, high autonomy, concise direct a
 - Don't forget to update the Kurilka journal when resolving debts or completing tasks.
 - Don't modify files in /home/thomas/PXNode (explicitly banned).
 - Don't simulate or pretend work is done when it is not. The user has a GLOBAL BAN on fake functionality.
+- Don't route around a blocked approval: if a command was refused or timed out awaiting approval, report the blocker and wait for the user instead of re-issuing it through another tool or rephrasing it. The user approves quickly and expects the request to be awaited honestly.
+- Don't call a blocked, skipped, or partially applied step "done" — name what actually landed and what remains.
 - Don't write to Kurilka journal without first re‑reading the Constitution and strictly following it (see Kurilka Ustaw and Diалект МАТРИЦА).
 - When sending voice messages (wisdom, joke, reports) use the master-voice-tele-talk skill with your MasterVoice reference.
 ## References

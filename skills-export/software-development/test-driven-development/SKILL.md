@@ -345,12 +345,45 @@ Bug found? Write failing test reproducing it. Follow TDD cycle. The test proves 
 
 Never fix bugs without a test.
 
+## Testing Configuration and Constants Without Importing the Module
+
+Routing tables, whitelists, and defaults often live in a module that imports heavy dependencies or has
+import-time side effects. Importing it just to read a constant turns a fast invariant test into a slow,
+brittle one. Parse the source instead.
+
+- Use `ast.parse` to locate the assignment and read its literal value. The test then asserts on structure
+  instead of behaviour and does not depend on the module's runtime dependencies.
+- `ast.literal_eval` rejects constructor calls. A whitelist written as `frozenset({("model", "provider")})`
+  raises instead of evaluating, so wrap it in a small helper that evaluates the inner argument for
+  `frozenset`/`set`/`tuple`/`list` calls.
+- **A RED phase must produce a failing assertion, not a collection or parse error.** If the first run
+  errors, the harness is broken, not the feature; fix the harness and re-run until the assertion fails for
+  the intended reason.
+- Assert on the whole collection, not a sample. "The whitelist contains the approved pair" passes while
+  retired pairs remain; assert equality against the approved set.
+
+## Testing an Adapter That Replaces a Backend
+
+When a utility keeps its public interface but swaps its backend (a remote provider for a local judge, an
+HTTP call for a subprocess):
+
+- Fake at the module boundary — the single function that performs the call — and assert the public return
+  shape and the mapping rules. Do not mock the HTTP layer, the model, or the parser; those tests prove your
+  mocks, not the utility.
+- Assert the mapping deterministically: a fixed judge response must produce a fixed public output. Separate
+  tests for "choice maps correctly" and "confidence maps correctly".
+- Keep one integration probe that exercises the real backend outside the unit suite; unit tests cannot prove
+  the real backend speaks the expected schema.
+
 ## Testing Anti-Patterns
 
 - **Testing mock behavior instead of real behavior** — mocks should verify interactions, not replace the system under test
 - **Testing implementation details** — test behavior/results, not internal method calls
 - **Happy path only** — always test edge cases, errors, and boundaries
 - **Brittle tests** — tests should verify behavior, not structure; refactoring shouldn't break them
+- **Importing a module just to read a constant** — heavy imports and import-time side effects turn an invariant test into a flaky one; parse the source with `ast` instead
+- **RED that errors instead of failing** — a collection error proves the harness is broken, not that the feature is missing; fix the harness and re-run until the assertion fails
+- **Asserting membership instead of equality** — a whitelist can contain the approved pair and still carry retired pairs; assert the whole set
 
 ## Final Rule
 

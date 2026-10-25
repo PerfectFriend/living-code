@@ -44,6 +44,25 @@ the `cronjob` tool, the `hermes cron` CLI (`list`, `add`, `edit`,
 
 User docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
 
+#### Changing the model across the live cron plane
+
+Use the CLI for every state change; the scheduler and config loader own their schemas.
+
+```bash
+hermes cron list
+hermes cron edit <job_id> --model <model> --provider <provider>
+hermes config get model
+hermes config set model.default <model>
+hermes config set model.provider <provider>
+hermes fallback --help
+hermes fallback list
+```
+
+- **Read back after each write** — `hermes cron list`, `hermes config get ...`, `hermes fallback list` — because a successful command is not proof that the target changed.
+- **Never hand-edit** `~/.hermes/config.yaml` or `~/.hermes/cron/jobs.json`; a stray indent or a stale schema corrupts the gateway or scheduler.
+- **Treat legacy snapshot fields as archival** until current source proves they still select a route: effective routing comes from an explicit per-job pin or the current global config.
+- **Cover every plane** — global default, per-job pins, and the fallback chain. A switch that leaves a fallback entry behind silently routes around the new model after the first failure.
+
 ### Curator (skill lifecycle)
 
 Background maintenance for agent-created skills. Tracks usage, marks

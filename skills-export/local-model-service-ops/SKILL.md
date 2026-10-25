@@ -22,6 +22,27 @@ memory so the desktop survives, and deciding honestly whether a GPU port is wort
   checkpoint load.
 - Memory is tight (iGPU shares system RAM; desktop + agents + models in one 15–24 GB pool).
 - Someone asks "can we run this model on the GPU instead?" and a defensible answer is needed.
+- A local model must be installed automatically by the project's installer while its warm service stays
+  opt-in.
+
+## 0. Installer contract (automatic setup, opt-in warmth)
+
+When the local model is a protocol element, the project's own installer owns the whole setup — a manual
+"then run this by hand" step makes the protocol fail on a fresh machine.
+
+- The installer creates the dedicated virtualenv, installs the bridge/CLI, and fetches or links the
+  required checkpoint. Make it idempotent: a second run must reuse the venv and checkpoint instead of
+  re-downloading gigabytes.
+- Install the warm unit file, but do not enable or start it automatically. Verify the result with
+  `systemctl --user is-enabled <unit>` and `systemctl --user is-active <unit>`; "installed" must not
+  silently become "enabled".
+- The cold path is the contract: the bridge must answer with the warm service stopped. Test the cold
+  path explicitly, because a bridge that only works when the unit happens to be up is a hard dependency
+  wearing a warm-service costume.
+- Report the resident cost of the warm path (model size + overhead) when asking the owner to opt in, so
+  the decision is made against the actual RAM budget of the host.
+
+Recipe: `references/protocol-local-judge-install.md`.
 
 ## 1. Warm resident service with idle unload
 
@@ -109,3 +130,14 @@ someone's working files costs more than the memory it frees.
   and the RAM blowup of ONNX import: `references/onnx-export-and-vulkan-offload.md`.
 - State verified dead ends (e.g. pooled-embedding runtimes cannot serve models whose readout needs
   per-token logits) so the next session does not re-try them.
+
+## 5. Common pitfalls for this class
+
+- **"Installed" silently means "running".** Installing a systemd unit does not start it; check
+  `is-enabled` and `is-active` separately and report both.
+- **Warm path tested only warm.** Always exercise the cold path once; a protocol that silently needs
+  the unit is not resilient.
+- **Checkpoint re-download on every install.** Guard with an existence check or a marker file so the
+  installer is cheap to re-run.
+- **Service duplicating bridge logic.** Keep one source of truth for the bridge CLI and let the service
+  import it, otherwise the two implementations drift the first time the response format changes.

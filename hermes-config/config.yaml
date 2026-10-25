@@ -164,7 +164,7 @@ memory:
 model:
   aliases:
   base_url: https://integrate.api.nvidia.com/v1
-  default: z-ai/glm-5.3-flash
+  default: minimaxai/minimax-m3.1-flash
   provider: nvidia
   reasoning_overrides: {}
   api_mode: chat_completions
@@ -200,6 +200,7 @@ plugins:
   disabled: []
   enabled:
     - superpowers
+    - orca-status
 prompt_caching:
   cache_ttl: 5m
 runtime:

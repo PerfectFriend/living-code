@@ -462,9 +462,21 @@ When the user asks for an audit / "глубокий аудит кода" of the 
 
 Full worked example (findings + report template): `references/go-security-audit-paranoidx.md`.
 
+## VLESS/REALITY daemon rules (always-on)
+
+- `kill -HUP xray` TERMINATES xray — xray has no config-reload signal. Never use HUP on an xray process as a "reload"; restart the process instead.
+- To make systemd restart a unit's process with a fresh config from outside: SIGKILL it. SIGHUP/SIGINT/SIGTERM/SIGPIPE are CLEAN exits, so `Restart=on-failure` will NOT come back after a TERM; SIGKILL is unclean and restarts.
+- Judge prod behavior by the DEPLOYED artifact (`strings <binary> | grep ...`), not by the work-repo source — on this stack they diverge (deployed fixed, work-repo stale).
+- Prod VLESS pair gate: 5× `curl --socks5-hostname 127.0.0.1:10810 --connect-timeout 30 --max-time 40 https://www.cloudflare.com/cdn-cgi/trace` → 5/5 `http=200`.
+
+Depth: rotate-handler anatomy, supervisor/watchdog design, real JSON paths for patching xray configs, cross-user signal limits, isolated test recipe → `references/vless-rotate-and-watchdogs.md`.
+
 ## References
+- `references/reality-vless-handshake-triage.md` — REALITY/VLESS handshake triage: 8192-byte dest cert limit (Xray #6356), `shortIds` in client config, 5s startup-probe delay, prod client-without-server topology ✨ NEW
+- `references/vless-rotate-and-watchdogs.md` — VLESS/REALITY rotate & daemon supervision: SIGHUP terminates xray, SIGKILL-vs-SIGTERM for Restart=on-failure, no user-bus inside the node service, supervisor wrapper + watchdog design, real JSON paths for config patching, isolated verification recipe ✨ NEW
 - `references/simplex-server-operations.md` — SimpleX server ops: XFTP storage path silent failure, onboarding one-time-link pattern, coturn-over-Tor TURN config ✨ NEW
-- `references/tor-hidden-services-patterns.md` — Tor hidden services rules: 700 permissions (silent kill), port mapping patterns, no onion-key rotation, canonical-vs-live copy trap ✨ NEW- `references/native-go-transport-stack.md` — Native Go Transport Stack: pion/turn/v3 TURN, Tor control port, SimpleX .deb deployment, systemd units, health checks, secret rotation ✨ NEW
+- `references/tor-hidden-services-patterns.md` — Tor hidden services rules: 700 permissions (silent kill), port mapping patterns, no onion-key rotation, canonical-vs-live copy trap ✨ NEW
+- `references/native-go-transport-stack.md` — Native Go Transport Stack: pion/turn/v3 TURN, Tor control port, SimpleX .deb deployment, systemd units, health checks, secret rotation ✨ NEW
 - `references/docker-free-dashboard-deployment.md` — Dashboard + API local deployment without Docker (React serve + uvicorn) ✨ NEW
 - `references/invisible-onboarding-fields-pattern.md` — Three invisible input fields mapped to background image (no labels, borders, backgrounds) ✨ NEW
 - `references/auth-flow-username-invite.md` — Auth: username/password login + invite-only registration ✨ NEW

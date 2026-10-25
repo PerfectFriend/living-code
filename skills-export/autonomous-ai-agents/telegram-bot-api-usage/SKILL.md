@@ -96,8 +96,7 @@ curl -sS -F "chat_id=$USER" -F "caption=📄 My report" -F "document=@report.md;
 | `400: Bad Request: chat not found` | Supergroup id missing the `-100` prefix, or bot not in that group | For a real supergroup prefix the id with `-100`; otherwise use the private `TELEGRAM_ALLOWED_USERS` chat id |
 | `400: Bad Request` (blank body) | Manual `urllib` multipart (hand-rolled boundary/encoding) malformed | Use `curl -F` (see shell one-liner below) or `requests` — don't hand-roll multipart |
 | `400: Bad Request` when using `message_thread_id` | Bot is not a member of the supergroup/topic, making the thread ID invalid | First try sending without `message_thread_id` to the base chat ID; if that works, the bot lacks permission to post in the topic |
-| `400: Bad Request` when using `message_thread_id` | Bot is not a member of the supergroup/topic, making the thread ID invalid | First try sending without `message_thread_id` to the base chat ID; if that works, the bot lacks permission to post in the topic |
-| `400: Bad Request` when using `message_thread_id` | Bot is not a member of the supergroup/topic, making the thread ID invalid | First try sending without `message_thread_id` to the base chat ID; if that works, the bot lacks permission to post in the topic |
+| `--help`/`-h` probe on an ad-hoc send script posts the flag text to the live chat | Ad-hoc senders often treat argv as the message payload and implement no flag parsing, so the probe IS a send | Learn the interface by reading the script source (`head`/`tail`), never by probing flags on a live sender |
 
 ## Hermes Gateway Context
 

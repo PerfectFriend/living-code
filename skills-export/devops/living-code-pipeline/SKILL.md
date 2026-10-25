@@ -1,13 +1,13 @@
 ---
 name: living-code-pipeline
-description: Manage Living Code 4‑hour pipeline for GodModeCoder.
-version: 1.1.0
+description: Use for Living Code routing, cron stages, model switches.
+version: 1.3.0
 author: Hermes Agent
 license: MIT
 platforms: [linux]
 metadata:
   hermes:
-    tags: [living-code, pipeline, cron, supervisor, model-assignment, conveyor, queue, promotion]
+    tags: [living-code, pipeline, cron, supervisor, model-routing, local-judge, conveyor, queue, promotion]
     related_skills: [godmode-coder, super-coder, test-driven-development, systematic-debugging, obsidian-graph-engineering]
 ---
 
@@ -15,31 +15,34 @@ metadata:
 
 This skill encapsulates the 4-hour cyclical workflow that drives the GodModeCoder ecosystem, including evolution of projects, monitoring, deployment, and backup. It defines the sequence of cron jobs, model assignments, and monitoring responsibilities to ensure only one heavy reasoning agent runs at a time, preventing overload and model drift errors.
 
-## Trigger
+## When to Use
+
 Use when you need to:
 - Understand the sequence and timing of Living Code cron jobs
-- Adjust which LLM model is used for a specific job
+- Switch the protocol model or provider across the engine, wrappers, cron registry, roster, and live Hermes config
+- Integrate a local model as a judge while preserving existing utility contracts
+- Install optional warm inference without making it a hard dependency
 - Troubleshoot failures in the pipeline (e.g., model drift, sync issues)
 - Add or remove a stage in the pipeline
 - Review the monitoring and telemetry provided by the living-code-supervisor
 
 ## Pipeline Overview (4-hour cycle)
 
-The pipeline executes in a strict sequence with only one heavy reasoning agent (super model) active at a time. Lightweight tasks (no_agent or lightning model) can run in parallel.
+The pipeline executes in a strict sequence with only one heavy reasoning agent active at a time. Lightweight tasks (no_agent or short-prompt roles) can run in parallel. Model routing is system-wide: every remote role uses the approved protocol pair, so the distinction between stages is scheduling and prompt depth, not a second hidden model.
 
-| Time in Cycle | Job/Stage | Description | Model Used |
-|---------------|-----------|-------------|------------|
-| T+0min        | **LV-cycle-start** | Cycle start: promotion check, git sync, health checks, chronicle, briefing | Lightning Model |
-| T+0-60min     | live-code-coder-sequence | Runs ONE coder project for ~1h (10 subcycles). Projects rotate: superguard → elemental-life → cybertarot → elemental-life-2. | Super Model |
-| T+10-50min    | living-code-encrypted-comm | Encrypted Comm round-robin every 10min (5 agents share state). | Lightning Model |
-| T+55min       | living-code-professor-sync | Parallel sync to 4 projects. | Super Model |
-| T+55min       | living-code-textbook-learning | Professor studies one topic, deep research, saves to KnowledgeBase. | Super Model |
-| T+60-70min    | living-code-filter-overlord | Scans session folders, classifies components (FROZEN/READY/ARCHIVED). Triggered by coder completion. | Lightning Model |
-| T+75min       | living-code-banner-deploy | Deploys banners for READY components (after Filter Overlord). | Super Model |
-| T+80min       | living-code-dj-studio | Generates audio/music for READY game components. | Super Model |
-| T+85min       | living-code-holy-deploy | Final builds: Android, iOS, Desktop, Telegram Bot. | Lightning Model |
-| T+90min       | living-code-flash-backup | Backup skills, GodModeCoder, vault to flash drive and create git bundles. | Lightning Model |
-| T+95min       | living-code-supervisor | Analyzes telemetry, tunes protocol, generates reports and diagrams. | Lightning Model |
+| Time in Cycle | Job/Stage | Description | Routing |
+|---------------|-----------|-------------|---------|
+| T+0min        | **LV-cycle-start** | Cycle start: promotion check, git sync, health checks, chronicle, briefing | Protocol model / no_agent |
+| T+0-60min     | live-code-coder-sequence | Runs ONE coder project for ~1h (10 subcycles). Projects rotate: superguard → elemental-life → cybertarot → elemental-life-2. | Protocol model |
+| T+10-50min    | living-code-encrypted-comm | Encrypted Comm round-robin every 10min (5 agents share state). | Protocol model |
+| T+55min       | living-code-professor-sync | Parallel sync to 4 projects. | Protocol model |
+| T+55min       | living-code-textbook-learning | Professor studies one topic, deep research, saves to KnowledgeBase. | Protocol model |
+| T+60-70min    | living-code-filter-overlord | Scans session folders, classifies components (FROZEN/READY/ARCHIVED). Triggered by coder completion. | Protocol model / no_agent |
+| T+75min       | living-code-banner-deploy | Deploys banners for READY components (after Filter Overlord). | Protocol model |
+| T+80min       | living-code-dj-studio | Generates audio/music for READY game components. | Protocol model |
+| T+85min       | living-code-holy-deploy | Final builds: Android, iOS, Desktop, Telegram Bot. | Protocol model / no_agent |
+| T+90min       | living-code-flash-backup | Backup skills, GodModeCoder, vault to flash drive and create git bundles. | Protocol model / no_agent |
+| T+95min       | living-code-supervisor | Analyzes telemetry, tunes protocol, generates reports and diagrams. | Protocol model / no_agent |
 
 ### Background Jobs (run independently, not counted against agent limit)
 - living-code-pulse-watchdog (hourly)
@@ -52,8 +55,8 @@ The pipeline executes in a strict sequence with only one heavy reasoning agent (
 ### NEW: Queue/Conveyor System (promotion flow)
 | Schedule | Job | Description |
 |----------|-----|-------------|
-| **10 * * * *** | **LV-promote-check** | Hourly check: if any active project has `completion_pct >= 100` and `hot_files == 0` in STATE.json → promote to CompleteProjects, pull next from QUEUE.json | Lightning Model (no_agent) |
-| **0 */4 * * *** | **LV-cycle-start** | 4-hour cycle start: promotion check (Phase 0), git pull all repos, Tailscale mesh, model registry, chronicle, encrypted_comm briefing | Lightning Model (no_agent) |
+| **10 * * * *** | **LV-promote-check** | Hourly check: if any active project has `completion_pct >= 100` and `hot_files == 0` in STATE.json → promote to CompleteProjects, pull next from QUEUE.json | no_agent |
+| **0 */4 * * *** | **LV-cycle-start** | 4-hour cycle start: promotion check (Phase 0), git pull all repos, Tailscale mesh, model registry, chronicle, encrypted_comm briefing | no_agent |
 
 **Conveyor Logic:**
 1. Coder completes project → updates STATE.json (`completion_pct=100`, `hot_files=0`, `ready_for_publish=true`)
@@ -63,21 +66,50 @@ The pipeline executes in a strict sequence with only one heavy reasoning agent (
 5. New project gets `STATE.json` (0% complete) + empty `PLAN.md` → added to `active` list
 6. Event logged to `agents/journal.md` with structured `[PROMOTION EVENT]` marker
 
-## Model Assignments
+## Model and Judge Assignment
 
-- **Super Model** (`nvidia/nemotron-3-super-120b-a12b`): Used for heavy reasoning tasks requiring deeper understanding: code evolution, professor sync, textbook learning, creative deployment (banner, dj).
-- **Lightning Model** (`nvidia/nemotron-3.5-lightning-30b-a3b`): Used for fast, lightweight tasks: communication, monitoring, backup, supervisor, holy deploy (which is mostly scripting).
+Treat model routing as a system-wide invariant, not a per-file edit.
 
-The global Hermes config is set to the Lightning model to minimize costs, and individual cron jobs override to the Super model where needed via their job configuration.
+- **Remote protocol policy**: one approved `(model, provider)` pair for all remote roles. Current repository policy is `minimaxai/minimax-m3.1-flash` via `nvidia`.
+- **Role differentiation**: distinguish roles with prompts, skills, tools, timeout, and budget. Do not hide alternate remote models in wrapper arguments, fallback pools, roster checkers, or live cron pins.
+- **Local judge**: Laya is a local decision component, not a remote fallback. Keep the bridge cold-path-capable; a warm service may be installed but must remain disabled unless the owner explicitly enables it.
+- **Single source of truth**: keep the repository registry, wrappers, allowlists, roster snapshot, live Hermes config, live cron pins, the session compressor (`compression.compressor_model`), and MoA presets on the same pair.
+
+Before changing policy or adding the local judge, follow `references/model-routing-and-local-judge.md`.
 
 ## Cron Job Configuration
 
-Each job in the pipeline is configured via `hermes cronjob update` to set the appropriate `model` and `provider`. The snapshots (`model_snapshot`, `provider_snapshot`) are cleared so that the job picks up the current global config on each run, preventing drift_skip errors when the global model changes.
+Use the current Hermes CLI rather than legacy `cronjob update` syntax:
 
-Example command to set a job to the Super model:
 ```bash
-hermes cronjob update <job_id> --model nvidia/nemotron-3-super-120b-a12b --provider nvidia
+hermes cron edit <job_id> --model minimaxai/minimax-m3.1-flash --provider nvidia
+hermes cron list
 ```
+
+For the global route and fallback chain:
+
+```bash
+hermes config set model.default minimaxai/minimax-m3.1-flash
+hermes config set model.provider nvidia
+hermes fallback --help
+hermes fallback list
+```
+
+The `hermes fallback add`/`remove`/`clear` and `hermes moa configure` verbs are interactive TTY pickers, and `fallback add` refuses a deployment identical to the primary — for agent-driven edits of fallback, MoA, and compressor contours use `hermes config set` with nested paths; exact key shapes are in `references/model-routing-and-local-judge.md`.
+
+Do not hand-edit `~/.hermes/config.yaml` or `~/.hermes/cron/jobs.json`; the CLI owns their schema and migrations. Treat `model_snapshot` and `provider_snapshot` as archival fields unless current Hermes source proves otherwise: effective routing comes from an explicit per-job pin or the current global config. Verify the effective route with `hermes cron list`, not by inspecting snapshot names alone.
+
+## Protocol-Wide Model Switch
+
+1. Confirm the candidate pair with a live request that checks HTTP status, non-empty content, tool-call behavior when required, and any capability the protocol depends on.
+2. Work from an isolated worktree when the primary checkout contains unrelated edits. Stage and commit only files changed for the switch.
+3. Write invariant tests first: every active routing layer must resolve to exactly the approved pair, and wrappers must not carry hidden model arguments.
+4. Update the engine allowlist/fallback pool, roster checker, repository cron registry, wrapper invocations, roster snapshot, Hermes config, fallback list, compressor model, MoA presets, and live cron pins as one change.
+5. If a decision utility depended on a capability the new remote model lacks, preserve its public contract and adapt the backend to the local judge. Never fabricate capability data.
+6. Merge the repository change before switching live routing; a worktree edit does not affect the live symlinked runtime.
+7. Verify by reading back config, fallback, and cron state, then exercise a real role, a tool call, and the local-judge cold path.
+
+Detailed layer map, test shapes, and verification commands: `references/model-routing-and-local-judge.md`.
 
 ## Monitoring and Telemetry
 
@@ -87,22 +119,6 @@ The `living-code-supervisor` job runs at T+95min and:
 - Generates a Markdown report with a Mermaid Gantt chart visualizing job timings and statuses
 - Sends the report as a media attachment to Telegram (to avoid spam filters)
 - Optionally exits with error code if any critical jobs failed, alerting the user
-
-## Recent Session Fixes (2026-08-18)
-
-See `references/session-20260818-cron-fixes.md` for detailed fixes:
-- **LV-node-health**: Fixed script path, added JSON comment stripping
-- **Lord Agent**: Restricted scope to `Projects/*/`, auto-corrects bogus triggers
-- **Auditor**: Strengthened prompt for correct `TRIGGER_LORD` project name
-- **Duplicate skill**: Removed duplicate `super-coder` in `software-development/`
-
-See `references/session-20260818-professor-fixes.md` for Professor/Searcher knowledge pipeline fixes:
-- **Professor Agent**: Now reads from Vault Учебник.md (`/home/thomas/Documents/ObsidianVault/Учебник.md`) as single source of truth
-- **Schedule**: Changed from `55 * * * *` to `*/30 * * * *` (every 30 min)
-- **Behavior**: Batch process ALL 🔴 topics per run, not just one
-- **Result**: All 80+ 🔴 topics studied to 🟢 by 2026-08-18 18:30
-- **Duplicate skill**: Removed duplicate `super-coder` in `software-development/`
-- **Knowledge consolidation**: Three textbook locations → one Vault Учебник.md
 
 ## Professor/Searcher Knowledge Pipeline (Current State)
 
@@ -122,17 +138,25 @@ The Searcher → Professor knowledge flow is now optimized:
 
 ## Pitfalls and Troubleshooting
 
-- **Model drift errors**: If a job fails with "global inference config drifted since this job was created", ensure the job's `model_snapshot` and `provider_snapshot` are cleared (set to null) so it picks up the current config.
+- **Partial model switch**: Changing only the engine allowlist leaves live cron pins, wrapper arguments, roster gates, or Hermes fallback entries on another model. Inventory all routing layers before editing and assert the invariant across them.
+- **Grep false positives**: Repository-wide model searches include documentation, historical maps, and dead-model registries. Classify each hit as active routing, archival history, or prose before treating it as a defect.
+- **Read-only inspection**: Prefer `read_file`/`search_files` over terminal scripts for inspection — terminal commands can each gate on the owner's approval, and large output (cron lists, job transcripts, diffs) truncates; redirect anything big to a scratch file and read it back. Never start a search pattern with a dash: it is passed to ripgrep as a flag — escape it (`\-\-model`) or match the bare token.
+- **Approval batching**: Each terminal command can cost one owner approval — run multi-job live switches (N × `hermes cron edit`, config sets) as one shell-loop script. An approval-timeout block is a hard stop: ask, never retry and never reach the same outcome by another path.
+- **Duplicate fallback retry**: A one-model policy must not put the same pair into the engine twice; deduplicate the chain and let a failed attempt terminate cleanly.
+- **Capability regression**: `logprobs` and similar provider features are not interchangeable with a plain confidence value. Keep the decision utility's CLI stable and move the verdict to the local judge rather than silently changing its semantics.
+- **Optional warm service becomes mandatory**: Installation may provide a warm unit, but the bridge must still work when the service is stopped and the unit must not be enabled by default.
+- **Unrelated dirty worktree**: Never stash, reset, stage, or commit foreign edits. Use a dedicated worktree and explicit file paths. The live runtime is the primary checkout behind the `~/.hermes/scripts` symlink — deploy into it after committing, and when a dirty primary file overlaps your branch edit, three-way merge that file by hand (`git merge-file`: primary working copy as ours, merge-base blob as base, branch blob as theirs) instead of stashing.
+- **Model drift errors**: Inspect the job's effective route with `hermes cron list`. Clear or update legacy snapshots only when current Hermes source or the CLI confirms they affect routing.
 - **SSH/permission errors**: Jobs that interact with Git (e.g., vault_git_sync) require valid SSH keys loaded into the agent. Ensure `ssh-add` has been run for the relevant key.
 - **Path issues**: All paths should be resolved via the unified path resolver (`/home/thomas/.hermes/scripts/paths.py`). Avoid hardcoded Windows or absolute paths.
-- **Overlapping heavy agents**: Ensure only one Super Model job runs at a time; the sequence above guarantees this. If you adjust timings, verify no overlap.
+- **Overlapping heavy agents**: Ensure only one long-running reasoning stage runs at a time; the sequence above guarantees this. If you adjust timings, verify no overlap.
 - **Flash drive not found**: The backup-skills-to-flash job expects a flash drive mounted at a specific location; update the script if your mount point differs.
 - **Conveyor edge cases**: If queue is empty when promotion triggers, active slot stays empty until next project added. If multiple projects complete simultaneously, promote_check processes them sequentially in active list order.
 - **Script robustness**: Always check for executable existence before invoking them in scripts (e.g., `if [ -x "/path/to/python" ]; then ...`). Provide fallbacks to system executables when virtual environment paths may not exist. Use `command -v` or `[ -x "$path" ]` checks to prevent hard failures.
 
 ## References
 
-See `references/pipeline-timing.md` for a detailed table of the pipeline timing and model assignments.
+See `references/model-routing-and-local-judge.md` for the system-wide model-switch workflow, routing-layer map, invariant-test shapes, live switch procedure, and local-judge integration contract.
 See `references/conveyor-system.md` for the queue/conveyor promotion system (QUEUE.json, STATE.json, promotion flow, scripts).
 
 ## Scripts
@@ -150,12 +174,12 @@ See `references/conveyor-system.md` for full script details and testing procedur
 
 To view the pipeline configuration for a specific job:
 ```bash
-hermes cronjob list | grep <job_name>
+hermes cron list | grep <job_name>
 ```
 
-To change a job to use the Super model:
+To change a job to use the approved protocol pair:
 ```bash
-hermes cronjob update <job_id> --model nvidia/nemotron-3-super-120b-a12b --provider nvidia
+hermes cron edit <job_id> --model minimaxai/minimax-m3.1-flash --provider nvidia
 ```
 
 To run the supervisor manually for testing:

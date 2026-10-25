@@ -97,6 +97,20 @@ later via `session_search`.
   Say which one you did.
 - **Cross-profile session links** (`@session:<profile>/<id>`) are read-only
   from another profile; management commands act on the current profile's DB.
+- **A session can be absent from `hermes sessions list` while still fully alive
+  in the DB.** Rows closed with `end_reason='session_reset'` (compression
+  ceiling exhausted) that have a continuation child with the same
+  `session_key` are *superseded segments* of one logical conversation: the
+  lineage head is listed instead, so the reset parent's row — and often its
+  title — never appears, not even under `hermes sessions pinned`. To find
+  them by title, query `~/.hermes/state.db` directly:
+  `sqlite3 ~/.hermes/state.db "SELECT id,title,source,ended_at,end_reason,pinned,archived,hidden FROM sessions WHERE title LIKE '%Кот%'"`
+  and confirm the mechanism with `hermes_state_local.local_lineage_index(conn)`
+  (returns `superseded` ids and `heads`). Do not report such a session as
+  deleted or lost — check `ended_at`/`end_reason`/`pinned` first.
+- **Terminal `grep` misses Cyrillic titles** under the default `LANG=en_US.UTF-8`
+  locale in this environment. Filter titles with SQLite `LIKE` (or `LANG=C.UTF-8`
+  on the CLI) instead of piping `hermes sessions list` through grep.
 
 ## Verification
 

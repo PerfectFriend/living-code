@@ -92,7 +92,18 @@ Symptom: `:common:compileDebugKotlinAndroid` fails with `unresolved reference` f
 
 This is a diagnostic clue, not a verified fix. Do not attempt to remove `com.android.library` unless you have confirmed it won't break desktop targets, `multiplatformResources`, or `buildConfig` generation — those require AGP.
 
-### 4. Ambiguous Kotlin Compile Tasks
+### 7. Configuration cache entry discarded: "cannot serialize Gradle script object references"
+
+Symptom: a build that otherwise succeeds ends with `N problem was found storing the configuration cache` and `Configuration cache entry discarded with N problem.` The message names a task, e.g. `Task ':app:downloadBinaryAssets' of type 'org.gradle.api.DefaultTask': cannot serialize Gradle script object references as these are not supported with the configuration cache.`
+
+Cause: a custom task captures a reference to the Gradle script object (typically a build-script property or closure) at configuration time. Such references cannot be serialized into the cache entry, so Gradle throws the whole entry away on every run.
+
+Workarounds, in order of preference:
+- Run the affected goal with `--no-configuration-cache` to get a clean signal while you investigate — the cache problem is orthogonal to the real task failure and adds noise.
+- If the task is a build-time asset/binary downloader, make it cacheable by declaring its outputs (`@OutputDirectory`/`@OutputFile`) and reading configuration values through injected `Provider`s instead of capturing script references.
+- Confirm the state afterwards: a successful run should end with `Configuration cache entry stored.`; `discarded` means the problem is still there.
+
+### 8. Ambiguous Kotlin Compile Tasks
 Error: `Cannot locate tasks that match ':app:compileDebugKotlin' as task 'compileDebugKotlin' is ambiguous.`
 
 **Fix:** Use the full task name, e.g., `./gradlew compilePhoneDebugKotlin` (or variant matching your build flavors).
@@ -106,6 +117,7 @@ Expect `BUILD SUCCESSFUL`.
 
 ## Pitfalls
 - A linter task reporting `UP-TO-DATE` right after you edited files means Gradle decided the inputs did not change; re-run it with `--rerun-tasks` before claiming the gate is green.
+- Report files under `build/reports/` can be left over from an earlier successful run: a report showing "0 findings" does not mean the last build was clean. Check the report mtime against the build output before quoting it, and force a fresh run (`--rerun-tasks`) to regenerate it.
 - Forgetting to re-run `./gradlew wrapper` after changing `distributionUrl` leaves the old wrapper JAR in place.
 - Setting ANDROID_HOME but not exporting it (or using wrong path) leads to persistent SDK location errors.
 - Mixing Windows and Unix line endings in scripts can cause intermittent failures; ensure all scripts are Unix line endings when working in Linux containers.

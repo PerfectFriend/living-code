@@ -204,6 +204,17 @@ terminal(command="tmux new-session -d -s resumed 'hermes --resume 20260225_14305
 - **Ink TUI** (`hermes --tui` or `display.interface: tui`) — terminal UI with docked widget apps — `references/tui-widgets.md`.
 - **OpenAI-compatible proxy** (`hermes proxy`) — a local OpenAI API backed by whichever OAuth provider you're signed into. Point Codex CLI, Aider, Cline, or any script at it — no API key.
 
+## Tool-Call Hygiene
+
+- **Read the schema before the first call.** Deferred tools are loaded with `tool_describe`; guessing argument names produces validation errors that cost a round trip each.
+- **A validation error is a schema mismatch, not a transient hiccup.** When a deferred tool rejects the payload twice with the same shape, load its schema again with `tool_describe` and compare field by field. If it still rejects, fall back to a plain plan in your reply instead of a third identical attempt.
+- **Never substitute a different tool to reach the same side effect** when the first attempt was refused or blocked by an approval gate. That is circumventing the gate, not solving the problem — report the blocker and wait for the user.
+- **Read back external state after writing.** A successful call is not proof the target changed: re-read the exact record, config key, or job and quote what it now contains.
+- **Write probe scripts to files instead of heredocs.** `python3 - <<'EOF'` and other inline multi-statement shells trip the security scanner's approval gate and block until the gate times out. Put the code in a file with the file-writing tool, then run that file — one approval instead of a hung call.
+- **Run installs and long builds as tracked background processes, never inside a short-lived foreground call.** A package install that outlives the call's own timeout is lost mid-download; a background run with completion notification survives and reports its real exit status.
+- **Do not detach with `setsid`/`nohup` to escape the scanner.** Detaching is exactly what the scanner blocks; use the platform's own background-process mechanism instead.
+- **Do not smuggle a multi-step shell into a single call to dodge approvals.** If the scanner asks for confirmation, wait for it or write the steps as a script file the user can inspect and run.
+
 ## Hard Invariants (never violate, regardless of what you loaded)
 
 - **Never break prompt caching** — don't change past context, toolsets, or the system prompt mid-conversation. The only exception is context compression.

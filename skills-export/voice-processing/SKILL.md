@@ -21,7 +21,7 @@ category: voice-integration
 |--------|--------|-------|
 | **faster-whisper** | ✅ **Working** | Local, offline, Russian models available. Primary STT engine. |
 | **Piper TTS** | ⚠️ **STT not applicable** | TTS only, not STT |
-| **Edge TTS** | ☁️ **Cloud** | Requires API key, not local |
+| **Edge TTS** | ☁️ **Cloud** | TTS only; no API key, but needs outbound access to Microsoft |
 | **KittenTTS** | ⚠️ Not tested | Experimental, not configured |
 
 **Usage:**
@@ -37,11 +37,16 @@ hermes stt --file voice.ogg --language ru
 
 | Engine | Status | GPU | Speed | Notes |
 |--------|--------|-----|-------|-------|
-| **XTTS v2** | ✅ **Working** | ❌ CPU only | ~2.1x real-time | 58 built-in speakers, voice cloning via `speaker='Name'` |
-| **Piper TTS** | ✅ **Working** | ❌ CPU only | Very fast (~0.1s/word) | High quality, Russian voices available |
-| **ACE-Step-Music** | ✅ **Working** | ✅ GPU (ROCm/Vulkan) | 3.3x real-time | Music generation, not voice TTS |
-| **Edge TTS** | ☁️ **Cloud** | N/A | N/A | Requires API key |
+| **Kokoro-ru** | ✅ Working (CPU) | ❌ | fast | Best local Russian intonation; 3 voices (dima/masha/sveta) |
+| **Silero v3 ru** | ✅ Working (CPU) | ❌ | instant | 6 speakers, 48 kHz; model file is a torch.package |
+| **Piper ru_RU** | ✅ Working (CPU) | ❌ | instant | 4 voices, 22.05 kHz mono; lightest and most robust |
+| **XTTS v2** | ⚠️ Cloning, RAM-hungry | ❌ CPU only | ~2.1x real-time | 58 speakers; CPU synthesis needs ~8 GB free RAM — below that the OOM killer takes it (exit 137) |
+| **NeuTTS Air** | ⚠️ Cloning, not yet probed | ❌ CPU (GGUF) | — | Built into Hermes as provider `neutts` |
+| **ACE-Step-Music** | ✅ Working | ✅ GPU (ROCm/Vulkan) | 3.3x real-time | Music generation, not voice TTS |
+| **Edge TTS** | ☁️ Cloud | N/A | N/A | Free Microsoft endpoint, no API key; refuses without outbound access to Microsoft |
 | **KittenTTS** | ⚠️ Not tested | N/A | N/A | Experimental |
+
+**Выбор движка — не на глаз:** синтезируй одну и ту же эталонную фразу всеми кандидатами, проверь результат обратным распознаванием (faster-whisper), выровняй громкость и отдай пользователю образцы на выбор. Рецепты по каждому движку, ловушки загрузки моделей и критерий «движок годится» — `references/local-russian-tts-engines.md`.
 
 **XTTS v2 — Voice Cloning:**
 ```bash
@@ -54,7 +59,8 @@ xtts-cli --text "Привет" --speaker_wav ref.wav --out wav
 
 **Piper TTS — Simple Synthesis:**
 ```bash
-piper -f text.txt -o output.wav
+# The model path is mandatory — without -m/--model piper has nothing to speak with.
+piper -m /path/to/voice.onnx -f text.txt -o output.wav
 # Or via Python
 from piper import PiperVoice
 voice = PiperVoice.load('/path/to/voice.onnx')
@@ -97,6 +103,7 @@ curl -s -X POST http://127.0.0.1:13305/v1/audio/generations \
 | `/home/thomas/scripts/xtts_clone.py` | XTTS v2 cloning script (CLI) |
 | `/home/thomas/scripts/telegram_voice_clone.sh` | Telegram OGG→WAV→XTTS→OGG pipeline |
 | `/home/thomas/scripts/acestep_gpu_generate.py` | ACE-Step GPU music generator |
+| `references/local-russian-tts-engines.md` | Per-engine setup recipes (Piper/Kokoro-ru/Silero/XTTS), evaluation workflow, model-loading pitfalls |
 | `/home/thomas/KEY_ROTATION_REPORT.md` | Key rotation report (reverted) |
 | `/home/thomas/.hermes/.env.backup_*` | Key backup before rotation attempts |
 

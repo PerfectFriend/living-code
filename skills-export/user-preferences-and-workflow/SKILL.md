@@ -21,6 +21,7 @@ Use when configuring Hermes Agent, managing skills, updating Kurilka, or perform
 - **Philosophy**: "Code which not heard the kurilka — himself not knows. Code which heard — fears, but works."
 - **UI**: Prefer vision-based UI mapping.
 - **Manual Intervention**: Value zero manual intervention; consult before major changes.
+- **Session focus**: a session belongs to ONE project; background notifications from other subsystems (cron runs, test sweeps of other projects) get a one-line acknowledgment and never a task switch — drifting into a side routine draws hard, repeated corrections. Establish which project the session is for before picking up work.
 
 ## Workflow Steps
 
@@ -44,6 +45,9 @@ Use when configuring Hermes Agent, managing skills, updating Kurilka, or perform
 - Do not forget to explicit confirmation before deletion; the user will block rm -rf* attempts.
 - Do not ignore the user's preference for Russian informal; responding in English or formal Russian is disallowed.
 - Do not use Apple-related tools or assume Apple support; the user bans Apple entirely.
+- Do not route around a blocked approval. When a command is refused or times out awaiting approval, do not re-issue it through another tool or with different phrasing — report the blocker and wait; the user approves quickly and expects the request to be awaited honestly.
+- Do not report blocked, skipped, or partially applied steps as done. Name the files that actually landed and the exact step that remains.
+- Do not cite a truncated or demoted tool result as evidence. Re-run the command, capture it to a file, and quote the lines you rely on along with the exit code.
 
 ## Verification
 
@@ -52,6 +56,14 @@ After any change, run relevant tests or checks to ensure real functionality:
 - For skills: reload the skill with skill_view and confirm changes are present.
 - For Kurilka: append a test entry and verify it appears correctly.
 - For Hermes config: run `hermes config get` to see updated value.
+
+Capture verification output durably when it may be large:
+
+```bash
+command 2>&1 | tee /tmp/verify.log; echo "exit=${PIPESTATUS[0]}"
+```
+
+Then quote the relevant lines and the exit code in the report. If the output cannot be recovered, state that the claim is unverified rather than repeating an earlier run from memory.
 
 ## Reference
 

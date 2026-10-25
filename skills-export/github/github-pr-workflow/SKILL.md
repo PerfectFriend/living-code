@@ -75,6 +75,25 @@ Branch naming conventions:
 - `docs/description` — documentation
 - `ci/description` — CI/CD changes
 
+### Isolated worktree when the primary checkout is dirty
+
+If `git status --short` shows unrelated modifications, do not stash, reset, or commit them — they may be the user's or another agent's in-progress work. Branch from the remote baseline in a separate worktree instead:
+
+```bash
+git fetch origin
+git worktree add ../worktrees/<slug> -b feature/<slug> origin/main
+```
+
+Work in the new worktree, stage explicit paths, and verify the commit boundary before committing:
+
+```bash
+git add <path/to/file> ...
+git diff --cached --name-only   # must list only intended files
+git commit -m "..."
+```
+
+A worktree branched from `origin/main` also keeps the change off an unrelated local branch; rebase onto the latest `origin/main` before pushing.
+
 ## 2. Making Commits
 
 Use the agent's file tools (`write_file`, `patch`) to make changes, then commit:

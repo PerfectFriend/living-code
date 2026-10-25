@@ -120,6 +120,22 @@ Query the live database read-only and compare before concluding two copies are
 duplicates. Timestamps and content decide, not filename. Archive snapshots are
 deliberate — deleting one on the assumption it is a duplicate destroys history.
 
+### 8. A listening port proves the service, not the interface
+
+A live PID and a bound port are evidence about the *backend*. They say nothing about
+whether the UI the user will touch ever renders: a GUI process can bind its port
+correctly and still show no window (compositor-only session, no window on the
+inspectable display tree).
+
+- Treat "port listens" and "window appears" as two separate checks with two separate
+  verdicts — one cannot stand in for the other.
+- On a compositor-only (Wayland) session the classic X-tree inspection returns an empty
+  tree for a running app. That is a property of the display stack, not evidence that the
+  app failed; capture the compositor's own screen instead, and if the window is not in the
+  frame, report the UI as unverified rather than as broken.
+- Anything that needs eyes on glass (gestures, rendering, layout) belongs in the
+  "requires the physical stand" column, not in the verified one.
+
 ## Delivering the Verdict
 
 Split findings into two labelled classes, always both, even when empty:

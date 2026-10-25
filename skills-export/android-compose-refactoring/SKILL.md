@@ -32,6 +32,7 @@ When a `@Composable` function grows large (hundreds or thousands of lines), beco
 - **Neglecting lifecycle effects**: `LaunchedEffect`, `SideEffect`, etc., must be moved correctly or re-created in the new composable if they depend on its inputs.
 - **Incorrect imports**: ensure the new file has all necessary imports; Android Studio can help organize them.
 - **Breaking the UI tree**: extracting a composable that was inside a conditional or loop may change recomposition semantics if not done carefully.
+- **Casting `LocalContext.current` to `Activity` silently yields `null`** when Compose publishes a themed `ContextWrapper` around it; every `?.`-guarded call then does nothing, with no error and no log. Use a `Context.findActivity()` helper that walks the `ContextWrapper` chain, and pin it with a Robolectric test (activity / one wrapper / nested wrappers / context without activity). Full helper and test: `templates/context-find-activity.kt` in the `android-app-modernization` skill.
 
 ## References
 - See `references/game-screen-refactoring.md` for a concrete example of extracting from `GameScreen.kt` in the ParanoidX MatrixX project.

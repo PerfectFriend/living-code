@@ -429,47 +429,6 @@ def extract_slot_report(agent_stdout: str) -> str:
     return block.strip()[-3500:]
 
 
-def _tg_deliver(msg: str, label: str, target: str) -> bool:
-    """Доставка отчёта в Telegram: tg_send.py (Bot API напрямую) + резерв hermes send.
-
-    Почему не голый hermes send: 23.10.2026 аудитор застал его мёртвым из
-    контекста крона и отправил отчёт только через tg_send.py (message_id=29602,
-    чат -1004431090317, тред 252). tg_send ещё и печатает message_id, поэтому
-    успех проверяем по коду выхода доставки, а не по факту запуска процесса
-    (прежний код печатал «отправлен», даже когда send падал — ложный успех).
-    Неуспешная доставка НЕ валит забег — только честная метка в лог.
-    """
-    if not os.path.exists(TG_SEND_PY):
-        print(f"[telegram] НЕ отправлен ({label}): нет {TG_SEND_PY}")
-    else:
-        try:
-            proc = subprocess.run([sys.executable, TG_SEND_PY, msg],
-                                  capture_output=True, text=True, timeout=90)
-        except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
-            print(f"[telegram] НЕ отправлен ({label}) через tg_send: "
-                  f"{type(e).__name__}: {e}")
-        else:
-            if proc.returncode == 0:
-                detail = (proc.stdout or "").strip().splitlines()
-                tail_log = detail[-1] if detail else ""
-                print(f"[telegram] доставлено ({label}) {tail_log}".rstrip())
-                return True
-            print(f"[telegram] tg_send не доставил ({label}), rc={proc.returncode}: "
-                  f"{(proc.stderr or proc.stdout or '').strip()[-300:]}")
-    # Резервный канал: hermes send. Жив не всегда, но если tg_send лёг — пробуем.
-    try:
-        alt = subprocess.run([HERMES_BIN, "send", "--to", target, msg],
-                             capture_output=True, text=True, timeout=90)
-        if alt.returncode == 0:
-            print(f"[telegram] доставлено резервом hermes send ({label})")
-            return True
-        print(f"[telegram] резерв hermes send тоже не доставил ({label}), "
-              f"rc={alt.returncode}: {(alt.stderr or alt.stdout or '').strip()[-300:]}")
-    except Exception as e:  # noqa: BLE001
-        print(f"[telegram] резерв hermes send упал ({label}): {type(e).__name__}: {e}")
-    return False
-
-
 def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
     """Отчёт слота роли: MD-файл (+PNG-превью) документом в Telegram-топик 252.
 
@@ -477,8 +436,9 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
     отчёты кодеров СНАЧАЛА пишутся в MD-файл (лучше с красивой картинкой),
     и затем файл отправляется в группу 252. Отправляем от бота GodModeCoder
     (@node2report_bot, токен в ~/.hermes/.env — tg_send.py без явного токена
-    взял бы профиль thomas, это не тот бот). Текстовый канал _tg_deliver —
-    резерв. Неуспех доставки не валит забег.
+    взял бы профиль thomas, это не тот бот). Резерв тоже файловый (hermes send
+    MEDIA:): текстовые отчёты владельцем ЗАПРЕЩЕНЫ (23.10.2026). Неуспех
+    доставки не валит забег.
     """
     target = os.environ.get("LIVING_CODE_TELEGRAM",
                             "telegram:-1004431090317:252").strip()
@@ -529,21 +489,61 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
         except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
             print(f"[telegram] ошибка документ-канала ({type(e).__name__}: {e})")
 
-    # Резерв: текстовый канал машины (tg_send.py без токена / hermes send).
-    _tg_deliver(f"🛠 {label} — слот завершён\n\n{body}", label, target)
+    # Резерв: ТОЛЬКО файловый канал. Владелец (23.10.2026) запретил текстовые
+    # отчёты кронов — документ уйдёт через hermes send MEDIA:, даже если
+    # tg_send.py недоступен. Если не уходит и он — отчёт остаётся файлом
+    # на диске (REPORTS_DIR), текст не шлём никогда.
+    if md_path and os.path.exists(md_path):
+        _send_report_file(md_path, target,
+                          f"🛠 {label} — отчёт слота · {model or '—'}", label)
 
 
-def _write_report_md(body: str, label: str, model: str):
-    """MD-файл отчёта в каталоге отчётов; None при ошибке записи."""
+def _send_report_file(md_path: str, target: str, caption: str, label: str) -> None:
+    """Доставить отчёт-ФАЙЛ документом: tg_send.py (бот GodModeCoder) → hermes send MEDIA:.
+
+    Текстовые отчёты владельцем запрещены (23.10.2026: «только файлы») —
+    сюда передаётся ПУТЬ, а не текст. Неуспех доставки не бросает исключений:
+    файл остаётся в REPORTS_DIR, забегу не мешает.
+    """
+    token = _godmodecoder_token()
+    if token and os.path.exists(TG_SEND_PY):
+        env = dict(os.environ, TG_BOT_TOKEN=token)
+        try:
+            proc = subprocess.run([sys.executable, TG_SEND_PY, f"MEDIA:{md_path}", caption],
+                                  capture_output=True, text=True, timeout=90, env=env)
+            if proc.returncode == 0:
+                tail = (proc.stdout or "").strip().splitlines()
+                print(f"[telegram] MD-отчёт доставлен ({label}) "
+                      f"{tail[-1] if tail else ''}".rstrip())
+                return
+            print(f"[telegram] MD-документ не ушёл ({label}): "
+                  f"{(proc.stderr or proc.stdout or '').strip()[-300:]}")
+        except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
+            print(f"[telegram] MD-канал упал ({label}): {type(e).__name__}: {e}")
+    try:
+        alt = subprocess.run([HERMES_BIN, "send", "--to", target, f"MEDIA:{md_path}"],
+                             capture_output=True, text=True, timeout=90)
+        if alt.returncode == 0:
+            print(f"[telegram] MD-отчёт доставлен резервом hermes send ({label})")
+            return
+        print(f"[telegram] резерв hermes send не доставил ({label}), "
+              f"rc={alt.returncode}: {(alt.stderr or alt.stdout or '').strip()[-300:]}")
+    except Exception as e:  # noqa: BLE001
+        print(f"[telegram] резерв hermes send упал ({label}): {type(e).__name__}: {e}")
+    print(f"[report] отчёт остался файлом на диске: {md_path}")
+
+
+def _write_report_md(body: str, label: str, model: str, failed: bool = False):
+    """MD-файл отчёта (или провала слота) в каталоге отчётов; None при ошибке записи."""
     reports_dir = os.environ.get("LIVING_CODE_REPORTS_DIR",
                                  "/home/thomas/LivingCode/reports")
     ts = datetime.now().strftime("%Y%m%d-%H%M")
     slug = re.sub(r"[^\w-]+", "-", label.lower()).strip("-") or "role"
-    path = os.path.join(reports_dir, f"{slug}-{ts}.md")
+    path = os.path.join(reports_dir, f"{slug}{'-FAIL' if failed else ''}-{ts}.md")
     try:
         os.makedirs(reports_dir, exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:
-            fh.write(f"# 🛠 Отчёт — {label}\n\n")
+            fh.write(f"# {'❌ Провал слота' if failed else '🛠 Отчёт'} — {label}\n\n")
             fh.write(f"**Модель:** {model or '—'} · **Когда:** "
                      f"{datetime.now().strftime('%d.%m.%Y %H:%M')}\n\n---\n\n")
             fh.write(body + "\n")
@@ -781,9 +781,17 @@ def main():
     if _fail_target:
         apply_target_env(_fail_target)
         _fail_label = os.environ.get("LIVING_CODE_ROLE", "Роль Живого Кода")
-        _fail_msg = (f"❌ {_fail_label} — слот ПРОВАЛЕН (все модели пула)\n"
-                     f"Причина: {str(last_error or 'без вывода')[-800:]}")
-        _tg_deliver(_fail_msg, f"{_fail_label} / провал слота", _fail_target)
+        # Владелец (23.10.2026): отчёты кронов — ТОЛЬКО md-файлами, текст
+        # запрещён. Провал тоже уходит документом (tg_send.py → hermes send MEDIA:).
+        _fail_md = _write_report_md(
+            f"**Статус:** ❌ ПРОВАЛЕН — все модели пула не дали результата\n\n"
+            f"**Причина:** {str(last_error or 'без вывода')[-2000:]}\n",
+            _fail_label, model or "", failed=True)
+        if _fail_md:
+            _send_report_file(_fail_md, _fail_target,
+                              f"❌ {_fail_label} — слот провален", _fail_label)
+        else:
+            print("[report] провал-отчёт не записан — доставлять нечего")
     sys.exit(1)
 
 

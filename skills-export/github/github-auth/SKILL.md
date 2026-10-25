@@ -248,4 +248,25 @@ fi
 | "Not found" appears mid-session for a repo that pushed fine earlier the same day | Do NOT conclude the repo was deleted — GitHub answers "not found" for both missing and private-invisible. Check the owner's view: `GH_TOKEN=$(gh auth token --user OWNER) gh api repos/OWNER/REPO` — 200 = the repo went private (switch to the scoped helper), 404 = actually gone |
 | Auth failure inside a `git pull … && git push …` chain | A failed pull short-circuits the push, and both print the identical "Repository not found / fatal:" pair — never attribute the error from the chain output alone. Diagnose pull and push as separate commands (or echo markers between) so the failing command is unambiguous |
 | `gh auth token --user X` prints empty | X not logged in or typo'd; check `gh auth status` (accounts listed with Active flag) |
+| Push to a non-active account fails with "invalid token" even though `gh auth token --user OWNER` prints a token | The credential helper sent the literal string `$TOKEN` instead of its value: a shell variable reaches a helper's subshell only when it is exported (`export TOKEN=$(gh auth token --user OWNER)`), otherwise the helper expands nothing. Prefer the helper fetching the token itself (`password=$(gh auth token --user OWNER)`) — no export, no literal-token window. Keep `-c credential.helper=` first in both variants |
 | `gh: command not found` + no sudo | Use git-only Method 1 above — no installation needed |
+
+## Verifying a push to a private repo owned by another account
+
+A push made with the scoped helper (see the "Repository not found" row) cannot be verified with a plain `git ls-remote`: the active account cannot see the private repo and prints the same "not found", so a naive check looks like a failed push. Verify with the SAME helper you pushed with:
+
+```bash
+git -c credential.helper= -c credential.helper='!f() { echo "username=OWNER"; echo "password=$(gh auth token --user OWNER 2>/dev/null)"; }; f' ls-remote --heads origin
+```
+
+The output must list the new SHA. Then confirm the remote got it and watch CI:
+
+```bash
+git rev-parse HEAD                                  # local SHA
+GH_TOKEN=$(gh auth token --user OWNER) gh run list --repo OWNER/REPO --limit 3 \
+  --json databaseId,status,conclusion,headSha
+GH_TOKEN=$(gh auth token --user OWNER) gh run view <id> --repo OWNER/REPO \
+  --json status,conclusion,jobs
+```
+
+`gh` without `GH_TOKEN` reads the ACTIVE account and reports "not found" for the other account's private repo, so `GH_TOKEN` is required on every API call here. Match the run's `headSha` to your local SHA — a run on an older SHA says nothing about your commit — and report the CI conclusion, not just "pushed".

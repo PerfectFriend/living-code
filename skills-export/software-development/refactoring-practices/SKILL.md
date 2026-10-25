@@ -23,6 +23,7 @@ Apply this workflow when you encounter:
 - Duplicated UI logic or boilerplate code in multiple places
 - Complex conditional logic that could be better organized
 - Code that violates the Single Responsibility Principle (SRP)
+- A legacy Android app that must evolve into a layered, fully working product — for that workflow (behavior freeze via characterization tests, a static-analysis baseline that may only shrink, pure-domain extraction with independently computed vectors, one gate command per step) use the `android-app-modernization` skill
 
 ## Step-by-Step Workflow
 
@@ -185,29 +186,48 @@ For duplicated dialog logic:
 
 ### Pitfall 2: Incomplete Abstraction Updates
 - **Symptom**: Some callers still use hardcoded paths while others use the abstraction
-- **Fix**: After creating the abstraction, search for all instances of the old pattern and update them systematically.
+- **Fix**: After creating the abstraction, search for all instances of the old pattern and update them systematically. Search by the **literal value itself** (`grep -rn '"127\.0\.0\.1"'`), not only by the identifier — an inline copy of the value survives a symbol-level search and then drifts from the config silently.
 
-### Pitfall 3: Skipping Backups
+### Pitfall 3: Длинные «случайные» значения не перепечатывают из вывода
+- **Symptom**: замена по набранной вручную строке даёт 0 совпадений, а значение, скопированное из вывода инструментов, оказывается короче оригинала — правка проходит, а данные испорчены.
+- **Fix**: извлекай значение из исходника программно и вставляй его в правку, сверяя короткий sha256-префикс до и после; ищи по коротким уникальным маркерам вместо длинного литерала; проверяй ожидаемое число совпадений. При несовпадении сначала подозревай набранную иглу — внутри исходных литералов встречаются невидимые пробелы (U+00A0), — а не файл.
+
+### Pitfall 4: Skipping Backups
 - **Symptom**: Accidental loss of work or inability to revert changes
 - **Fix**: Always create a timestamped backup before modifying files: `cp file file.backup_$(date +%Y%m%d_%H%M%S)`
 
-### Pitfall 4: Ignoring Build Errors
+### Pitfall 5: Ignoring Build Errors
 - **Symptom**: Proceeding with changes despite compilation errors indicating missing updates
 - **Fix**: Treat build errors as signals that more work is needed. Fix all errors before considering the task complete.
 
-### Pitfall 5: Forgotten Variable Initialization
+### Pitfall 6: Forgotten Variable Initialization
 - **Symptom**: Service fails at runtime due to uninitialized variables (e.g., missing alert_duration in Python classes, nil pointers in Go structs)
 - **Fix**: Review all __init__ constructors (Python) and struct initializers (Go) to ensure all fields are properly initialized. Add logging or assertions to catch uninitialized values early.
 
-### Pitfall 5: Forgotten Variable Initialization
-- **Symptom**: Service fails at runtime due to uninitialized variables (e.g., missing alert_duration in Python classes, nil pointers in Go structs)
-- **Fix**: Review all __init__ constructors (Python) and struct initializers (Go) to ensure all fields are properly initialized. Add logging or assertions to catch uninitialized values early.
-
-### Pitfall 5: Violating Project Conventions
+### Pitfall 7: Violating Project Conventions
 - **Symptom**: Changes don't follow project-specific patterns for documentation, commits, or file organization
 - **Fix**: Before starting, review the project's contributing guidelines (e.g., Kurilka for PXNode/MatrixX) and follow them strictly.
 
-## Verification Checklist\n\n- [ ] Extracted components are used and reduce complexity in the original file\n- [ ] Abstraction layer works correctly for all target platforms\n- [ ] No hardcoded paths remain in the codebase\n- [ ] Build passes and tests still work (if applicable)\n- [ ] Project documentation is updated to reflect changes\n- [ ] Commits follow project conventions (message format, etc.)\n- [ ] File backups exist and are labeled with timestamps\n\n## Reference\nSee `references/pxnode-matrixx-refactoring-august-2026.md` for a detailed example of this workflow applied to PXNode and MatrixX codebases.\n\n## Additional References\n- `references/matrixx-audit-august-28-2026.md`: MatrixX audit from August 28, 2026\n- `references/path-auditing.md`: Techniques for finding hardcoded absolute paths\n- `references/verify-working-directory.md`: How to verify correct project context before audits\n\n## Lessons from 2026-08-28 PXNode hardcoded-path cleanup (D-02)\n- After introducing a path abstraction, immediately add a **convenience entry point** such as `DefaultPlatformPaths()` so callers don't depend on a constructor they can't easily resolve from deep code.
+## Verification Checklist
+
+- [ ] Extracted components are used and reduce complexity in the original file
+- [ ] Abstraction layer works correctly for all target platforms
+- [ ] No hardcoded paths remain in the codebase
+- [ ] Build passes and tests still work (if applicable)
+- [ ] Project documentation is updated to reflect changes
+- [ ] Commits follow project conventions (message format, etc.)
+- [ ] File backups exist and are labeled with timestamps
+
+## Reference
+See `references/pxnode-matrixx-refactoring-august-2026.md` for a detailed example of this workflow applied to PXNode and MatrixX codebases.
+
+## Additional References
+- `references/matrixx-audit-august-28-2026.md`: MatrixX audit from August 28, 2026
+- `references/path-auditing.md`: Techniques for finding hardcoded absolute paths
+- `references/verify-working-directory.md`: How to verify correct project context before audits
+
+## Lessons from 2026-08-28 PXNode hardcoded-path cleanup (D-02)
+- After introducing a path abstraction, immediately add a **convenience entry point** such as `DefaultPlatformPaths()` so callers don't depend on a constructor they can't easily resolve from deep code.
 - Replacing stanzas with the new API is error-prone through shell `sed` over a multiline block: repeated passes often leave a half-changed `if ... { dataDir = newValue }` instead of a single assignment. Prefer one-shot whole-file rewrites anchored on the complete old text, then verify with `grep`.
 - When a file provides the abstraction (`paths.go`), other packages can reference it directly — no need for global setters in `main.go`. Remove unused package imports immediately after unblocking the build.
 - Verification order after wide refactors: **(1)** build, **(2)** targeted package tests, **(3)** diff grep, **(4)** update `DEBTS.md` result field + Telegram notice. Never claim closure before build is green.
