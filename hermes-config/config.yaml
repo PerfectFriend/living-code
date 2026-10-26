@@ -290,7 +290,7 @@ moa:
   enabled: true
 fallback_providers:
   - provider: nvidia
-    model: z-ai/glm-5.3
+    model: minimaxai/minimax-m3.1-flash
 providers:
   kiosapi:
     name: KiosAPI

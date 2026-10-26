@@ -5,11 +5,12 @@
 # и мёртвый hermes send; пуш в Projects/<project> заменён детерминированным cycle_close.py
 # (коммит+пуш flash+github, холодные гейты, Releases/<project>, телеграм-уведомление).
 set -o pipefail
+export LIVING_CODE_ROLE="Продюсер"
 DIR=/home/thomas/LivingCode/orchestration/scripts
 export LIVING_CODE_CRON_BUDGET=900
 PROMPT=$(cat "$DIR/wrappers/prompts/producer.txt")
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "" "minimaxai/minimax-m3.1-flash" "nvidia"
 ENGINE_RC=$?
 echo "[producer] движок завершился rc=$ENGINE_RC"
 /usr/bin/python3 "$DIR/cycle_close.py"

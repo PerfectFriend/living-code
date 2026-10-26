@@ -1,6 +1,6 @@
 #!/bin/bash
-# Роль закреплена за моделью: z-ai/glm-5.3 (nvidia) — как у всех кодеров, приказ 20.10.2026.
-# Обслуживающие роли идут на быстрой z-ai/glm-5.3: судит Laya, а не LLM
+# Роль закреплена за моделью: minimaxai/minimax-m3.1-flash (nvidia) — как у всех кодеров, приказ 24.10.2026.
+# Обслуживающие роли идут на быстрой minimaxai/minimax-m3.1-flash: судит Laya, а не LLM
 # (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-paranoidx — пятый кодер, вне очереди.
 #
@@ -12,6 +12,7 @@
 # Правило Фомы (обязательно): зелёный результат без мутации — иллюзия.
 # Код остаётся горячим, пока мутация не доказала, что защита работает.
 
+export LIVING_CODE_ROLE="Кодер ParanoidX"
 PROMPT=$(cat <<'EOF'
 Ты Агент-Кодер проекта ParanoidX в Протоколе Живого Кода. Твоё имя: ProphetThomas, чёрный кот Кафедрала. Проект изолирован, чужие каталоги не трогаешь.
 
@@ -55,4 +56,4 @@ NEXT_JOB_ID="pt5a7c9e1d2f3"
 
 cd /home/thomas/LivingCode || exit 1
 /usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py \
-  "$PROMPT" "$NEXT_JOB_ID" "z-ai/glm-5.3" "nvidia"
+  "$PROMPT" "$NEXT_JOB_ID" "minimaxai/minimax-m3.1-flash" "nvidia"

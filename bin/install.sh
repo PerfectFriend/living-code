@@ -9,6 +9,7 @@ command -v hermes >/dev/null || { echo "[install] hermes не найден в PA
 [ -d "$ORC" ] || { echo "[install] нет $ORC"; exit 1; }
 
 bash "$ORC/bin/restore-config.sh"
+bash "$ORC/bin/install-laya.sh"
 
 log "проверка состояния"
 bash "$ORC/bin/verify.sh"

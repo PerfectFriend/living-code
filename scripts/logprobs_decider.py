@@ -1,187 +1,233 @@
 #!/usr/bin/env python3
-"""logprobs_decider — «Jev-like» типизированные решения без jev-модели.
+"""logprobs_decider — типизированные решения через локального судью Laya.
 
-Рецепт (подтверждён внешними источниками 24–26.09.2026, см.
-textbook/AI-Engineering-News-2026-09-27.md §3):
-  1. опции нумеруются/буквуются в промпте;
-  2. промпт заканчивается НАЧАЛОМ ответа ассистента («Ответ: »);
-  3. запрос: max_tokens=1, logprobs=true, top_logprobs=N;
-  4. вероятности читаются из логитов ПЕРВОГО токена и нормируются по опциям.
+Исторически утилита считала вероятности опций через ``logprobs`` удалённой
+модели. Единая удалённая модель протокола — MiniMax M3.1 Flash — ``logprobs``
+не возвращает, поэтому источником решения стал локальный Laya.
 
-Питфолл из практики (privatemode.ai, 24.09.2026): на vLLM `top_logprobs` отдаёт
-распределение ДО маскировки (форматирующие токены съедают топ-слоты, опции
-выпадают в «0 %») — там нужен `logprob_token_ids`. Для llama.cpp / OpenAI-совместимых
-эндпоинтов top_logprobs достаточно, но опции должны быть однобуквенными.
+Публичный CLI и ключи ответа сохранены:
+  * ``decide`` → ``choice``, ``confidence``, ``probs``;
+  * ``score``  → ``items[].p_relevant``, ``choice``, ``confidence``.
 
-Использование:
-  logprobs_decider.py decide --state "текст состояния" \
-      --question "Какова категория находки?" --options "kritichno,sredne,nizko"
-  logprobs_decider.py score --state-context "контекст" < строки_по_одной
-API-ключ и base_url берутся из ~/.hermes/.env (NVIDIA_API_KEY) или из
-переменных окружения OPENAI_API_KEY / OPENAI_BASE_URL.
+Laya выдаёт выбранный вариант и уверенность в выборе, а не полное
+распределение. Поэтому распределение детерминированно восстанавливается:
+выбранный вариант получает ``answer_confidence``, остальные делят остаток
+поровну. Это НЕ logprobs и не фабрикация вероятностей API: поле
+``probability_source`` явно сообщает источник.
 """
+from __future__ import annotations
+
 import argparse
 import json
-import math
 import os
-import re
+import subprocess
 import sys
-import urllib.request
-
-ENV_FILE = os.path.expanduser("~/.hermes/.env")
-LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-# GLM-семейство (приказ владельца 21.10.2026). Взят именно -flash: проверено
-# 21.10.2026, NVIDIA-эндпоинт отдаёт logprobs ТОЛЬКО на z-ai/glm-5.3-flash —
-# нечёткий z-ai/glm-5.3 отвечает, но без logprobs («logprobs отсутствуют»),
-# а moonshotai/kimi-k3 — HTTP 410 Gone. Не проверять «на глаз»: decider
-# ломается молча (normalize_options → None).
-DEFAULT_MODEL = "z-ai/glm-5.3-flash"
+import tempfile
+from pathlib import Path
 
 
-def load_env():
-    """Читает ~/.hermes/.env, не печатая значения."""
-    env = {}
-    if os.path.exists(ENV_FILE):
-        with open(ENV_FILE, "r", encoding="utf-8", errors="replace") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                k, v = line.split("=", 1)
-                env[k.strip()] = v.strip().strip('"').strip("'")
-    return env
+HERE = Path(__file__).resolve().parent
+# В worktree репозитория корнем является его родитель, но живой Laya всегда
+# живёт в ~/LivingCode/venvs/laya. Поддерживаем оба layout явно.
+ROOT = Path(os.environ.get("LAYA_ROOT", "/home/thomas/LivingCode"))
+BRIDGE_SCRIPT = HERE / "laya_bridge.py"
+LAYA_PYTHON = Path(os.environ.get(
+    "LAYA_PYTHON",
+    str(ROOT / "venvs" / "laya" / "bin" / "python"),
+))
+DEFAULT_MODEL = "laya-multilingual"
+DEFAULT_MAX_CHARS = 4000
 
 
-def resolve_endpoint(args, env):
-    base = (args.base_url or os.environ.get("OPENAI_BASE_URL")
-            or env.get("OPENAI_BASE_URL") or "https://integrate.api.nvidia.com/v1")
-    key = (os.environ.get("NVIDIA_API_KEY") or env.get("NVIDIA_API_KEY")
-           or os.environ.get("OPENAI_API_KEY") or env.get("OPENAI_API_KEY") or "")
-    return base.rstrip("/"), key
+def ask_laya(state: str, question: str, options: list[str], timeout: int = 60) -> dict:
+    """Запрашивает локальную Laya через raw-режим ``laya_bridge.py``."""
+    payload = {
+        "state": state,
+        "questions": {
+            "decision": {
+                "type": "choice",
+                "instructions": question,
+                "criteria": {option: option for option in options},
+            }
+        },
+    }
 
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", suffix=".json", prefix="decider_",
+        delete=False,
+    ) as handle:
+        json.dump(payload, handle, ensure_ascii=False)
+        payload_path = handle.name
 
-def ask(prompt, base, key, model, timeout=60, top_logprobs=20):
-    body = json.dumps({
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": 1,
-        "temperature": 0,
-        "logprobs": True,
-        "top_logprobs": top_logprobs,
-    }).encode()
-    req = urllib.request.Request(
-        base + "/chat/completions", data=body,
-        headers={"Content-Type": "application/json",
-                 "Authorization": f"Bearer {key}"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8", "ignore"))
-
-
-def normalize_options(resp, options):
-    """Нормированная вероятность каждой опции по логитам первого токена."""
+    cmd = [
+        str(LAYA_PYTHON),
+        str(BRIDGE_SCRIPT),
+        "raw",
+        "--raw",
+        payload_path,
+        "--max-chars",
+        str(DEFAULT_MAX_CHARS),
+    ]
     try:
-        lp = resp["choices"][0]["logprobs"]["content"][0]
-    except (KeyError, IndexError, TypeError):
-        return None, None
-    top = lp.get("top_logprobs") or []
-    raw = {}
-    for e in top:
-        tok = (e.get("token") or "").strip().upper()
-        if tok and len(tok) == 1 and tok in LETTERS:
-            raw[tok] = max(raw.get(tok, -1e9), e["logprob"])
-    picked = (lp.get("token") or "").strip().upper()
-    if picked and picked not in raw and lp.get("logprob") is not None:
-        raw[picked] = lp["logprob"]
-    if not raw:
-        return None, picked
-    keys = []
-    for i in range(len(options)):
-        keys.append(LETTERS[i])
-    vals = {k: raw.get(k) for k in keys}
-    avail = {k: v for k, v in vals.items() if v is not None}
-    if not avail:
-        return None, picked
-    m = max(avail.values())
-    exps = {k: math.exp(v - m) for k, v in avail.items()}
-    s = sum(exps.values())
-    probs = {options[LETTERS.index(k)]: round(exps[k] / s, 4) for k in exps}
-    best = max(probs.items(), key=lambda x: x[1])
-    # confidence нормируем как у Jev/Laya: 1 = уверен, 0 = все опции равны
-    n = len(options)
-    conf = round((best[1] - 1.0 / n) / (1.0 - 1.0 / n), 4) if n > 1 else 1.0
-    return {"choice": best[0], "confidence": conf, "probs": probs,
-            "raw_first_token": picked}, picked
+        completed = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"laya_timeout: {exc}") from exc
+    finally:
+        try:
+            os.unlink(payload_path)
+        except OSError:
+            pass
+
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout or "").strip()
+        raise RuntimeError(f"laya_failed rc={completed.returncode}: {detail}")
+
+    output = (completed.stdout or "").strip()
+    if not output:
+        raise RuntimeError("laya_empty_response")
+    try:
+        return json.loads(output.splitlines()[-1])
+    except (ValueError, IndexError) as exc:
+        raise RuntimeError(f"laya_invalid_response: {output[:200]}") from exc
 
 
-def build_prompt(state, question, options):
-    lines = [f"State: {state}", f"Question: {question}"]
-    for i, o in enumerate(options):
-        lines.append(f"[{LETTERS[i]}] {o}")
-    lines.append("Answer with the letter of the best option only.")
-    lines.append("Answer:")
-    return "\n".join(lines)
+def _decision_from_laya(response: dict) -> tuple[str, float]:
+    answer = response.get("answers", {}).get("decision", {})
+    choice = answer.get("choice")
+    if not choice:
+        raise RuntimeError("laya_missing_choice")
+    confidence = answer.get("answer_confidence")
+    if confidence is None:
+        confidence = answer.get("noul")
+    try:
+        confidence = float(confidence)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("laya_missing_confidence") from exc
+    confidence = min(1.0, max(0.0, confidence))
+    return str(choice), confidence
 
 
-def main():
-    p = argparse.ArgumentParser(description="Jev-like decider через logprobs")
-    p.add_argument("mode", choices=["decide", "score"])
-    p.add_argument("--state", default="")
-    p.add_argument("--state-context", default="")
-    p.add_argument("--question", default="Which option fits best?")
-    p.add_argument("--options", default="yes,no")
-    p.add_argument("--model", default=os.environ.get("DECIDER_MODEL", DEFAULT_MODEL))
-    p.add_argument("--base-url", default=None)
-    p.add_argument("--file", default=None)
-    args = p.parse_args()
+def _probabilities(choice: str, confidence: float, options: list[str]) -> dict[str, float]:
+    """Совместимое распределение из выбора Laya и уверенности в выборе."""
+    if choice not in options:
+        raise RuntimeError(f"laya_unknown_choice: {choice}")
+    if len(options) == 1:
+        return {choice: 1.0}
 
-    env = load_env()
-    base, key = resolve_endpoint(args, env)
-    if not key:
-        print(json.dumps({"error": "нет API-ключа (NVIDIA_API_KEY/OPENAI_API_KEY)"}))
+    remainder = (1.0 - confidence) / (len(options) - 1)
+    probs = {
+        option: (confidence if option == choice else remainder)
+        for option in options
+    }
+    last = options[-1]
+    probs[last] = round(1.0 - sum(probs[o] for o in options[:-1]), 10)
+    return {option: round(value, 4) for option, value in probs.items()}
+
+
+def decide(state: str, question: str, options: list[str], timeout: int = 60) -> dict:
+    response = ask_laya(state, question, options, timeout=timeout)
+    choice, confidence = _decision_from_laya(response)
+    probs = _probabilities(choice, confidence, options)
+    routing = response.get("routing", {})
+    return {
+        "choice": choice,
+        "confidence": confidence,
+        "probs": probs,
+        "raw_first_token": None,
+        "model": DEFAULT_MODEL,
+        "routing_model": routing.get("model"),
+        "probability_source": "laya_answer_confidence",
+    }
+
+
+def score(
+    lines: list[str],
+    state_context: str = "",
+    question: str = "Which option fits best?",
+    timeout: int = 60,
+) -> dict:
+    items = []
+    for line in lines:
+        state = f"Контекст: {state_context}\nЗапись: {line}" if state_context else line
+        try:
+            result = decide(
+                state,
+                question,
+                ["irrelevant", "relevant"],
+                timeout=timeout,
+            )
+            items.append({
+                "text": line[:120],
+                "p_relevant": result["probs"].get("relevant"),
+                "choice": result["choice"],
+                "confidence": result["confidence"],
+            })
+        except Exception as exc:  # noqa: BLE001 — ошибка одной строки не роняет batch
+            items.append({"text": line[:120], "error": str(exc)})
+    return {
+        "items": items,
+        "model": DEFAULT_MODEL,
+        "probability_source": "laya_answer_confidence",
+    }
+
+
+def _read_lines(args) -> list[str]:
+    if args.file:
+        text = Path(args.file).read_text(encoding="utf-8", errors="replace")
+    else:
+        text = sys.stdin.read()
+    return [line.strip() for line in text.splitlines() if line.strip()][:30]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Типизированный decider через локальную Laya")
+    parser.add_argument("mode", choices=["decide", "score"])
+    parser.add_argument("--state", default="")
+    parser.add_argument("--state-context", default="")
+    parser.add_argument("--question", default="Which option fits best?")
+    parser.add_argument("--options", default="yes,no")
+    parser.add_argument("--model", default=os.environ.get("DECIDER_MODEL", DEFAULT_MODEL))
+    parser.add_argument("--timeout", type=int, default=60)
+    parser.add_argument("--file", default=None)
+    args = parser.parse_args()
+
+    if not LAYA_PYTHON.exists():
+        print(json.dumps({
+            "error": f"laya_python_not_found: {LAYA_PYTHON}",
+            "model": DEFAULT_MODEL,
+        }))
         return 2
 
     if args.mode == "decide":
-        options = [o.strip() for o in args.options.split(",") if o.strip()]
-        prompt = build_prompt(args.state, args.question, options)
+        options = [option.strip() for option in args.options.split(",") if option.strip()]
+        if len(options) < 2:
+            print(json.dumps({"error": "нужно минимум две опции"}))
+            return 2
         try:
-            resp = ask(prompt, base, key, args.model)
-        except Exception as e:
-            print(json.dumps({"error": f"request_failed: {e}"}))
+            result = decide(args.state, args.question, options, timeout=args.timeout)
+        except Exception as exc:  # noqa: BLE001
+            print(json.dumps({"error": str(exc), "model": DEFAULT_MODEL}))
             return 1
-        res, _ = normalize_options(resp, options)
-        if not res:
-            print(json.dumps({"error": "logprobs отсутствуют в ответе",
-                              "model": resp.get("model")}))
-            return 1
-        res["model"] = resp.get("model")
-        print(json.dumps(res, ensure_ascii=False))
+        print(json.dumps(result, ensure_ascii=False))
         return 0
 
-    # score: строки со stdin/файла → вероятность «релевантно» построчно
-    if args.file:
-        text = open(args.file, encoding="utf-8", errors="replace").read()
-    else:
-        text = sys.stdin.read()
-    lines = [ln.strip() for ln in text.splitlines() if ln.strip()][:30]
+    lines = _read_lines(args)
     if not lines:
         print(json.dumps({"error": "нет строк"}))
         return 1
-    items = []
-    for ln in lines:
-        state = f"Контекст: {args.state_context}\nЗапись: {ln}" if args.state_context else ln
-        prompt = build_prompt(state, args.question, ["irrelevant", "relevant"])
-        res = None
-        try:
-            resp = ask(prompt, base, key, args.model)
-            res, _ = normalize_options(resp, ["irrelevant", "relevant"])
-        except Exception as e:
-            res = None
-        if isinstance(res, dict):
-            items.append({"text": ln[:120], "p_relevant": res.get("probs", {}).get("relevant"),
-                          "choice": res.get("choice"), "confidence": res.get("confidence")})
-        else:
-            items.append({"text": ln[:120], "error": "no_logprobs"})
-    print(json.dumps({"items": items, "model": args.model}, ensure_ascii=False))
+    result = score(
+        lines,
+        state_context=args.state_context,
+        question=args.question,
+        timeout=args.timeout,
+    )
+    print(json.dumps(result, ensure_ascii=False))
     return 0
 
 

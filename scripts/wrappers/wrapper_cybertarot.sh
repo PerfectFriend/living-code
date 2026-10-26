@@ -1,11 +1,12 @@
 #!/bin/bash
-# Роль закреплена за моделью: z-ai/glm-5.3 (nvidia) — приказ владельца 20.10.2026
-# Обслуживающие роли идут на быстрой z-ai/glm-5.3: судит Laya,
+# Роль закреплена за моделью: minimaxai/minimax-m3.1-flash (nvidia) — приказ владельца 24.10.2026
+# Обслуживающие роли идут на быстрой minimaxai/minimax-m3.1-flash: судит Laya,
 # а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-cybertarot job [ecc3105fe44d] — восстановлена из промпта задачи
 # Laya-хуки: согласно карте интеграции роли кодер/продюсер Laya не решают
 # (вердикты — у Владыки и Аудитора); здесь только движок с фолбэком моделей.
 
+export LIVING_CODE_ROLE="Кодер CyberTarot"
 PROMPT=$(cat <<'EOF'
 Ты Агент-Кодер проекта CyberTarot в Протоколе Живого Кода. Твоё имя и отчество — придумай сам при первом запуске и запиши в журнал.
 
@@ -26,4 +27,4 @@ EOF
 
 NEXT_JOB_ID="f683abe80fb5"
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "z-ai/glm-5.3" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "minimaxai/minimax-m3.1-flash" "nvidia"

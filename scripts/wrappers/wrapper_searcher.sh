@@ -4,6 +4,7 @@
 # поэтому модель не ротировалась. Теперь роль идёт через living_code_agent_wrapper.py,
 # который сам обходит исчерпанные квоты (см. FREE_POOL в движке).
 set -o pipefail
+export LIVING_CODE_ROLE="Искатель"
 export LIVING_CODE_CRON_BUDGET=2700   # слот Искателя 45 мин (промпт, шаг 0)
 DIR=/home/thomas/LivingCode/orchestration/scripts
 PROMPT=$(cat "$DIR/wrappers/prompts/searcher.txt")
@@ -21,4 +22,4 @@ SKILLS="note-taking/obsidian,agent-reach"
 # поэтому здесь явная связка, а не пустой NEXT_JOB_ID.
 NEXT_JOB_ID="3e18b5951ee5"
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning" "nvidia" "$SKILLS"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "minimaxai/minimax-m3.1-flash" "nvidia" "$SKILLS"

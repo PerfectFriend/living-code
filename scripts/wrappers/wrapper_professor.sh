@@ -4,6 +4,7 @@
 # поэтому модель не ротировалась. Теперь роль идёт через living_code_agent_wrapper.py,
 # который сам обходит исчерпанные квоты (см. FREE_POOL в движке).
 set -o pipefail
+export LIVING_CODE_ROLE="Профессор"
 export LIVING_CODE_CRON_BUDGET=2700   # слот Профессора 45 мин (промпт, шаг 0)
 DIR=/home/thomas/LivingCode/orchestration/scripts
 PROMPT=$(cat "$DIR/wrappers/prompts/professor.txt")
@@ -18,4 +19,4 @@ PROMPT=$(cat "$DIR/wrappers/prompts/professor.txt")
 # Полное имя однозначно. Тела у обоих идентичны, отличается лишь frontmatter.
 SKILLS="note-taking/obsidian"
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia" "$SKILLS"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "minimaxai/minimax-m3.1-flash" "nvidia" "$SKILLS"

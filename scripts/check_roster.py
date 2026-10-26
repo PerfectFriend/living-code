@@ -9,8 +9,7 @@
   2. Каждая роль с no_agent=True имеет script, и скрипт существует на диске
      (крон без скрипта = разрыв непрерывности — как wrapper_auditor 18 авг).
   3. Каждая роль pinned на разрешённую модель белого списка протокола
-     (карта назначений 22.10.2026: nemotron-3-ultra — основная; step-5,
-     nano-omni, muse-glimmer, lightning, glm-5.3-flash, glm-5.3 — по ролям).
+     (приказ 24.10.2026: единственная удалённая модель — minimax-m3.1-flash).
   4. Крон без пина модели (drift_skip) — предупреждение, не падение.
 
 Использование: check_roster.py [--update]  (--update перезаписывает roster.json с диска)
@@ -24,19 +23,13 @@ ORC = pathlib.Path.home() / "LivingCode/orchestration"
 ROSTER = ORC / "roster.json"
 HERMES_JOBS = pathlib.Path.home() / ".hermes/cron/jobs.json"
 
+# Приказ владельца 24.10.2026: ВСЕ роли — MiniMax M3.1 Flash через NVIDIA.
+# Локальная Laya остаётся судьёй (logprobs), но удалённой LLM-маршрутизацией
+# не является. В белом списке — одна пара.
+PROTOCOL_MODEL = "minimaxai/minimax-m3.1-flash"
+PROTOCOL_PROVIDER = "nvidia"
 ALLOWED_PAIRS = frozenset({
-    ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia"),  # основная (карта назначений 22.10.2026)
-    ("stepfun-ai/step-5-preview", "nvidia"),          # короткие вердикты: продюсер, супервизор
-    ("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "nvidia"),  # агентные роли: искатель
-    ("meta/muse-glimmer-30b", "nvidia"),              # творческие роли
-    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),  # массовые простые
-    ("z-ai/glm-5.3-flash", "nvidia"),                # logprobs-утилита
-    ("stealth/space-bunny-alpha", "openrouter"),     # исторический резерв
-    # moonshotai/kimi-k3 вычеркнут 22.10.2026: HTTP 410 «end of life 2026-10-15».
-    # deepseek-ai/deepseek-v4.1-flash выведен 21.10.2026 по приказу владельца
-    # («не deepseek, а GLM 5.3 везде ставь») — в белый список не возвращать.
-    ("z-ai/glm-5.3", "nvidia"),                      # хвост (сверхкороткие ответы)
-    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),  # проверки/аудит (приказ 22.10)
+    (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
 })
 
 

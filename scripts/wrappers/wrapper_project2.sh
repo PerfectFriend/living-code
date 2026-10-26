@@ -14,4 +14,4 @@ export LIVING_CODE_ROLE="Кодер Project2"
 PROMPT=$(cat "$DIR/wrappers/prompts/project2.txt")
 NEXT_JOB_ID="f683abe80fb5"  # LV-auditor
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "z-ai/glm-5.3" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "minimaxai/minimax-m3.1-flash" "nvidia"

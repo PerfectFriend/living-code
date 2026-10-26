@@ -5,6 +5,7 @@
 set -euo pipefail
 
 ORC="/home/thomas/LivingCode/orchestration"
+export LIVING_CODE_ROLE="UI-Гейт"
 PROMPT='Ты UI Finish-Gate Reviewer в Протоколе Живого Кода (паспорт: /home/thomas/LivingCode/knowledge-base/agency-agents/design/design-ui-finish-gate-reviewer.md — прочитай его перед работой). Придумай имя и запиши в журнал.
 
 1. Найди последний UI-отчёт Кодера: /home/thomas/LivingCode/reports/ (свежий coder-*.md, где упоминаются UI/HTML/CSS/интерфейс). Если за сегодня UI-работы не было — выйди молча (exit 0), ничего не пиши.
@@ -21,4 +22,4 @@ PROMPT='Ты UI Finish-Gate Reviewer в Протоколе Живого Кода
 
 NEXT_JOB_ID="f683abe80fb5"   # после UI-гейта работает Аудитор
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "minimaxai/minimax-m3.1-flash" "nvidia"

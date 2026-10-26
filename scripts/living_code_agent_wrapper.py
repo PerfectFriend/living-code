@@ -32,32 +32,15 @@ LLAMA_CPP_URL = os.environ.get("LLAMA_CPP_URL", "http://localhost:8081/v1/chat/c
 LLAMA_CPP_MODEL = os.environ.get("LLAMA_CPP_MODEL", "deepseek-coder-v2-16b")
 
 # ═══════════════════════════════════════════════════════════════════════
-# БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 03.10.2026 решением владельца)
-# Только два семейства: Space Bunny / Muse у живых провайдеров как основная
-# очередь, NVIDIA-четвёрка как гарантированный хвост. Всё остальное запрещено
-# (nemotron, llama.cpp, ollama, мёртвые Muse — см. HISTORICALLY_DEAD).
+# БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (приказ владельца 24.10.2026)
+# Удалённая модель протокола — одна: MiniMax M3.1 Flash через NVIDIA.
+# Локальная Laya остаётся судьёй, но не является удалённой LLM-маршрутизацией.
 # ═══════════════════════════════════════════════════════════════════════
+PROTOCOL_MODEL = "minimaxai/minimax-m3.1-flash"
+PROTOCOL_PROVIDER = "nvidia"
+DEFAULT_PAIR = (PROTOCOL_MODEL, PROTOCOL_PROVIDER)
 ALLOWED_PAIRS = frozenset({
-    ("space-bunny-free", "opencode-zen"),              # ✓200 — дефолт Hermes, свой пул
-    ("space-bunny-alpha", "kiosapi"),                 # ✓200 — своя квота kiosapi
-    ("muse-spark-1.3-contributor", "kiosapi"),        # ✓200 — резерв kiosapi
-    ("stealth/space-bunny-alpha", "openrouter"),      # ✓200, но 1000/сутки
-    # ── NVIDIA, поколение nemotron-3.x / stepfun / muse-glimmer ──────────────
-    # Старый запрет nemotron («119 с на первый токен») относился к прежнему
-    # поколению; замер живьём 22.10.2026 (прямой POST, три прогона) снял его:
-    ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia"),   # ✓ 0.9–17 с, content всегда; hermes chat 6 с
-    ("stepfun-ai/step-5-preview", "nvidia"),           # ✓ 2–23 с, лаконичный (55 ток.)
-    ("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "nvidia"),  # ✓ 0.9–5.9 с, агентный
-    ("meta/muse-glimmer-30b", "nvidia"),               # ✓ 4.5–12.5 с, творческий
-    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),  # ✓ 0.5–5.9 с, content только при max_tokens≥512
-    ("z-ai/glm-5.3-flash", "nvidia"),                  # ✓200 'OK' — единственный с logprobs (decider)
-    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),  # ✓ 0.8–8 с; thinking гасится в hermes, финал чист;
-                                                      #   по умолчанию думает (текст в reasoning_content) —
-                                                      #   для ролей проверки/аудита по приказу владельца 22.10
-    # moonshotai/kimi-k3 удалён 21.10.2026: HTTP 410 «end of life 2026-10-15».
-    # deepseek-ai/deepseek-v4.1-flash выведен 21.10.2026 по приказу владельца
-    # («не deepseek, а GLM 5.3 везде ставь») — жив, но медленнее; не возвращать.
-    ("z-ai/glm-5.3", "nvidia"),                       # хвост: 6 с на коротких, 120–150 с таймаут на ≥128 ток.
+    (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
 })
 
 # Удалённые по решению владельца 03.10.2026 — проверены запросом, не по списку.
@@ -74,36 +57,16 @@ HISTORICALLY_DEAD = frozenset({
 })
 assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), "мёртвая модель попала в белый список"
 
-# Пул быстрых бесплатных моделей. У КАЖДОЙ СВОЯ суточная квота (у OpenRouter —
-# 1000 запросов, limit_source: openrouter_free_tier_daily, суффикс с именем
-# модели). Раньше все кроны сидели на одной Space Bunny и выжигали её квоту
-# за часы — после чего КАЖДЫЙ крон получал 429 и висел в таймауте. Ротация
-# по пулу умножает суточный запас. nemotron вычищен: opencode-zen отдаёт 402
-# «Insufficient account funds» на платные nemotron-3.x, NVIDIA отдаёт 119 с на
-# первый токен. Вместо них — резервные space-bunny/muse с ДРУГИХ провайдеров:
-# у каждого своя квота, выжигание одной не роняет остальных.
-# Приказ владельца 21.10.2026: ВСЕ роли — GLM 5.3 (z-ai/glm-5.3) @ NVIDIA.
-# Заменяет DeepSeek v4.1 flash: живой тест 21.10 — GLM ответил за 63 с (холодный
-# старт) и 28 с (тёплый), DeepSeek висел 600 с и умирал на KeyboardInterrupt.
-# Пул NVIDIA-only: мёртвые space-bunny/muse/qwen ВЫВЕДЕНЫ из ротации — прогон
-# LV-coder-project1 03:00 20.10 сжёг 3421с бюджета на таймаутах мёртвых эндпоинтов,
-# не добравшись до живого хвоста. Пары остаются в ALLOWED_PAIRS: вернутся к жизни —
-# вернуть их сюда ПОСЛЕ хвоста NVIDIA, не первой строкой.
+# ═══════════════════════════════════════════════════════════════════════
+# ПРИКАЗ ВЛАДЕЛЬЦА 24.10.2026: ВСЕ роли — MiniMax M3.1 Flash @ NVIDIA.
+# Единственная удалённая модель протокола. Локальная Laya — только судья
+# (logprobs), в удалённую ротацию она не входит и в пуле не значится.
+# Вторая удалённая модель сознательно НЕ добавлена: после первого сбоя
+# протокол незаметно продолжил бы работу на другой модели, и результаты
+# испытания перестали бы быть однозначными.
+# ═══════════════════════════════════════════════════════════════════════
 FREE_POOL = (
-    # Карта назначений 22.10.2026 — замер живьём (reports/nvidia_free_models_speed_2026-10-21.md):
-    # первичная nemotron-3-ultra — самая надёжная из живых (0.9–17 с, content всегда непуст);
-    # glm-5.3 (бывшая первичная по приказу 21.10.2026) опущена в хвост: на ответах ≥128 ток.
-    # стабильно таймаут 120–150 с — именно это валило ночные прогоны 20.10.
-    ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia"),   # страховка кодеров (0.9–17 с, content всегда непуст)
-    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),  # проверки/аудит (приказ 22.10 вечера): 0.8–8 с
-    ("stepfun-ai/step-5-preview", "nvidia"),           # короткие вердикты: продюсер, супервизор
-    ("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "nvidia"),  # агентные роли с инструментами: искатель
-    ("meta/muse-glimmer-30b", "nvidia"),               # творческие: ночной художник, ночной музыкант
-    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),  # массовые простые задачи (reasoning-тяжёлая)
-    ("z-ai/glm-5.3-flash", "nvidia"),                  # logprobs-утилита + запасной фолбэк
-    # moonshotai/kimi-k3 удалён 21.10.2026: HTTP 410 «end of life 2026-10-15»
-    # (проверено живым запросом). Больше в пул не возвращать.
-    ("z-ai/glm-5.3", "nvidia"),                        # хвост: только сверхкороткие ответы
+    (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
 )
 
 # ── Бюджет квоты Space Bunny ────────────────────────────────────────────
@@ -655,14 +618,10 @@ def main():
         prompt = prompt + russian_instruction
     
     # ═══════════════════════════════════════════════════════════════════════
-    # БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (обновлено 22.10.2026 вечер, приказ
-    # владельца: «ставь на кодеров модель glm 5.3, а на проверки и аудит —
-    # nemotron 3.5 super VL»): кодеры → z-ai/glm-5.3 (длинная генерация таймаутит
-    # 120–150 с на ≥128 ток., но движок держит 1800-с бюджеты на попытку и
-    # фолбэк-цепочку), проверки/аудит → nemotron-3.5-super-vl (0.8–8 с,
-    # финальный content чистый после reasoning). Локальный llama.cpp запрещён.
+    # Приказ владельца 24.10.2026: ВСЕ роли — MiniMax M3.1 Flash (@ NVIDIA).
+    # Локальный llama.cpp запрещён. Единственная разрешённая пара — та,
+    # что объявлена на уровне модуля (PROTOCOL_MODEL / PROTOCOL_PROVIDER).
     # ═══════════════════════════════════════════════════════════════════════
-    DEFAULT_PAIR = ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia")
     model = model or DEFAULT_PAIR[0]
     provider = provider or DEFAULT_PAIR[1]
     if (model, provider) not in ALLOWED_PAIRS:
@@ -672,22 +631,13 @@ def main():
 
     # Цепочка фолбэков. Порядок: запрошенная пара → остальные модели пула
     # (у каждой своя суточная квота, выжженные пропускаем) → хвост NVIDIA.
-    # Локальная пара (space-bunny-free @ opencode-zen) убрана 21.10.2026:
-    # HTTP 410 «deprecated» + на этом развёртывании нет ключа opencode-zen
-    # (minimax-m3.1-flash-free — «authentication failed»). Самопадение модели
-    # в `hermes chat` теперь ловится внутренним фолбэком Hermes на GLM 5.3,
-    # поэтому мёртвые пары в цепи только жгут бюджет — их тут быть не должно.
+    # Приказ владельца 24.10.2026: цепочка состоит РОВНО из одной пары —
+    # MiniMax M3.1 Flash @ NVIDIA. Мёртвые и альтернативные пары (space-bunny,
+    # muse, nemotron, step-5, glm) из цепи убраны: они только жгли бюджет.
     state = load_budget_state()
-    # Предпочтение внутри NVIDIA-хвоста: сначала самые надёжные с полным content.
+    # Предпочтение внутри NVIDIA-хвоста: единственная разрешённая пара — первая.
     _NVIDIA_PREF = {
-        "nvidia/nemotron-3-ultra-550b-a55b": 0,
-        "nvidia/nemotron-3.5-super-vl-120b-a12b": 1,
-        "stepfun-ai/step-5-preview": 1,
-        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": 2,
-        "meta/muse-glimmer-30b": 3,
-        "nvidia/nemotron-3.5-lightning-30b-a3b": 4,
-        "z-ai/glm-5.3-flash": 5,
-        "z-ai/glm-5.3": 6,
+        "minimaxai/minimax-m3.1-flash": 0,
     }
     nvidia_pairs = sorted(
         (mp for mp in ALLOWED_PAIRS if mp[1] == "nvidia"),
