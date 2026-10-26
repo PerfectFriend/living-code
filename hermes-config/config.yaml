@@ -264,27 +264,21 @@ moa:
   presets:
     default:
       reference_models:
-        - provider: opencode-zen
-          model: space-bunny-free
-          enabled: true
         - provider: nvidia
-          model: moonshotai/kimi-k3
+          model: minimaxai/minimax-m3.1-flash
           enabled: true
       aggregator:
         provider: nvidia
-        model: z-ai/glm-5.3
+        model: minimaxai/minimax-m3.1-flash
       degraded_reference_policy: loud
       fanout: user_turn
   reference_models:
-    - provider: opencode-zen
-      model: space-bunny-free
-      enabled: true
     - provider: nvidia
-      model: moonshotai/kimi-k3
+      model: minimaxai/minimax-m3.1-flash
       enabled: true
   aggregator:
     provider: nvidia
-    model: z-ai/glm-5.3
+    model: minimaxai/minimax-m3.1-flash
   degraded_reference_policy: loud
   fanout: user_turn
   enabled: true
