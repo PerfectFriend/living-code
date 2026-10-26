@@ -109,6 +109,8 @@ display:
   skin: default
   streaming: true
   suppress_warning_notifications: false
+  in_app_tips: false
+  in_app_tours: false
 gateway:
   allow_all_users: false
   api_server:

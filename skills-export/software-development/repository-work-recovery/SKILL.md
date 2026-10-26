@@ -236,6 +236,17 @@ problems that do not exist and erodes trust in the rest of the report.
   slices an existing function in half produces a cascade of "cannot find name
   X" from a single real mistake. Fix the root and the rest disappear.
 
+- **A tree that moves between two reads has a live writer, and it owns those
+  files.** `git status` is a snapshot, not a state: a second agent session, a
+  cron worker, or another window of the user's can commit the files you were
+  about to inspect. Hash the files and their mtimes, wait a minute, verify — if
+  HEAD or a hash moved, stop writing to those paths, identify the other worker
+  (`session_search()` with no arguments lists recent sessions with their titles
+  and last-active times), and take a non-overlapping strip (push, CI, a probe,
+  review) or report and hand the strip back. Reporting "the tree is clean, the
+  work is committed" from a measurement taken minutes ago tells the user
+  something that is no longer true.
+
 - **Do not launder the user's uncommitted work into your own commit silently.**
   Separate them by mtime, say what you found, and let the user decide what gets
   committed under whose message.
