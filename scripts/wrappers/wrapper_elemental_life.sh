@@ -1,6 +1,6 @@
 #!/bin/bash
-# Роль закреплена за моделью: minimaxai/minimax-m3.1-flash (nvidia) — приказ владельца 24.10.2026
-# Обслуживающие роли идут на быстрой minimaxai/minimax-m3.1-flash: судит Laya,
+# Роль закреплена за моделью: nvidia/nemotron-3-ultra-550b-a55b (nvidia) — миграция 01.11.2026: minimax висел 39-120с, основная — nemotron-3-ultra-550b
+# Обслуживающие роли идут на быстрой nvidia/nemotron-3-ultra-550b-a55b: судит Laya,
 # а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-elemental-life job [f9365e6513e5] — восстановлена из промпта задачи
 # Laya-хуки: согласно карте интеграции роли кодер/продюсер Laya не решают
@@ -23,4 +23,4 @@ EOF
 
 NEXT_JOB_ID="f683abe80fb5"
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "minimaxai/minimax-m3.1-flash" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"

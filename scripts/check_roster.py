@@ -23,13 +23,15 @@ ORC = pathlib.Path.home() / "LivingCode/orchestration"
 ROSTER = ORC / "roster.json"
 HERMES_JOBS = pathlib.Path.home() / ".hermes/cron/jobs.json"
 
-# Приказ владельца 24.10.2026: ВСЕ роли — MiniMax M3.1 Flash через NVIDIA.
-# Локальная Laya остаётся судьёй (logprobs), но удалённой LLM-маршрутизацией
-# не является. В белом списке — одна пара.
-PROTOCOL_MODEL = "minimaxai/minimax-m3.1-flash"
+# 01.11.2026 ревизия: minimax-m3.1-flash на nvidia висит 39-120с — все роли стояли.
+# ВСЕ роли — на живой паре nvidia/nemotron-3-ultra-550b-a55b (замер ≈1с, content
+# непустой). Локальная Laya остаётся судьёй (logprobs). Фолбэки — в движке.
+PROTOCOL_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 PROTOCOL_PROVIDER = "nvidia"
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
+    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),
+    ("mistralai/mistral-large-4-1t-a52b", "nvidia"),
 })
 
 

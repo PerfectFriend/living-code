@@ -22,4 +22,4 @@ SKILLS="note-taking/obsidian,agent-reach"
 # поэтому здесь явная связка, а не пустой NEXT_JOB_ID.
 NEXT_JOB_ID="3e18b5951ee5"
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "minimaxai/minimax-m3.1-flash" "nvidia" "$SKILLS"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia" "$SKILLS"

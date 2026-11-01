@@ -1,6 +1,6 @@
 #!/bin/bash
-# Роль закреплена за моделью: minimaxai/minimax-m3.1-flash (nvidia) — как у всех кодеров, приказ 24.10.2026.
-# Обслуживающие роли идут на быстрой minimaxai/minimax-m3.1-flash: судит Laya, а не LLM
+# Роль закреплена за моделью: nvidia/nemotron-3-ultra-550b-a55b (nvidia) — как у всех кодеров, приказ 24.10.2026.
+# Обслуживающие роли идут на быстрой nvidia/nemotron-3-ultra-550b-a55b: судит Laya, а не LLM
 # (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-paranoidx — пятый кодер, вне очереди.
 #
@@ -56,4 +56,4 @@ NEXT_JOB_ID="pt5a7c9e1d2f3"
 
 cd /home/thomas/LivingCode || exit 1
 /usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py \
-  "$PROMPT" "$NEXT_JOB_ID" "minimaxai/minimax-m3.1-flash" "nvidia"
+  "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"

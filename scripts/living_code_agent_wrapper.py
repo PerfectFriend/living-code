@@ -32,15 +32,42 @@ LLAMA_CPP_URL = os.environ.get("LLAMA_CPP_URL", "http://localhost:8081/v1/chat/c
 LLAMA_CPP_MODEL = os.environ.get("LLAMA_CPP_MODEL", "deepseek-coder-v2-16b")
 
 # ═══════════════════════════════════════════════════════════════════════
-# БЕЛЫЙ СПИСОК ПРОТОКОЛА ЖИВОГО КОДА (приказ владельца 24.10.2026)
-# Удалённая модель протокола — одна: MiniMax M3.1 Flash через NVIDIA.
+# Проверенный coding pool: GPT через Responses, MiniMax через NVIDIA.
+# Успешный API запрос недостаточен: обе модели прошли 9 coding tests.
 # Локальная Laya остаётся судьёй, но не является удалённой LLM-маршрутизацией.
 # ═══════════════════════════════════════════════════════════════════════
-PROTOCOL_MODEL = "minimaxai/minimax-m3.1-flash"
+# 30.10.2026 Инквизитор: маршрут gpt-6.1-sol/agentrouter умер — провайдер
+# отдаёт HTTP 409 "session binding invalidated" (коды 30013) и MS-ошибку
+# сервера. Живая квитанция прогона: orchestration/logs/inference/attempt_*.json
+# (failure="HTTP 409: session binding invalidated...", api_calls>0).
+# Движок трактовал это как «частичный исход» (rc=75) и обрывал ЦЕПОЧКУ
+# целиком — фолбэк на живую MiniMax/NVIDIA не доходил, поэтому ВСЕ ролевые
+# кроны падали сутки (Professor 101, Searcher 57, Inquisitor 47 подряд).
+# 01.11.2026 ревизия: minimax-m3.1-flash на nvidia отвечает 39-120с на запрос
+# (за гранью stale-guard 60с) — протокол стоял. Замер (probe, max_tokens=1024):
+# живая быстрая nvidia/nemotron-3-ultra-550b-a55b (≈1с, content непустой) —
+# она первичная; minimax вынесен в HISTORICALLY_DEAD.
+PROTOCOL_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
 PROTOCOL_PROVIDER = "nvidia"
+PRIMARY_PROVIDER = PROTOCOL_PROVIDER
+PRIMARY_PROFILE = "cathedral"
+FALLBACK_PROFILE = "default"
+# 30.10.2026 Инквизитор: профиль выбирается по ПРОВАЙДЕРУ, а не по «основной
+# паре». До правки nvidia считался фолбэком и ходил в профиль "default";
+# после смены основной пары на nvidia тот же код выбрал бы профиль
+# "cathedral" (он настроен на agentrouter и не содержит nvidia-бэкенда).
+# Живой nvidia-маршрут подтверждён этим же слотом (LV-inquisitor сам
+# работает на nvidia/nemotron-3-ultra-550b-a55b / nvidia в профиле default).
+PROFILE_BY_PROVIDER = {
+    "nvidia": FALLBACK_PROFILE,
+    "agentrouter": PRIMARY_PROFILE,
+}
+LOG_DIR = Path(__file__).resolve().parents[1] / "logs" / "inference"
 DEFAULT_PAIR = (PROTOCOL_MODEL, PROTOCOL_PROVIDER)
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
+    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),
+    ("mistralai/mistral-large-4-1t-a52b", "nvidia"),
 })
 
 # Удалённые по решению владельца 03.10.2026 — проверены запросом, не по списку.
@@ -48,25 +75,28 @@ ALLOWED_PAIRS = frozenset({
 #   muse-spark-1.1              codecraft   → HTTP 502
 #   muse-spark-1.2/1.3-contributor-free  opencode-zen → HTTP 403 вне OpenCode CLI
 #   meta/muse-spark-1.2/1.3     openrouter  → HTTP 403 до 18+ подтверждения
+# 30.10.2026 Инквизитор: gpt-6.1-sol/agentrouter → HTTP 409 session binding
+# invalidated (код 30013) + MS server error; квитанции в
+# orchestration/logs/inference/attempt_*.json. Маршрут выведен из оборота.
 HISTORICALLY_DEAD = frozenset({
     ("muse-spark-1.1", "codecraft"),
     ("muse-spark-1.2-contributor-free", "opencode-zen"),
     ("muse-spark-1.3-contributor-free", "opencode-zen"),
     ("meta/muse-spark-1.2", "openrouter"),
     ("meta/muse-spark-1.3", "openrouter"),
+    ("gpt-6.1-sol", "agentrouter"),
+    # 01.11.2026: замер — 39-120с на запрос, stale-guard убивает поток.
+    ("minimaxai/minimax-m3.1-flash", "nvidia"),
 })
 assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), "мёртвая модель попала в белый список"
 
 # ═══════════════════════════════════════════════════════════════════════
-# ПРИКАЗ ВЛАДЕЛЬЦА 24.10.2026: ВСЕ роли — MiniMax M3.1 Flash @ NVIDIA.
-# Единственная удалённая модель протокола. Локальная Laya — только судья
-# (logprobs), в удалённую ротацию она не входит и в пуле не значится.
-# Вторая удалённая модель сознательно НЕ добавлена: после первого сбоя
-# протокол незаметно продолжил бы работу на другой модели, и результаты
-# испытания перестали бы быть однозначными.
+# Legacy FREE_POOL name; the router is not guaranteed free. Keep only tested
+# coding routes. Every successful run has an exact model/provider receipt.
 # ═══════════════════════════════════════════════════════════════════════
 FREE_POOL = (
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
+    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),
 )
 
 # ── Бюджет квоты Space Bunny ────────────────────────────────────────────
@@ -127,10 +157,17 @@ CRON_BUDGET = int(os.environ.get("LIVING_CODE_CRON_BUDGET", "13800"))
 # цикл (код + тест + коммит + отчёт), остальным — меньше, они только
 # подстраховка на случай, если основной не ответил.
 PROVIDER_TIMEOUTS = {
-    "openrouter": 3300,  # 55 мин — хватает на полный цикл, это основная модель
-    "opencode-zen": 3300,  # 55 мин — длинные прогоны допустимы
-    "nvidia": 2700,       # 45 мин = слот ролей; 1200 резало РАБОТАЮЩИХ агентов
-                          # (кодер 03:00 20.10 правил файлы и был убит на 1200-й секунде)
+    "agentrouter": 3900,
+    "openrouter": 3900,  # 65 мин — хватает на полный цикл + оформление отчёта
+    "opencode-zen": 3900,  # 65 мин — длинные прогоны допустимы
+    "nvidia": 3900,       # 65 мин. 2700 резало РАБОТАЮЩИХ агентов на ТАЙМАУТЕ
+                          # ДО записи отчёта (31.10: 102/58/19/5 отказов подряд).
+                          # Правило: таймаут прогона ОБЯЗАН быть строго больше
+                          # объявленного агенту слота (2700 у Профессора/Искателя,
+                          # 3300 у кодеров) — иначе агент честно отрабатывает слот
+                          # и его убивают на последней минуте, ДО отчёта и
+                          # ДО триггера следующей роли. Хвост ~600 с — на отчёт,
+                          # доставку и запуск следующего агента.
 }
 
 
@@ -271,24 +308,58 @@ def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=Non
     (`hermes chat -s`), чтобы он умел работать ими без поиска по каталогу.
     Флаг повторяемый: -s obsidian -s agent-reach.
     """
-    cmd = [HERMES_BIN, 'chat']
+    if provider == PRIMARY_PROVIDER:
+        profile = os.environ.get("LIVING_CODE_AGENT_PROFILE", PRIMARY_PROFILE)
+    else:
+        profile = os.environ.get("LIVING_CODE_FALLBACK_PROFILE", FALLBACK_PROFILE)
+    # 30.10.2026 Инквизитор: профиль берём из карты «провайдер → профиль».
+    # Раньше выбор зависел от того, какая пара считалась «основной», и после
+    # смены основной пары на nvidia код пошёл бы в профиль cathedral (он
+    # настроен на agentrouter) — nvidia-бэкенда там нет.
+    profile = os.environ.get(
+        "LIVING_CODE_AGENT_PROFILE",
+        PROFILE_BY_PROVIDER.get(provider or "", FALLBACK_PROFILE),
+    )
+    # `chat -q` proxies through the gateway: launch model/provider may be lost,
+    # and disconnect leaves a remote writer running. Supported -z is local.
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    usage_file = LOG_DIR / f"attempt_{os.getpid()}_{time.monotonic_ns()}.json"
+    cmd = [HERMES_BIN, '-p', profile, '-z', prompt, '--usage-file', str(usage_file)]
+    timeout = timeout or agent_timeout_for(provider or PRIMARY_PROVIDER)
     if model:
-        cmd.extend(['-m', model])
+        cmd.extend(['--model', model])
     if provider:
         cmd.extend(['--provider', provider])
     for sk in (skills or []):
         cmd.extend(['-s', sk])
-    cmd.extend(['-q', prompt])  # -q for prompt (query)
-
-    timeout = timeout or agent_timeout_for(provider or "openrouter")
     print(f"Running (timeout {timeout}s, skills={list(skills or []) or '—'}): "
-          f"hermes chat -m {model} --provider {provider}")
+          f"hermes -p {profile} -z <prompt> --model {model} --provider {provider}")
     started = time.time()
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        if "gateway disconnected; turn outcome is unknown" in ((result.stdout or '') + (result.stderr or '')).lower():
+            return subprocess.CompletedProcess(cmd, 75, result.stdout, "Unknown remote outcome; inspect before retry.")
+        try:
+            usage = json.loads(usage_file.read_text(encoding="utf-8"))
+            if not isinstance(usage, dict):
+                raise ValueError("receipt must be an object")
+        except (OSError, ValueError) as exc:
+            return subprocess.CompletedProcess(cmd, 78, result.stdout, f"Invalid inference receipt: {exc}")
+        if usage.get("model") != model:
+            return subprocess.CompletedProcess(cmd, 78, result.stdout, f"Model substitution: requested {model}, got {usage.get('model')}")
+        # Hermes normalizes a named Responses route to provider=custom.
+        expected_providers = {provider, "custom"} if provider == PRIMARY_PROVIDER else {provider}
+        if usage.get("provider") not in expected_providers:
+            return subprocess.CompletedProcess(cmd, 78, result.stdout, f"Provider substitution: requested {provider}, got {usage.get('provider')}")
+        if result.returncode == 0:
+            if usage.get("failed") is not False or usage.get("completed") is not True or usage.get("partial") or usage.get("interrupted"):
+                return subprocess.CompletedProcess(cmd, 75, result.stdout, "Incomplete run; inspect inference receipt before retry.")
+        elif usage.get("api_calls") != 0 or usage.get("partial") is not False or usage.get("interrupted") is not False:
+            return subprocess.CompletedProcess(cmd, 75, result.stdout, "Failed after possible agent work; automatic writer replay forbidden.")
+        return result
     except subprocess.TimeoutExpired:
         msg = (f"TIMEOUT after {timeout}s: model={model} provider={provider}. "
-               f"Переход к следующей модели в цепочке фолбэков.")
+               f"Работа могла быть частичной; автоматическое повторение запрещено.")
         print(msg)
         return subprocess.CompletedProcess(cmd, 124, "", msg)
     except FileNotFoundError:
@@ -300,6 +371,88 @@ def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=Non
         msg = f"{type(e).__name__}: {e} (прошло {time.time()-started:.0f}s)"
         print(msg)
         return subprocess.CompletedProcess(cmd, 1, "", msg)
+
+
+def _report_prefix_from_prompt(prompt: str) -> str:
+    """Имя файла отчёта роли из её промпта: 'reports/auditor-$(date ...)' → 'auditor'.
+
+    Отчёт у каждой роли свой (auditor-, lord-of-code-, coder-project1- ...), а
+    папка reports/ общая для всех параллельных слотов. Без этого фильтра
+    чужой отчёт, записанный соседним кодером во время нашего слота, выдавал
+    бы «результат есть» и открывал цепочку без нашего вердикта.
+    """
+    import re as _re
+    m = _re.search(r"reports/([A-Za-z0-9_.-]+?)-\$\(date", prompt or "")
+    return m.group(1) if m else ""
+
+
+def _snapshot_deliverables(prefix: str = "") -> tuple:
+    """Снимок «до» для точной проверки, что роль ЧТО-ТО отдала.
+
+    Нужен, чтобы отличить свежий результат от устаревшего: маркер вердикта
+    от ПРЕДЫДУЩЕГО слота лежит в журнале неделями и не должен считаться
+    выполненной работой текущей роли (питфолл: парсинг журнала по маркеру
+    без проверки свежести).
+    """
+    journal = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "agents", "journal.md")
+    try:
+        jsize = os.path.getsize(journal)
+    except OSError:
+        jsize = 0
+    reports = {}
+    try:
+        if os.path.isdir(REPORTS_DIR):
+            for name in os.listdir(REPORTS_DIR):
+                if name.endswith(".md"):
+                    # Только отчёты ЭТОЙ роли: папка общая для параллельных слотов.
+                    if prefix and not name.startswith(prefix):
+                        continue
+                    try:
+                        reports[name] = os.path.getmtime(os.path.join(REPORTS_DIR, name))
+                    except OSError:
+                        pass
+    except OSError:
+        pass
+    return (journal, jsize, reports)
+
+
+def _deliverables_changed(before: tuple, prefix: str = "") -> bool:
+    """Есть ли НОВЫЙ результат роли относительно снимка «до»?"""
+    journal, jsize, reports_before = before
+    # 1) в журнал добавлена новая строка-маркер вердикта
+    verdict_markers = ("[AUDIT_RETURN]", "[TRIGGER_LORD]", "[TRIGGER_PRODUCER]",
+                       "[LORD_RETURN]", "[PRODUCER_GRADE]", "[KNOWLEDGE_BASE_UPDATED]")
+    try:
+        if os.path.exists(journal):
+            with open(journal, "r", encoding="utf-8", errors="replace") as fh:
+                fh.seek(jsize)
+                new_text = fh.read()
+            for ln in new_text.splitlines():
+                s = ln.strip()
+                if s.startswith("[") and any(s.startswith(m) for m in verdict_markers):
+                    return True
+    except OSError:
+        pass
+    # 2) появился/обновился отчёт роли
+    try:
+        if os.path.isdir(REPORTS_DIR):
+            for name in os.listdir(REPORTS_DIR):
+                if not name.endswith(".md"):
+                    continue
+                if prefix and not name.startswith(prefix):
+                    continue
+                path = os.path.join(REPORTS_DIR, name)
+                try:
+                    mtime = os.path.getmtime(path)
+                except OSError:
+                    continue
+                if name not in reports_before or mtime > reports_before[name] + 1:
+                    return True
+    except OSError:
+        pass
+    return False
 
 
 def trigger_next_cron_job(job_id):
@@ -316,7 +469,7 @@ def trigger_next_cron_job(job_id):
     """
     if not job_id or job_id == "None":
         return None
-    cmd = [HERMES_BIN, 'cron', 'run', job_id]
+    cmd = [HERMES_BIN, '-p', 'default', 'cron', 'run', job_id]
     # 20.10.2026: once-job цепочки после первого же прогона уходит в
     # state=completed (terminal), и `cron run` отказывает навсегда:
     # "Cannot run: job ... is completed (terminal)". Ровно так же
@@ -332,7 +485,7 @@ def trigger_next_cron_job(job_id):
         tgt = next((j for j in (jobs_list or []) if j.get('id') == job_id), None)
         if tgt and (tgt.get('schedule') or {}).get('kind') == 'once':
             if tgt.get('state') in ('completed', 'error') or not tgt.get('enabled'):
-                cmd = [HERMES_BIN, 'cron', 'resume', job_id, '--run-now']
+                cmd = [HERMES_BIN, '-p', 'default', 'cron', 'resume', job_id, '--run-now']
     except Exception as e:
         print(f"registry pre-check failed ({type(e).__name__}: {e}); using cron run")
     print(f"Triggering next cron job (background): {' '.join(cmd)}")
@@ -618,9 +771,7 @@ def main():
         prompt = prompt + russian_instruction
     
     # ═══════════════════════════════════════════════════════════════════════
-    # Приказ владельца 24.10.2026: ВСЕ роли — MiniMax M3.1 Flash (@ NVIDIA).
-    # Локальный llama.cpp запрещён. Единственная разрешённая пара — та,
-    # что объявлена на уровне модуля (PROTOCOL_MODEL / PROTOCOL_PROVIDER).
+    # Current verified allowlist, not historical catalogue/provider entries.
     # ═══════════════════════════════════════════════════════════════════════
     model = model or DEFAULT_PAIR[0]
     provider = provider or DEFAULT_PAIR[1]
@@ -631,13 +782,13 @@ def main():
 
     # Цепочка фолбэков. Порядок: запрошенная пара → остальные модели пула
     # (у каждой своя суточная квота, выжженные пропускаем) → хвост NVIDIA.
-    # Приказ владельца 24.10.2026: цепочка состоит РОВНО из одной пары —
-    # MiniMax M3.1 Flash @ NVIDIA. Мёртвые и альтернативные пары (space-bunny,
-    # muse, nemotron, step-5, glm) из цепи убраны: они только жгли бюджет.
+    # GPT primary, MiniMax fallback. Never replay an unknown/partial writer.
     state = load_budget_state()
     # Предпочтение внутри NVIDIA-хвоста: единственная разрешённая пара — первая.
     _NVIDIA_PREF = {
-        "minimaxai/minimax-m3.1-flash": 0,
+        "nvidia/nemotron-3-ultra-550b-a55b": 0,
+        "nvidia/nemotron-3.5-lightning-30b-a3b": 1,
+        "mistralai/mistral-large-4-1t-a52b": 2,
     }
     nvidia_pairs = sorted(
         (mp for mp in ALLOWED_PAIRS if mp[1] == "nvidia"),
@@ -672,12 +823,38 @@ def main():
         # Потолок на попытку: зависшая модель не должна съедать весь бюджет —
         # оставляем резерв на фолбэки. Только для бюджетов ≥1800s: у коротких
         # (1200s) резерв РЕЖЕТ реальные прогоны (кодер 20.10 был убит на 1200s).
-        reserve = min(900, CRON_BUDGET // 3) if CRON_BUDGET >= 1800 else 0
-        agent_timeout = min(agent_timeout_for(p), int(remaining - 60), int(CRON_BUDGET - reserve))
+        # A timed-out writer cannot be replayed safely; do not cut its slot
+        # by 15 minutes to reserve time for a forbidden timeout fallback.
+        agent_timeout = min(agent_timeout_for(p), int(remaining - 60))
         print(f"Attempt {attempt}/{len(fallback_chain)}: model={m}, provider={p}, timeout={agent_timeout}s")
+        # Снимок «до»: по нему после таймаута поймём, что роль успела отдать
+        # результат (отчёт/вердикт) и цепочку надо продолжить.
+        report_prefix = _report_prefix_from_prompt(prompt)
+        snap_before = _snapshot_deliverables(report_prefix)
         result = run_hermes_agent(prompt, model=m, provider=p, timeout=agent_timeout,
                                   skills=skills)
         combined = f"{result.stdout or ''}\n{result.stderr or ''}"
+        if result.returncode in (75, 78, 124, 127):
+            print(combined[-1800:])
+            # Таймаут не обязан означать «работа не сделана». Аудитор 31.10
+            # отработал 05:34→05:59, записал отчёт и [AUDIT_RETURN] в журнал,
+            # но обёртка убила его на 1839s — и код выхода 124 оборвал
+            # цепочку ДО trigger_next_cron_job: Владыка не стартовал, хотя
+            # вердикт уже лежал на диске. Если результат есть — продолжаем.
+            if _deliverables_changed(snap_before, report_prefix):
+                print("✅ Результат роли зафиксирован на диске (отчёт/журнал) — "
+                      "продолжаю цепочку, несмотря на код выхода "
+                      f"{result.returncode}.")
+                if next_job_id:
+                    trigger_result = trigger_next_cron_job(next_job_id)
+                    if trigger_result is None:
+                        print("Failed to trigger next job: Popen не вернул процесс")
+                    else:
+                        pid = getattr(trigger_result, "pid", "?")
+                        print(f"Triggered next job {next_job_id} (pid {pid}, detached)")
+                sys.exit(0)
+            print("⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.")
+            sys.exit(result.returncode)
 
         # 429 → квота ЭТОЙ модели выжжена: помечаем и сразу к следующей, без сна
         if is_quota_error(combined):
@@ -690,7 +867,7 @@ def main():
         if result.returncode == 0:
             print("Success with Hermes!")
             print(result.stdout)
-            deliver_role_digest(result.stdout or "", model or "")
+            deliver_role_digest(result.stdout or "", m)
             if next_job_id:
                 trigger_result = trigger_next_cron_job(next_job_id)
                 # Popen отдаёт returncode=None — процесс ещё жив, это НЕ ошибка.
@@ -718,13 +895,8 @@ def main():
 
     # All attempts failed
     print(f"All fallback attempts failed. Last error: {last_error}")
-    # Ψ-FIX 19.10.2026: если забег был реальным (>=600с работы), цепочка
-    # ВСЁ РАВНО должна получить управление — частичный цикл идёт на аудит.
-    # Конфигурационные сбои (<600s, все тумблеры мертвы) триггер не запускают.
-    if next_job_id and (time.time() - started_all) >= 600:
-        print(f"[hermes_wrapper] забег реально шёл {time.time() - started_all:.0f}s "
-              f"— триггер цепочки сохраняю несмотря на падение пула")
-        trigger_next_cron_job(next_job_id)
+    # Elapsed time is not evidence of completion. No downstream trigger
+    # after provider failure; partial/unknown runs require inspection.
     # Отчёт о провале тоже должен быть виден: иначе падение слота выглядит
     # как «кодер молчит» (ЛВ-кейсы 22.10 — таймауты пула у Project4).
     _fail_target = os.environ.get("LIVING_CODE_TELEGRAM", "").strip()

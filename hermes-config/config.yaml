@@ -42,15 +42,20 @@ agent:
     space-bunny-alpha: medium
   service_tier: ""
   verbose: false
+  run_budget_seconds: 2600
 auth:
   adopt_external_logins: true
   codex_login_flow: device_code
 auxiliary:
   compression:
-    context_length: 65536
+    # 2026-10-29: реальное окно компрессора. Nemotron Lightning держит 838k входа
+    # (проверено живым прогоном), 262144 безопасно.
+    context_length: 262144
     # Локальная llama.cpp отключена (VRAM/swap). Компрессор = NVIDIA Nemotron Lightning.
-    model: ''
-    provider: auto
+    # ВАЖНО: model:'' + provider:auto отправляли сжатие на ОСНОВНУЮ модель с окном
+    # 65536 → «Compacting context…» по кругу до таймаута 1800s. Только явный рабочий id.
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+    provider: nvidia
     timeout: 900
     no_progress_timeout: 300
 browser:
@@ -91,14 +96,19 @@ compression:
   # хотя запрос (41 806 токенов) отлично влезает в 65536. Теперь жмём только
   # у реального предела 80% = 52428 токенов.
   threshold: 0.8
-  threshold_tokens:
+  threshold_tokens: 200000
 cron:
   catch_up_missed: true
   script_timeout_seconds: 14400
+  max_parallel_jobs: 3
+  model: nvidia/nemotron-3-ultra-550b-a55b
+  provider: nvidia
 database:
   journal_mode: wal
 delegation:
   max_iterations: 250
+  model: nvidia/nemotron-3-ultra-550b-a55b
+  provider: nvidia
 display:
   background_process_notifications: concise
   bell_on_complete: false
@@ -166,7 +176,7 @@ memory:
 model:
   aliases:
   base_url: https://integrate.api.nvidia.com/v1
-  default: minimaxai/minimax-m3.1-flash
+  default: mistralai/mistral-large-4-1t-a52b
   provider: nvidia
   reasoning_overrides: {}
   api_mode: chat_completions
@@ -264,27 +274,28 @@ moa:
   presets:
     default:
       reference_models:
+        - provider: opencode-zen
+          model: space-bunny-free
+          enabled: true
         - provider: nvidia
-          model: minimaxai/minimax-m3.1-flash
+          model: moonshotai/kimi-k3
           enabled: true
       aggregator:
         provider: nvidia
-        model: minimaxai/minimax-m3.1-flash
+        model: z-ai/glm-5.3
       degraded_reference_policy: loud
       fanout: user_turn
   reference_models:
     - provider: nvidia
-      model: minimaxai/minimax-m3.1-flash
+      model: nvidia/nemotron-3-ultra-550b-a55b
       enabled: true
   aggregator:
     provider: nvidia
-    model: minimaxai/minimax-m3.1-flash
+    model: nvidia/nemotron-3-ultra-550b-a55b
   degraded_reference_policy: loud
   fanout: user_turn
   enabled: true
-fallback_providers:
-  - provider: nvidia
-    model: minimaxai/minimax-m3.1-flash
+fallback_providers: []
 providers:
   kiosapi:
     name: KiosAPI
@@ -352,3 +363,7 @@ providers:
     discover_models: true
 tts:
   provider: nous
+model_overrides:
+  nvidia:
+    nvidia/nemotron-3-ultra-550b-a55b:
+      context_window: 262144

@@ -12,4 +12,4 @@ PROMPT=$(cat "$DIR/wrappers/prompts/laya.txt")
 # Конвейец закрыт: после Laya цепочка возвращается к Кодерам.
 NEXT_JOB_ID="None"
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "minimaxai/minimax-m3.1-flash" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"

@@ -8,4 +8,4 @@ export LIVING_CODE_ROLE="Искатель Дайджест"
 DIR=/home/thomas/LivingCode/orchestration/scripts
 PROMPT=$(cat "$DIR/wrappers/prompts/iskatel_digest.txt")
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "minimaxai/minimax-m3.1-flash" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"
