@@ -616,7 +616,7 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
         cap = f"🛠 {label} — отчёт слота · {model or '—'}"
         try:
             _tg_rate_limit_wait()
-            proc = subprocess.run([HERMES_BIN, "send", "--profile", "cathedral", "--to", target, f"MEDIA:{md_path}"],
+            proc = subprocess.run([HERMES_BIN, "send", "--profile", "thomas", "--to", target, f"MEDIA:{md_path}"],
                                   capture_output=True, text=True, timeout=90)
             if proc.returncode == 0:
                 print(f"[telegram] MD-отчёт доставлен ({label}) "
@@ -631,7 +631,7 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
                     time.sleep(delay)
                     _tg_rate_limit_wait()
                     try:
-                        r2 = subprocess.run([HERMES_BIN, "send", "--profile", "cathedral", "--to", target, f"MEDIA:{png_path}"],
+                        r2 = subprocess.run([HERMES_BIN, "send", "--profile", "thomas", "--to", target, f"MEDIA:{png_path}"],
                                              capture_output=True, text=True, timeout=90)
                     except Exception as e2:  # noqa: BLE001
                         print(f"[telegram] PNG-превью, попытка {attempt}: "
