@@ -58,11 +58,16 @@ auxiliary:
     provider: nvidia
     timeout: 900
     no_progress_timeout: 300
+  title_generation:
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
+    provider: nvidia
+    timeout: 60
 browser:
   cloud_provider: nous
   extension_control:
     enabled: false
   inactivity_timeout: 120
+  use_real_profile: true
 code_execution:
   max_tool_calls: 50
   timeout: 300
@@ -101,13 +106,13 @@ cron:
   catch_up_missed: true
   script_timeout_seconds: 14400
   max_parallel_jobs: 3
-  model: nvidia/nemotron-3-ultra-550b-a55b
-  provider: nvidia
+  model: nvidia/nemotron-3.5-lightning-30b-a3b
+  model_provider: nvidia
 database:
   journal_mode: wal
 delegation:
   max_iterations: 250
-  model: nvidia/nemotron-3-ultra-550b-a55b
+  model: nvidia/nemotron-3.5-lightning-30b-a3b
   provider: nvidia
 display:
   background_process_notifications: concise
@@ -189,18 +194,12 @@ platform_toolsets:
     - hermes-cli
   discord:
     - hermes-discord
-  google_chat:
-    - hermes-google_chat
-  homeassistant:
-    - hermes-homeassistant
   qqbot:
     - hermes-qqbot
   signal:
     - hermes-signal
   slack:
     - hermes-slack
-  teams:
-    - hermes-teams
   telegram:
     - hermes-telegram
   whatsapp:
@@ -278,20 +277,20 @@ moa:
           model: space-bunny-free
           enabled: true
         - provider: nvidia
-          model: moonshotai/kimi-k3
+          model: nvidia/nemotron-3.5-lightning-30b-a3b
           enabled: true
       aggregator:
         provider: nvidia
-        model: z-ai/glm-5.3
+        model: nvidia/nemotron-3.5-lightning-30b-a3b
       degraded_reference_policy: loud
       fanout: user_turn
   reference_models:
     - provider: nvidia
-      model: nvidia/nemotron-3-ultra-550b-a55b
+      model: nvidia/nemotron-3.5-lightning-30b-a3b
       enabled: true
   aggregator:
     provider: nvidia
-    model: nvidia/nemotron-3-ultra-550b-a55b
+    model: nvidia/nemotron-3.5-lightning-30b-a3b
   degraded_reference_policy: loud
   fanout: user_turn
   enabled: true
@@ -361,9 +360,26 @@ providers:
       codecraft-default:
         context_length: 131072
     discover_models: true
+  apmix:
+    name: APMix
+    base_url: https://api.apmix.ai/v1
+    key_env: HERMES_CUSTOM_APMIX_API_KEY
+    api_mode: chat_completions
+    model: deepseek/deepseek-v4.1-flash
+    discover_models: true
+    models:
+      deepseek/deepseek-v4.1-flash: {}
+  apinex:
+    name: APINex
+    base_url: https://api.apinex.bond/v1
+    key_env: APINEX_API_KEY
+    api_mode: chat_completions
+    model: free/deepseek-v4.1-flash
 tts:
   provider: nous
 model_overrides:
   nvidia:
-    nvidia/nemotron-3-ultra-550b-a55b:
+    minimaxai/minimax-m3.1-flash:
       context_window: 262144
+sessions:
+  auto_prune: 90

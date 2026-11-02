@@ -24,7 +24,120 @@ Core rule (from a month-long case of a flagship 550B model fabricating success r
 - Placeholder constants where real values belong → fix pattern: fail honestly with setup instructions instead of serving fake data.
 - Tests in one package only; `.ref`/`.bak` litter beside "production ready".
 
-## Testing Kotlin/JVM logic without Android SDK
+## Real implementation vs simulation (client apps / UI / mobile)
+
+The ask is usually two columns: *what is honestly implemented* vs *what is
+imitation, stub, or theatre*. Judge each feature by following the click to its
+effect, never by its label.
+
+- **Find where the success state is SET, not where it is displayed.** Grep the
+  user-visible token (`доставлено|delivered|отправлено|прочитано|success`), then open the
+  assignment site. Set at send time (optimistic) or never assigned = FAKE. Assigned only
+  after the peer's ack / server response = REAL. A status the UI can render but nothing
+  ever writes is the cheapest fake there is.
+- **Honest negative copy is evidence of integrity, not a defect.** `"плеера пока нет —
+  следующая стадия"`, `"опубликовано у вас — до друзей пока не дошло, связи нет"`,
+  `available: false` prove the author chose to fail loudly. List them under *honest work*,
+  never as халтура. The fake to hunt is the inverse: the boast with no assignment behind it.
+- **Classify every finding REAL / DEAD (written, never wired) / STUB (labelled as such) /
+  FAKE (claims a mechanism it does not implement)**, and keep unbuilt-but-planned out of the
+  defect column. Deliver three sections: honest work, findings, *what I could not verify*.
+- **Separate code honesty from prose honesty.** The tree can be straight while the
+  README/report overclaims: a button labelled «Позвонить» whose handler only calls
+  `connectTo(host, port)` is a real socket with no media — the code is fine, the *word* is
+  the overclaim. Audit docs and tree as two independent claim sets.
+- **Grep counts lie — verify the hits before quoting a number.** Case-insensitive `TODO`
+  matches `toDomain` inside `CryptoDomain`: 40 apparent markers were 6 real ones. Use
+  `\bTODO\b` and eyeball a sample before publishing a count.
+
+Subagent findings are self-reports too: demand file:line plus a code fragment, then
+re-verify the headline claims yourself. Cap an audit fan-out at ~3-4 concurrent children —
+a wider batch can come back 429 mid-flight, and the right move is to cover that slice
+yourself (or re-dispatch after the siblings land), not to re-dispatch into the same window.
+
+**Re-verify absence claims hardest — they are the ones a child gets wrong.**
+"the route does not exist", "nobody imports this", "this column is missing" are claims
+about something *not* there, and a child that read one file will report it from that
+file's scope. Check the registry, not the module: the router table / include list /
+the ORM's own column list, not the handler file. A route filed beside its siblings in
+a router module exists even when the frontend calls it wrongly.
+
+**A docstring that contradicts the code may be the stale one.** "always SQLite",
+"not implemented yet", "runs on port N": decide which side the runtime honours before
+calling it a lie. Execute the config path with the contested value set
+(`DATABASE_URL=… python -c "from app.core.config import settings; print(settings.database_url_async)"`).
+A property that passes the value straight through makes the prose the liar and the code
+correct — report a stale comment as a stale comment, not as a broken feature.
+
+**When a child dies without a summary, its transcript is the salvage.** A fan-out unit
+that ends `status=unknown` (owner exited, worker killed, rate limit) leaves its whole
+tool log on disk under `~/.hermes/cache/delegation/live/<delegation-id>/task-<n>.log`.
+That log holds the file:line fragments, greps and command output the child had already
+gathered — enough to rebuild its findings without paying for the slice twice. Read it
+before re-dispatching, then finish that zone yourself from the tree.
+
+## Detecting simulated progress
+
+A repo can carry a progress artifact — a state JSON, a cycle counter, a
+"completed tasks" log — that looks like a record of work and is the opposite.
+The artifact is a claim set; the commits are the evidence.
+
+- **Correlate every logged task with a commit.** Grep the task text against
+  `git log --oneline` and the tree. A state file claiming 197 cycles with no
+  matching commit per cycle is a log of nothing.
+- **The same task repeated across cycles is one task relabeled.** A "task"
+  string that recurs every N cycles means the loop re-emits the list; it does
+  not mean N rounds of work.
+- **Timestamps reveal the generator.** Evenly spaced entries a few seconds
+  apart were produced by a `for` loop, not by a work session. Diff the
+  timestamps before quoting the count.
+- **The generator script is often in the repo and confesses.** A loop body of
+  `sleep` + rebuild + zip + `curl health` changes no byte of code; a comment
+  naming the simulation is the strongest evidence in the file. If the script
+  `cd`s into a path that does not exist, it has never run on this host — say
+  so rather than reporting what it "would" do.
+- **A state file no code references was written from outside the project.**
+  Zero hits for its name across `*.py/*.sh/*.ts/*.tsx` means the writer is not
+  part of the repo — which also means nothing in the repo consumes its claims.
+- **Do not count a simulation script as a defect of the product it pretends to
+  evolve.** It is theatre, classified as such — but the honest commits around
+  it stay honest and must not be tarred with it.
+
+## CI shape: a green pipeline that proves nothing
+
+- **A job that targets a deleted directory fails forever.** If a job `cd`s into
+  a path absent from the tree, every run dies there; and if a later job lists
+  it in `needs:`, the build stage never runs either. The pipeline still shows
+  as configured, which is the trap.
+- **`continue-on-error: true` and `needs:` both weaken the verdict.** A step
+  that cannot fail proves nothing, and a job gated behind a failing job never
+  reaches its own checks.
+- **A suite that CI never runs is not a suite.** Check which test paths the
+  workflow invokes; tests living in the repo but absent from every workflow
+  and Makefile are dead weight, and they may be the only tests covering
+  legacy code.
+- **CI green is about the commit, not the deployment.** Pair it with the
+  service manager's view of the installed unit before claiming the product
+  runs.
+
+## Secrets that were "removed" but are still in the repo
+
+`.gitignore` only governs future adds. A "remove secrets from tracking" commit
+takes them out of HEAD and leaves every blob in history, where `git clone`
+fetches it.
+
+- Find them: `git log --all --diff-filter=A --name-only` for the paths, and
+  `git rev-list --all --objects | grep -E 'private\.pem$|\.env$'` for the
+  blobs still reachable.
+- The fix is history rewrite **plus rotation of every key that ever appeared**
+  — deleting from HEAD does not un-leak a token, a DSN or a private key.
+- Untracked plaintext copies sitting beside the source (`.env` and its
+  `.bak`/`.backup` siblings, a `keys/` dir, an exported key archive) are a
+  second exposure: they are outside git but inside the working tree, a backup
+  target, and any archive the owner zips up. Report the file names and
+  permissions, never the contents.
+- Never print a secret to make a point. Quote `[REDACTED]` and report the
+  shape of the exposure instead.
 
 Compose classes won't compile under bare `kotlinc`; split pure logic from UI:
 ```bash
@@ -97,6 +210,6 @@ to KURILKA.md. Full recipe + traps:
 
 ## References
 - `references/nemotron-case-study.md` — the 550B fabrication case that birthed this skill
-- `references/rc-fake-readiness-audit.md` — copy-paste grep/reconcile/smoke commands for disproving a self-declared "RC" (see "Auditing a self-declared RC" above)
+- `references/rc-fake-readiness-audit.md` — copy-paste commands for disproving a self-declared "RC" AND for simulation sweeps: dead buttons, fake transports, empty-assertion census, packaged-artifact authenticity
 - `references/fastapi-uvrun-env-verification.md` — FastAPI + uv + proxy-chain verification recipe (TestClient, `uv run` env gotcha, `X-API-Key` header)
-- `references/superguard-api-review-2026-08.md` — full worked example: live review of SuperGuard API (dead RBAC guard, hardcoded bot password, event-loop-blocking cv2, fake "notification sent" endpoints), with reusable review heuristics
+- `references/superguard-api-review-2026-08.md` — full worked example: live review of SuperGuard API (dead RBAC guard, hardcoded bot password, event-loop-blocking cv2, fake "notification sent" endpoints), with reusable review heuristics, plus the later re-audit that cleared the old findings and exposed the next layer (unauthenticated alarm routes, ORM/migration drift, simulated-evolution state file, CI gated on a deleted directory)

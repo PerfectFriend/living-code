@@ -41,6 +41,8 @@ If the owner says the surface is mid-build ("the buttons are drawn, the logic
 isn't finished"), the deliverable is a map of what is missing plus a plan.
 Reporting deliberate incompleteness as a bug list is a misread of the brief.
 
+**Report shape for an honesty audit, in this order:** (1) *works for real* — every claim carrying its proof (the command run, `file:line`); (2) *sloppy work / simulation / deception* findings, each classified broken/dead/unbuilt; (3) *not verified* — naming the unperformed method (live probe, real network call, mutation) instead of folding silence into the green results. When the owner re-asks the same audit, widen coverage (every module, the test suite, packaging, the docs' claims) rather than rewording the first pass — the expanded proof set is what they are buying.
+
 ## The cross-check that matters
 
 Enumerate what the surface **offers**, then what the backend **dispatches**:
@@ -68,6 +70,8 @@ buttons; the true number was 3.
 **Rule:** re-derive any dead-code count with a second method, hand-check two
 or three entries by reading the source, and only then report the number. If
 you cannot verify it, say so instead of publishing a figure.
+
+**Counting files cannot see use-within-the-file.** A per-symbol grep over the file list flags a class, enum or root widget that is defined and used in the same file — and nowhere else — as dead, though that shape is legitimate: the app's root class is instantiated in `main`, a public enum is referenced by its own module's screens, a test seam is injected by the screen under test. Ten candidates on one Dart audit were all ten this shape. Confirm every candidate with reference-site counts (occurrences per file, then read the caller) before publishing a number; the first pass is a hypothesis, not a finding.
 
 ## Declaration-vs-use sweep
 
@@ -126,6 +130,8 @@ Then prove the test bites: break one handler, confirm the failure, restore it.
 That mutation step is not optional ceremony. On the bot work it caught three
 genuine bugs a fully green suite had been hiding, and it is the only way to
 tell a real regression test from one that passes for the wrong reason.
+
+**Run the mutation where it cannot touch the owner's tree.** On a live project, editing a tracked file goes to approval and blocks the batch until timeout, after which the same command may not be retried — the probe is lost and the tree must be re-verified unchanged (`git status --porcelain`) before continuing. Break the copy, not the checkout: a throwaway `git worktree add <scratch>/mut HEAD`, mutate there, run the one test that should fail, then remove the worktree. A mutation you were not allowed to run is unverified, not a result: report the method as unperformed rather than letting a green suite imply it.
 
 **Assert the mutation changed the file before you believe its result.** A
 surviving mutation has two causes — a weak test, or a mutation that never
@@ -209,20 +215,31 @@ mark exactly the keys the server encrypts at rest: a field called "secret" in a
 prompt that the API stores in plaintext is a promise the code does not keep.
 Assert that correspondence in a test.
 
-### An enum member, a menu entry and a transport are three separate claims
+### An enum member, a menu entry, a transport and a trigger are four separate claims
 
 The most expensive lie in a notification surface is not a missing transport —
-it is the three disagreeing. The audit above finds the type is offered and
+it is the four disagreeing. The audit above finds the type is offered and
 never dispatched, and the obvious response is to refuse the type at the API
 boundary. That response is a real improvement and it is still incomplete,
-because the enum, the menu and the delivery code are now three places that
-can drift apart again, and each drift has a different user-visible shape.
+because the enum, the menu, the delivery code and the trigger are now four
+places that can drift apart again, and each drift has a different user-visible
+shape.
 
-Pin all three in one test, and check *correspondence* rather than size:
+**The fourth claim is the trigger, and it is the one that survives the first
+three.** A type can have a real transport, a menu entry and a working test,
+and still never fire on the event the product exists to report. Grep the
+*callers* of the dispatcher, not just its existence: if the only callers are
+background monitors handling one specific condition, the transport is
+reachable but the headline path is not wired to it. "Every transport is
+implemented" and "the alarm reaches every transport" are different claims,
+and only the second one is the product.
+
+Pin all four in one test, and check *correspondence* rather than size:
 
 - every type the surface claims is sendable has a transport behind it;
 - every transport has a field list the collection flow can ask for;
-- neither set has a member the other lacks.
+- neither set has a member the other lacks;
+- every transport is reachable from the event the surface promises it for.
 
 Counting entries passes all of this. Adding a type to the sendable set with no
 transport behind it is the identical failure one layer up, and a count cannot
@@ -844,6 +861,63 @@ endpoints — the gap is usually large, and the actions that go unrecorded are
 precisely the security-relevant ones (arming, disarming, acknowledging,
 silencing).
 
+### An endpoint with no auth dependency is a different, louder finding
+
+A guard that was never written reads as "open to all authenticated". An
+endpoint with **no authentication dependency at all** reads as public, and on
+a security product that is the most expensive single defect in the tree:
+anyone who can reach the port can trigger the alarm, read the camera state,
+or cancel a live alarm. It hides because the router file looks ordinary and
+the route decorator looks like every other one.
+
+Two cheap sweeps find the whole class before you read a line of handler code.
+
+**The OpenAPI sweep — compare routes against their siblings.** A route with a
+security dependency carries a `security` entry in the generated schema; one
+without carries nothing. A path missing the key while its neighbours in the
+same file have it is a candidate, and the diff is mechanical:
+
+```python
+import json
+d = json.load(open("docs/openapi.json"))
+for p, v in d.get("paths", {}).items():
+    for m, op in v.items():
+        print(m.upper(), p, "security=", op.get("security", "ABSENT"))
+```
+
+Sort by absent-vs-present and read the absent ones first. A stale
+`openapi.json` still works as a pointer — but regenerate it, or confirm it
+matches the current tree, before quoting it as evidence.
+
+**The dependency census — count guards per route file.** Per endpoint module,
+compare the number of `@router.<verb>` decorators against the number of
+`Depends(get_current_user)` / capability-guard usages. A file with routes and
+zero auth dependencies is the same finding, and the per-file table also shows
+where the guards are asymmetric (one verb guarded, its sibling create not).
+
+**Then prove it at runtime, with a no-token request.** Reading the decorator
+shows intent; only a request shows the effect. In-process, with no server and
+no port:
+
+```python
+from fastapi.testclient import TestClient
+from app.main import app
+c = TestClient(app, raise_server_exceptions=False)
+r = c.post("/api/v1/<suspect>/<verb>")     # no Authorization header
+print(r.status_code)                        # 401 => guarded; 200/500 => reached the handler
+```
+
+`raise_server_exceptions=False` matters: a route that reaches its body and
+then trips over uninitialised state returns **500**, not 401 — and 500 still
+proves the request passed the auth gate. Always run one known-guarded
+endpoint in the same batch as the control, so the reader can see the
+difference between "no auth" and "my harness is wrong". A 401 on the control
+plus a 200 on the suspect is the proof; a single 200 proves nothing.
+
+Give the suspect route's body a stub if it reaches into app state, so the
+proof shows the side effect rather than a crash — inject a fake object into
+`app.state` and watch the handler call it.
+
 Two corollaries worth checking in the same pass:
 
 - **A guard that was never written reads as "open to all authenticated".** An
@@ -878,6 +952,25 @@ plausible failure looks like a data problem.
 Enum members are lowercase in several codebases (`AlarmState.triggered`) and
 uppercase in others (`UserRole.ADMIN`); a `str`-mixin enum is a one-character
 fix but only once you have looked.
+
+**A migration adding a column does not make the ORM know it.** The ORM model
+is a separate declaration, and an attribute the model does not map is not an
+error on assignment — SQLAlchemy stores it as an ordinary instance attribute
+and never flushes it. So a service that writes `obj.is_online = True` against
+a table whose model lacks that column looks like it persists health, and
+persists nothing at all. Compare the two sets directly:
+
+```python
+print([c.name for c in Model.__table__.columns])     # what the DB has
+print(Model.__mapper__.attrs.keys())                 # what the ORM maps
+```
+
+A name in the first list and absent from the second is the tell. Then confirm
+the write is a no-op by touching the attribute on an instance and checking it
+never reaches the mapper — and remember that reading it back raises
+`AttributeError`, because nothing set it. A migration, a service that writes
+the column and an ORM that does not map it is a three-part lie that a green
+suite cannot see.
 
 When the guessed model was wrong enough to reshape the design, **rewrite the
 module rather than patching it**, and correct the docstring too: a comment

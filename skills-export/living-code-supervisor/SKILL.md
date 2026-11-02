@@ -41,7 +41,7 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
   7. Оставь заметку в журнале переписке о проделанной работе, обратившись по имени к Владыке.
   8. Триггер Владыки: запиши в журнал \"[TRIGGER_LORD] lord-of-code\"."
   NEXT_JOB_ID="12aa48017088"
-  MODEL="z-ai/glm-5.3"
+  MODEL="nvidia/nemotron-3-ultra-550b-a55b"
   PROVIDER="nvidia"
   /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "$MODEL" "$PROVIDER"
   ```
@@ -51,11 +51,12 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
 - Fallback chain should prioritize working models:
   ```python
   FREE_POOL = (
-      ("z-ai/glm-5.3", "nvidia"),                     # первичная модель
-      ("z-ai/glm-5.3-flash", "nvidia"),               # живой фолбэк
+      (PROTOCOL_MODEL, PROTOCOL_PROVIDER),               # первичная модель (замеренная живой)
+      ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),  # живой фолбэк
   )
   ALLOWED_PAIRS = frozenset({...})                    # whitelist: пара вне списка = exit(2) до запуска
-  DEFAULT_PAIR = ("z-ai/glm-5.3", "nvidia")
+  HISTORICALLY_DEAD = {("<мёртвая пара>", "<провайдер>"), ...}  # мёртвые пары + причина; инвариант: assert ALLOWED_PAIRS ∩ HISTORICALLY_DEAD = ∅
+  DEFAULT_PAIR = (PROTOCOL_MODEL, PROTOCOL_PROVIDER)
   ```
 - First in pool — the model the owner confirmed ALIVE by a probe whose log holds the actual answer (rc=0 alone proves nothing). Full model-migration procedure below
 
@@ -180,6 +181,8 @@ frontmatter. Проверка: `hermes chat -s note-taking/obsidian -q "пинг
 8. Глобальный конфиг Hermes (`moa`, `fallback_providers`) — через `hermes config set`; прямую
    правку файла агенту отказывает guard. Мёртвые пары из фолбэков конфига вычистить.
    Коммит прохода — в репозиторий `orchestration` (remote origin).
+
+Актуальный runbook миграции (11 шагов: бэкапы → движок incl. HISTORICALLY_DEAD-инвариант → check_roster → обёртки → шаблон `orchestration/hermes-config/config.yaml` → реестр кронов → py_compile → roster → grep-sweep → смоук → re-arm `resume --run-now`, incl. ручной перевзвод умерших с rc 75/unknown outcome, + live-правка промптов/skills/deliver через `hermes cron edit` с синхронизацией зеркала jobs.json) — в скилле `hermes-living-code-pipeline`, `references/model-assignment.md` §6. Там же §1: замер латентности по раундам — модель медленнее stale-guard (~60с) мертва для протокола независимо от HTTP 200.
 
 ## Troubleshooting
 - If seeing "unexpected EOF while looking for matching '": Fix wrapper script quoting

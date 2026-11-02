@@ -14,7 +14,11 @@ trigger: "Вход в X/сайт с логином из терминала: CDP 
 ## Инструменты
 - agent-browser CLI: `export PATH="$HOME/AppData/Local/hermes/hermes-agent/node_modules/.bin:$PATH"` (лежит в node_modules hermes-agent, а не в PATH)
 - Первая установка Chrome: `agent-browser install` (качает Chrome в `~/.agent-browser/browsers/`)
-- CDP-клиент: `uv pip install websocket-client` (Python)
+- CDP-клиент: `websocket-client` (Python) — ставить в venv, системный Python externally-managed:
+  ```bash
+  python3 -m venv /tmp/cdp-venv && /tmp/cdp-venv/bin/pip install websocket-client
+  ```
+  В скриптах: `sys.path.insert(0, '/tmp/cdp-venv/lib/python3.x/site-packages')`
 
 ## Проверенный рецепт (порядок важен)
 
@@ -30,9 +34,37 @@ trigger: "Вход в X/сайт с логином из терминала: CDP 
 3. **Запустить системный Chrome с debug-портом**:
    ```
    chrome.exe --remote-debugging-port=9222 --remote-allow-origins=* \
-     --user-data-dir="C:\Users\tomas\.agent-browser\profiles\chrome-x" <url>
+     --user-data-dir="C:\\Users\\tomas\\.agent-browser\\profiles\\chrome-x" <url>
    ```
    `--remote-allow-origins=*` **обязателен** на Chrome ≥111, иначе CDP WebSocket отвечает 403 (`Rejected an incoming WebSocket connection...`). Проверка: `curl http://127.0.0.1:9222/json/version`.
+
+### Linux / headless (без X-сервера)
+На Linux без `$DISPLAY` Chrome падает с `Missing X server or $DISPLAY`. Варианты:
+- **Headless** (рекомендуено для серверов/CI):
+  ```bash
+  google-chrome --headless --remote-debugging-port=9222 --remote-allow-origins=* \
+    --user-data-dir="$HOME/.agent-browser/profiles/chrome-x" <url>
+  ```
+- **Xvfb** (нужен «видимый» браузер для некоторых сайтов):
+  ```bash
+  xvfb-run -a google-chrome --remote-debugging-port=9222 --remote-allow-origins=* \
+    --user-data-dir="$HOME/.agent-browser/profiles/chrome-x" <url>
+  ```
+  Binary: `google-chrome` / `chromium-browser` / `chrome` — проверить `which`.
+
+### OAuth / Google Sign-In в headless
+**Google OAuth popup не работает в headless** — кнопка «Continue with Google» открывает `window.open`, который в headless либо блокируется, либо не срабатывает (нет UI для попапа). CDP-клик по кнопке не триггерит `onClick` React-хендлер.
+
+Решения:
+1. **Подключиться к живой Chrome пользователя** (на его машине):
+   ```bash
+   google-chrome --remote-debugging-port=9222 --remote-allow-origins=* "https://site.com/login"
+   ```
+   У пользователя уже есть активная Google-сессия — OAuth пройдёт без пароля.
+2. **Xvfb + headed Chrome** — если нужен полный UI на сервере.
+3. **Email/password нативный логин** — если сайт даёт альтернативу OAuth (но Google часто блокирует automation-логины).
+
+**Client ID для OAuth часто динамический** — не хардкодь `client_id=apinex-cli`, он может быть не зарегистрирован в Google Cloud. Ищи в JS-бандле или сетевых запросах (`Network.requestWillBeSent` через CDP).
 
 4. **Подключиться по CDP** (Python websocket-client): GET `http://127.0.0.1:9222/json` → выбрать вкладку с сайтом → `webSocketDebuggerUrl` → `Runtime.evaluate` с `returnByValue: True`. Скрипт-помощник: см. `references/xcom-cdp-login.md`.
 
@@ -55,6 +87,7 @@ trigger: "Вход в X/сайт с логином из терминала: CDP 
 7. **Клавиатура в automation-окне может не работать** — не заставлять пользователя печатать, вводить через CDP.
 
 ## Питфоллы
+- **Google-сессии не переносятся копией профиля** — Google детектит «новое устройство» и требует повторный вход (даже с полной копией профиля). Решение: один раз войти в headed/Xvfb Chrome, дальше куки живут для headless.
 - Скопированная сессия может не подхватиться сразу (сайт детектит «новое устройство») — это нормально: пройти верификацию один раз, дальше куки живут.
 - Не чистить куки профиля в отчаянии — это разрушает исходную сессию пользователя.
 - Порядок: закрыл Chrome → скопировал профиль → запустил с портом. Если Chrome уже запущен с тем же user-data-dir, флаг порта молча игнорируется.

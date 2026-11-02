@@ -293,3 +293,100 @@ a column feeding a reassuring status icon, `default=True` on an existing
 installation asserts coverage nobody established; `default=False` admits
 ignorance and makes someone decide deliberately. Record the choice and its
 reasoning in the migration docstring.
+
+## 17. Auth sweep: which routes carry no security dependency
+
+Read the generated schema, not the handler source, for the first pass — the
+absence of `security` on a path is a mechanical fact.
+
+```python
+import json
+d = json.load(open("docs/openapi.json"))
+rows = []
+for p, v in d.get("paths", {}).items():
+    for m, op in v.items():
+        rows.append((op.get("security", "ABSENT"), m.upper(), p))
+for sec, m, p in sorted(rows):
+    print(sec, m, p)
+```
+
+Group by path prefix: within one resource, a mix of present and absent is the
+finding — the guard was applied to some verbs and forgotten on a sibling.
+Regenerate the schema before quoting it; a stale `openapi.json` is a pointer,
+not evidence.
+
+Per-file census (catches routes the schema file predates):
+
+```bash
+for f in app/api/v1/endpoints/*.py; do
+  printf '%s routes=%s auth=%s\n' "$(basename $f)" \
+    "$(grep -c '^@router\.' $f)" \
+    "$(grep -c 'get_current_user\|require_capability\|require_admin' $f)"
+done
+```
+
+`routes>0 auth=0` is the smoking gun; `routes>0 auth<routes` is an asymmetry
+worth opening by hand.
+
+Then the runtime proof — no token, no server:
+
+```python
+from fastapi.testclient import TestClient
+from app.main import app
+c = TestClient(app, raise_server_exceptions=False)
+print(c.post("/api/v1/<suspect>/<verb>").status_code)   # 200/500 => reached the body
+print(c.post("/api/v1/<known-guarded>/<verb>").status_code)  # 401 => control
+```
+
+`raise_server_exceptions=False` is required: a route that passes the auth gate
+and then trips over uninitialised state returns 500, not 401 — and 500 still
+proves the gate did not fire. Run the control in the same batch.
+
+To show the side effect rather than a crash, inject a stub into the app state
+the handler reaches for:
+
+```python
+class Stub:
+    async def manual_trigger(self, cid): print("CALLED", cid)
+app.state.detection_engine = Stub()
+```
+
+## 18. A migration column the ORM does not map
+
+```python
+from app.models.models import Detector
+print([c.name for c in Detector.__table__.columns])   # DB schema
+print(Detector.__mapper__.attrs.keys())               # what the ORM maps
+```
+
+A name present in the first list and absent from the second means the ORM
+never persists it. Assigning it does not raise — SQLAlchemy keeps it as a
+plain instance attribute:
+
+```python
+d = Detector(name="x"); d.is_online = True
+print(d.is_online)                                   # True — and never flushed
+print("mapped?", "is_online" in Detector.__mapper__.attrs.keys())  # False
+```
+
+Reading an attribute nobody set raises `AttributeError`, which is how the
+missing column shows up at runtime instead of at write time.
+
+## 19. Is the transport reachable from the event it promises?
+
+An implementation with a real transport can still be unreachable from the
+product's headline event. Grep the **callers** of the dispatcher, not its
+definition:
+
+```bash
+grep -rn "send_to_all\|notify\.\|dispatch(" app/ --include="*.py" | grep -v __pycache__
+```
+
+If every call site is one background monitor handling one condition, the
+transport works and the main path never reaches it. Then check the main path
+explicitly for the dispatcher by name — zero hits there is the finding.
+
+The same shape appears in a React surface: the API method exists, the hook
+exists, and nothing calls the hook. `grep -rn "usePushNotifications\|getAlarmMedia" src/`
+with only a definition and no call site is the equivalent of an unreachable
+transport.

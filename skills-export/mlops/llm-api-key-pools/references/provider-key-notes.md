@@ -44,6 +44,14 @@ All base URLs are OpenAI-compatible (`/v1/chat/completions`) unless noted.
 - 344 models, 11 free: `nvidia/nemotron-3-ultra-550b-a55b:free`, `openrouter/free` (aggregator), `kilo-auto/free`, stepfun/ling/laguna/cohere free variants.
 - Also exposes paid frontier models (claude-opus-5, gpt-5.6-sol) at low rates — useful escape hatch.
 
+## apmix (custom provider, plan-gated aggregator)
+- Base: `https://api.apmix.ai/v1`; key `apx_live_...`, sent as `Authorization: Bearer` or `x-api-key`.
+- Register: `providers.apmix` in config.yaml (name / base_url / `key_env: APMIX_API_KEY` / api_mode chat_completions / model) + `APMIX_API_KEY` in `~/.hermes/.env`; use as `apmix/<model-id>`.
+- `GET /v1/models` is PLAN-SCOPED: a Free-plan key (allowance 0) gets 200 with `data: []`; a wrong key gets 401. Empty list ≠ invalid key — probe a completion: 403 `model_not_in_plan` names the required plan (Starter/Pro/Max) and the account email; 404 `model_not_found` = id outside the catalog.
+- `GET /v1/usage` → plan, allowance, used, remaining, key name.
+- Catalog (apmix.ai/models — 51 models, vendor-prefixed ids; short ids also accepted): anthropic/claude-* ×12, openai/gpt-* ×9, google/gemini-* ×5, xai/grok-* ×5, zai/glm-* ×4, moonshot/kimi-* ×4, deepseek/* ×3, minimax/* ×2, meta/muse-* ×2, xiaomi/mimo-* ×2, alibaba/qwen* ×2, tencent/hy4-preview ×1. Cheapest entry: `deepseek/deepseek-v4.1-flash` (0.3×, Starter plan).
+- Also serves `/v1/responses` and Anthropic-format `/v1/messages` (key in `x-api-key`).
+
 ## Cleaning up a wrongly-populated pool
 ```bash
 hermes auth list                       # find indexes

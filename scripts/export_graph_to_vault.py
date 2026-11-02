@@ -8,7 +8,7 @@ from pathlib import Path
 
 VAULT = Path.home() / "Documents" / "ObsidianVault"
 SCRIPT = Path.home() / "Projects" / "GodModeCoder" / "scripts" / "export_graph_to_obsidian.py"
-CONFIG = Path.home() / "Projects" / "GodModeCoder" / "Graph.yaml"
+CONFIG = Path.home() / "Projects" / "GodModeCoder" / "configs" / "graph.yaml"
 VERIFY_SCRIPT = Path.home() / "Projects" / "GodModeCoder" / "scripts" / "hermes-verify-all-linux.py"
 PYTHON = Path("/home/thomas/build/bin/python3")  # cron-safe interpreter: cron's PATH python lacks PyYAML (#122222-pattern); build python has it and runs the full pipeline
 

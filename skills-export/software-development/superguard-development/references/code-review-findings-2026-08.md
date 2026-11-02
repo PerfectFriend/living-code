@@ -53,16 +53,48 @@ Use this as a checklist when touching the codebase again.
   [SG_LOAD]/[SG_PIPE]/[SG_CAM]/[SG_ALARM]/[SG_TG]).
 - datetime.utcnow() deprecated in 3.12 — migrate eventually (~17 call sites).
 
-## Open threads (as of 2026-08-26)
+## Open threads (status updated after the follow-up audit)
 
 - Track-ID matching for moving objects: model.track(persist=True) gives
   stable IDs but they're discarded; strict consecutive_frames=2 breaks
   when car leaves the zone cell between frames. Plan: sliding-window
   "seen N of last M frames" match on track-ID instead of strict streak.
-- require_admin_with_db() exists in auth.py with ZERO call sites —
-  either finish RBAC enforcement or delete; owner to decide.
+- **RESOLVED** — require_admin_with_db() had zero call sites: RBAC is now
+  enforced via `require_capability(...)` in 8 endpoints (alarms, actuators,
+  cameras, false_alarms, sites) plus role checks in the handover service.
+  Still asymmetric in places — `create_binding` lacks the admin guard its
+  `delete_binding` sibling has; check per-verb symmetry, not per-file.
+- **RESOLVED** — tests/ empty: 624 tests across 51 files, including a
+  dashboard-contract test that reads the real UI source and an e2e alarm
+  rule test driving the real DetectionEngine.
+- **RESOLVED** — no git repo: the project is under version control.
 - No cooldown after alarm auto-resolve → flicker at threshold can spam
   Telegram re-triggers. Add cooldown tied to track-ID work.
-- No git repo for superguard-api (!) — version control needed.
-- tests/ empty; priority targets: detection pipeline filter math
-  (class/color/zone), actuator set_state, auth flow.
+
+## New open threads from the follow-up audit
+
+- **Alarm routes are unauthenticated** (`app/api/v1/endpoints/detection.py`):
+  `/trigger`, `/cancel`, `/state` carry no auth dependency. Add
+  `get_current_user` + a capability check, and a test that asserts 401/403
+  without a token.
+- **`detector_health` service is dead and broken**: it assigns columns the
+  `Detector` model does not map (migration `added1a2b3c4d` adds them, the
+  ORM does not know them). Assignment silently does nothing; reading raises
+  `AttributeError`. Either map the columns on the model or delete the
+  service — do not leave both halves.
+- **The alarm path never reaches DB notifiers**: `notify.send_to_all` is
+  called only by the camera/actuator health monitors. The alarm path sends
+  Telegram only, so email/webhook/sms/pushover/mqtt/signal are unreachable
+  from the product's main event.
+- **`.env` ownership vs the deployed unit**: `deploy/superguard-node.service`
+  runs as `superguard` and the preflight refuses to start when the unit's
+  user cannot read `superguard-api/.env` (exit 78, restart loop). Keep 0600
+  but hand ownership to the service account.
+- **Legacy package `superguard/` is dead code**: the new API imports nothing
+  from it; `superguard/telegram/telethon_bot.py` has zero importers and
+  never worked. Candidate for `archive/` — but check with the owner, it is
+  honest code and may be deliberately kept.
+- **CI is gated on a deleted directory**: job `desktop` does `cd desktop`
+  and the directory no longer exists; `build` depends on it, so images are
+  never built.
+

@@ -44,6 +44,7 @@ Learned the hard way (2026-08): several providers return HTTP 200 for `GET /v1/m
 - `api.opencode.ai/v1/models` → 200 with a `"Not Found"` HTML/JSON body.
 - OpenRouter `GET /v1/models` → 200 without requiring auth at all.
 - So a 200 on the models endpoint proves nothing. **Always validate with a real `POST /v1/chat/completions`** (small max_tokens) and require 200 + a completion, or an explicit quota error body.
+- 200 with an EMPTY `data: []` is also not proof of a bad key: some aggregators scope the catalog to the key's plan, so a valid key on a free / zero-allowance plan lists zero models. Read the completion probe's error code to settle it: 401 = missing/invalid key; 403 `model_not_in_plan` = valid key, model above the plan (message names plan + account); 404 `model_not_found` = unknown/retired id; 200 + completion = good. For plan-gated aggregators, `GET /v1/usage` reports plan/allowance/remaining.
 
 ⚠️ **config.yaml `model.base_url` vs provider mismatch = phantom 401s**: if `model.base_url` points at a DIFFERENT provider than the pool (e.g. `provider: nvidia` but `base_url: https://openrouter.ai/api/v1`), every fresh session first hits the wrong endpoint with the pool key → 401 → the pool marks the (healthy) key `exhausted` and rotates. All 7 nvidia keys looked "auth failed (401)" in `hermes auth list` while live probes returned 200. Fix: align `model.base_url` with the pool's real endpoint (`hermes config set model.base_url https://integrate.api.nvidia.com/v1`).
 
@@ -73,6 +74,7 @@ PITFALL (found 2026-08): Cloudflare-fronted endpoints (opencode.ai/zen, groq) re
 | `AQ.Ab8...` | google gemini (AI Studio) | https://generativelanguage.googleapis.com |
 | JWT (`eyJ...`) | kilocode | https://api.kilo.ai/api/gateway |
 | `sk-or-...` | openrouter | https://openrouter.ai/api/v1 |
+| `apx_live-...` | apmix — custom `providers.apmix` slug, key in .env | https://api.apmix.ai/v1 |
 
 - opencode-zen provider aliases: `opencode`, `zen` (so the *session provider* "opencode" IS the opencode-zen pool).
 
@@ -94,16 +96,38 @@ Rough per-key free-tier throughput (verify with a burst test — N sequential ch
 
 Budget: an always-busy subagent ≈ 3000–5000 req/day. So `nvidia×6 + zen×12 + groq×1` ≈ 18–28k req/day ≈ **3–5 concurrent agents**, or ~8–10 with a gemini multi-account pool.
 
-## Adding a provider that's not in `hermes auth` (groq example)
+## Registering a custom provider (the `providers.<slug>` route)
+
+Primary pattern for any OpenAI-compatible endpoint that is not a built-in `hermes auth` provider — use it when the user wants a whole provider usable as `<slug>/<model-id>`:
 
 ```bash
-# 1. Key into .env (secrets belong there, not config.yaml)
-# 2. Alias in config.yaml (config set writes nested keys correctly):
+# 1. Key into ~/.hermes/.env (secrets belong there, never config.yaml), e.g.:
+#    APMIX_API_KEY=apx_live_...
+#    PITFALL: ~/.hermes/.env is a protected credential store — read_file AND patch refuse
+#    it; only terminal can write it, and a terminal write/append triggers an approval gate.
+#    Wait for the user's approval honestly — never bypass it or rephrase around it.
+#    Replace a key: sed -i 's/^APMIX_API_KEY=.*/APMIX_API_KEY=<new>/' ~/.hermes/.env  (same gate)
+# 2. Provider entry — `hermes config set` merges dotted keys into the nested dict
+#    (_set_nested) without clobbering sibling providers; grep the section afterwards to verify:
+hermes config set providers.apmix.name "APMix"
+hermes config set providers.apmix.base_url "https://api.apmix.ai/v1"
+hermes config set providers.apmix.key_env "APMIX_API_KEY"
+hermes config set providers.apmix.api_mode "chat_completions"
+hermes config set providers.apmix.model "<default-model-id>"
+# 3. Use as apmix/<model-id>: /model apmix/... in a session, or hermes -m <id> --provider apmix
+# 4. Verify the wiring end-to-end:
+hermes chat -q "ping" -m <model-id> --provider apmix
+#    The provider's OWN response in the output proves base_url + key_env resolved:
+#    a 403 model_not_in_plan coming FROM the provider means the request reached it WITH the key.
+```
+
+Legacy alternative for pinning ONE model: `model.aliases`. Write the alias as a full nested object in ONE config edit — setting `.base_url` after a short-form `"provider/model"` string overwrote the whole alias in one session; re-add `.model`/`.provider` afterwards.
+
+```bash
 hermes config set model.aliases.groq-llama.model "llama-3.3-70b-versatile"
 hermes config set model.aliases.groq-llama.provider "custom"
 hermes config set model.aliases.groq-llama.base_url "https://api.groq.com/openai/v1"
-# 3. Use via /model groq-llama (CLI or Telegram)
+# use via /model groq-llama (CLI or Telegram)
 ```
-NOTE: write the alias as a full nested object in ONE config edit if possible — setting `.base_url` after the short-form string overwrote the whole alias in one session; re-add `.model`/`.provider` afterwards.
 
 See `references/provider-key-notes.md` for validated endpoints and per-provider quirks.

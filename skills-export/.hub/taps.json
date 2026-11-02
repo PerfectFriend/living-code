@@ -1,1 +1,8 @@
-{"taps": []}
+{
+  "taps": [
+    {
+      "repo": "shikanime-labs/skills",
+      "path": "skills/"
+    }
+  ]
+}

@@ -1,59 +1,37 @@
 ---
 name: system-disk-cleanup
 description: Clean up large files and caches to free disk space on Linux.
-version: 0.1.0
+version: 0.2.0
 author: Hermes Agent
 ---
 
 # System Disk Cleanup
 
 ## When to use
-When disk usage is high and you need to free space by removing large temporary files, caches, and trash.
+When disk usage is high and space must be freed by removing temporary files, caches, and trash — including periodic disk audits ("find accumulated junk and free space").
 
-## Steps
-
-1. **Identify large files (≥2 GB)**
+## Procedure
+1. **Measure and record the baseline first**: `df -h /`, top-level `du` of `$HOME`, and large files:
    ```bash
-   find /home/$USER -type f -size +2G 2>/dev/null | sort -h
+   df -h /
+   du -b /home/$USER -d 1 2>/dev/null | awk '$1 >= 2147483648 {printf "%.2fG\t%s\n", $1/1073741824, $2}' | sort -hr
+   find /home/$USER -type f -size +2G 2>/dev/null | while read f; do du -h "$f"; done | sort -hr
    ```
-
-2. **Identify large directories (>8 GB)**
-   ```bash
-   du -b /home/$USER -d 1 2>/dev/null | awk '$1 >= 8589934592 {printf "%.2fG\t%s\n", $1/1073741824, $2}' | sort -hr
-   ```
-
-3. **Review and optionally remove large files** (use with caution)
-   - Example: `rm -rf /path/to/large/file`
-   - Always verify before deletion.
-
-4. **Empty the trash**
-   ```bash
-   gio trash empty   # or remove ~/.local/share/Trash/files/* and info/*
-   ```
-
-5. **Clear common caches**
-   - Pip cache: `pip cache purge` or `rm -rf ~/.pip_cache`
-   - NPM cache: `rm -rf ~/.npm`
-   - Python bytecode: `find . -type d -name "__pycache__" -exec rm -rf {} +` (if needed)
-   - Miscellaneous caches under `~/.cache`:
-     ```bash
-     rm -rf ~/.cache/ms-playwright ~/.cache/gopls ~/.cache/electron ~/.cache/pnpm \
-            ~/.cache/goimports ~/.cache/electron-builder ~/.cache/node-gyp ~/.cache/appstream
-     ```
-   - Gradle caches: `rm -rf ~/.gradle/caches`
-
-6. **Verify freed space**
-   ```bash
-   df -h /home
-   ```
+2. **Classify every candidate before deleting**: junk (interrupted downloads `*.part*`, `*-partial` blobs, git `tmp_pack_*`, trash, 0-byte files) → delete freely; caches (uv/pip/npm/cargo/gradle/browser caches) → delete when regeneration is acceptable; data (models, project dirs, venvs, app data) → never delete without a reference check (grep cron, systemd user units, project scripts, `ps aux` for running processes) and, for claimed "duplicates", a `sha256sum` comparison.
+3. **Delete junk first, then caches, biggest first.** Record what was removed.
+4. **Verify with `df -h /` after the batch** — report only what the final `df` confirms as freed, and list what could not be removed and why (e.g. root-owned files without sudo).
 
 ## Pitfalls
-- Do not delete files inside active projects or virtual environments unless you are sure they are safe to remove.
-- Some cache directories may be recreated automatically; removing them is safe but may cause a temporary slowdown on next use.
-- Always double-check large file lists before deletion; some large files may be intentional (VM images, datasets).
+- **HF hub cache: orphan detection must resolve the FULL symlink chain.** Layout is `models--X/snapshots/<rev>/<file> -> ../../blobs/<etag>` (per-model dir) and `models--X/blobs/<etag> -> ../../../blobs/<sha256>` (hub-level). Comparing snapshot-link basenames against hub blob filenames matches nothing (etag ≠ content hash), so that method reports every in-use blob as an orphan and deletes live model weights. Collect referenced content hashes by running `readlink` on every symlink under `models--*/blobs/`; only hub blobs not in that set are orphans. See `references/cache-safety.md` for a working probe.
+- **uv cache is safe to clean when venvs hardlink from it**: `stat -c %h` on a venv file shows link count > 1; deleting cache entries unlinks only the cache name and never breaks the venv. Use `UV_CACHE_DIR=<cache> uv cache clean` rather than `rm -rf` so metadata stays consistent. Never delete the venv directories themselves as part of cache cleanup.
+- **Root-owned leftovers resist `rm -rf`** ("Permission denied" on files because parent dirs are root-owned). Check `ls -la` ownership first; without sudo they cannot be removed — do not count them as freed space.
+- **Same filename is not a duplicate**: verify with `sha256sum` on both files before deleting a "duplicate" large download.
+- **A cache-path venv can be load-bearing**: scripts may reference `~/.cache/venvs/<name>` or `~/venvs/<name>` explicitly. Grep projects, cron, systemd user units, and orchestration scripts for the path, and check `ps aux`, before removing any venv.
+- **`tmp_pack_*` in `.git/objects/pack/`** are packs from interrupted git writes — safe to delete without running `git gc`.
+- **`*-partial` blobs** (ollama and similar) are incomplete downloads — safe to delete.
+- **System-level cleanup needs interactive sudo** (`apt clean`, `journalctl --vacuum-size=…` for the system journal, removing disabled snap revisions). If `sudo -n true` fails, do only user-level cleanup (`gio trash empty`, user journal vacuum, caches) and state plainly what was skipped.
+- **Large ≠ junk**: never delete inside active project directories, running services' data dirs (`~/.var/app`, snap dirs), or model stores (`~/models`, ollama/lemonade model dirs) — VM images, ISOs, and datasets are intentional.
+- **Leftover whole-directory copies** (e.g. `~/.hermes-transfer`-style snapshots) are removable only after grepping configs/cron/scripts for the absolute path; log/state.db mentions that are historical text do not count as references.
 
-## Verification
-After cleanup, run `df -h /home` to confirm increased available space.
-
-## References
-- [Linux disk usage tools](https://www.linux.com/training-tutorials/how-check-disk-space-linux/)
+## references/
+- `references/cache-safety.md` — decision table: which cache/state locations are safe to remove, how to verify each before deleting, regeneration cost, and a correct HF orphan-blob probe.

@@ -5,10 +5,11 @@
 SuperGuard Coder: 9773866ed22c
 Elemental Life Coder: f9365e6513e5
 CyberTarot Coder: ecc3105fe44d
+CyberTarot Full Coder: e66796ccbbb4
 Elemental Life 2 Coder: 2e4da3acd07b
 
 # Auditor Agents
-SuperGuard Auditor: bf9ae9bb523d
+LV-auditor: f683abe80fb5
 Elemental Life Auditor: [Use SuperGuard Auditor for now - generic]
 CyberTarot Auditor: [Use SuperGuard Auditor for now - generic]
 Elemental Life 2 Auditor: [Use SuperGuard Auditor for now - generic]

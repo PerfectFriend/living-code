@@ -30,7 +30,7 @@ When implementing new UI features in the Oxrana map, fixing API endpoints, addin
   const wsRef = useRef<Map<string, WebSocket>>(new Map());
   ```
 - Add a `useEffect` that runs when `sites` or token changes:
-  - For each active site with coordinates, create a WebSocket to `${import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1'}/ws/${site.id}?token=${token}`.
+  - For each active site with coordinates, create a WebSocket to `${import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'}/ws/${site.id}?token=${token}`.
   - On `onmessage`, parse JSON:
     - If `type === 'alarm.triggered'`, add `payload.site_id` to the set.
     - If `type === 'alarm.resolved'` or `'alarm.acknowledged'`, remove the site ID.
@@ -91,6 +91,38 @@ When implementing new UI features in the Oxrana map, fixing API endpoints, addin
 - Add clear commit messages describing the feature (e.g., "feat: add real-time alarm WS to Oxrana map").
 - Push to remote.
 
+## Honesty checks before calling a dashboard feature done
+
+A React surface can build cleanly, look alive, and still lie. Run these before
+reporting a UI feature as working — each one is a silent success failure.
+
+- **Every fetch checks `response.ok` and reports the failure.** A `fetch`
+  without an `Authorization` header against a protected endpoint returns 401;
+  without the `response.ok` check the code proceeds to `alert('… uploaded')`.
+  A success message must be reachable only from a 2xx.
+- **Request names match the backend exactly.** Frontend `soundType="all_clear"`
+  vs backend `all-clear` is a 404 with a green success alert on top of it.
+  Compare the literal against the route's accepted values, not against a
+  similar-looking sibling.
+- **One API host, read from config.** A page that hardcodes
+  `http://localhost:8080` while the API runs on 8000 fails only for that page
+  and only at runtime. Use `VITE_API_URL` everywhere; grep for `localhost:` to
+  find strays.
+- **A toggle that changes state calls the API.** `setIsArmed(!isArmed)` with no
+  request arms nothing. The local flip is a mock until the request lands.
+- **Drawing a value commits it.** A zone/geometry editor whose change handler
+  only `console.log`s renders the new shape and saves nothing.
+- **Error and loading state are rendered.** A handler that sets `_error` /
+  `_loading` and then never reads them produces a UI that fails silently —
+  grep for the state name and confirm it appears in the JSX.
+- **Displayed counters come from the server.** `siteAlarms[site.id] || 0` over
+  a hook that returns an empty array for an empty site id replaces a real
+  `active_alarms` count with zero. The `|| 0` fallback is the bug.
+- **Status strings are computed, not typed.** A literal `API:OK | WS:LIVE`
+  asserts health the panel never measured.
+- **Verify with a build plus a real request.** `npm run build` proves types
+  compile; it proves nothing about the data.
+
 ## Pitfalls and how to avoid them
 - **Memory leaks from open WebSockets**: Always close sockets in the cleanup function of the effect; track them in a ref Map.
 - **Using private class members**: Do not access `apiClient.token` if it's private; use a public getter or `localStorage`.
@@ -98,6 +130,9 @@ When implementing new UI features in the Oxrana map, fixing API endpoints, addin
 - **Missing token handling**: If token is null (e.g., before login), skip WS creation and retry after token is available (effect re-runs on token change).
 - **Stale intervals**: When using `setInterval` for health polling, always clear it in the cleanup function.
 - **Incorrect alarm state mapping**: Ensure both `site.active_alarms` (from REST) and WebSocket-triggered alarms are considered for pin color.
+- **A green build that hides a broken feature**: `npm run build` type-checks the
+  surface, it does not exercise it. Confirm the feature against a live API
+  before reporting it as working.
 
 ## References
 - WebSocket endpoint implementation: `/superguard-api/app/api/v1/endpoints/websocket.ts`

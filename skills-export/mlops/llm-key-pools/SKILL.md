@@ -65,6 +65,7 @@ Valid key → 200 + a completion (check `"cost":"0"` for free tier). Invalid →
 | kilocode | https://api.kilo.ai/api/gateway | KILOCODE_API_KEY |
 | gemini | (provider default) | GOOGLE_API_KEY / GEMINI_API_KEY |
 | groq | https://api.groq.com/openai/v1 | GROQ_API_KEY |
+| apmix (custom `providers.apmix`) | https://api.apmix.ai/v1 | APMIX_API_KEY |
 
 Free models on opencode-zen (verified): deepseek-v4-flash-free, mimo-v2.5-free, ling-3.0-flash-free, nemotron-3-ultra-free, north-mini-code-free, laguna-s-2.1-free.
 
@@ -74,6 +75,7 @@ KiloCode (JWT key, starts `eyJ…`): 344 models, 11 free — incl `nvidia/nemotr
 - **Groq** (`gsk_`): `hermes auth add groq` → "Unknown provider" (only used for STT). Write `GROQ_API_KEY` to `.env`, then add aliases: `hermes config set model.aliases.groq-llama "custom/llama-3.3-70b-versatile"`, then `.base_url` = https://api.groq.com/openai/v1, and RE-SET `.model` + `.provider` = custom — setting `.base_url` on a `provider/model` string alias drops the model+provider fields, leaving a dead alias.
 - **OpenAI** (`sk-proj-`): no `openai` pool provider (only `openai-codex` OAuth). Put `OPENAI_API_KEY` in `.env`. If the key is valid but generation returns 429 `insufficient_quota`, the account has no balance — keep the key (activates on top-up), don't delete.
 - Probe supported ids cheaply: `hermes auth add <anything>` prints "Unknown provider".
+- **Whole custom providers**: prefer the `providers.<slug>` config route (key in `.env` as `<SLUG>_API_KEY`, entry via `hermes config set providers.<slug>.*`, usable as `<slug>/<model>`) — full workflow in the llm-api-key-pools skill, section "Registering a custom provider". `model.aliases` is for pinning single models.
 
 ## Capacity math (rule of thumb)
 
@@ -85,7 +87,7 @@ KiloCode (JWT key, starts `eyJ…`): 344 models, 11 free — incl `nvidia/nemotr
 
 ## Adding a provider (workflow)
 
-1. Identify provider by key format: `nvapi-` = NVIDIA, `sk-or-` = OpenRouter, `sk-proj-` = OpenAI (env-only), `sk-` = ambiguous (validate!), `gsk_` = Groq (alias route), `eyJ…` JWT = KiloCode, `AIza` = Gemini.
+1. Identify provider by key format: `nvapi-` = NVIDIA, `sk-or-` = OpenRouter, `sk-proj-` = OpenAI (env-only), `sk-` = ambiguous (validate!), `gsk_` = Groq (alias route), `eyJ…` JWT = KiloCode, `AIza` = Gemini, `apx_live_` = apmix (custom `providers.<slug>` route).
 2. Validate each key with the completion probe above.
 3. `hermes auth add <provider> --type api-key --api-key <KEY> --label <label>` per key.
 4. `hermes auth list` to confirm pool + active credential.

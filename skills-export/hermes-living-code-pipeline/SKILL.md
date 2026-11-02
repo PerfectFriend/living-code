@@ -36,9 +36,9 @@ Use when you need to:
    python3 -m piper.download_voices ru_RU-ruslan-medium
    ```
 
-3. **Set default model for fallback chain**
+3. **Set default model for fallback chain** to the currently measured-live pair — замер обязателен, листинг провайдера живость не гарантирует (`references/model-assignment.md` §1–2):
    ```bash
-   hermes config set model.default nvidia/nemotron-3-super-120b-a3b
+   hermes config set model.default <measured-live-model>
    ```
 
 4. **Create wrapper scripts** (see references/living_code_wrapper_template.sh)
@@ -70,7 +70,7 @@ Use when you need to:
 - **Voice not changing**: Ensure `piper` provider is selected and voice package downloaded.
 - **Model fallback not triggering**: Check that wrapper script includes fallback chain and error handling.
 - **Cron job fails with "no model configured"**: Verify both `model` and `provider` fields are set on the cron job (not relying solely on config default).
-- **Agent not triggering next**: Confirm wrapper script calls `hermes cron run <next_job_id>` on success — and re-arms once-kind targets: `cron run` on a once-job works exactly once before the job seals itself (`state=completed`, terminal), so the engine must fall back to `hermes cron resume <id> --run-now` when the registry shows the target terminal or disabled. State table and probe recipe: skill `agent-swarm-cron-operations`, `references/once-job-trigger-lifecycle.md`.
+- **Agent not triggering next**: Confirm wrapper script calls `hermes cron run <next_job_id>` on success — and re-arms once-kind targets: `cron run` on a once-job works exactly once before the job seals itself (`state=completed`, terminal), so the engine must fall back to `hermes cron resume <id> --run-now` when the registry shows the target terminal or disabled. Границы re-arm: `resume --run-now` применим ТОЛЬКО к once-kind — recurring отказывает «re-arm is one-shot-only» (тогда plain `resume` или `cron run`); `cron run` на paused/disabled-задании отказывает «resume it before running». Runbook миграции модели и создания недостающего задания кодера — `references/model-assignment.md` §6. State table and probe recipe: skill `agent-swarm-cron-operations`, `references/once-job-trigger-lifecycle.md`.
 - **Journal parsing fails**: Wrapper uses `grep -o '\[TRIGGER_LORD\] [a-zA-Z0-9-]*'` – ensure journal format matches.
 
 ## Триггеры Владыки — парсинг журнала (уроки 29 сен 2026, `lord_of_code.py`)
@@ -95,7 +95,7 @@ Use when you need to:
 
 ## Карта назначений моделей по ролям
 
-- Модель роли живёт в ЧЕТЫРЁХ местах синхронно: 3-й/4-й аргумент `living_code_agent_wrapper.py` в обёртке (no_agent-задачи), поле model/provider крона — действует ТОЛЬКО для agent-kind задач, белый список ALLOWED_PAIRS — своя копия и в движке, и в check_roster.py, и FREE_POOL движка: «want» становится первой моделью фолбэк-цепочки только при (model, provider) ∈ FREE_POOL — если модель есть лишь в ALLOWED_PAIRS, движок молча идёт по старому порядку и дописывает want последним. Рассинхрон копий = «роль вне whitelist» или потерянный приоритет.
+- Модель роли живёт в ПЯТИ местах синхронно: 3-й/4-й аргумент `living_code_agent_wrapper.py` в обёртке (no_agent-задачи), поле model/provider крона — действует ТОЛЬКО для agent-kind задач, белый список ALLOWED_PAIRS — своя копия и в движке, и в check_roster.py, FREE_POOL движка («want» становится первой моделью фолбэк-цепочки только при (model, provider) ∈ FREE_POOL — если модель есть лишь в ALLOWED_PAIRS, движок молча идёт по старому порядку и дописывает want последним), и шаблон `orchestration/hermes-config/config.yaml` — из него порождаются новые профили, забытый там токен = они стартуют на мёртвой модели. Рассинхрон копий = «роль вне whitelist», потерянный приоритет или тихий вызов старой модели.
 - Перед раздачей — замер живьём: бесплатные модели умирают (HTTP 410 EOL), а HTTP 200 ≠ ответ — reasoning-модели при малом max_tokens возвращают пустой content. Пробовать с max_tokens ≥ 1024, считать content и долю пустых, не статус. Модель, тратящая 6 tool calls на одно слово, — не универсальный работяга. Второй механизм пустого content — текст уходит в reasoning_content: у NVIDIA nemotron-3.5-family гасить thinking (`chat_template_kwargs: {"thinking": false}`) — тогда ответ в content за ~1 с; финальный content проверять ещё и через реальный путь исполнения (`hermes chat -m <m> --provider <p>`), не только сырым API — reasoning-хвост движок не читает.
 - Критерии раздачи: вердикты → самая надёжная и лаконичная; поиск → модель, сама зовущая инструменты; кодеры и судьи → сильнейшее рассуждение (вердикт решает судьбу цикла); творческие → творческий профиль; logprobs-утилита → единственная модель провайдера с logprobs. Служебные no_agent-кроны (health/sync/backup) LLM не зовут — им модель не нужна.
 - Перепин agent-крона: `hermes cron edit <id> --model <m> --provider <p> --pin`.
@@ -109,7 +109,7 @@ Use when you need to:
 
 ## References
 
-- `references/model-assignment.md` – рецепт замера и раздачи моделей по ролям
+- `references/model-assignment.md` – рецепт замера, раздачи и миграции моделей по ролям (§6 — runbook миграции протокола на новую пару и создания недостающего задания кодера)
 - `references/living_code_wrapper_template.sh` – Base wrapper script for agents
 - `references/model_fallback_chain.yaml` – Ordered fallback model/provider list
 - `references/cron_job_ids.md` – Mapping of agent names to cron job IDs
@@ -157,6 +157,16 @@ Use when you need to:
 - Искатель/Профессор: шаг agency_router при незнакомой задаче (search → load <slug>).
 - Промпты живут в jobs.json (поле prompt задач); правка — редактированием jobs.json,
   планировщик перечитывает его каждый тик (без рестарта). Nemotron-упоминания вычищены.
+- Живые поля задания без рестарта шедулера: `hermes cron edit <id> --prompt … --add-skill … --deliver … --failure-deliver …` (подробно — `references/model-assignment.md` §6 п.12); после правок синхронизировать зеркало `orchestration/jobs/jobs.json` и пушить.
+
+## Медиаслой v2 — заявки файлом (с 02 ноя 2026)
+
+- Канонический контракт — `/home/thomas/LivingCode/agents/TASK_CONTRACT.md`; шаблоны `agents/templates/art-task.md`, `snd-task.md`; каталоги заявок `Projects/<project>/tasks/` (README внутри).
+- Продюсер при «код холодный» создаёт `tasks/art-<ts>.md` + `tasks/snd-<ts>.md` по шаблонам и пишет в журнал `[TRIGGER_ARTIST] <project> | tasks/art-….md` / `[TRIGGER_MUSICIAN] <project> | tasks/snd-….md`. Старый формат (проза после маркера, без файла) — поддерживаемый фолбэк.
+- Художник/музыкант берут свежайшую заявку без ответа, исполняют, переименовывают её в `.done` и отвечают в журнал детерминированной строкой `[ART_DONE] <project> | <артефакт> | <что сделано>` / `[SND_DONE] …` — кодер видит готовность в своём цикле.
+- Гейты качества обязательны: UI/графика — `ui_gate` тёплого сервиса (:8731) по СКРИНШОТУ, а не по текстовому описанию (урок VISTA); аудио — ffmpeg ebur128 (музыка −14 LUFS, речь −16 LUFS), без клиппинга, длительность в допуске заявки; генераций максимум 3, далее лучший вариант + примечание в отчёте.
+- Артефакты — в `Projects/<project>/assets/` (+ `assets/sounds/`), коммитит их кодер в своём цикле. Доставка отчётов ролей — поле deliver задания (`telegram:<chat>:<topic>`), задаётся через `hermes cron edit <id> --deliver … --failure-deliver …`.
+- Локальные генераторы: ComfyUI :8188, XTTS v2 :8731, piper ru_RU-ruslan-medium, ACE-Step на iGPU; сервис выключен — фолбэк `image_generate`.
 
 ## Laya Bridge — внешний судья (с 26 сен 2026)
 

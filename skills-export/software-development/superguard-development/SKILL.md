@@ -54,11 +54,27 @@ Patterns and techniques for developing the SuperGuard security platform - a Fast
 - **Audit Logging**: All user actions logged to audit_logs table (login, register, invite_create, invite_revoke, etc.). Visible only to admin via `/api/v1/auth/admin/audit`.
 - **Admin User**: Default admin with username "admin", password from config, is_superuser=true.
 
+## Alarm path wiring (verified in the follow-up audit)
+- `detection_engine.py` raises the alarm, queues the actuator command
+  (`actuator_engine.queue_command`) and sends Telegram directly.
+- It does **not** call the DB notifier dispatcher. `notify.send_to_all` is
+  invoked only from `camera_health.py` / `actuator_health.py`, i.e. on
+  equipment loss. When adding a notifier channel, wire it into the alarm
+  path too — a transport that only the health monitor can reach is not
+  reachable from the event the product exists to report.
+- Real transports live in `app/services/notify.py` (webhook via httpx, email
+  via smtplib, pushover, mqtt, signal, sms via Twilio, telegram).
+
 ## Testing & Validation
 - Initialize test data: admin user and test site
 - Validate health endpoint: `GET /api/health`
 - Check plugin availability via `/system/plugins`
 - Test WebSocket connections with proper authentication
+- Run the backend suite with `bash run_tests.sh` from `superguard-api/` —
+  it loads `.env` without printing secrets; keep it that way.
+- Build the dashboard with `npm run build` in `superguard-dashboard/`.
+- The suite passing says nothing about the deployed unit: check
+  `systemctl is-active superguard-node` separately.
 
 ## References
 - `references/code-review-findings-2026-08.md` - 2026-08 multi-agent audit: SG_ENC_KEY fail-closed, RS256-only JWT, to_thread for OpenCV, honest-501 rule, hygiene checklist, open threads (track-ID matching, cooldown, tests)

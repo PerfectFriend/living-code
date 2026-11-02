@@ -10,7 +10,7 @@
         "obsidian-graph-engineering"
       ],
       "skill": "godmode-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -29,15 +29,15 @@
       "schedule_display": "0 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 15
+        "completed": 22
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-15T23:03:31.175711+02:00",
-      "next_run_at": "2026-10-27T03:00:00+01:00",
-      "last_run_at": "2026-10-26T03:00:43.777046+01:00",
+      "next_run_at": "2026-11-03T03:00:00+01:00",
+      "last_run_at": "2026-11-02T03:00:53.280846+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -48,9 +48,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T03:00:00+01:00",
-        "dispatched_at": "2026-10-26T03:00:42.783081+01:00",
-        "lateness_seconds": 42.8,
+        "scheduled_at": "2026-11-02T03:00:00+01:00",
+        "dispatched_at": "2026-11-02T03:00:52.400785+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       }
     },
@@ -62,7 +62,7 @@
         "obsidian-graph-engineering"
       ],
       "skill": "obsidian-graph-engineering",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -81,33 +81,33 @@
       "schedule_display": "0 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 37
+        "completed": 76
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-15T23:03:51.010796+02:00",
-      "next_run_at": "2026-10-26T04:00:00+01:00",
-      "last_run_at": "2026-10-26T00:00:25.378549+01:00",
-      "last_status": "ok",
-      "last_error": null,
+      "next_run_at": "2026-11-02T04:00:00+01:00",
+      "last_run_at": "2026-11-02T00:20:26.609842+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 1\nstdout:\n[2026-11-02 00:20:25] Starting graph pulse export...\n=== ЭКСПОРТ В OBSIDIAN: /home/thomas/Documents/ObsidianVault/Evolution ===\nЗаметок: 10 + INDEX.md\nСтатусы: {'oracle': 'ЖИВ', 'gardener': 'ЖИВ', 'watchdog': 'ЖИВ', 'code': 'ЖИВ', 'vault': 'ЖИВ', 'chronicle': 'ЖИВ', 'archive': 'ЖИВ', 'ollama_workers': 'ЖИВ', 'paranoidx': 'ЖИВ', 'superguard': 'ЖИВ'}\nGit committed: graph: pulse export 2026-11-02 00:20\nVERIFICATION FAILED:\n\u001b[1m\u001b[94m══════════════════════════════════════════════════════════════\n  HERMES VERIFY ALL — TurboCoder / Monster Coder Auto-Test Suite (Linux)\n══════════════════════════════════════════════════════════════\u001b[0m\n\n\u001b[94m[TEST]\u001b[0m Pulse Health Check... \u001b[93mWARN\u001b[0m (some dead: [2026-11-02 00:20:26] PULSE: МЁРТВЫЕ: gardener, dj, music_pipeline, voice, isle_client)\n\u001b[92m[TEST] Export to Obsidian OK\u001b[0m (27 files)\n\u001b[92m[TEST] graph.yaml syntax OK\u001b[0m (15 nodes, 20 edges)\n\u001b[93m[TEST] Tags WARN\u001b[0m (code.md: missing #type/*, has {'#status/alive', '#type/genome', '#evolution/graph'})\n\u001b[92m[TEST] graph.json OK\u001b[0m (9 color groups)\n\u001b[92m[TEST] CSS snippet OK\u001b[0m (all selectors present)\n\u001b[92m[TEST] Dashboards OK\u001b[0m (both present with dataview blocks)\n\u001b[92m[TEST] Presets OK\u001b[0m (all 4 present)\n\u001b[93m[TEST] Git status DIRTY\u001b[0m (uncommitted changes)\n   M Evolution/INDEX.md\n M Evolution/abi-screenshot-to-code.md\n M Evolution/archify.md\n M Evolution/archive.md\n M Evolution/chronicle.md\n M Evolution/dj.md\n M Evolution/gardener.md\n M Evolution/isle_cli\n\u001b[91m[TEST] Skills FAIL\u001b[0m (obsidian not found)\n\n\u001b[1m\u001b[94m══════════════════════════════════════════════════════════════\n  RESULTS: \u001b[92m9 passed\u001b[0m / \u001b[91m1 failed\u001b[0m\n══════════════════════════════════════════════════════════════\u001b[0m\n\u001b[91m\u001b[1m❌ VERIFICATION FAILED — ROLLBACK TO CHECKPOINT\u001b[0m",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.hermes/scripts",
       "fire_claim": null,
-      "failure_streak": 0,
+      "failure_streak": 1,
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T00:00:00+01:00",
-        "dispatched_at": "2026-10-26T00:00:23.822281+01:00",
-        "lateness_seconds": 23.8,
-        "kind": "on_time"
+        "scheduled_at": "2026-11-02T00:00:00+01:00",
+        "dispatched_at": "2026-11-02T00:05:51.700111+01:00",
+        "lateness_seconds": 351.7,
+        "kind": "late"
       },
       "last_failure": {
-        "at": "2026-10-23T12:41:21.089970+02:00",
-        "detail": "Script exited with code 1\nstdout:\n[2026-10-23 12:41:20] Starting graph pulse export...\nEXPORT FAILED: /home/thomas/Projects/GodModeCoder/scripts/export_graph_to_obsidian.py:8: SyntaxWarning: \"\\V\" is an invalid escape sequence. Such sequences will not work in the future. Did you mean \"\\\\V\"? A raw string is also an option.\n  Запуск:  python export_graph_to_obsidian.py [--vault C:\\Vault] [--config ru/configs/graph.yaml]\nTraceback (most recent call last):\n  File \"/home/thomas/Projects/GodModeCoder/scripts/export_graph_to_obsidian.py\", line 18, in <module>\n    import yaml\nModuleNotFoundError: No module named 'yaml'"
+        "at": "2026-11-02T00:20:26.609842+01:00",
+        "detail": "Script exited with code 1\nstdout:\n[2026-11-02 00:20:25] Starting graph pulse export...\n=== ЭКСПОРТ В OBSIDIAN: /home/thomas/Documents/ObsidianVault/Evolution ===\nЗаметок: 10 + INDEX.md\nСтатусы: {'oracle': 'ЖИВ', 'gardener': 'ЖИВ', 'watchdog': 'ЖИВ', 'code': 'ЖИВ', 'vault': 'ЖИВ', 'chronicle': 'ЖИВ', 'archive': 'ЖИВ', 'ollama_workers': 'ЖИВ', 'paranoidx': 'ЖИВ', 'superguard': 'ЖИВ'}\nGit committed: graph: pulse export 2026-11-02 00:20\nVERIFICATION FAILED:\n\u001b[1m\u001b[94m══════════════════════════════════════════════════════════════\n  HERMES VERIFY ALL — TurboCoder / Monster Coder Auto-Test Suite (Linux)\n══════════════════════════════════════════════════════════════\u001b[0m\n\n\u001b[94m[TEST]\u001b[0m Pulse Health Check... \u001b[93mWARN\u001b[0m (some dead: [2026-11-02 00:20:26] PULSE: МЁРТВЫЕ: gardener, dj, music_pipeline, voice, isle_client)\n\u001b[92m[TEST] Export to Obsidian OK\u001b[0m (27 files)\n\u001b[92m[TEST] graph.yaml syntax OK\u001b[0m (15 nodes, 20 edges)\n\u001b[93m[TEST] Tags WARN\u001b[0m (code.md: missing #type/*, has {'#status/alive', '#type/genome', '#evolution/graph'})\n\u001b[92m[TEST] graph.json OK\u001b[0m (9 color groups)\n\u001b[92m[TEST] CSS snippet OK\u001b[0m (all selectors present)\n\u001b[92m[TEST] Dashboards OK\u001b[0m (both present with dataview blocks)\n\u001b[92m[TEST] Presets OK\u001b[0m (all 4 present)\n\u001b[93m[TEST] Git status DIRTY\u001b[0m (uncommitted changes)\n   M Evolution/INDEX.md\n M Evolution/abi-screenshot-to-code.md\n M Evolution/archify.md\n M Evolution/archive.md\n M Evolution/chronicle.md\n M Evolution/dj.md\n M Evolution/gardener.md\n M Evolution/isle_cli\n\u001b[91m[TEST] Skills FAIL\u001b[0m (obsidian not found)\n\n\u001b[1m\u001b[94m══════════════════════════════════════════════════════════════\n  RESULTS: \u001b[92m9 passed\u001b[0m / \u001b[91m1 failed\u001b[0m\n══════════════════════════════════════════════════════════════\u001b[0m\n\u001b[91m\u001b[1m❌ VERIFICATION FAILED — ROLLBACK TO CHECKPOINT\u001b[0m"
       }
     },
     {
@@ -116,7 +116,7 @@
       "prompt": "",
       "skills": [],
       "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -135,15 +135,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 1384
+        "completed": 1558
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T20:13:05.159530+02:00",
-      "next_run_at": "2026-10-26T04:00:00+01:00",
-      "last_run_at": "2026-10-26T03:00:44.286983+01:00",
+      "next_run_at": "2026-11-02T04:00:00+01:00",
+      "last_run_at": "2026-11-02T03:30:54.275945+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -151,20 +151,17 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.hermes/scripts",
-      "fire_claim": {
-        "at": "2026-10-26T03:30:43.531258+01:00",
-        "by": "cathedral:2866:35063dac769e4434862fdc5d5085de41"
-      },
+      "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T03:30:00+01:00",
-        "dispatched_at": "2026-10-26T03:30:42.781113+01:00",
-        "lateness_seconds": 42.8,
+        "scheduled_at": "2026-11-02T03:30:00+01:00",
+        "dispatched_at": "2026-11-02T03:30:52.398481+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-10-22T19:49:19.362962+02:00",
-        "detail": "Script exited with code 1\nstdout:\n[key-rotation] auth.json не читается\n[key-rotation] дубликатов ключей нет\n[key-rotation] ⚠️  openrouter: HTTP 200000 после 3 попыток (сеть/ключ) — рой уйдёт на локальную модель\n[key-rotation] ⚠️  OPENCODE_ZEN_API_KEY нет в .env — локальный оплот недоступен\n[key-rotation] квоты пула: все свободны\n[key-rotation] СТАТУС: FAIL — ни быстрый пул, ни локальная модель недоступны"
+        "at": "2026-11-01T15:30:17.080329+01:00",
+        "detail": "Script exited with code 1\nstdout:\n[key-rotation] auth.json не читается\n[key-rotation] дубликатов ключей нет\n[key-rotation] ⚠️  openrouter: HTTP 000000 после 3 попыток (сеть/ключ) — рой уйдёт на локальную модель\n[key-rotation] ⚠️  OPENCODE_ZEN_API_KEY нет в .env — локальный оплот недоступен\n[key-rotation] квоты пула: все свободны\n[key-rotation] СТАТУС: FAIL — ни быстрый пул, ни локальная модель недоступны"
       }
     },
     {
@@ -177,7 +174,7 @@
         "systematic-debugging"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -224,7 +221,7 @@
         "systematic-debugging"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -237,28 +234,35 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2099-01-01T00:00:00+02:00",
-        "display": "never — только по триггеру"
+        "run_at": "2026-11-02T02:09:51.387185+01:00",
+        "display": "once at 2026-11-02 02:09"
       },
-      "schedule_display": "trigger-only (нет самостоятельного крона)",
+      "schedule_display": "once at 2026-11-02 02:09",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 1
       },
       "enabled": false,
-      "state": "scheduled",
+      "state": "completed",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:14.096466+02:00",
-      "last_run_at": "2026-10-03T00:16:03.393446+02:00",
-      "last_status": "ok",
-      "last_error": null,
+      "last_run_at": "2026-11-02T02:17:05.662610+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Projects/elemental-life",
-      "failure_streak": 0
+      "failure_streak": 3,
+      "run_claim": null,
+      "fire_claim": null,
+      "next_run_at": null,
+      "last_failure": {
+        "at": "2026-11-02T02:17:05.662610+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+      }
     },
     {
       "id": "ecc3105fe44d",
@@ -270,7 +274,7 @@
         "systematic-debugging"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -283,28 +287,35 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2099-01-01T00:00:00+02:00",
-        "display": "never — только по триггеру"
+        "run_at": "2026-11-01T23:36:30.698856+01:00",
+        "display": "once at 2026-11-01 23:36"
       },
-      "schedule_display": "trigger-only (нет самостоятельного крона)",
+      "schedule_display": "once at 2026-11-01 23:36",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 1
       },
       "enabled": false,
-      "state": "scheduled",
+      "state": "completed",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
-      "last_run_at": "2026-10-03T00:26:28.832533+02:00",
-      "last_status": "delivery_failed",
-      "last_error": null,
-      "last_delivery_error": "1 media attachment(s) dropped by media path policy (missing file, denied prefix, or strict-mode miss); see gateway.strict / media_delivery_allow_dirs in config.yaml",
+      "last_run_at": "2026-11-01T23:54:42.167877+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Projects/cybertarot",
-      "failure_streak": 0
+      "failure_streak": 2,
+      "run_claim": null,
+      "fire_claim": null,
+      "next_run_at": null,
+      "last_failure": {
+        "at": "2026-11-01T23:54:42.167877+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+      }
     },
     {
       "id": "2e4da3acd07b",
@@ -316,7 +327,7 @@
         "systematic-debugging"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -329,28 +340,35 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2099-01-01T00:00:00+02:00",
-        "display": "never — только по триггеру"
+        "run_at": "2026-11-01T23:36:31.640536+01:00",
+        "display": "once at 2026-11-01 23:36"
       },
-      "schedule_display": "trigger-only (нет самостоятельного крона)",
+      "schedule_display": "once at 2026-11-01 23:36",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 1
       },
       "enabled": false,
-      "state": "scheduled",
+      "state": "completed",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:14.163993+02:00",
-      "last_run_at": "2026-10-02T21:11:03.361470+02:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 1\nstdout:\nAttempt 1/5: Trying model=stealth/space-bunny-alpha, provider=openrouter via Hermes\nRunning (timeout 600s): hermes chat -m stealth/space-bunny-alpha --provider openrouter\nAttempt failed: \nAttempt 2/5: Trying model=z-ai/glm-5.3, provider=nvidia via Hermes\nRunning (timeout 600s): hermes chat -m z-ai/glm-5.3 --provider nvidia\nTIMEOUT after 600s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 600s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt 3/5: Trying model=deepseek-ai/deepseek-v4.1-flash, provider=nvidia via Hermes\nRunning (timeout 600s): hermes chat -m deepseek-ai/deepseek-v4.1-flash --provider nvidia\nTIMEOUT after 600s: model=deepseek-ai/deepseek-v4.1-flash provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 600s: model=deepseek-ai/deepseek-v4.1-flash provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt 4/5: Trying model=moonshotai/kimi-k3, provider=nvidia via Hermes\nRunning (timeout 600s): hermes chat -m moonshotai/kimi-k3 --provider nvidia\nTIMEOUT after 600s: model=moonshotai/kimi-k3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 600s: model=moonshotai/kimi-k3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt 5/5: Trying model=z-ai/glm-5.3-flash, provider=nvidia via Hermes\nRunning (timeout 600s): hermes chat -m z-ai/glm-5.3-flash --provider nvidia\nTIMEOUT after 600s: model=z-ai/glm-5.3-flash provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 600s: model=z-ai/glm-5.3-flash provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAll fallback attempts failed. Last error: TIMEOUT after 600s: model=z-ai/glm-5.3-flash provider=nvidia. Переход к следующей модели в цепочке фолбэков.",
+      "last_run_at": "2026-11-02T00:42:58.096522+01:00",
+      "last_status": "ok",
+      "last_error": null,
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Projects/elemental-life-2",
-      "failure_streak": 1
+      "failure_streak": 0,
+      "run_claim": null,
+      "fire_claim": null,
+      "next_run_at": null,
+      "last_failure": {
+        "at": "2026-11-01T23:25:31.682401+01:00",
+        "detail": "Script exited with code 1\nstderr:\nTraceback (most recent call last):\n  File \"/home/thomas/.hermes/scripts/living_code_agent_wrapper.py\", line 91, in <module>\n    assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), \"мёртвая модель попала в белый список\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: мёртвая модель попала в белый список"
+      }
     },
     {
       "id": "12aa48017088",
@@ -362,7 +380,7 @@
         "github-repo-management"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -375,10 +393,10 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2026-10-24T17:41:21.850011+02:00",
-        "display": "once at 2026-10-24 17:41"
+        "run_at": "2026-10-31T12:14:53.389879+01:00",
+        "display": "once at 2026-10-31 12:14"
       },
-      "schedule_display": "once at 2026-10-24 17:41",
+      "schedule_display": "once at 2026-10-31 12:14",
       "repeat": {
         "times": null,
         "completed": 1
@@ -388,20 +406,20 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.089633+02:00",
-      "last_run_at": "2026-10-24T17:48:46.313526+02:00",
-      "last_status": "ok",
-      "last_error": null,
+      "last_run_at": "2026-10-31T13:23:42.006952+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 124\nstdout:\nЦепочка: ['minimaxai/minimax-m3.1-flash'] | бюджет 1600s\nAttempt 1/1: model=minimaxai/minimax-m3.1-flash, provider=nvidia, timeout=1539s\nRunning (timeout 1539s, skills=—): hermes -p default -z <prompt> --model minimaxai/minimax-m3.1-flash --provider nvidia\nTIMEOUT after 1539s: model=minimaxai/minimax-m3.1-flash provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n\nTIMEOUT after 1539s: model=minimaxai/minimax-m3.1-flash provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "failure_streak": 0,
+      "failure_streak": 1,
       "fire_claim": null,
       "next_run_at": null,
       "last_failure": {
-        "at": "2026-10-24T11:20:04.568563+02:00",
-        "detail": "Script exited with code 1\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'nvidia/nemotron-3-ultra-550b-a55b', 'stepfun-ai/step-5-preview', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash', 'z-ai/glm-5.3'] | бюджет 900s\nAttempt 1/8: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=839s\nRunning (timeout 839s, skills=—): hermes chat -m nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\nTIMEOUT after 839s: model=nvidia/nemotron-3.5-super-vl-120b-a12b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 839s: model=nvidia/nemotron-3.5-super-vl-120b-a12b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n⏳ Бюджет исчерпан (841s из 900s) — останавливаю цепочку, осталось моделей: 7\nAll fallback attempts failed. Last error: TIMEOUT after 839s: model=nvidia/nemotron-3.5-super-vl-120b-a12b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n[hermes_wrapper] забег реально шёл 841s — триггер цепочки сохраняю несмотря на падение пула\nTriggering next cron job (background): /home/thomas/.hermes/hermes-agent/.hermes/bin/hermes cron resume 3afe931bdf6c --run-now"
+        "at": "2026-10-31T13:23:42.006952+01:00",
+        "detail": "Script exited with code 124\nstdout:\nЦепочка: ['minimaxai/minimax-m3.1-flash'] | бюджет 1600s\nAttempt 1/1: model=minimaxai/minimax-m3.1-flash, provider=nvidia, timeout=1539s\nRunning (timeout 1539s, skills=—): hermes -p default -z <prompt> --model minimaxai/minimax-m3.1-flash --provider nvidia\nTIMEOUT after 1539s: model=minimaxai/minimax-m3.1-flash provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n\nTIMEOUT after 1539s: model=minimaxai/minimax-m3.1-flash provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
       "run_claim": null
     },
@@ -415,7 +433,7 @@
         "claude-design"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -428,10 +446,10 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2026-10-24T17:48:46.781324+02:00",
-        "display": "once at 2026-10-24 17:48"
+        "run_at": "2026-10-31T11:00:23.132297+01:00",
+        "display": "once at 2026-10-31 11:00"
       },
-      "schedule_display": "once at 2026-10-24 17:48",
+      "schedule_display": "once at 2026-10-31 11:00",
       "repeat": {
         "times": null,
         "completed": 1
@@ -441,7 +459,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.124343+02:00",
-      "last_run_at": "2026-10-24T17:51:37.643801+02:00",
+      "last_run_at": "2026-10-31T11:28:27.158156+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -467,7 +485,7 @@
         "popular-web-designs"
       ],
       "skill": "claude-design",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -486,15 +504,15 @@
       "schedule_display": "30 0,2,4,6,8,10,12,14,16,18,20,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 54
+        "completed": 117
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.157351+02:00",
-      "next_run_at": "2026-10-26T04:30:00+01:00",
-      "last_run_at": "2026-10-26T02:34:23.490831+01:00",
+      "next_run_at": "2026-11-02T04:30:00+01:00",
+      "last_run_at": "2026-11-02T02:32:45.067900+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -505,17 +523,17 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T02:30:00+01:00",
-        "dispatched_at": "2026-10-26T02:30:42.782182+01:00",
-        "lateness_seconds": 42.8,
+        "scheduled_at": "2026-11-02T02:30:00+01:00",
+        "dispatched_at": "2026-11-02T02:30:52.399728+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-10-25T22:37:37.458381+01:00",
-        "detail": "RuntimeError: Internal server error"
+        "at": "2026-11-01T22:16:45.035242+01:00",
+        "detail": "RuntimeError: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry."
       },
       "canonical_completions": [
-        "e0cbbffad05e413c8edbf185fa607ab1"
+        "aa16fc4d0fdd4b26a543769007a21d8b"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -530,7 +548,7 @@
         "ffmpeg-audio-enhance"
       ],
       "skill": "songwriting-and-ai-music",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -549,15 +567,15 @@
       "schedule_display": "40 1,3,5,7,9,11,13,15,17,19,21,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 54
+        "completed": 119
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.191225+02:00",
-      "next_run_at": "2026-10-26T03:40:00+01:00",
-      "last_run_at": "2026-10-26T01:41:46.853440+01:00",
+      "next_run_at": "2026-11-02T03:40:00+01:00",
+      "last_run_at": "2026-11-02T02:28:52.426935+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -568,14 +586,18 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T01:40:00+01:00",
-        "dispatched_at": "2026-10-26T01:40:42.787255+01:00",
-        "lateness_seconds": 42.8,
+        "scheduled_at": "2026-11-02T01:40:00+01:00",
+        "dispatched_at": "2026-11-02T01:40:53.663523+01:00",
+        "lateness_seconds": 53.7,
         "kind": "on_time"
       },
       "canonical_completions": [
-        "08fecd353d36408a8c1ecc86c7f0b0c1"
+        "d128ff4bdf414cdf94e1492aefd3a93e"
       ],
+      "last_failure": {
+        "at": "2026-11-02T02:18:52.280583+01:00",
+        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
+      },
       "failure_deliver": "telegram:-1004431090317:252"
     },
     {
@@ -588,7 +610,7 @@
         "blogwatcher"
       ],
       "skill": "web-research",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -606,14 +628,14 @@
       "schedule_display": "cron 50 * * * *",
       "repeat": {
         "times": null,
-        "completed": 106
+        "completed": 195
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.215661+02:00",
-      "last_run_at": "2026-10-26T02:54:25.114423+01:00",
+      "last_run_at": "2026-11-02T03:12:09.318081+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -622,17 +644,17 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "failure_streak": 0,
-      "next_run_at": "2026-10-26T03:50:00+01:00",
+      "next_run_at": "2026-11-02T03:50:00+01:00",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T02:50:00+01:00",
-        "dispatched_at": "2026-10-26T02:50:42.781625+01:00",
-        "lateness_seconds": 42.8,
+        "scheduled_at": "2026-11-02T02:50:00+01:00",
+        "dispatched_at": "2026-11-02T02:50:52.406549+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-10-25T12:34:03.104606+01:00",
-        "detail": "Script exited with code 1\nstdout:\nЦепочка: ['nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'stepfun-ai/step-5-preview', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash', 'z-ai/glm-5.3'] | бюджет 2700s\nAttempt 1/8: model=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning, provider=nvidia, timeout=1800s\nRunning (timeout 1800s, skills=['note-taking/obsidian', 'agent-reach']): hermes chat -m nvidia/nemotron-3-nano-omni-30b-a3b-reasoning --provider nvidia\nTIMEOUT after 1800s: model=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 1800s: model=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt 2/8: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=837s\nRunning (timeout 837s, skills=['note-taking/obsidian', 'agent-reach']): hermes chat -m nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nTIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n⏳ Бюджет исчерпан (2641s из 2700s) — останавливаю цепочку, осталось моделей: 6\nAll fallback attempts failed. Last error: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n[hermes_wrapper] забег реально шёл 2641s — триггер цепочки сохраняю несмотря на падение пула\nTriggering next cron job (background): /home/thomas/.hermes/hermes-agent/.hermes/bin/hermes cron run 3e18b5951ee5"
+        "at": "2026-11-01T23:25:25.099662+01:00",
+        "detail": "Script exited with code 1\nstderr:\nTraceback (most recent call last):\n  File \"/home/thomas/LivingCode/orchestration/scripts/living_code_agent_wrapper.py\", line 91, in <module>\n    assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), \"мёртвая модель попала в белый список\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: мёртвая модель попала в белый список"
       }
     },
     {
@@ -645,7 +667,7 @@
         "obsidian"
       ],
       "skill": "web-research",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -663,14 +685,14 @@
       "schedule_display": "cron */30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 118
+        "completed": 254
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-10-24T17:55:47.374380+02:00",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.251514+02:00",
-      "last_run_at": "2026-10-24T17:30:51.843609+02:00",
+      "last_run_at": "2026-11-02T02:50:57.816110+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -679,17 +701,25 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "failure_streak": 0,
-      "next_run_at": "2026-10-24T18:00:00+02:00",
+      "next_run_at": "2026-11-02T04:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-10-24T17:30:00+02:00",
-        "dispatched_at": "2026-10-24T17:30:29.443140+02:00",
-        "lateness_seconds": 29.4,
+        "scheduled_at": "2026-11-02T03:30:00+01:00",
+        "dispatched_at": "2026-11-02T03:30:52.398481+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-02T03:30:56.022063+01:00",
+        "by": "cathedral:2980:45567c5d6c1647abaf79e32fc17c5667"
+      },
       "last_failure": {
-        "at": "2026-10-24T15:44:40.495289+02:00",
-        "detail": "Script exited with code 1\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'nvidia/nemotron-3-ultra-550b-a55b', 'stepfun-ai/step-5-preview', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash', 'z-ai/glm-5.3'] | бюджет 2700s\nAttempt 1/8: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=1800s\nRunning (timeout 1800s, skills=['note-taking/obsidian']): hermes chat -m nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\nTIMEOUT after 1800s: model=nvidia/nemotron-3.5-super-vl-120b-a12b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 1800s: model=nvidia/nemotron-3.5-super-vl-120b-a12b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt 2/8: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=837s\nRunning (timeout 837s, skills=['note-taking/obsidian']): hermes chat -m nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nTIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n⏳ Бюджет исчерпан (2641s из 2700s) — останавливаю цепочку, осталось моделей: 6\nAll fallback attempts failed. Last error: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков."
+        "at": "2026-11-02T02:17:07.373737+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-02T03:30:00+01:00",
+        "at": "2026-11-02T03:30:52.398481+01:00",
+        "by": "cathedral:2980"
       }
     },
     {
@@ -701,7 +731,7 @@
         "systematic-debugging"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -720,15 +750,15 @@
       "schedule_display": "35 * * * *",
       "repeat": {
         "times": null,
-        "completed": 72
+        "completed": 149
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-10-24T18:39:32.417079+02:00",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.553895+02:00",
-      "next_run_at": "2026-10-24T19:35:00+02:00",
-      "last_run_at": "2026-10-24T18:52:53.653988+02:00",
+      "next_run_at": "2026-11-02T03:35:00+01:00",
+      "last_run_at": "2026-11-02T03:01:55.036960+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -739,17 +769,17 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-10-24T18:35:00+02:00",
-        "dispatched_at": "2026-10-24T18:35:29.442709+02:00",
-        "lateness_seconds": 29.4,
+        "scheduled_at": "2026-11-02T02:35:00+01:00",
+        "dispatched_at": "2026-11-02T02:35:52.398507+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-10-24T18:21:14.501114+02:00",
-        "detail": "RuntimeError: Provider returned an empty stream with no finish_reason (possible upstream error or malformed SSE response)."
+        "at": "2026-11-02T00:06:53.691960+01:00",
+        "detail": "RuntimeError: agent reported failure"
       },
       "canonical_completions": [
-        "7e57924cccd74ae4841aa27bcd6f0b35"
+        "ada3e16c4a32454bad20bc11b3aec260"
       ]
     },
     {
@@ -759,8 +789,8 @@
       "skills": [
         "godmode-coder"
       ],
-      "skill": "autonomous-ai-agents",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "skill": "godmode-coder",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -779,15 +809,15 @@
       "schedule_display": "45 * * * *",
       "repeat": {
         "times": null,
-        "completed": 107
+        "completed": 193
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.587162+02:00",
-      "next_run_at": "2026-10-26T03:45:00+01:00",
-      "last_run_at": "2026-10-26T02:49:50.133571+01:00",
+      "next_run_at": "2026-11-02T03:45:00+01:00",
+      "last_run_at": "2026-11-02T02:51:37.712076+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -798,17 +828,17 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T02:45:00+01:00",
-        "dispatched_at": "2026-10-26T02:45:42.783969+01:00",
-        "lateness_seconds": 42.8,
+        "scheduled_at": "2026-11-02T02:45:00+01:00",
+        "dispatched_at": "2026-11-02T02:45:52.403406+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-10-24T17:31:03.889567+02:00",
-        "detail": "RuntimeError: Provider returned an empty stream with no finish_reason (possible upstream error or malformed SSE response)."
+        "at": "2026-11-01T21:24:35.374967+01:00",
+        "detail": "RuntimeError: HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"
       },
       "canonical_completions": [
-        "793d6fee18c2467ba9f10cda33699aae"
+        "e6055e785a86492eab9443f6d44b6c6f"
       ]
     },
     {
@@ -817,7 +847,7 @@
       "prompt": "Living Code Cycle Start — runs every 4 hours at :00. Git sync, health checks, promotion check, chronicle, briefing.",
       "skills": [],
       "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -836,15 +866,15 @@
       "schedule_display": "0 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 62
+        "completed": 98
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-10-24T17:55:50.703263+02:00",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:27:51.275820+02:00",
-      "next_run_at": "2026-10-24T20:00:00+02:00",
-      "last_run_at": "2026-10-24T16:00:40.274266+02:00",
+      "next_run_at": "2026-11-02T04:00:00+01:00",
+      "last_run_at": "2026-11-02T00:21:49.952350+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -855,10 +885,10 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-10-24T16:00:00+02:00",
-        "dispatched_at": "2026-10-24T16:00:38.317142+02:00",
-        "lateness_seconds": 38.3,
-        "kind": "on_time"
+        "scheduled_at": "2026-11-02T00:00:00+01:00",
+        "dispatched_at": "2026-11-02T00:05:51.700111+01:00",
+        "lateness_seconds": 351.7,
+        "kind": "late"
       }
     },
     {
@@ -867,7 +897,7 @@
       "prompt": "Bidirectional Vault sync across Tailscale nodes every 30 minutes",
       "skills": [],
       "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -886,15 +916,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 136
+        "completed": 289
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-10-24T17:55:50.048315+02:00",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T00:47:18.098461+02:00",
-      "next_run_at": "2026-10-24T18:00:00+02:00",
-      "last_run_at": "2026-10-24T17:30:30.912139+02:00",
+      "next_run_at": "2026-11-02T04:00:00+01:00",
+      "last_run_at": "2026-11-02T03:30:55.452016+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -905,9 +935,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-10-24T17:30:00+02:00",
-        "dispatched_at": "2026-10-24T17:30:29.443140+02:00",
-        "lateness_seconds": 29.4,
+        "scheduled_at": "2026-11-02T03:30:00+01:00",
+        "dispatched_at": "2026-11-02T03:30:52.398481+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
       "last_failure": {
@@ -921,7 +951,7 @@
       "prompt": "Sync Ollama models across Tailscale nodes weekly",
       "skills": [],
       "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -940,23 +970,34 @@
       "schedule_display": "0 2 * * 0",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 2
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-10-24T18:39:33.064413+02:00",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T00:47:23.878160+02:00",
-      "next_run_at": "2026-10-25T02:00:00+02:00",
-      "last_run_at": null,
-      "last_status": null,
+      "next_run_at": "2026-11-08T02:00:00+01:00",
+      "last_run_at": "2026-11-01T10:20:59.365408+01:00",
+      "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.hermes/scripts",
-      "fire_claim": null
+      "fire_claim": null,
+      "last_dispatch": {
+        "scheduled_at": "2026-11-01T02:00:00+01:00",
+        "dispatched_at": "2026-11-01T08:23:00.817465+01:00",
+        "lateness_seconds": 22980.8,
+        "kind": "catch_up"
+      },
+      "failure_streak": 0,
+      "last_failure": {
+        "at": "2026-10-26T09:41:48.524446+01:00",
+        "detail": "Blocked: script path resolves outside the scripts directory (/home/thomas/LivingCode/orchestration/scripts): 'sync_models.sh'"
+      }
     },
     {
       "id": "e6738e2b9396",
@@ -964,7 +1005,7 @@
       "prompt": "Node Health Monitor — publish metrics every 30 seconds",
       "skills": [],
       "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -983,15 +1024,15 @@
       "schedule_display": "*/1 * * * *",
       "repeat": {
         "times": null,
-        "completed": 4946
+        "completed": 7453
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T12:57:02.051323+02:00",
-      "next_run_at": "2026-10-26T03:31:00+01:00",
-      "last_run_at": "2026-10-26T03:29:44.702255+01:00",
+      "next_run_at": "2026-11-02T03:31:00+01:00",
+      "last_run_at": "2026-11-02T03:30:57.460319+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1000,14 +1041,11 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": {
-        "at": "2026-10-26T03:30:42.830995+01:00",
-        "by": "cathedral:2866:866c15901ff64f99ae6d8c789c1d45d8"
-      },
+      "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T03:30:00+01:00",
-        "dispatched_at": "2026-10-26T03:30:42.781113+01:00",
-        "lateness_seconds": 42.8,
+        "scheduled_at": "2026-11-02T03:30:00+01:00",
+        "dispatched_at": "2026-11-02T03:30:52.398481+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
       "last_failure": {
@@ -1021,7 +1059,7 @@
       "prompt": "Night Artist — runs 02:00-06:00, processes artist queue via free cloud APIs",
       "skills": [],
       "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -1065,7 +1103,7 @@
       "prompt": "Night Musician — runs 02:00-06:00, processes musician queue via unsloth-studio Tailscale",
       "skills": [],
       "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -1111,7 +1149,7 @@
         "textbook-learning-pipeline"
       ],
       "skill": "textbook-learning-pipeline",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "opencode",
       "model_snapshot": "space-bunny-free",
@@ -1130,15 +1168,15 @@
       "schedule_display": "*/15 * * * *",
       "repeat": {
         "times": null,
-        "completed": 2402
+        "completed": 2657
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-27T04:45:17+02:00",
-      "next_run_at": "2026-10-26T03:45:00+01:00",
-      "last_run_at": "2026-10-26T03:15:43.699790+01:00",
+      "next_run_at": "2026-11-02T03:45:00+01:00",
+      "last_run_at": "2026-11-02T03:30:58.405006+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1146,16 +1184,13 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.hermes/scripts",
-      "fire_claim": {
-        "at": "2026-10-26T03:30:43.665405+01:00",
-        "by": "cathedral:2866:ca38d923bf954292b085548fa8e8fe4b"
-      },
+      "fire_claim": null,
       "failure_streak": 0,
       "drift_alerted": null,
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T03:30:00+01:00",
-        "dispatched_at": "2026-10-26T03:30:42.781113+01:00",
-        "lateness_seconds": 42.8,
+        "scheduled_at": "2026-11-02T03:30:00+01:00",
+        "dispatched_at": "2026-11-02T03:30:52.398481+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       }
     },
@@ -1165,7 +1200,7 @@
       "prompt": "Ежедневный экспорт конфига Hermes в репозиторий living-code и на внешний диск",
       "skills": [],
       "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "base_url": null,
       "script": "backup-config.sh",
@@ -1182,20 +1217,20 @@
       "schedule_display": "30 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 3
+        "completed": 10
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-09-26T02:55:24.419482+02:00",
-      "next_run_at": "2026-10-27T03:30:00+01:00",
-      "last_run_at": "2026-10-25T03:59:14.068821+01:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 2\nstderr:\nfatal: The current branch feature/laya-auto-install has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature/laya-auto-install\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\nstdout:\n[backup-config] слепки сняты: config.yaml, jobs.json, скиллы\nСканирую /home/thomas/LivingCode/orchestration/skills-export\n  очищено   2 в devops/repair-api-keys/SKILL.md\n  очищено  21 в devops/repair-api-keys/scripts/full_clean.sh\n  очищено   9 в hermes/hermes-api-key-rotation/references/key-file-format.md\nСканирую /home/thomas/LivingCode/orchestration/hermes-config\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/jobs\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/runtime\n  чисто — ключей не найдено\n\nВсего очищено: 32\n[backup-config] коммит создан\n[backup-config] git push: ОШИБКА (проверь сеть/токен)",
+      "next_run_at": "2026-11-03T03:30:00+01:00",
+      "last_run_at": "2026-11-01T10:21:06.052880+01:00",
+      "last_status": "ok",
+      "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
-      "failure_streak": 3,
+      "failure_streak": 0,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
@@ -1204,17 +1239,17 @@
       "model_snapshot": "space-bunny-free",
       "provider_snapshot": "opencode",
       "last_dispatch": {
-        "scheduled_at": "2026-10-26T03:30:00+01:00",
-        "dispatched_at": "2026-10-26T03:30:42.781113+01:00",
-        "lateness_seconds": 42.8,
+        "scheduled_at": "2026-11-02T03:30:00+01:00",
+        "dispatched_at": "2026-11-02T03:30:52.398481+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
       "fire_claim": {
-        "at": "2026-10-26T03:30:43.626453+01:00",
-        "by": "cathedral:2866:c1798d01e4514edfb694d7c724c65bd8"
+        "at": "2026-11-02T03:30:59.264901+01:00",
+        "by": "cathedral:2980:1073a47c69ce486e93111f453a9391b5"
       },
       "last_failure": {
-        "at": "2026-10-25T03:59:14.068821+01:00",
+        "at": "2026-10-30T03:30:11.178198+01:00",
         "detail": "Script exited with code 2\nstderr:\nfatal: The current branch feature/laya-auto-install has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin feature/laya-auto-install\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\nstdout:\n[backup-config] слепки сняты: config.yaml, jobs.json, скиллы\nСканирую /home/thomas/LivingCode/orchestration/skills-export\n  очищено   2 в devops/repair-api-keys/SKILL.md\n  очищено  21 в devops/repair-api-keys/scripts/full_clean.sh\n  очищено   9 в hermes/hermes-api-key-rotation/references/key-file-format.md\nСканирую /home/thomas/LivingCode/orchestration/hermes-config\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/jobs\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/runtime\n  чисто — ключей не найдено\n\nВсего очищено: 32\n[backup-config] коммит создан\n[backup-config] git push: ОШИБКА (проверь сеть/токен)"
       }
     },
@@ -1224,7 +1259,7 @@
       "prompt": "LV-ui-gate: ревизия UI перед шипом (паспорт UI Finish-Gate Reviewer, laya-гейт первый фильтр)",
       "skills": [],
       "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "base_url": null,
       "script": "wrappers/wrapper_ui_gate.sh",
@@ -1271,7 +1306,7 @@
         "systematic-debugging"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -1289,33 +1324,36 @@
       "schedule_display": "cron 0 3,7,11,15,19,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 65
+        "completed": 101
       },
-      "enabled": false,
+      "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project1",
-      "next_run_at": "2026-10-24T19:00:00+02:00",
-      "fire_claim": null,
+      "next_run_at": "2026-11-02T07:00:00+01:00",
+      "fire_claim": {
+        "at": "2026-11-02T03:30:00.274595+01:00",
+        "by": "cathedral:2980:1489fdc095fd4467b7faeea1aac8df60"
+      },
       "last_dispatch": {
-        "scheduled_at": "2026-10-24T15:00:00+02:00",
-        "dispatched_at": "2026-10-24T15:00:38.266948+02:00",
-        "lateness_seconds": 38.3,
+        "scheduled_at": "2026-11-02T03:00:00+01:00",
+        "dispatched_at": "2026-11-02T03:00:52.400785+01:00",
+        "lateness_seconds": 52.4,
         "kind": "on_time"
       },
-      "last_run_at": "2026-10-24T15:37:28.235699+02:00",
-      "last_status": "ok",
-      "last_error": null,
-      "failure_streak": 0,
+      "last_run_at": "2026-11-01T23:25:28.486748+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 1\nstderr:\nTraceback (most recent call last):\n  File \"/home/thomas/LivingCode/orchestration/scripts/living_code_agent_wrapper.py\", line 91, in <module>\n    assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), \"мёртвая модель попала в белый список\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: мёртвая модель попала в белый список",
+      "failure_streak": 5,
       "last_delivery_error": null,
-      "state": "paused",
-      "paused_at": "2026-10-24T17:55:44.678718+02:00",
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-10-23T13:38:22.696957+02:00",
-        "detail": "Script exited with code 1\nstdout:\nЦепочка: ['z-ai/glm-5.3', 'nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'stepfun-ai/step-5-preview', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash'] | бюджет 3480s\nAttempt 1/8: model=z-ai/glm-5.3, provider=nvidia, timeout=2580s\nRunning (timeout 2580s, skills=—): hermes chat -m z-ai/glm-5.3 --provider nvidia\nTIMEOUT after 2580s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 2580s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt 2/8: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=837s\nRunning (timeout 837s, skills=—): hermes chat -m nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nTIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n⏳ Бюджет исчерпан (3421s из 3480s) — останавливаю цепочку, осталось моделей: 6\nAll fallback attempts failed. Last error: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n[hermes_wrapper] забег реально шёл 3421s — триггер цепочки сохраняю несмотря на падение пула\nTriggering next cron job (background): /home/thomas/.hermes/hermes-agent/.hermes/bin/hermes cron resume f683abe80fb5 --run-now"
+        "at": "2026-11-01T23:25:28.486748+01:00",
+        "detail": "Script exited with code 1\nstderr:\nTraceback (most recent call last):\n  File \"/home/thomas/LivingCode/orchestration/scripts/living_code_agent_wrapper.py\", line 91, in <module>\n    assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), \"мёртвая модель попала в белый список\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: мёртвая модель попала в белый список"
       },
       "failure_deliver": "local"
     },
@@ -1329,7 +1367,7 @@
         "systematic-debugging"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -1347,33 +1385,33 @@
       "schedule_display": "cron 0 4,8,12,16,20 * * *",
       "repeat": {
         "times": null,
-        "completed": 59
+        "completed": 88
       },
-      "enabled": false,
+      "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project2",
-      "next_run_at": "2026-10-24T20:00:00+02:00",
+      "next_run_at": "2026-11-02T04:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-10-24T16:00:00+02:00",
-        "dispatched_at": "2026-10-24T16:00:38.317142+02:00",
-        "lateness_seconds": 38.3,
+        "scheduled_at": "2026-11-01T20:00:00+01:00",
+        "dispatched_at": "2026-11-01T20:00:35.246006+01:00",
+        "lateness_seconds": 35.2,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-10-24T16:30:50.440915+02:00",
+      "last_run_at": "2026-11-01T22:29:39.254760+01:00",
       "last_status": "error",
-      "last_error": "Script exited with code 1\nstdout:\nЦепочка: ['z-ai/glm-5.3', 'nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'stepfun-ai/step-5-preview', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash'] | бюджет 3480s\nAttempt 1/8: model=z-ai/glm-5.3, provider=nvidia, timeout=2580s\nRunning (timeout 2580s, skills=—): hermes chat -m z-ai/glm-5.3 --provider nvidia\nAttempt failed: able error (HTTP None) — trying fallback...\n❌ NVIDIA NIM rejected the request and retrying won't help: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n   💡 Fix: pick another model (/model), or check `~/.hermes/logs/agent.log`.\n\n────────────────────────────────────────\n☤ Hermes\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in ~/.hermes/logs/agent.log.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n────────────────────────────────────────\n\nResume this session with:\n  hermes --resume local-578b65acd70b1ce484caa804a5d983dafb42fa3f02146d6e8ff2b5871fa7394b\n  hermes -c \"Ты Кодер Протокола Живого Кода. Твой проект… #132\"\n\nSession:        local-578b65acd70b1ce484caa804a5d983dafb42fa3f02146d6e8ff2b5871fa7394b\nTitle:          Ты Кодер Протокола Живого Кода. Твой проект… #132\nDuration:       15m 26s\nMessages:       2 (1 user, 0 tool calls)\nAttempt 2/8: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=2490s\nRunning (timeout 2490s, skills=—): hermes chat -m nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nAttempt failed:  itself, we just need to check the counts. Let me modify the test to only\n check counts (which is faster since it uses --collect-only for pytest and the unittest\n discover is also faster when we don't actually run the tests).\n\nActually, the unittest discover runs the tests which takes time. Let me use a faster\n approach - just check the counts without running the full test. The parity test should\n just verify counts, and we can separately verify both are green.\n\nLet me simplify the test.\n∴ Thought for 19s · The test is taking too long.\n────────────────────────────────────────\n\n────────────────────────────────────────\n☤ Hermes\nGateway disconnected; turn outcome is unknown. Resume the printed session ID to check whether it completed or was interrupted; do not resend the work.\n────────────────────────────────────────\n\nResume this session with:\n  hermes --resume local-f8ce270aa5f8e90300ee1ec749cf9038b8d6a8dd71e109a8a44ce1712ade5f55\n  hermes -c \"Начало работы с Project2 по протоколу\"\n\nSession:        local-f8ce270aa5f8e90300ee1ec749cf9038b8d6a8dd71e109a8a44ce1712ade5f55\nTitle:          Начало работы с Project2 по протоколу\nDuration:       14m 12s\nMessages:       1 (1 user, 0 tool calls)\nAttempt 3/8: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=1634s\nRunning (timeout 1634s, skills=—): hermes chat -m nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 4/8: model=stepfun-ai/step-5-preview, provider=nvidia, timeout=1630s\nRunning (timeout 1630s, skills=—): hermes chat -m stepfun-ai/step-5-preview --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 5/8: model=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning, provider=nvidia, timeout=1626s\nRunning (timeout 1626s, skills=—): hermes chat -m nvidia/nemotron-3-nano-omni-30b-a3b-reasoning --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 6/8: model=meta/muse-glimmer-30b, provider=nvidia, timeout=1623s\nRunning (timeout 1623s, skills=—): hermes chat -m meta/muse-glimmer-30b --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 7/8: model=nvidia/nemotron-3.5-lightning-30b-a3b, provider=nvidia, timeout=1619s\nRunning (timeout 1619s, skills=—): hermes chat -m nvidia/nemotron-3.5-lightning-30b-a3b --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 8/8: model=z-ai/glm-5.3-flash, provider=nvidia, timeout=1616s\nRunning (timeout 1616s, skills=—): hermes chat -m z-ai/glm-5.3-flash --provider nvidia\nAttempt failed: енилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: service_draining. \nYour message was not sent. Run `hermes doctor` to check the setup, or /model to \npick a different provider.\n\nGoodbye! ☤\nAll fallback attempts failed. Last error: Query: Ты Кодер Протокола Живого Кода. Твой проект — **Project2** (каталог \n/home/thomas/LivingCode/Project2).\n\nТВОЙ СЛОТ — 1 ЧАС (3600 секунд, движок режет бюджет до 3300s). Работай строго по\nчасам.\n\n1. Засеки время старта: START=$(date +%s)\n\n2. Определи следующий пункт: прочитай /home/thomas/LivingCode/Project2/PLAN.md —\nвозьми ПЕРВЫЙ незакрытый пункт ('- [ ]'). Нет плана или всё закрыто — создай \nплан эволюции из 5–8 пунктов.\n\n3. Работай ТОЛЬКО внутри /home/thomas/LivingCode/Project2. Другие проекты, \nоркестрацию, корневые скрипты — НЕ трогай.\n\n4. По ходу работы:\n   - Код + тест (test-first: падающий тест, затем реализация).\n   - Открытое замечание к коду отмечай в PLAN.md строкой '- [СР] <что не так' — \nэто блокирует заморозку проекта.\n   - Не борись с маркерами '# HOT'/'# COLD' в первой строке файлов — их ведёт \nдвижок Владыки по возрасту правки.\n   - Делай коммиты в СВОЙ git проекта: cd /home/thomas/LivingCode/Project2 && \ngit add -A && git commit -m \"<суть>\". Это твой личный репозиторий (remotes flash\n+ github подключатся позже, сам не пушь).\n   - Дефекты протокола/инфраструктуры (не твоего проекта) НЕ чини — зафиксируй в\nжурнале для Владыки.\n\n5. Результат слота запиши в /home/thomas/LivingCode/agents/journal.md (это \nжурнал протокола):\n   - строка '# Project2 — <дата> — <что сделано>: <факты>' с обращением к \nВладыке по имени;\n   - последняя строка входа: '[TRIGGER_AUDITOR] Project2'\n\n6. Запиши краткую заметку в Курилку: \n/home/thomas/Documents/ObsidianVault/KURILKA.md\n   - СНАЧАЛА прочитай первые ~130 строк файла — это Конституция, её правила \nобязательны.\n   - Новую запись вставляй ВВЕРХ: сразу ПОСЛЕ строки '## НОВЫЕ ЗАПИСИ ПИСАТЬ \nНАЧИНАЯ ОТСЮДА', перед первой существующей записью. НЕ пиши в конец файла, НЕ \nправь и НЕ удаляй чужие записи.\n   - Заголовок записи: '## [ДД.ММ ЧЧ:ММ] Имя-Отчество' — придумай себе \nпостоянное имя-персонаж и подписывайся им всегда.\n   - Тело: 2–4 строки — мудрость-цитата в начале; что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: service_draining. \nYour message was not sent. Run `hermes doctor` to check the setup, or /model to \npick a different provider.\n\nGoodbye! ☤\n[hermes_wrapper] забег реально шёл 1807s — триггер цепочки сохраняю несмотря на падение пула\nTriggering next cron job (background): /home/thomas/.hermes/hermes-agent/.hermes/bin/hermes cron resume f683abe80fb5 --run-now\n[report] MD записан: /home/thomas/LivingCode/reports/кодер-project2-FAIL-20261024-1630.md\n[telegram] MD-документ не ушёл (Кодер Project2): ~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n[telegram] резерв hermes send не доставил (Кодер Project2), rc=1: hermes send: No deliverable text or media remained after processing MEDIA tags\n[report] отчёт остался файлом на диске: /home/thomas/LivingCode/reports/кодер-project2-FAIL-20261024-1630.md",
-      "failure_streak": 2,
+      "last_error": "Script exited with code 124\nstdout:\nЦепочка: ['minimaxai/minimax-m3.1-flash'] | бюджет 4000s\nAttempt 1/1: model=minimaxai/minimax-m3.1-flash, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model minimaxai/minimax-m3.1-flash --provider nvidia\nTIMEOUT after 3900s: model=minimaxai/minimax-m3.1-flash provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n\nTIMEOUT after 3900s: model=minimaxai/minimax-m3.1-flash provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "failure_streak": 4,
       "last_delivery_error": null,
-      "state": "paused",
-      "paused_at": "2026-10-24T17:55:45.358870+02:00",
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-10-24T16:30:50.440915+02:00",
-        "detail": "Script exited with code 1\nstdout:\nЦепочка: ['z-ai/glm-5.3', 'nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'stepfun-ai/step-5-preview', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash'] | бюджет 3480s\nAttempt 1/8: model=z-ai/glm-5.3, provider=nvidia, timeout=2580s\nRunning (timeout 2580s, skills=—): hermes chat -m z-ai/glm-5.3 --provider nvidia\nAttempt failed: able error (HTTP None) — trying fallback...\n❌ NVIDIA NIM rejected the request and retrying won't help: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n   💡 Fix: pick another model (/model), or check `~/.hermes/logs/agent.log`.\n\n────────────────────────────────────────\n☤ Hermes\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in ~/.hermes/logs/agent.log.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n────────────────────────────────────────\n\nResume this session with:\n  hermes --resume local-578b65acd70b1ce484caa804a5d983dafb42fa3f02146d6e8ff2b5871fa7394b\n  hermes -c \"Ты Кодер Протокола Живого Кода. Твой проект… #132\"\n\nSession:        local-578b65acd70b1ce484caa804a5d983dafb42fa3f02146d6e8ff2b5871fa7394b\nTitle:          Ты Кодер Протокола Живого Кода. Твой проект… #132\nDuration:       15m 26s\nMessages:       2 (1 user, 0 tool calls)\nAttempt 2/8: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=2490s\nRunning (timeout 2490s, skills=—): hermes chat -m nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nAttempt failed:  itself, we just need to check the counts. Let me modify the test to only\n check counts (which is faster since it uses --collect-only for pytest and the unittest\n discover is also faster when we don't actually run the tests).\n\nActually, the unittest discover runs the tests which takes time. Let me use a faster\n approach - just check the counts without running the full test. The parity test should\n just verify counts, and we can separately verify both are green.\n\nLet me simplify the test.\n∴ Thought for 19s · The test is taking too long.\n────────────────────────────────────────\n\n────────────────────────────────────────\n☤ Hermes\nGateway disconnected; turn outcome is unknown. Resume the printed session ID to check whether it completed or was interrupted; do not resend the work.\n────────────────────────────────────────\n\nResume this session with:\n  hermes --resume local-f8ce270aa5f8e90300ee1ec749cf9038b8d6a8dd71e109a8a44ce1712ade5f55\n  hermes -c \"Начало работы с Project2 по протоколу\"\n\nSession:        local-f8ce270aa5f8e90300ee1ec749cf9038b8d6a8dd71e109a8a44ce1712ade5f55\nTitle:          Начало работы с Project2 по протоколу\nDuration:       14m 12s\nMessages:       1 (1 user, 0 tool calls)\nAttempt 3/8: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=1634s\nRunning (timeout 1634s, skills=—): hermes chat -m nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 4/8: model=stepfun-ai/step-5-preview, provider=nvidia, timeout=1630s\nRunning (timeout 1630s, skills=—): hermes chat -m stepfun-ai/step-5-preview --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 5/8: model=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning, provider=nvidia, timeout=1626s\nRunning (timeout 1626s, skills=—): hermes chat -m nvidia/nemotron-3-nano-omni-30b-a3b-reasoning --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 6/8: model=meta/muse-glimmer-30b, provider=nvidia, timeout=1623s\nRunning (timeout 1623s, skills=—): hermes chat -m meta/muse-glimmer-30b --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 7/8: model=nvidia/nemotron-3.5-lightning-30b-a3b, provider=nvidia, timeout=1619s\nRunning (timeout 1619s, skills=—): hermes chat -m nvidia/nemotron-3.5-lightning-30b-a3b --provider nvidia\nAttempt failed: что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: not_ready. Your \nmessage was not sent. Run `hermes doctor` to check the setup, or /model to pick \na different provider.\n\nGoodbye! ☤\nAttempt 8/8: model=z-ai/glm-5.3-flash, provider=nvidia, timeout=1616s\nRunning (timeout 1616s, skills=—): hermes chat -m z-ai/glm-5.3-flash --provider nvidia\nAttempt failed: енилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: service_draining. \nYour message was not sent. Run `hermes doctor` to check the setup, or /model to \npick a different provider.\n\nGoodbye! ☤\nAll fallback attempts failed. Last error: Query: Ты Кодер Протокола Живого Кода. Твой проект — **Project2** (каталог \n/home/thomas/LivingCode/Project2).\n\nТВОЙ СЛОТ — 1 ЧАС (3600 секунд, движок режет бюджет до 3300s). Работай строго по\nчасам.\n\n1. Засеки время старта: START=$(date +%s)\n\n2. Определи следующий пункт: прочитай /home/thomas/LivingCode/Project2/PLAN.md —\nвозьми ПЕРВЫЙ незакрытый пункт ('- [ ]'). Нет плана или всё закрыто — создай \nплан эволюции из 5–8 пунктов.\n\n3. Работай ТОЛЬКО внутри /home/thomas/LivingCode/Project2. Другие проекты, \nоркестрацию, корневые скрипты — НЕ трогай.\n\n4. По ходу работы:\n   - Код + тест (test-first: падающий тест, затем реализация).\n   - Открытое замечание к коду отмечай в PLAN.md строкой '- [СР] <что не так' — \nэто блокирует заморозку проекта.\n   - Не борись с маркерами '# HOT'/'# COLD' в первой строке файлов — их ведёт \nдвижок Владыки по возрасту правки.\n   - Делай коммиты в СВОЙ git проекта: cd /home/thomas/LivingCode/Project2 && \ngit add -A && git commit -m \"<суть>\". Это твой личный репозиторий (remotes flash\n+ github подключатся позже, сам не пушь).\n   - Дефекты протокола/инфраструктуры (не твоего проекта) НЕ чини — зафиксируй в\nжурнале для Владыки.\n\n5. Результат слота запиши в /home/thomas/LivingCode/agents/journal.md (это \nжурнал протокола):\n   - строка '# Project2 — <дата> — <что сделано>: <факты>' с обращением к \nВладыке по имени;\n   - последняя строка входа: '[TRIGGER_AUDITOR] Project2'\n\n6. Запиши краткую заметку в Курилку: \n/home/thomas/Documents/ObsidianVault/KURILKA.md\n   - СНАЧАЛА прочитай первые ~130 строк файла — это Конституция, её правила \nобязательны.\n   - Новую запись вставляй ВВЕРХ: сразу ПОСЛЕ строки '## НОВЫЕ ЗАПИСИ ПИСАТЬ \nНАЧИНАЯ ОТСЮДА', перед первой существующей записью. НЕ пиши в конец файла, НЕ \nправь и НЕ удаляй чужие записи.\n   - Заголовок записи: '## [ДД.ММ ЧЧ:ММ] Имя-Отчество' — придумай себе \nпостоянное имя-персонаж и подписывайся им всегда.\n   - Тело: 2–4 строки — мудрость-цитата в начале; что изменилось в коде (какие \nфайлы/функции и зачем); шутка в конце; mood hash [+Z]/[?X]/[!!].\n   - Если запись блокируется системой согласий — НЕ обходи блокировку, пропусти \nзаметку и скажи об этом в финальном отчёте.\n\n7. ФИНАЛЬНЫЙ ОТЧЁТ — последним сообщением выведи ровно такой блок (он уйдёт \nВладыке в Telegram):\n   СДЕЛАНО ЗА ЧАС: <факты по слоту>\n   ПЛАН НА СЛЕДУЮЩИЙ ЧАС: <что именно взял бы следующим>\n   ИЗМЕНЕНИЯ В КОДЕ: <файлы/функции>\n   ПРОВЕРКА КОДА: <самопроверка ПЕРЕД финишем — красота / логика / удобство / \nпонятность / безопасность: что проверил, что улучшил, что осталось на следующий \nчас>\n   Ни в отчёт, ни в Курилку не пиши секреты, ключи, токены, пароли и DSN — \nтолько имена файлов и суть изменений.\n\n8. Осталось меньше 10 минут — закругляйся: закоммить сделанное, записи в \nжурналы, финальный отчёт, выйди.\n\nВремя истекло — СТОП. Дальше цепочка: Аудитор → Владыка → Продюсер.\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не \nиспользуй английский.\nHermes couldn't start the model connection: Gateway draining: service_draining. \nYour message was not sent. Run `hermes doctor` to check the setup, or /model to \npick a different provider.\n\nGoodbye! ☤\n[hermes_wrapper] забег реально шёл 1807s — триггер цепочки сохраняю несмотря на падение пула\nTriggering next cron job (background): /home/thomas/.hermes/hermes-agent/.hermes/bin/hermes cron resume f683abe80fb5 --run-now\n[report] MD записан: /home/thomas/LivingCode/reports/кодер-project2-FAIL-20261024-1630.md\n[telegram] MD-документ не ушёл (Кодер Project2): ~~^^^^^^^\n  File \"/usr/lib/python3.14/urllib/request.py\", line 464, in _call_chain\n    result = func(*args)\n  File \"/usr/lib/python3.14/urllib/request.py\", line 611, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 429: Too Many Requests\n[telegram] резерв hermes send не доставил (Кодер Project2), rc=1: hermes send: No deliverable text or media remained after processing MEDIA tags\n[report] отчёт остался файлом на диске: /home/thomas/LivingCode/reports/кодер-project2-FAIL-20261024-1630.md"
+        "at": "2026-11-01T22:29:39.254760+01:00",
+        "detail": "Script exited with code 124\nstdout:\nЦепочка: ['minimaxai/minimax-m3.1-flash'] | бюджет 4000s\nAttempt 1/1: model=minimaxai/minimax-m3.1-flash, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model minimaxai/minimax-m3.1-flash --provider nvidia\nTIMEOUT after 3900s: model=minimaxai/minimax-m3.1-flash provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n\nTIMEOUT after 3900s: model=minimaxai/minimax-m3.1-flash provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
       "failure_deliver": "local"
     },
@@ -1387,7 +1425,7 @@
         "systematic-debugging"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -1405,33 +1443,33 @@
       "schedule_display": "cron 0 5,9,13,17,21 * * *",
       "repeat": {
         "times": null,
-        "completed": 57
+        "completed": 85
       },
-      "enabled": false,
+      "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project3",
-      "next_run_at": "2026-10-24T21:00:00+02:00",
+      "next_run_at": "2026-11-02T05:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-10-24T17:00:00+02:00",
-        "dispatched_at": "2026-10-24T17:00:29.444735+02:00",
-        "lateness_seconds": 29.4,
+        "scheduled_at": "2026-11-01T21:00:00+01:00",
+        "dispatched_at": "2026-11-01T21:00:35.238536+01:00",
+        "lateness_seconds": 35.2,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-10-24T17:31:19.725483+02:00",
+      "last_run_at": "2026-11-01T23:21:48.743153+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
       "last_delivery_error": null,
-      "state": "paused",
-      "paused_at": "2026-10-24T17:55:46.039672+02:00",
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-10-24T09:57:04.917064+02:00",
-        "detail": "Script exited with code 1\nstdout:\nЦепочка: ['z-ai/glm-5.3', 'nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'stepfun-ai/step-5-preview', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash'] | бюджет 3480s\nAttempt 1/8: model=z-ai/glm-5.3, provider=nvidia, timeout=2580s\nRunning (timeout 2580s, skills=—): hermes chat -m z-ai/glm-5.3 --provider nvidia\nTIMEOUT after 2580s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 2580s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt 2/8: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=837s\nRunning (timeout 837s, skills=—): hermes chat -m nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nTIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n⏳ Бюджет исчерпан (3421s из 3480s) — останавливаю цепочку, осталось моделей: 6\nAll fallback attempts failed. Last error: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n[hermes_wrapper] забег реально шёл 3421s — триггер цепочки сохраняю несмотря на падение пула\nTriggering next cron job (background): /home/thomas/.hermes/hermes-agent/.hermes/bin/hermes cron resume f683abe80fb5 --run-now\n[telegram] доставлено (Кодер Project3 / провал слота) tg_send: ok → message_id=29718 chat=-1004431090317 thread=252"
+        "at": "2026-11-01T18:00:47.079730+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['minimaxai/minimax-m3.1-flash'] | бюджет 4000s\nAttempt 1/1: model=minimaxai/minimax-m3.1-flash, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model minimaxai/minimax-m3.1-flash --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nThis turn did not complete. Some actions may already have run; verify their effects before resending.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
       "failure_deliver": "local"
     },
@@ -1445,7 +1483,7 @@
         "systematic-debugging"
       ],
       "skill": "super-coder",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "z-ai/glm-5.3",
@@ -1463,36 +1501,33 @@
       "schedule_display": "cron 0 6,10,14,18,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 59
+        "completed": 88
       },
-      "enabled": false,
+      "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project4",
-      "next_run_at": "2026-10-24T18:00:00+02:00",
+      "next_run_at": "2026-11-02T06:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-10-24T14:00:00+02:00",
-        "dispatched_at": "2026-10-24T14:00:01.959629+02:00",
-        "lateness_seconds": 2.0,
+        "scheduled_at": "2026-11-01T22:00:00+01:00",
+        "dispatched_at": "2026-11-01T22:00:35.234085+01:00",
+        "lateness_seconds": 35.2,
         "kind": "on_time"
       },
-      "fire_claim": {
-        "at": "2026-10-24T14:20:03.446508+02:00",
-        "by": "cathedral:483164:38b2b9290b0e455d8242f69a04887897"
-      },
-      "last_run_at": "2026-10-24T10:57:04.701524+02:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 1\nstdout:\nЦепочка: ['z-ai/glm-5.3', 'nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'stepfun-ai/step-5-preview', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash'] | бюджет 3480s\nAttempt 1/8: model=z-ai/glm-5.3, provider=nvidia, timeout=2580s\nRunning (timeout 2580s, skills=—): hermes chat -m z-ai/glm-5.3 --provider nvidia\nTIMEOUT after 2580s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 2580s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt 2/8: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=837s\nRunning (timeout 837s, skills=—): hermes chat -m nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nTIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n⏳ Бюджет исчерпан (3421s из 3480s) — останавливаю цепочку, осталось моделей: 6\nAll fallback attempts failed. Last error: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n[hermes_wrapper] забег реально шёл 3421s — триггер цепочки сохраняю несмотря на падение пула\nTriggering next cron job (background): /home/thomas/.hermes/hermes-agent/.hermes/bin/hermes cron resume f683abe80fb5 --run-now\n[telegram] доставлено (Кодер Project4 / провал слота) tg_send: ok → message_id=29731 chat=-1004431090317 thread=252",
-      "failure_streak": 4,
+      "fire_claim": null,
+      "last_run_at": "2026-11-01T23:52:50.078686+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "failure_streak": 0,
       "last_delivery_error": null,
-      "state": "paused",
-      "paused_at": "2026-10-24T17:55:46.704943+02:00",
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-10-24T10:57:04.701524+02:00",
-        "detail": "Script exited with code 1\nstdout:\nЦепочка: ['z-ai/glm-5.3', 'nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'stepfun-ai/step-5-preview', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash'] | бюджет 3480s\nAttempt 1/8: model=z-ai/glm-5.3, provider=nvidia, timeout=2580s\nRunning (timeout 2580s, skills=—): hermes chat -m z-ai/glm-5.3 --provider nvidia\nTIMEOUT after 2580s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 2580s: model=z-ai/glm-5.3 provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt 2/8: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=837s\nRunning (timeout 837s, skills=—): hermes chat -m nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nTIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n⏳ Бюджет исчерпан (3421s из 3480s) — останавливаю цепочку, осталось моделей: 6\nAll fallback attempts failed. Last error: TIMEOUT after 837s: model=nvidia/nemotron-3-ultra-550b-a55b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n[hermes_wrapper] забег реально шёл 3421s — триггер цепочки сохраняю несмотря на падение пула\nTriggering next cron job (background): /home/thomas/.hermes/hermes-agent/.hermes/bin/hermes cron resume f683abe80fb5 --run-now\n[telegram] доставлено (Кодер Project4 / провал слота) tg_send: ok → message_id=29731 chat=-1004431090317 thread=252"
+        "at": "2026-11-01T19:39:30.600422+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['minimaxai/minimax-m3.1-flash'] | бюджет 4000s\nAttempt 1/1: model=minimaxai/minimax-m3.1-flash, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model minimaxai/minimax-m3.1-flash --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nThis turn did not complete. Some actions may already have run; verify their effects before resending.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
       "failure_deliver": "local"
     },
@@ -1505,7 +1540,7 @@
         "systematic-debugging"
       ],
       "skill": "test-driven-development",
-      "model": "minimaxai/minimax-m3.1-flash",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "base_url": null,
       "script": "wrappers/wrapper_paranoidx.sh",
@@ -1551,15 +1586,19 @@
       "provider_snapshot": "nvidia"
     },
     {
-      "id": "f683abe80fb5",
-      "name": "LV-auditor",
-      "prompt": "",
-      "skills": [],
-      "skill": null,
-      "model": "minimaxai/minimax-m3.1-flash",
+      "id": "e66796ccbbb4",
+      "name": "LV-coder-cybertarot-full",
+      "prompt": "Агент-Кодер проекта CyberTarot Full (вторая версия CyberTarot). План: /home/thomas/LivingCode/Projects/cybertarot-full/EVOLUTION_PLAN.md. Один запуск = один пункт плана = один цикл (код+тест+коммит). Отчёт: /home/thomas/LivingCode/reports/coder-cybertarot-full-<ts>.md. Триггер Аудитора: [TRIGGER_AUDITOR] cybertarot-full.",
+      "skills": [
+        "super-coder",
+        "test-driven-development",
+        "systematic-debugging"
+      ],
+      "skill": "super-coder",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "base_url": null,
-      "script": "wrappers/wrapper_auditor.sh",
+      "script": "wrappers/wrapper_cybertarot_full.sh",
       "no_agent": true,
       "monitor_script": null,
       "monitor_url": null,
@@ -1567,10 +1606,10 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2026-10-24T17:31:20.190119+02:00",
-        "display": "once at 2026-10-24 17:31"
+        "run_at": "2026-11-01T23:36:32.345485+01:00",
+        "display": "once at 2026-11-01 23:36"
       },
-      "schedule_display": "once at 2026-10-24 17:31",
+      "schedule_display": "once at 2026-11-01 23:36",
       "repeat": {
         "times": 1,
         "completed": 1
@@ -1579,25 +1618,32 @@
       "state": "completed",
       "paused_at": null,
       "paused_reason": null,
-      "created_at": "2026-10-19T21:19:40.471924+02:00",
+      "created_at": "2026-11-01T23:19:51.191934+01:00",
       "next_run_at": null,
-      "last_run_at": "2026-10-24T17:41:21.406632+02:00",
+      "last_run_at": "2026-11-02T00:20:24.915670+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-10-24T09:08:04.121393+02:00",
-        "detail": "Script exited with code 1\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'nvidia/nemotron-3-ultra-550b-a55b', 'stepfun-ai/step-5-preview', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', 'meta/muse-glimmer-30b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'z-ai/glm-5.3-flash', 'z-ai/glm-5.3'] | бюджет 1200s\nAttempt 1/8: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=1139s\nRunning (timeout 1139s, skills=—): hermes chat -m nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\nTIMEOUT after 1139s: model=nvidia/nemotron-3.5-super-vl-120b-a12b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\nAttempt failed: TIMEOUT after 1139s: model=nvidia/nemotron-3.5-super-vl-120b-a12b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n⏳ Бюджет исчерпан (1141s из 1200s) — останавливаю цепочку, осталось моделей: 7\nAll fallback attempts failed. Last error: TIMEOUT after 1139s: model=nvidia/nemotron-3.5-super-vl-120b-a12b provider=nvidia. Переход к следующей модели в цепочке фолбэков.\n[hermes_wrapper] забег реально шёл 1141s — триггер цепочки сохраняю несмотря на падение пула\nTriggering next cron job (background): /home/thomas/.hermes/hermes-agent/.hermes/bin/hermes cron resume 12aa48017088 --run-now"
+        "at": "2026-11-01T23:25:33.927648+01:00",
+        "detail": "Script exited with code 1\nstderr:\nTraceback (most recent call last):\n  File \"/home/thomas/.hermes/scripts/living_code_agent_wrapper.py\", line 91, in <module>\n    assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), \"мёртвая модель попала в белый список\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: мёртвая модель попала в белый список"
       },
       "failure_streak": 0,
       "deliver": "local",
-      "origin": null,
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-77adb129a73ef5688a79d6f0459a1d5bce797389f0641da133e22495cd2c7a1f",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
       "enabled_toolsets": null,
-      "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
-      "run_claim": null
+      "workdir": "/home/thomas/LivingCode/Projects/cybertarot-full",
+      "run_claim": null,
+      "fire_claim": null
     }
   ],
-  "updated_at": "2026-10-26T03:30:43.666201+01:00"
+  "updated_at": "2026-11-02T03:30:59.265775+01:00"
 }

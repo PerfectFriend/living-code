@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-01T23:21:23.241289+01:00",
+  "_generated": "2026-11-02T02:30:20.086580+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
@@ -276,16 +276,6 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_paranoidx.sh",
-      "model": "nvidia/nemotron-3-ultra-550b-a55b",
-      "provider": "nvidia",
-      "pinned": false,
-      "workdir": "/home/thomas/LivingCode"
-    },
-    "LV-auditor": {
-      "cron_id": "f683abe80fb5",
-      "enabled": false,
-      "no_agent": true,
-      "script": "wrappers/wrapper_auditor.sh",
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
       "provider": "nvidia",
       "pinned": false,
