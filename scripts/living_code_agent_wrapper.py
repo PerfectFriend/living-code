@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import time
 import json
+import fcntl
 from datetime import datetime
 from pathlib import Path
 
@@ -24,6 +25,33 @@ try:
 except ImportError:
     # Will be installed by llm_local.py if needed
     pass
+
+
+# ─── Telegram rate limiter ──────────────────────────────────────────────
+# Prevents 429 Too Many Requests when multiple cron jobs call `hermes send`
+# simultaneously. Uses a file lock + timestamp to enforce minimum interval.
+TG_RATE_LIMIT_LOCK = Path("/tmp/hermes_tg_ratelimit.lock")
+TG_MIN_INTERVAL = 1.5  # seconds between sends to same chat (Telegram limit: 1/sec)
+
+def _tg_rate_limit_wait() -> None:
+    """Wait if needed to respect Telegram rate limits (global across cron jobs)."""
+    TG_RATE_LIMIT_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with open(TG_RATE_LIMIT_LOCK, "a+") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        try:
+            lf.seek(0)
+            content = lf.read().strip()
+            last_send = float(content) if content else 0.0
+            now = time.time()
+            wait = max(0.0, TG_MIN_INTERVAL - (now - last_send))
+            if wait > 0:
+                time.sleep(wait)
+            lf.seek(0)
+            lf.truncate()
+            lf.write(str(time.time()))
+            lf.flush()
+        finally:
+            fcntl.flock(lf, fcntl.LOCK_UN)
 
 
 # Local llama.cpp configuration — НЕ используется протоколом Живого Кода.
@@ -98,6 +126,9 @@ FREE_POOL = (
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
     ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),
 )
+
+# Evidence Gate — путь к модулю валидации
+EVIDENCE_GATE_SCRIPT = Path(__file__).resolve().parent / "evidence_gate.py"
 
 # ── Бюджет квоты Space Bunny ────────────────────────────────────────────
 # У OpenRouter free-tier суточный лимит 1000 запросов на free-модели
@@ -505,14 +536,13 @@ def trigger_next_cron_job(job_id):
         return None
 
 
-TG_SEND_PY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tg_send.py")
 # Отчёты слотов кладём файлами сюда (владелец получает .md документом, не текстом).
 REPORTS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "reports")
 
 
 def apply_target_env(target: str) -> None:
-    """Перевести 'telegram:<chat>:<thread>' из обёрток в переменные tg_send.py."""
+    """Перевести 'telegram:<chat>:<thread>' из обёрток в переменные hermes send."""
     if not target.startswith("telegram:"):
         return
     parts = target.split(":")
@@ -550,11 +580,10 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
 
     Главное правило владельца (23.10.2026, «давай только главное правило»):
     отчёты кодеров СНАЧАЛА пишутся в MD-файл (лучше с красивой картинкой),
-    и затем файл отправляется в группу 252. Отправляем от бота GodModeCoder
-    (@node2report_bot, токен в ~/.hermes/.env — tg_send.py без явного токена
-    взял бы профиль thomas, это не тот бот). Резерв тоже файловый (hermes send
-    MEDIA:): текстовые отчёты владельцем ЗАПРЕЩЕНЫ (23.10.2026). Неуспех
-    доставки не валит забег.
+    и затем файл отправляется в группу 252. Отправляем через hermes send (шлюз
+    cathedral) — это не конфликтует с поллингом. Резерв тоже файловый
+    (hermes send MEDIA:): текстовые отчёты владельцем ЗАПРЕЩЕНЫ (23.10.2026).
+    Неуспех доставки не валит забег.
     """
     target = os.environ.get("LIVING_CODE_TELEGRAM",
                             "telegram:-1004431090317:252").strip()
@@ -564,16 +593,31 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
     if not body:
         body = "(пустой вывод модели — слот прошёл без текстового итога)"
 
+    # Evidence Gate: детерминированная валидация перед доставкой
+    passed, gate_result = run_evidence_gate(body, label)
+    if not passed:
+        print(f"[evidence-gate] ОТЧЁТ НЕ ПРОШЁЛ ВАЛИДАЦИЮ: {gate_result.get('violations', [])}")
+        # Записываем отчёт о провале гейта
+        fail_body = (f"**Статус:** ❌ Evidence Gate REJECTED\n\n"
+                     f"**Нарушения:**\n" +
+                     "\n".join(f"- {v}" for v in gate_result.get('violations', [])) +
+                     f"\n\n**Метрики:** {json.dumps(gate_result.get('metrics', {}), ensure_ascii=False)}")
+        _fail_md = _write_report_md(fail_body, label, model, failed=True)
+        if _fail_md:
+            _send_report_file(_fail_md, target,
+                              f"❌ {label} — Evidence Gate rejected", label)
+        return
+
     md_path = _write_report_md(body, label, model)
     png_path = _render_report_png(md_path, body, label, model) if md_path else None
 
-    token = _godmodecoder_token()
-    if md_path and token and os.path.exists(TG_SEND_PY):
-        env = dict(os.environ, TG_BOT_TOKEN=token)
+    # Основной канал: hermes send через шлюз cathedral (не конфликтует с поллингом)
+    if md_path:
         cap = f"🛠 {label} — отчёт слота · {model or '—'}"
         try:
-            proc = subprocess.run([sys.executable, TG_SEND_PY, f"MEDIA:{md_path}", cap],
-                                  capture_output=True, text=True, timeout=90, env=env)
+            _tg_rate_limit_wait()
+            proc = subprocess.run([HERMES_BIN, "send", "--profile", "cathedral", "--to", target, f"MEDIA:{md_path}"],
+                                  capture_output=True, text=True, timeout=90)
             if proc.returncode == 0:
                 print(f"[telegram] MD-отчёт доставлен ({label}) "
                       f"{(proc.stdout or '').strip().splitlines()[-1:][0] if (proc.stdout or '').strip() else ''}".rstrip())
@@ -585,10 +629,10 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
                 r2 = None
                 for attempt, delay in enumerate((2, 5), start=1):
                     time.sleep(delay)
+                    _tg_rate_limit_wait()
                     try:
-                        r2 = subprocess.run([sys.executable, TG_SEND_PY, f"PHOTO:{png_path}",
-                                             f"превью — {label}"],
-                                            capture_output=True, text=True, timeout=90, env=env)
+                        r2 = subprocess.run([HERMES_BIN, "send", "--profile", "cathedral", "--to", target, f"MEDIA:{png_path}"],
+                                             capture_output=True, text=True, timeout=90)
                     except Exception as e2:  # noqa: BLE001
                         print(f"[telegram] PNG-превью, попытка {attempt}: "
                               f"{type(e2).__name__}: {e2}")
@@ -615,37 +659,22 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
 
 
 def _send_report_file(md_path: str, target: str, caption: str, label: str) -> None:
-    """Доставить отчёт-ФАЙЛ документом: tg_send.py (бот GodModeCoder) → hermes send MEDIA:.
+    """Доставить отчёт-ФАЙЛ документом: hermes send MEDIA: через шлюз cathedral.
 
     Текстовые отчёты владельцем запрещены (23.10.2026: «только файлы») —
     сюда передаётся ПУТЬ, а не текст. Неуспех доставки не бросает исключений:
     файл остаётся в REPORTS_DIR, забегу не мешает.
     """
-    token = _godmodecoder_token()
-    if token and os.path.exists(TG_SEND_PY):
-        env = dict(os.environ, TG_BOT_TOKEN=token)
-        try:
-            proc = subprocess.run([sys.executable, TG_SEND_PY, f"MEDIA:{md_path}", caption],
-                                  capture_output=True, text=True, timeout=90, env=env)
-            if proc.returncode == 0:
-                tail = (proc.stdout or "").strip().splitlines()
-                print(f"[telegram] MD-отчёт доставлен ({label}) "
-                      f"{tail[-1] if tail else ''}".rstrip())
-                return
-            print(f"[telegram] MD-документ не ушёл ({label}): "
-                  f"{(proc.stderr or proc.stdout or '').strip()[-300:]}")
-        except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
-            print(f"[telegram] MD-канал упал ({label}): {type(e).__name__}: {e}")
     try:
         alt = subprocess.run([HERMES_BIN, "send", "--to", target, f"MEDIA:{md_path}"],
                              capture_output=True, text=True, timeout=90)
         if alt.returncode == 0:
-            print(f"[telegram] MD-отчёт доставлен резервом hermes send ({label})")
+            print(f"[telegram] MD-отчёт доставлен через hermes send ({label})")
             return
-        print(f"[telegram] резерв hermes send не доставил ({label}), "
+        print(f"[telegram] hermes send не доставил ({label}), "
               f"rc={alt.returncode}: {(alt.stderr or alt.stdout or '').strip()[-300:]}")
     except Exception as e:  # noqa: BLE001
-        print(f"[telegram] резерв hermes send упал ({label}): {type(e).__name__}: {e}")
+        print(f"[telegram] hermes send упал ({label}): {type(e).__name__}: {e}")
     print(f"[report] отчёт остался файлом на диске: {md_path}")
 
 
@@ -668,19 +697,6 @@ def _write_report_md(body: str, label: str, model: str, failed: bool = False):
     except OSError as e:
         print(f"[report] MD НЕ записан ({e})")
         return None
-
-
-def _godmodecoder_token():
-    """Токен бота GodModeCoder (@node2report_bot) из ~/.hermes/.env. Не печатать!"""
-    path = os.path.join(os.path.expanduser("~"), ".hermes", ".env")
-    try:
-        with open(path, "r", encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                if line.startswith("TELEGRAM_BOT_TOKEN="):
-                    return line.strip().split("=", 1)[1].strip()
-    except OSError:
-        pass
-    return None
 
 
 def _render_report_png(md_path: str, body: str, label: str, model: str):
@@ -749,6 +765,42 @@ li{{margin:3px 0;font-size:14px}} .meta{{color:#8b949e;font-size:12px;margin-bot
 <h1>🛠 {label}</h1>
 {content}
 </body></html>"""
+
+
+def run_evidence_gate(report_text: str, role: str) -> tuple[bool, dict]:
+    """Запускает Evidence Gate валидацию отчёта. Возвращает (passed, result_dict)."""
+    if not EVIDENCE_GATE_SCRIPT.exists():
+        print(f"[evidence-gate] скрипт не найден: {EVIDENCE_GATE_SCRIPT}")
+        return True, {"passed": True, "skipped": "script not found"}
+
+    try:
+        result = subprocess.run(
+            [sys.executable, str(EVIDENCE_GATE_SCRIPT), "-", role],
+            input=report_text,
+            capture_output=True,
+            text=True,
+            timeout=30
+        )
+        # Always try to parse stdout for result data
+        data = {}
+        if result.stdout:
+            try:
+                data = json.loads(result.stdout)
+            except json.JSONDecodeError:
+                pass
+        
+        if result.returncode == 0:
+            return data.get("passed", True), data
+        else:
+            print(f"[evidence-gate] ошибка валидации (rc={result.returncode}): {result.stderr}")
+            # Include parsed data even on failure
+            return data.get("passed", False), data or {"passed": False, "error": result.stderr}
+    except subprocess.TimeoutExpired:
+        print("[evidence-gate] таймаут валидации")
+        return False, {"passed": False, "error": "timeout"}
+    except Exception as e:
+        print(f"[evidence-gate] исключение: {type(e).__name__}: {e}")
+        return False, {"passed": False, "error": str(e)}
 
 
 def main():
@@ -904,7 +956,7 @@ def main():
         apply_target_env(_fail_target)
         _fail_label = os.environ.get("LIVING_CODE_ROLE", "Роль Живого Кода")
         # Владелец (23.10.2026): отчёты кронов — ТОЛЬКО md-файлами, текст
-        # запрещён. Провал тоже уходит документом (tg_send.py → hermes send MEDIA:).
+        # запрещён. Провал тоже уходит документом (hermes send MEDIA:).
         _fail_md = _write_report_md(
             f"**Статус:** ❌ ПРОВАЛЕН — все модели пула не дали результата\n\n"
             f"**Причина:** {str(last_error or 'без вывода')[-2000:]}\n",
