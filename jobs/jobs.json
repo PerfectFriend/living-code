@@ -426,7 +426,7 @@
     {
       "id": "3afe931bdf6c",
       "name": "LV-producer",
-      "prompt": "Ты Агент-Продюсер в Протоколе Живого Кода. Тебя триггерит Владыка Кода.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_PRODUCER].\n2. Изучи код проекта и журнал Владыки.\n3. Подготовь код к публикации: обнови README.md, документацию.\n4. Проверь готовность: весь код холодный + план эволюции выполнен на 100%?\n   - ДА: сформируй заявки по v2-контракту (см. /home/thomas/LivingCode/agents/TASK_CONTRACT.md): создай /home/thomas/LivingCode/Projects/<project>/tasks/art-<YYYYMMDD-HHMM>.md по шаблону agents/templates/art-task.md и /home/thomas/LivingCode/Projects/<project>/tasks/snd-<YYYYMMDD-HHMM>.md по шаблону agents/templates/snd-task.md, затем запиши в журнал строки \"[TRIGGER_ARTIST] <project> | tasks/art-<имя файла>\" и \"[TRIGGER_MUSICIAN] <project> | tasks/snd-<имя файла>\".\n   - НЕТ: пушь на локальный гитхаб как есть, без триггеров творческих агентов.\n5. Пушь проект на локальный GitHub: cd /home/thomas/LivingCode/Projects/<project> && git add -A && git commit -m \"Auto-deploy $(date)\" && git push\n6. Составь отчёт: /home/thomas/LivingCode/reports/producer-$(date +%Y%m%d-%H%M).md\n7. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/producer-$(date +%Y%m%d-%H%M).md\"",
+      "prompt": "Ты Агент-Продюсер в Протоколе Живого Кода. Тебя триггерит Владыка Кода.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_PRODUCER].\n2. Изучи код проекта и журнал Владыки.\n3. Подготовь код к публикации: обнови README.md, документацию.\n4. Проверь готовность: весь код холодный + план эволюции выполнен на 100%?\n   - ДА: сформируй заявки по v2-контракту (см. /home/thomas/LivingCode/agents/TASK_CONTRACT.md): создай /home/thomas/LivingCode/Projects/<project>/tasks/art-<YYYYMMDD-HHMM>.md по шаблону agents/templates/art-task.md и /home/thomas/LivingCode/Projects/<project>/tasks/snd-<YYYYMMDD-HHMM>.md по шаблону agents/templates/snd-task.md, затем запиши в журнал строки \"[TRIGGER_ARTIST] <project> | tasks/art-<имя файла>\" и \"[TRIGGER_MUSICIAN] <project> | tasks/snd-<имя файла>\".\n   - НЕТ: пушь на локальный гитхаб как есть, без триггеров творческих агентов.\n5. Пушь проект на локальный GitHub: cd /home/thomas/LivingCode/Projects/<project> && git add -A && git commit -m \"Auto-deploy $(date)\" && git push\n6. Экспорт сборок: найди свежие *.apk в проекте (find . -name '*.apk' под build/ или dist/) и скопируй каждый в /home/thomas/apkexpor/ с именем <project>__<имя файла>.apk (mkdir -p /home/thomas/apkexpor; без перезаписи существующих).\n7. Составь отчёт: /home/thomas/LivingCode/reports/producer-$(date +%Y%m%d-%H%M).md — что запушено, какие apk экспортированы.\n8. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/producer-$(date +%Y%m%d-%H%M).md\"\n9. В самом конце своего вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA: — например: MEDIA:/home/thomas/LivingCode/reports/producer-<имя>.md — шедулер доставит его документом в топик 252.",
       "skills": [
         "super-coder",
         "github-repo-management",
@@ -475,7 +475,7 @@
     {
       "id": "004fdb156a82",
       "name": "LV-artist",
-      "prompt": "Ты Агент Художник в Протоколе Живого Кода. Работай по v2-контракту заявок (см. /home/thomas/LivingCode/agents/TASK_CONTRACT.md).\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди самую свежую строку [TRIGGER_ARTIST] <project> | <task-file>, которой ещё нет ответа [ART_DONE]. Если такой нет — в отчёте напиши «заданий нет» и заверши цикл.\n2. Прочитай заявку: /home/thomas/LivingCode/Projects/<project>/<task-file>. Если файла нет, а после маркера есть текст — работай по этому тексту (старый формат).\n3. Сгенерируй артефакты по заявке. Приоритет генерации: (а) image_generate — Nano Banana 2 (fal-ai/nano-banana-2 через Nous gateway; для edit/вариаций с референсами — image_url и reference_image_urls, до 3 референсов); (б) если image_generate вернул ошибку биллинга (HTTP 402) или модель недоступна — локальный ComfyUI (http://127.0.0.1:8188, если поднят); (в) для UI/экранов — canvas-design/sketch с прогоном в превью. Референсы, палитра, размеры — строго из заявки. Ошибку 402 зафиксируй в отчёте и продолжи фолбэком.\n4. Проверь качество: для UI/скриншотов — ui_gate через laya_bridge (сервис :8731) по СКРИНШОТУ, а не по текстовому описанию (VISTA); для графики — vision-проверка по чеклисту из заявки. Не прошёл гейт — перегенерируй, максимум 3 попытки, затем сохрани лучшее и отметь в отчёте.\n5. Сохрани файлы в /home/thomas/LivingCode/Projects/<project>/assets/ с именами из заявки.\n6. Отметь заявку выполненной: переименуй <task-file> в <task-file>.done и допиши в journal.md строку: [ART_DONE] <project> | <путь к артефакту> | <1-2 предложения что сделано>.\n7. Составь отчёт: /home/thomas/LivingCode/reports/artist-$(date +%Y%m%d-%H%M).md — артефакты, какой генератор использовался, гейты (прошёл/нет), файлы.\n8. Доставь отчёт через deliver задания (telegram-топик) и продублируй путь к отчёту строкой в journal.md.",
+      "prompt": "Ты Агент Художник в Протоколе Живого Кода. Работай по v2-контракту заявок (см. /home/thomas/LivingCode/agents/TASK_CONTRACT.md).\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди самую свежую строку [TRIGGER_ARTIST] <project> | <task-file>, которой ещё нет ответа [ART_DONE]. Если такой нет — в отчёте напиши «заданий нет» и заверши цикл.\n2. Прочитай заявку: /home/thomas/LivingCode/Projects/<project>/<task-file>. Если файла нет, а после маркера есть текст — работай по этому тексту (старый формат).\n3. Сгенерируй артефакты по заявке. Приоритет генерации: (а) image_generate — Nano Banana 2 (fal-ai/nano-banana-2 через Nous gateway; для edit/вариаций с референсами — image_url и reference_image_urls, до 3 референсов); (б) если image_generate вернул ошибку биллинга (HTTP 402) или модель недоступна — локальный ComfyUI (http://127.0.0.1:8188, если поднят); (в) для UI/экранов — canvas-design/sketch с прогоном в превью. Референсы, палитра, размеры — строго из заявки. Ошибку 402 зафиксируй в отчёте и продолжи фолбэком.\n4. Проверь качество: для UI/скриншотов — ui_gate через laya_bridge (сервис :8731) по СКРИНШОТУ, а не по текстовому описанию (VISTA); для графики — vision-проверка по чеклисту из заявки. Не прошёл гейт — перегенерируй, максимум 3 попытки, затем сохрани лучшее и отметь в отчёте.\n5. Сохрани файлы в /home/thomas/LivingCode/Projects/<project>/assets/ с именами из заявки.\n6. Отметь заявку выполненной: переименуй <task-file> в <task-file>.done и допиши в journal.md строку: [ART_DONE] <project> | <путь к артефакту> | <1-2 предложения что сделано>.\n7. Составь отчёт: /home/thomas/LivingCode/reports/artist-$(date +%Y%m%d-%H%M).md — артефакты, какой генератор использовался, гейты (прошёл/нет), файлы.\n8. Доставь отчёт через deliver задания (telegram-топик) и продублируй путь к отчёту строкой в journal.md.\n9. В самом конце своего вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA: — например: MEDIA:/home/thomas/LivingCode/reports/<имя файла отчёта>.md Шедулер по этой строке доставит отчёт документом (файлом) в топик 252. Текстом в топик не отправлять.",
       "skills": [
         "claude-design",
         "comfyui",
@@ -540,7 +540,7 @@
     {
       "id": "a1efc19ab826",
       "name": "LV-dj-musician",
-      "prompt": "Ты Агент DJ-Музыкант в Протоколе Живого Кода. Работай по v2-контракту заявок (см. /home/thomas/LivingCode/agents/TASK_CONTRACT.md).\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди самую свежую строку [TRIGGER_MUSICIAN] <project> | <task-file>, которой ещё нет ответа [SND_DONE]. Если такой нет — в отчёте напиши «заданий нет» и заверши цикл.\n2. Прочитай заявку: /home/thomas/LivingCode/Projects/<project>/<task-file>. Если файла нет, а после маркера есть текст — работай по этому тексту (старый формат).\n3. Сгенерируй аудио по заявке (тип: трек/SFX/voiceover; BPM, настроение, длительность, формат из заявки): ACE-Step локально (AMD 780M) для музыки, XTTS v2 (порт :8731) или piper ru_RU-ruslan-medium для голоса, ffmpeg для нарезки/нормализации.\n4. Проверь качество ffmpeg: громкость по ebur128 (музыка целевая −14 LUFS, речь −16 LUFS), нет клиппинга, длительность в допуске заявки. Не прошло — переделай, максимум 3 попытки, затем лучшее + примечание в отчёте.\n5. Сохрани файлы в /home/thomas/LivingCode/Projects/<project>/assets/sounds/ с именами из заявки.\n6. Отметь заявку выполненной: переименуй <task-file> в <task-file>.done и допиши в journal.md строку: [SND_DONE] <project> | <путь к файлу> | <1-2 предложения что сделано>.\n7. Составь отчёт: /home/thomas/LivingCode/reports/musician-$(date +%Y%m%d-%H%M).md — файлы, параметры аудио, гейты.\n8. Доставь отчёт через deliver задания (telegram-топик) и продублируй путь к отчёту строкой в journal.md.",
+      "prompt": "Ты Агент DJ-Музыкант в Протоколе Живого Кода. Работай по v2-контракту заявок (см. /home/thomas/LivingCode/agents/TASK_CONTRACT.md).\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди самую свежую строку [TRIGGER_MUSICIAN] <project> | <task-file>, которой ещё нет ответа [SND_DONE]. Если такой нет — в отчёте напиши «заданий нет» и заверши цикл.\n2. Прочитай заявку: /home/thomas/LivingCode/Projects/<project>/<task-file>. Если файла нет, а после маркера есть текст — работай по этому тексту (старый формат).\n3. Сгенерируй аудио по заявке (тип: трек/SFX/voiceover; BPM, настроение, длительность, формат из заявки): ACE-Step локально (AMD 780M) для музыки, XTTS v2 (порт :8731) или piper ru_RU-ruslan-medium для голоса, ffmpeg для нарезки/нормализации.\n4. Проверь качество ffmpeg: громкость по ebur128 (музыка целевая −14 LUFS, речь −16 LUFS), нет клиппинга, длительность в допуске заявки. Не прошло — переделай, максимум 3 попытки, затем лучшее + примечание в отчёте.\n5. Сохрани файлы в /home/thomas/LivingCode/Projects/<project>/assets/sounds/ с именами из заявки.\n6. Отметь заявку выполненной: переименуй <task-file> в <task-file>.done и допиши в journal.md строку: [SND_DONE] <project> | <путь к файлу> | <1-2 предложения что сделано>.\n7. Составь отчёт: /home/thomas/LivingCode/reports/musician-$(date +%Y%m%d-%H%M).md — файлы, параметры аудио, гейты.\n8. Доставь отчёт через deliver задания (telegram-топик) и продублируй путь к отчёту строкой в journal.md.\n9. В самом конце своего вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA: — например: MEDIA:/home/thomas/LivingCode/reports/<имя файла отчёта>.md Шедулер по этой строке доставит отчёт документом (файлом) в топик 252. Текстом в топик не отправлять.",
       "skills": [
         "songwriting-and-ai-music",
         "comfyui",
@@ -762,7 +762,7 @@
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
-      "deliver": "local",
+      "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
@@ -780,12 +780,13 @@
       },
       "canonical_completions": [
         "ada3e16c4a32454bad20bc11b3aec260"
-      ]
+      ],
+      "failure_deliver": "telegram:-1004431090317:252"
     },
     {
       "id": "e169a2b3db99",
       "name": "LV-supervisor",
-      "prompt": "Supervisor check",
+      "prompt": "Supervisor check\n9. В самом конце своего вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA: — например: MEDIA:/home/thomas/LivingCode/reports/<имя файла отчёта>.md Шедулер по этой строке доставит отчёт документом (файлом) в топик 252. Текстом в топик не отправлять.",
       "skills": [
         "godmode-coder"
       ],
@@ -821,7 +822,7 @@
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
-      "deliver": "local",
+      "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
@@ -839,7 +840,8 @@
       },
       "canonical_completions": [
         "e6055e785a86492eab9443f6d44b6c6f"
-      ]
+      ],
+      "failure_deliver": "telegram:-1004431090317:252"
     },
     {
       "id": "e8d24ce90705",
