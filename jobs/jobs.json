@@ -822,7 +822,7 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": {
-        "at": "2026-11-03T11:56:14.129847+01:00",
+        "at": "2026-11-03T11:58:14.157607+01:00",
         "by": "cathedral:3009:cd11512ec28b40638a9db30974f35f71"
       },
       "failure_streak": 0,
@@ -1024,15 +1024,15 @@
       "schedule_display": "*/1 * * * *",
       "repeat": {
         "times": null,
-        "completed": 8577
+        "completed": 8579
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T12:57:02.051323+02:00",
-      "next_run_at": "2026-11-03T11:57:00+01:00",
-      "last_run_at": "2026-11-03T11:56:15.025891+01:00",
+      "next_run_at": "2026-11-03T11:59:00+01:00",
+      "last_run_at": "2026-11-03T11:58:15.225596+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1043,8 +1043,8 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T11:56:00+01:00",
-        "dispatched_at": "2026-11-03T11:56:13.156829+01:00",
+        "scheduled_at": "2026-11-03T11:58:00+01:00",
+        "dispatched_at": "2026-11-03T11:58:13.166976+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
@@ -1648,5 +1648,5 @@
       "provider_snapshot": "nvidia"
     }
   ],
-  "updated_at": "2026-11-03T11:56:15.039681+01:00"
+  "updated_at": "2026-11-03T11:58:15.242501+01:00"
 }
