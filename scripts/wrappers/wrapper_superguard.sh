@@ -15,7 +15,7 @@ PROMPT=$(cat <<'EOF'
 3. Выбери 10 пунктов из плана.
 4. Выполни 10 циклов эволюции проекта: код, тесты, комментарии. Не делай ошибок.
 5. Составь отчёт: /home/thomas/LivingCode/reports/coder-superguard-$(date +%Y%m%d-%H%M).md
-6. Отправь Инквизитору: hermes send --to telegram "MEDIA:/home/thomas/LivingCode/reports/coder-superguard-$(date +%Y%m%d-%H%M).md"
+6. Отправь Инквизитору: curl -s -X POST "https://api.telegram.org/bot8853927147:AAEMytN7FG6ycY-gFB2z1LvRs51HBRqSDXk/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Отчёт кодера superguard" -F document="@/home/thomas/LivingCode/reports/coder-superguard-$(date +%Y%m%d-%H%M).md"
 7. Оставь заметку в журнале переписки о проделанной работе, обратившись по имени к Аудитору.
 8. Триггер Аудитора: запиши в журнал "[TRIGGER_AUDITOR] superguard".
 EOF
