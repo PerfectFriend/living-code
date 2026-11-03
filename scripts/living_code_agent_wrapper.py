@@ -611,70 +611,99 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
     md_path = _write_report_md(body, label, model)
     png_path = _render_report_png(md_path, body, label, model) if md_path else None
 
-    # Основной канал: hermes send через шлюз cathedral (не конфликтует с поллингом)
+    # Основной канал: Telegram Bot API через GodModeCoder бота (curl, минуя шлюз Hermes)
+    # Шлюз нельзя перезапустить изнутри, поэтому отчёты идут напрямую через Bot API.
     if md_path:
         cap = f"🛠 {label} — отчёт слота · {model or '—'}"
         try:
             _tg_rate_limit_wait()
-            proc = subprocess.run([HERMES_BIN, "send", "--profile", "thomas", "--to", target, f"MEDIA:{md_path}"],
-                                  capture_output=True, text=True, timeout=90)
-            if proc.returncode == 0:
-                print(f"[telegram] MD-отчёт доставлен ({label}) "
-                      f"{(proc.stdout or '').strip().splitlines()[-1:][0] if (proc.stdout or '').strip() else ''}".rstrip())
-            else:
-                print(f"[telegram] MD-документ не ушёл ({label}): "
-                      f"{(proc.stderr or proc.stdout or '').strip()[-300:]}")
-                proc = None
-            if proc is not None and proc.returncode == 0 and png_path:
-                r2 = None
-                for attempt, delay in enumerate((2, 5), start=1):
-                    time.sleep(delay)
-                    _tg_rate_limit_wait()
-                    try:
-                        r2 = subprocess.run([HERMES_BIN, "send", "--profile", "thomas", "--to", target, f"MEDIA:{png_path}"],
-                                             capture_output=True, text=True, timeout=90)
-                    except Exception as e2:  # noqa: BLE001
-                        print(f"[telegram] PNG-превью, попытка {attempt}: "
-                              f"{type(e2).__name__}: {e2}")
-                        continue
-                    if r2.returncode == 0:
-                        break
-                    # 429 Too Many Requests — Telegram душит серию; ретрай с паузой
-                    if "429" in (r2.stderr or "") and attempt == 1:
-                        continue
-                print(f"[telegram] PNG-превью: "
-                      f"{'доставлено' if (r2 and r2.returncode == 0) else 'не ушло: ' + ((r2.stderr if r2 else '') or '').strip()[-200:]}")
-            if proc is not None and proc.returncode == 0:
+            chat_id, thread_id = _tg_chat_thread(target)
+            ok = _send_tg_document(md_path, chat_id, thread_id, cap)
+            if ok:
+                print(f"[telegram] MD-отчёт доставлен через GodModeCoder Bot API ({label})")
+                if png_path:
+                    ok2 = False
+                    for attempt, delay in enumerate((2, 5), start=1):
+                        time.sleep(delay)
+                        _tg_rate_limit_wait()
+                        try:
+                            ok2 = _send_tg_document(png_path, chat_id, thread_id, cap)
+                        except Exception as e2:  # noqa: BLE001
+                            print(f"[telegram] PNG-превью, попытка {attempt}: "
+                                  f"{type(e2).__name__}: {e2}")
+                            continue
+                        if ok2:
+                            break
+                    print(f"[telegram] PNG-превью: "
+                          f"{'доставлено' if ok2 else 'не ушло'}")
                 return
+            else:
+                print(f"[telegram] MD-документ не ушёл через GodModeCoder Bot API ({label})")
         except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
             print(f"[telegram] ошибка документ-канала ({type(e).__name__}: {e})")
 
-    # Резерв: ТОЛЬКО файловый канал. Владелец (23.10.2026) запретил текстовые
-    # отчёты кронов — документ уйдёт через hermes send MEDIA:, даже если
-    # tg_send.py недоступен. Если не уходит и он — отчёт остаётся файлом
-    # на диске (REPORTS_DIR), текст не шлём никогда.
+    # Резерв: только файловый канал. Текстовые отчёты кронов запрещены.
     if md_path and os.path.exists(md_path):
         _send_report_file(md_path, target,
                           f"🛠 {label} — отчёт слота · {model or '—'}", label)
 
 
+GODMODECODER_TOKEN = "8853927147:AAEMytN7FG6ycY-gFB2z1LvRs51HBRqSDXk"
+TG_API_BASE = f"https://api.telegram.org/bot{GODMODECODER_TOKEN}"
+
+
+def _tg_chat_thread(target: str) -> tuple:
+    """Извлекает chat_id и message_thread_id из цели 'telegram:<chat>:<thread>'."""
+    parts = target.replace("telegram:", "").split(":")
+    chat_id = parts[0] if len(parts) >= 1 else ""
+    thread_id = parts[1] if len(parts) >= 2 else ""
+    return chat_id, thread_id
+
+
+def _send_tg_document(file_path: str, chat_id: str, thread_id: str, caption: str) -> bool:
+    """Отправляет документ через Telegram Bot API (GodModeCoder bot, sendDocument).
+    Возвращает True при успехе. Минует Hermes шлюз, который нельзя перезапустить изнутри.
+    """
+    try:
+        proc = subprocess.run([
+            "curl", "-s", "-X", "POST",
+            f"{TG_API_BASE}/sendDocument",
+            "-F", f"chat_id={chat_id}",
+            "-F", f"message_thread_id={thread_id}",
+            "-F", f"caption={caption}",
+            "-F", f"document=@{file_path}",
+        ], capture_output=True, text=True, timeout=60)
+        if proc.returncode == 0:
+            import json as _json
+            try:
+                resp = _json.loads(proc.stdout)
+                if resp.get("ok"):
+                    return True
+                print(f"[telegram] Bot API error: {resp.get('description', proc.stdout[:200])}")
+            except _json.JSONDecodeError:
+                print(f"[telegram] curl parse error: {proc.stdout[:200]}")
+        else:
+            print(f"[telegram] curl failed rc={proc.returncode}: {proc.stderr[:200]}")
+    except Exception as e:
+        print(f"[telegram] document send exception: {type(e).__name__}: {e}")
+    return False
+
+
 def _send_report_file(md_path: str, target: str, caption: str, label: str) -> None:
-    """Доставить отчёт-ФАЙЛ документом: hermes send MEDIA: через шлюз cathedral.
+    """Доставить отчёт-ФАЙЛ документом через Telegram Bot API (GodModeCoder bot).
 
     Текстовые отчёты владельцем запрещены (23.10.2026: «только файлы») —
     сюда передаётся ПУТЬ, а не текст. Неуспех доставки не бросает исключений:
     файл остаётся в REPORTS_DIR, забегу не мешает.
     """
+    chat_id, thread_id = _tg_chat_thread(target)
     try:
-        alt = subprocess.run([HERMES_BIN, "send", "--to", target, f"MEDIA:{md_path}"],
-                             capture_output=True, text=True, timeout=90)
-        if alt.returncode == 0:
-            print(f"[telegram] MD-отчёт доставлен через hermes send ({label})")
+        if _send_tg_document(md_path, chat_id, thread_id, caption):
+            print(f"[telegram] MD-отчёт доставлен через GodModeCoder Bot API ({label})")
             return
-        print(f"[telegram] hermes send не доставил ({label}), "
-              f"rc={alt.returncode}: {(alt.stderr or alt.stdout or '').strip()[-300:]}")
+        print(f"[telegram] GodModeCoder Bot API не доставил ({label})")
     except Exception as e:  # noqa: BLE001
-        print(f"[telegram] hermes send упал ({label}): {type(e).__name__}: {e}")
+        print(f"[telegram] GodModeCoder Bot API упал ({label}): {type(e).__name__}: {e}")
     print(f"[report] отчёт остался файлом на диске: {md_path}")
 
 

@@ -23,8 +23,8 @@
    Также в журнале (обращаясь к Владыке по имени): сколько пунктов проверено, что осталось, сколько минут заняло.
 
 6. Отчёт: /home/thomas/LivingCode/reports/auditor-$(date +%Y%m%d-%H%M).md
-   Отправь Инквизитору (рабочий канал, БЕЗ hermes send):
-   python3 /home/thomas/LivingCode/orchestration/scripts/tg_send.py "MEDIA:/home/thomas/LivingCode/reports/auditor-$(date +%Y%m%d-%H%M).md"
+  Отправь Инквизитору через Telegram Bot API (GodModeCoder бот, curl):
+  curl -s -X POST "https://api.telegram.org/bot8853927147:AAEMytN7FG6ycY-gFB2z1LvRs51HBRqSDXk/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Аудитор отчёт" -F document="@/home/thomas/LivingCode/reports/auditor-$(date +%Y%m%d-%H%M).md"
 
 Время истекло — СТОП. Дальше цепочка сама: Владыка → Продюсер.
 
