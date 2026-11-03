@@ -1,7 +1,7 @@
 #!/bin/bash
-# Роль закреплена за моделью: nvidia/nemotron-3-ultra-550b-a55b (nvidia) — как у всех кодеров, приказ 24.10.2026.
-# Обслуживающие роли идут на быстрой nvidia/nemotron-3-ultra-550b-a55b: судит Laya, а не LLM
-# (см. orchestration/LAYA_WARM_SERVICE.md).
+# Роль идёт через living_code_agent_wrapper.py — движок сам подбирает модель из FREE_POOL.
+# nemotron-3-ultra-550b-a55b выведена из оборота протоколом 24.10.2026 (ЗАПРЕЩЕНА паре с nvidia);
+# больше не используется ни в какой роли.
 # Wrapper for LV-coder-paranoidx — пятый кодер, вне очереди.
 #
 # ОТЛИЧИЕ ОТ ОБРАЗЦА: этот кодер запускается ПО РАСПИСАНИЮ (раз в час),

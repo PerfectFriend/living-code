@@ -70,7 +70,7 @@ The pipeline executes in a strict sequence with only one heavy reasoning agent a
 
 Treat model routing as a system-wide invariant, not a per-file edit.
 
-- **Remote protocol policy**: one approved `(model, provider)` pair for all remote roles. Current repository policy is `minimaxai/minimax-m3.1-flash` via `nvidia`.
+- **Remote protocol policy**: one approved `(model, provider)` pair for all remote roles. Current repository policy is `nvidia/nemotron-3.5-super-vl-120b-a12b` via `nvidia`. The retired model `nvidia/nemotron-3.5-lightning-30b-a3b` is banned by owner mandate: it destroys code (empty strings, brackets, hallucinated comments instead of real ones). Any role or wrapper passing lightning is a defect — destroy it everywhere before committing.
 - **Role differentiation**: distinguish roles with prompts, skills, tools, timeout, and budget. Do not hide alternate remote models in wrapper arguments, fallback pools, roster checkers, or live cron pins.
 - **Local judge**: Laya is a local decision component, not a remote fallback. Keep the bridge cold-path-capable; a warm service may be installed but must remain disabled unless the owner explicitly enables it.
 - **Single source of truth**: keep the repository registry, wrappers, allowlists, roster snapshot, live Hermes config, live cron pins, the session compressor (`compression.compressor_model`), and MoA presets on the same pair.
@@ -99,6 +99,9 @@ Before every coder commit, run `python3 <scripts>/l3_critic.py <deliverable> <cr
 - `nuzhna_rabota` → note in off-report that rework is needed
 This is the cycle-closing gate: a deterministic reconciliation of the agent's numeric claims against machine-readable facts (actual test run, defect registry). Absence of data counts as FAILURE, not success. Never wire a linter or self-report as the cycle gate.
 
+### Owner verification law (standing rule)
+After any edit anywhere — config, cron, script, prompt, wrapper — verify the result before declaring the work done: read back the changed file, grep for the old value, run `py_compile` on Python files, and exercise the affected path live. Do not claim a result; prove it. Undetected empty strings, unclosed quotes, or silent model drift are treated as defects, not completed work.
+
 ## Auto-release
 
 When the Lord (`LV-lord-of-code`) issues verdict `ГОРЯЧИЙ` for a project and `l3_critic` returns `stabilen`, `LV-producer` automatically:
@@ -111,19 +114,21 @@ No human confirmation is needed. If verdict is not `ГОРЯЧИЙ` or `l3_criti
 
 ## Telegram delivery from role prompts
 
-All report delivery in role prompts and wrapper scripts goes through **GodModeCoder bot** via `curl` + Telegram Bot API (`sendDocument`), NOT through `hermes send` or `--profile cathedral`. The Hermes gateway may be blocked from self-restart; bypass it entirely.
+All report delivery in role prompts and wrapper scripts goes via `curl` + Telegram Bot API (`sendDocument`), NOT through `hermes send` or `--profile cathedral`. The Hermes gateway may be blocked from self-restart; bypass it entirely.
+
+Primary bot: **GodModeCoder** (owner preference, token at runtime from the profile's `.env`). Fallback bot: **Cathedral** (8883516682, stable under load) — use it when GodModeCoder returns HTTP 429 Too Many Requests.
 
 Replace every `hermes send --to telegram ... MEDIA:<path>` with:
 
 ```bash
-curl -s -X POST "https://api.telegram.org/bot<GODMODECODER_TOKEN>/sendDocument" \
+curl -s -X POST "https://api.telegram.org/bot<TOKEN>/sendDocument" \
   -F chat_id=-1004431090317 \
   -F message_thread_id=252 \
   -F caption="Отчёт <role>" \
   -F document="@/home/thomas/LivingCode/reports/<file>.md"
 ```
 
-Send one file at a time with pauses between requests; on HTTP 429 wait `retry_after` seconds then retry the same file. Reports go as Markdown files (documents), never as raw text. Do not print bot tokens in output; read them at runtime from the profile's `.env`.
+Send one file at a time with pauses between requests; on HTTP 429 wait `retry_after` seconds then retry the same file. Reports go as Markdown files (documents), never as raw text. Do not print bot tokens in output; read them at runtime from the profile's `.env`. When switching bots, update every wrapper, prompt, and script that hardcodes a token — grep for the old token must return zero matches.
 
 ## Cron Job Configuration
 
@@ -153,9 +158,10 @@ Do not hand-edit `~/.hermes/config.yaml` or `~/.hermes/cron/jobs.json`; the CLI 
 2. Work from an isolated worktree when the primary checkout contains unrelated edits. Stage and commit only files changed for the switch.
 3. Write invariant tests first: every active routing layer must resolve to exactly the approved pair, and wrappers must not carry hidden model arguments.
 4. Update the engine allowlist/fallback pool, roster checker, repository cron registry, wrapper invocations, roster snapshot, Hermes config, fallback list, compressor model, MoA presets, and live cron pins as one change.
-5. If a decision utility depended on a capability the new remote model lacks, preserve its public contract and adapt the backend to the local judge. Never fabricate capability data.
-6. Merge the repository change before switching live routing; a worktree edit does not affect the live symlinked runtime.
-7. Verify by reading back config, fallback, and cron state, then exercise a real role, a tool call, and the local-judge cold path.
+5. **Retire the old model everywhere.** Grep the entire repo, `~/.hermes/`, and all wrapper/prompt/script files for the old model id. Zero matches must remain in active routing layers (historical entries in `detail`/`last_error` logs are archival, not active).
+6. If a decision utility depended on a capability the new remote model lacks, preserve its public contract and adapt the backend to the local judge. Never fabricate capability data.
+7. Merge the repository change before switching live routing; a worktree edit does not affect the live symlinked runtime.
+8. Verify by reading back config, fallback, and cron state, then exercise a real role, a tool call, and the local-judge cold path.
 
 Detailed layer map, test shapes, and verification commands: `references/model-routing-and-local-judge.md`.
 

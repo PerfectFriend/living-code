@@ -10,6 +10,7 @@ Use this reference when changing the remote LLM used by Living Code, adding a lo
 4. **Preserve utility contracts.** When a remote provider lacks a capability, adapt the implementation behind the existing CLI and data shape. Do not fabricate the missing capability.
 5. **Warm inference is optional.** The bridge must work cold. A warm unit may be installed, but it stays disabled and inactive until explicitly enabled.
 6. **Deploy repository code before live routing.** A feature worktree is not the live runtime; merge or otherwise deploy it before changing live cron/config.
+7. **Retired model ban.** When the owner bans a model (e.g., `nemotron-3.5-lightning-30b-a3b` for code destruction: empty strings, brackets, hallucinated comments), grep the entire repo, `~/.hermes/`, and all wrapper/prompt/script files for the old model id. Zero matches in active routing layers before committing.
 
 ## Routing-layer map
 
@@ -65,9 +66,21 @@ assert all(job_pair(job) == approved_pair for job in registry_jobs)
 assert all(wrapper_pair(path) == approved_pair for path in role_wrappers)
 assert config_primary_pair() == approved_pair
 assert config_fallback_pairs() == [approved_pair]
+assert not any('lightning' in str(job.get('model', '')) for job in registry_jobs)
 ```
 
 Do not force `model_snapshot` or `provider_snapshot` fields to the new pair merely to make a grep clean. Classify them as archival unless current Hermes source proves they still select a route.
+
+### Verification after any edit
+
+After changing any routing layer, verify before declaring complete:
+1. Read back the changed file
+2. Grep the repo and `~/.hermes/` for the old model id — zero matches in active layers
+3. Run `python3 -m py_compile` on every touched Python file
+4. Exercise the affected path live (real role, real tool call)
+5. Read back `hermes cron list` and `hermes config get` to confirm effective route
+
+Do not claim the switch is done; prove it.
 
 ## Change the repository planes
 
@@ -81,19 +94,19 @@ Do not force `model_snapshot` or `provider_snapshot` fields to the new pair mere
 ## Change live routing
 
 ```bash
-hermes config set model.default <model>
-hermes config set model.provider <provider>
+hermes config set model.default nvidia/nemotron-3.5-super-vl-120b-a12b
+hermes config set model.provider nvidia
 hermes fallback --help
 hermes fallback list
 hermes cron list
-hermes cron edit <job_id> --model <model> --provider <provider>
+hermes cron edit <job_id> --model nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia
 ```
 
 Read back the exact target after every state-changing command.
 
 Non-interactive editing: the `hermes fallback add`/`remove`/`clear` and `hermes moa configure` verbs are interactive TTY pickers — unusable from an agent session — and `fallback add` also refuses a deployment identical to the primary. Edit these contours with `hermes config set` on nested paths: a numeric segment addresses an existing list entry (`fallback_providers.0.model`, `moa.presets.default.reference_models.0.model`), a plain dotted path addresses scalar leaves (`compression.compressor_model`), and lists are never grown — index only entries that already exist. MoA `presets.<name>` keys shadow the legacy flat `moa.reference_models`/`moa.aggregator` at read time, but the flat keys still hold retired-model literals: update both, or the next repository-wide model grep reports a route that no longer selects anything.
 
-Model ids are endpoint-specific, not universal: on NVIDIA NIM, nemotron ids need the `nvidia/` prefix (the bare id 404s) while partner models keep their own namespace (`minimaxai/minimax-m3.1-flash`). Copy the id from a route already proven live on that endpoint, never from another provider's catalog.
+Model ids are endpoint-specific, not universal: on NVIDIA NIM, nemotron ids need the `nvidia/` prefix (the bare id 404s) while partner models keep their own namespace (`minimaxai/minimax-m3.1-flash`). Copy the id from a route already proven live on that endpoint, never from another provider's catalog. Do not use `nemotron-3.5-lightning-30b-a3b` — it is banned by owner mandate.
 
 Terminal commands can each gate on the owner's approval — run N per-job `hermes cron edit` switches as one shell-loop script so the owner approves once, not N times, and treat an approval-timeout block as a hard stop for that step: ask, do not re-run the command or reach the same outcome by another path.
 

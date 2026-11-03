@@ -136,15 +136,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 1620
+        "completed": 1623
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T20:13:05.159530+02:00",
-      "next_run_at": "2026-11-03T14:30:00+01:00",
-      "last_run_at": "2026-11-03T14:00:17.952352+01:00",
+      "next_run_at": "2026-11-03T16:00:00+01:00",
+      "last_run_at": "2026-11-03T15:30:14.774937+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -155,8 +155,8 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T14:00:00+01:00",
-        "dispatched_at": "2026-11-03T14:00:13.159111+01:00",
+        "scheduled_at": "2026-11-03T15:30:00+01:00",
+        "dispatched_at": "2026-11-03T15:30:13.160982+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
@@ -507,15 +507,15 @@
       "schedule_display": "30 0,2,4,6,8,10,12,14,16,18,20,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 134
+        "completed": 135
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.157351+02:00",
-      "next_run_at": "2026-11-03T14:30:00+01:00",
-      "last_run_at": "2026-11-03T12:33:55.476954+01:00",
+      "next_run_at": "2026-11-03T16:30:00+01:00",
+      "last_run_at": "2026-11-03T14:32:51.466660+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -526,8 +526,8 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T12:30:00+01:00",
-        "dispatched_at": "2026-11-03T12:30:13.157464+01:00",
+        "scheduled_at": "2026-11-03T14:30:00+01:00",
+        "dispatched_at": "2026-11-03T14:30:13.160420+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
@@ -536,7 +536,7 @@
         "detail": "RuntimeError: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry."
       },
       "canonical_completions": [
-        "517ea481b0214ac7b60c1334f5ef3cb7"
+        "22d29728ecd04df1a89a178177209bca"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -570,15 +570,15 @@
       "schedule_display": "40 1,3,5,7,9,11,13,15,17,19,21,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 137
+        "completed": 138
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.191225+02:00",
-      "next_run_at": "2026-11-03T15:40:00+01:00",
-      "last_run_at": "2026-11-03T13:42:30.439965+01:00",
+      "next_run_at": "2026-11-03T17:40:00+01:00",
+      "last_run_at": "2026-11-03T15:40:59.365132+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -589,13 +589,13 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T13:40:00+01:00",
-        "dispatched_at": "2026-11-03T13:40:13.164376+01:00",
+        "scheduled_at": "2026-11-03T15:40:00+01:00",
+        "dispatched_at": "2026-11-03T15:40:13.160199+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
       "canonical_completions": [
-        "4841ccb9481c443f9ba710a50f34fdc3"
+        "3736d1f135cc444ba32b1b9f05b6f470"
       ],
       "last_failure": {
         "at": "2026-11-02T02:18:52.280583+01:00",
@@ -631,14 +631,14 @@
       "schedule_display": "cron 50 * * * *",
       "repeat": {
         "times": null,
-        "completed": 224
+        "completed": 225
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.215661+02:00",
-      "last_run_at": "2026-11-03T13:55:39.616207+01:00",
+      "last_run_at": "2026-11-03T14:53:38.371210+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -647,11 +647,14 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "failure_streak": 0,
-      "next_run_at": "2026-11-03T14:50:00+01:00",
-      "fire_claim": null,
+      "next_run_at": "2026-11-03T16:50:00+01:00",
+      "fire_claim": {
+        "at": "2026-11-03T15:51:13.956055+01:00",
+        "by": "cathedral:3009:190b8c02aeef41aca3f072ac885b0f17"
+      },
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T13:50:00+01:00",
-        "dispatched_at": "2026-11-03T13:50:13.158857+01:00",
+        "scheduled_at": "2026-11-03T15:50:00+01:00",
+        "dispatched_at": "2026-11-03T15:50:13.160813+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
@@ -688,14 +691,14 @@
       "schedule_display": "cron */30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 301
+        "completed": 303
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.251514+02:00",
-      "last_run_at": "2026-11-03T13:55:31.884556+01:00",
+      "last_run_at": "2026-11-03T15:50:59.459355+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -704,26 +707,17 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "failure_streak": 0,
-      "next_run_at": "2026-11-03T14:30:00+01:00",
+      "next_run_at": "2026-11-03T16:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T14:00:00+01:00",
-        "dispatched_at": "2026-11-03T14:02:13.160903+01:00",
-        "lateness_seconds": 133.2,
+        "scheduled_at": "2026-11-03T15:30:00+01:00",
+        "dispatched_at": "2026-11-03T15:30:13.160982+01:00",
+        "lateness_seconds": 13.2,
         "kind": "on_time"
       },
-      "fire_claim": {
-        "at": "2026-11-03T14:02:40.462848+01:00",
-        "by": "cathedral:455379:41b633de6ea84c1990755e89439f001d",
-        "extra_slot": "2026-11-03T14:00:00+01:00"
-      },
+      "fire_claim": null,
       "last_failure": {
         "at": "2026-11-03T12:00:15.799099+01:00",
         "detail": "Script exited with code 2\nstdout:\n⛔ Пара 'nvidia/nemotron-3-ultra-550b-a55b' / 'nvidia' ЗАПРЕЩЕНА протоколом Живого Кода. Разрешены: ['mistralai/mistral-large-4-1t-a52b (nvidia)', 'nvidia/nemotron-3.5-lightning-30b-a3b (nvidia)']. Роль не выполнена."
-      },
-      "pending_slot": {
-        "scheduled_at": "2026-11-03T14:00:00+01:00",
-        "at": "2026-11-03T14:02:13.160903+01:00",
-        "by": "cathedral:3009"
       }
     },
     {
@@ -754,15 +748,15 @@
       "schedule_display": "35 * * * *",
       "repeat": {
         "times": null,
-        "completed": 181
+        "completed": 183
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.553895+02:00",
-      "next_run_at": "2026-11-03T14:35:00+01:00",
-      "last_run_at": "2026-11-03T13:41:27.893800+01:00",
+      "next_run_at": "2026-11-03T16:35:00+01:00",
+      "last_run_at": "2026-11-03T15:47:49.266422+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -773,8 +767,8 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T13:35:00+01:00",
-        "dispatched_at": "2026-11-03T13:35:13.160586+01:00",
+        "scheduled_at": "2026-11-03T15:35:00+01:00",
+        "dispatched_at": "2026-11-03T15:35:13.161821+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
@@ -783,7 +777,7 @@
         "detail": "GatewayUnavailableError: Gateway draining: update_paused"
       },
       "canonical_completions": [
-        "25e54689aee6437898a269b3b1106285"
+        "b52b550b655742da8d57eaf4255e2f31"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -814,15 +808,15 @@
       "schedule_display": "45 * * * *",
       "repeat": {
         "times": null,
-        "completed": 226
+        "completed": 227
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.587162+02:00",
-      "next_run_at": "2026-11-03T14:45:00+01:00",
-      "last_run_at": "2026-11-03T13:50:36.775318+01:00",
+      "next_run_at": "2026-11-03T16:45:00+01:00",
+      "last_run_at": "2026-11-03T14:58:34.601286+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -830,11 +824,14 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-03T15:51:13.933683+01:00",
+        "by": "cathedral:3009:297e685ab2e34772a0bd8847d871338e"
+      },
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T13:45:00+01:00",
-        "dispatched_at": "2026-11-03T13:45:13.158756+01:00",
+        "scheduled_at": "2026-11-03T15:45:00+01:00",
+        "dispatched_at": "2026-11-03T15:45:13.160284+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
@@ -843,7 +840,7 @@
         "detail": "GatewayUnavailableError: Gateway draining: update_paused"
       },
       "canonical_completions": [
-        "76216dee86184aa69593564018048c1c"
+        "4ec39bee2eff4087a7c95659add146de"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -922,15 +919,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 350
+        "completed": 353
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T00:47:18.098461+02:00",
-      "next_run_at": "2026-11-03T14:30:00+01:00",
-      "last_run_at": "2026-11-03T14:00:14.484520+01:00",
+      "next_run_at": "2026-11-03T16:00:00+01:00",
+      "last_run_at": "2026-11-03T15:30:14.357809+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -941,8 +938,8 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T14:00:00+01:00",
-        "dispatched_at": "2026-11-03T14:00:13.159111+01:00",
+        "scheduled_at": "2026-11-03T15:30:00+01:00",
+        "dispatched_at": "2026-11-03T15:30:13.160982+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
@@ -1030,15 +1027,15 @@
       "schedule_display": "*/1 * * * *",
       "repeat": {
         "times": null,
-        "completed": 8693
+        "completed": 8791
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T12:57:02.051323+02:00",
-      "next_run_at": "2026-11-03T14:03:00+01:00",
-      "last_run_at": "2026-11-03T14:02:15.138512+01:00",
+      "next_run_at": "2026-11-03T15:52:00+01:00",
+      "last_run_at": "2026-11-03T15:51:01.657106+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1049,8 +1046,8 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T14:02:00+01:00",
-        "dispatched_at": "2026-11-03T14:02:13.160903+01:00",
+        "scheduled_at": "2026-11-03T15:50:00+01:00",
+        "dispatched_at": "2026-11-03T15:50:13.160813+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
@@ -1174,15 +1171,15 @@
       "schedule_display": "*/15 * * * *",
       "repeat": {
         "times": null,
-        "completed": 2771
+        "completed": 2778
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-27T04:45:17+02:00",
-      "next_run_at": "2026-11-03T14:15:00+01:00",
-      "last_run_at": "2026-11-03T14:00:15.612071+01:00",
+      "next_run_at": "2026-11-03T16:00:00+01:00",
+      "last_run_at": "2026-11-03T15:47:52.489314+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1194,8 +1191,8 @@
       "failure_streak": 0,
       "drift_alerted": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T14:00:00+01:00",
-        "dispatched_at": "2026-11-03T14:00:13.159111+01:00",
+        "scheduled_at": "2026-11-03T15:45:00+01:00",
+        "dispatched_at": "2026-11-03T15:45:13.160284+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       }
@@ -1241,7 +1238,7 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": null,
-      "failure_deliver": "telegram:-1004431090317:252",
+      "failure_deliver": "local",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia",
       "last_dispatch": {
@@ -1330,7 +1327,7 @@
       "schedule_display": "cron 0 3,7,11,15,19,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 110
+        "completed": 111
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1338,15 +1335,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project1",
-      "next_run_at": "2026-11-03T15:00:00+01:00",
+      "next_run_at": "2026-11-03T19:00:00+01:00",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T11:00:00+01:00",
-        "dispatched_at": "2026-11-03T11:19:13.179450+01:00",
-        "lateness_seconds": 1153.2,
-        "kind": "late"
+        "scheduled_at": "2026-11-03T15:00:00+01:00",
+        "dispatched_at": "2026-11-03T15:00:13.163659+01:00",
+        "lateness_seconds": 13.2,
+        "kind": "on_time"
       },
-      "last_run_at": "2026-11-03T11:35:38.547228+01:00",
+      "last_run_at": "2026-11-03T15:08:32.094799+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1504,7 +1501,7 @@
       "schedule_display": "cron 0 6,10,14,18,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 94
+        "completed": 95
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1519,11 +1516,8 @@
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
-      "fire_claim": {
-        "at": "2026-11-03T14:02:16.388425+01:00",
-        "by": "cathedral:3009:01a4776b7c2848f3abd1c8246aba95b5"
-      },
-      "last_run_at": "2026-11-03T11:36:47.260897+01:00",
+      "fire_claim": null,
+      "last_run_at": "2026-11-03T14:15:56.473510+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1563,28 +1557,28 @@
       "schedule_display": "7 * * * *",
       "repeat": {
         "times": null,
-        "completed": 39
+        "completed": 41
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-03T12:38:16.736118+02:00",
-      "next_run_at": "2026-11-03T14:07:00+01:00",
-      "last_run_at": "2026-11-03T13:42:41.561516+01:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/2: model=nvidia/nemotron-3.5-lightning-30b-a3b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3.5-lightning-30b-a3b --provider nvidia\nI reached the iteration limit and couldn't generate a summary.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "next_run_at": "2026-11-03T16:07:00+01:00",
+      "last_run_at": "2026-11-03T15:12:12.527580+01:00",
+      "last_status": "ok",
+      "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
-      "failure_streak": 1,
+      "failure_streak": 0,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T13:07:00+01:00",
-        "dispatched_at": "2026-11-03T13:07:13.157904+01:00",
+        "scheduled_at": "2026-11-03T15:07:00+01:00",
+        "dispatched_at": "2026-11-03T15:07:13.160355+01:00",
         "lateness_seconds": 13.2,
         "kind": "on_time"
       },
@@ -1657,5 +1651,5 @@
       "provider_snapshot": "nvidia"
     }
   ],
-  "updated_at": "2026-11-03T14:02:40.463641+01:00"
+  "updated_at": "2026-11-03T15:51:13.956781+01:00"
 }

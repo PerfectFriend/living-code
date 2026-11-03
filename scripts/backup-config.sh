@@ -38,17 +38,24 @@ else
     log "git push: ОШИБКА (проверь сеть/токен)"
 fi
 
-# 4. Копия на внешний диск; если не смонтирован — локальный архив с ротацией
+# 4. Копия на внешний диск (лучшее усилие: основной бэкап — git-резерв выше,
+#  он уже сделан; сбой копии не должен мутировать статус джоба)
 if mountpoint -q "$DISK"; then
     mkdir -p "$DEST"
-    rsync -a --delete "$ORC/jobs/" "$ORC/hermes-config/" "$DEST/"
-    log "внешний диск: OK ($DEST)"
+    if rsync -a --delete "$ORC/jobs/" "$ORC/hermes-config/" "$DEST/"; then
+        log "внешний диск: OK ($DEST)"
+    else
+        log "внешний диск: rsync сбой (код $?), джобу не сбрасываем"
+    fi
 else
     mkdir -p "$BACKUPS"
     TAR="$BACKUPS/hermes-config-$STAMP.tar.gz"
-    tar czf "$TAR" --ignore-failed-read --warning=no-file-changed -C "$HOME/.hermes" cron config.yaml skills 2>/dev/null
-    ls -1t "$BACKUPS"/hermes-config-*.tar.gz 2>/dev/null | tail -n +$((KEEP_TARBALLS + 1)) | xargs -r rm --
-    log "внешний диск не смонтирован → локальный архив: $TAR (держим $KEEP_TARBALLS копий)"
+    if tar czf "$TAR" --ignore-failed-read --warning=no-file-changed -C "$HOME/.hermes" cron config.yaml skills 2>/dev/null; then
+        ls -1t "$BACKUPS"/hermes-config-*.tar.gz 2>/dev/null | tail -n +$((KEEP_TARBALLS + 1)) | xargs -r rm --
+        log "локальный архив: $TAR (держим $KEEP_TARBALLS копий)"
+    else
+        log "локальный архив: tar сбой (код $?), джобу не сбрасываем"
+    fi
 fi
 
 log "готово"
