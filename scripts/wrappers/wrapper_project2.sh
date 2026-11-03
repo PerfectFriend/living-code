@@ -14,4 +14,4 @@ export LIVING_CODE_ROLE="Кодер Project2"
 PROMPT=$(cat "$DIR/wrappers/prompts/project2.txt")
 NEXT_JOB_ID="f683abe80fb5"  # LV-auditor
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-lightning-30b-a3b" "nvidia"

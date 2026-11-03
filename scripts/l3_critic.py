@@ -18,6 +18,7 @@ import re
 from pathlib import Path
 from typing import Optional, Dict, List, Tuple
 from dataclasses import dataclass, asdict
+from datetime import datetime
 
 
 @dataclass
@@ -247,10 +248,17 @@ def main():
     verdict = critic.run_verification(args.deliverable, criteria)
     
     result = asdict(verdict)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    
-    if args.output:
-        Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2))
+    out_text = json.dumps(result, ensure_ascii=False, indent=2)
+    print(out_text)
+
+    out_path = args.output
+    if not out_path:
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        slug = "".join(c if c.isalnum() else "_" for c in args.deliverable).strip("_")[:60] or "verdict"
+        out_path = Path(f"/home/thomas/LivingCode/runtime/l3_verdicts/{stamp}_{slug}.json")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+    Path(out_path).write_text(out_text, encoding="utf-8")
+    print(f"[l3_critic] сохранено: {out_path}", file=sys.stderr)
     
     # Exit code для CI
     if verdict.verdict == "stabilen":
