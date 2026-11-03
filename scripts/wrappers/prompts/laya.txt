@@ -47,8 +47,8 @@
    Обязательно: вердикт, таблица по шести критериям с конкретикой, что читался и проверялось,
    что осталось на следующий слот.
 
-8. Отправь Инквизитору через Telegram Bot API (GodModeCoder бот, curl):
-    curl -s -X POST "https://api.telegram.org/bot8853927147:AAEMytN7FG6ycY-gFB2z1LvRs51HBRqSDXk/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Отчёт Laya" -F document="@/home/thomas/LivingCode/reports/laya-$(date +%Y%m%d-%H%M).md"
+8. Отправь Инквизитору через Telegram Bot API (Cathedral бот, curl):
+    curl -s -X POST "https://api.telegram.org/bot8883516682:AAH0Vuc8LvKjwWUUFxJUL8WWvqen7sc-HMg/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Отчёт Laya" -F document="@/home/thomas/LivingCode/reports/laya-$(date +%Y%m%d-%H%M).md"
 
 9. ВЕРНИ ЗАДАНИЕ В КОНВЕЙЕР. Напиши в журнал:
      [LAYA_VERDICT] ship | fix | reject

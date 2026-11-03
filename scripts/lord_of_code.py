@@ -304,7 +304,7 @@ def main(argv=None):
         cap = f"Lord report: {project}"
         proc = subprocess.run([
             "curl", "-s", "-X", "POST",
-            f"https://api.telegram.org/bot8853927147:AAEMytN7FG6ycY-gFB2z1LvRs51HBRqSDXk/sendDocument",
+            f"https://api.telegram.org/bot8883516682:AAH0Vuc8LvKjwWUUFxJUL8WWvqen7sc-HMg/sendDocument",
             "-F", f"chat_id={chat_id}",
             "-F", f"message_thread_id={thread_id}",
             "-F", f"caption={cap}",
@@ -313,7 +313,7 @@ def main(argv=None):
         try:
             resp = _json.loads(proc.stdout)
             if resp.get("ok"):
-                print(f'Report sent via GodModeCoder Bot API ({project})')
+                print(f'Report sent via Cathedral Bot API ({project})')
             else:
                 print(f'Failed to send report via Bot API: {resp.get("description", proc.stdout[:200])}')
         except _json.JSONDecodeError:

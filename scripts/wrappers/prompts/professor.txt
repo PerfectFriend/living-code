@@ -38,8 +38,8 @@
    Обязательно укажи: сколько тем изучено, что осталось на следующий слот,
    сколько минут заняло, какие конспекты занесены в Хранилище.
 
-8. Отправь Инквизитору через Telegram Bot API (GodModeCoder бот, curl):
-    curl -s -X POST "https://api.telegram.org/bot8853927147:AAEMytN7FG6ycY-gFB2z1LvRs51HBRqSDXk/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Профессор отчёт" -F document="@/home/thomas/LivingCode/reports/professor-$(date +%Y%m%d-%H%M).md"
+8. Отправь Инквизитору через Telegram Bot API (Cathedral бот, curl):
+    curl -s -X POST "https://api.telegram.org/bot8883516682:AAH0Vuc8LvKjwWUUFxJUL8WWvqen7sc-HMg/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Профессор отчёт" -F document="@/home/thomas/LivingCode/reports/professor-$(date +%Y%m%d-%H%M).md"
 
 9. Оставь заметку в журнале переписки о проделанной работе — это доносит знания
    ВСЕЙ Машине Кода: какие темы изучены, их laya-скоры, где лежат конспекты.

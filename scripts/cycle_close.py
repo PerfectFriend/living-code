@@ -16,7 +16,7 @@
        - тесты зелёные (если в проекте есть tests/)
   4. Если продюсер написал [COLD_RELEASE] <project> И все гейты пройдены:
        - копирует проект в Releases/<project> (без .git и мусора)
-       - шлёт нотификацию в телеграм через GodModeCoder Bot API (curl)
+       - шлёт нотификацию в телеграм через Cathedral Bot API (curl)
      Если [COLD_RELEASE] есть, но гейты не пройдены — релиз откладывается,
      причина фиксируется в state и в отчёте.
   5. Пишет orchestration/state/cycle_state.json (идемпотентность:
@@ -201,11 +201,11 @@ def do_release(project, project_dir):
     msg = (f'🧊 {project} — код полностью холодный, замечаний нет.\n'
            f'Релиз переложен в Releases/{project} ({stamp}).\n'
            f'Код запушен во все git (flash + github).')
-    # Отправка через GodModeCoder Bot API (curl), минуя заблокированный Hermes шлюз
+    # Отправка через Cathedral Bot API (curl), минуя заблокированный Hermes шлюз
     import json as _json
     proc = subprocess.run([
         "curl", "-s", "-X", "POST",
-        "https://api.telegram.org/bot8853927147:AAEMytN7FG6ycY-gFB2z1LvRs51HBRqSDXk/sendMessage",
+        "https://api.telegram.org/bot8883516682:AAH0Vuc8LvKjwWUUFxJUL8WWvqen7sc-HMg/sendMessage",
         "-d", f"chat_id=-1004431090317",
         "-d", f"message_thread_id=252",
         "-d", f"text={msg}",
@@ -220,7 +220,7 @@ def do_release(project, project_dir):
     if rc != 0:
         log(f'телеграм: {out}')
         return False
-    log(f'телеграм-нотификация отправлена через GodModeCoder Bot API')
+    log(f'телеграм-нотификация отправлена через Cathedral Bot API')
     return True
 
 

@@ -620,7 +620,7 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
             chat_id, thread_id = _tg_chat_thread(target)
             ok = _send_tg_document(md_path, chat_id, thread_id, cap)
             if ok:
-                print(f"[telegram] MD-отчёт доставлен через GodModeCoder Bot API ({label})")
+                print(f"[telegram] MD-отчёт доставлен через Cathedral Bot API ({label})")
                 if png_path:
                     ok2 = False
                     for attempt, delay in enumerate((2, 5), start=1):
@@ -638,7 +638,7 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
                           f"{'доставлено' if ok2 else 'не ушло'}")
                 return
             else:
-                print(f"[telegram] MD-документ не ушёл через GodModeCoder Bot API ({label})")
+                print(f"[telegram] MD-документ не ушёл через Cathedral Bot API ({label})")
         except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
             print(f"[telegram] ошибка документ-канала ({type(e).__name__}: {e})")
 
@@ -648,8 +648,8 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
                           f"🛠 {label} — отчёт слота · {model or '—'}", label)
 
 
-GODMODECODER_TOKEN = "8853927147:AAEMytN7FG6ycY-gFB2z1LvRs51HBRqSDXk"
-TG_API_BASE = f"https://api.telegram.org/bot{GODMODECODER_TOKEN}"
+CATHEDRAL_TOKEN = "8883516682:AAH0Vuc8LvKjwWUUFxJUL8WWvqen7sc-HMg"
+TG_API_BASE = f"https://api.telegram.org/bot{CATHEDRAL_TOKEN}"
 
 
 def _tg_chat_thread(target: str) -> tuple:
@@ -661,7 +661,7 @@ def _tg_chat_thread(target: str) -> tuple:
 
 
 def _send_tg_document(file_path: str, chat_id: str, thread_id: str, caption: str) -> bool:
-    """Отправляет документ через Telegram Bot API (GodModeCoder bot, sendDocument).
+    """Отправляет документ через Telegram Bot API (Cathedral бот, sendDocument).
     Возвращает True при успехе. Минует Hermes шлюз, который нельзя перезапустить изнутри.
     """
     try:
@@ -690,7 +690,7 @@ def _send_tg_document(file_path: str, chat_id: str, thread_id: str, caption: str
 
 
 def _send_report_file(md_path: str, target: str, caption: str, label: str) -> None:
-    """Доставить отчёт-ФАЙЛ документом через Telegram Bot API (GodModeCoder bot).
+    """Доставить отчёт-ФАЙЛ документом через Telegram Bot API (Cathedral бот).
 
     Текстовые отчёты владельцем запрещены (23.10.2026: «только файлы») —
     сюда передаётся ПУТЬ, а не текст. Неуспех доставки не бросает исключений:
@@ -699,11 +699,11 @@ def _send_report_file(md_path: str, target: str, caption: str, label: str) -> No
     chat_id, thread_id = _tg_chat_thread(target)
     try:
         if _send_tg_document(md_path, chat_id, thread_id, caption):
-            print(f"[telegram] MD-отчёт доставлен через GodModeCoder Bot API ({label})")
+            print(f"[telegram] MD-отчёт доставлен через Cathedral Bot API ({label})")
             return
-        print(f"[telegram] GodModeCoder Bot API не доставил ({label})")
+        print(f"[telegram] Cathedral Bot API не доставил ({label})")
     except Exception as e:  # noqa: BLE001
-        print(f"[telegram] GodModeCoder Bot API упал ({label}): {type(e).__name__}: {e}")
+        print(f"[telegram] Cathedral Bot API упал ({label}): {type(e).__name__}: {e}")
     print(f"[report] отчёт остался файлом на диске: {md_path}")
 
 
