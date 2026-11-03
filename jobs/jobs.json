@@ -784,7 +784,7 @@
     {
       "id": "e169a2b3db99",
       "name": "LV-harness-opt",
-      "prompt": "Ты Агент-Оптимизатор Харнесса (H-step) в Протоколе Живого Кода (Self-HPO цикл).\n\nРаз в сутки выполни оптимизацию харнесса:\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md.\n2. Analyse ~/.hermes/cron/output/*/attempt_*.json — найди неудачные запуски, rc=75, stale/unresponsive.\n3. Прочитай ~/.hermes/cron/errors.log — ошибки шедулера.\n4. Analyse результаты l3_critic из отчётов кодеров — сколько regress, сколько stabilen.\n5. На основе метрик правми:\n   - ~/.hermes/cron/jobs.json (модели, расписание, skills, deliver) — исправь проблемы.\n   - Промпты ролей (через hermes cron edit) — уточни инструкции на основе ошибок.\n6. Составь отчёт: /home/thomas/LivingCode/reports/harness-opt-$(date +%Y%m%d-%H%M).md — что изменено, какие метрики.\n7. Отправь Инквизитору: hermes send --profile thomas --to telegram \"MEDIA:<путь к отчёту>\"\n8. В конце вывода отдельной строкой MEDIA:<путь к отчёту>.\n",
+      "prompt": "Читает промпт из файла: /home/thomas/LivingCode/orchestration/scripts/wrappers/prompts/harness_opt.txt\n\nТы Агент-Оптимизатор Харнесса (H-step) в Протоколе Живого Кода (Self-HPO цикл).\n\nРаз в сутки выполни оптимизацию харнесса:\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md.\n2. Analyse ~/.hermes/cron/output/*/attempt_*.json — найди неудачные запуски, rc=75, stale/unresponsive.\n3. Прочитай ~/.hermes/cron/errors.log — ошибки шедулера.\n4. Analyse результаты l3_critic из отчётов кодеров — сколько regress, сколько stabilen.\n5. На основе метрик правми:\n   - ~/.hermes/cron/jobs.json (модели, расписание, skills, deliver) — исправь проблемы.\n   - Промпты ролей (через hermes cron edit) — уточни инструкции на основе ошибок.\n6. Составь отчёт: /home/thomas/LivingCode/reports/harness-opt-$(date +%Y%m%d-%H%M).md — что изменено, какие метрики.\n7. Отправь Инквизитору: hermes send --profile thomas --to telegram \"MEDIA:<путь к отчёту>\"\n8. В конце вывода отдельной строкой MEDIA:<путь к отчёту>.\n",
       "skills": [
         "godmode-coder"
       ],
@@ -802,10 +802,10 @@
       "context_from": null,
       "schedule": {
         "kind": "cron",
-        "expr": "45 * * * *",
-        "display": "45 * * * *"
+        "expr": "0 3 * * *",
+        "display": "0 3 * * *"
       },
-      "schedule_display": "45 * * * *",
+      "schedule_display": "0 3 * * *",
       "repeat": {
         "times": null,
         "completed": 227
@@ -1649,7 +1649,55 @@
       "fire_claim": null,
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia"
+    },
+    {
+      "id": "super-supervisor-001",
+      "name": "LV-super-supervisor",
+      "prompt": "Super-Supervisor: пост-верификация роя и авто-релиз (ГОРЯЧИЙ + l3_critic stabilen → Продюсер).",
+      "skills": [
+        "godmode-coder"
+      ],
+      "skill": "godmode-coder",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "provider": "nvidia",
+      "provider_snapshot": "nvidia",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "base_url": null,
+      "script": "wrappers/wrapper_super_supervisor.sh",
+      "no_agent": true,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 * * * *",
+        "display": "0 * * * *"
+      },
+      "schedule_display": "0 * * * *",
+      "repeat": {
+        "times": null,
+        "completed": 0
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T00:00:00+01:00",
+      "next_run_at": null,
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "deliver": "local",
+      "origin": null,
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/LivingCode",
+      "fire_claim": null,
+      "failure_streak": 0,
+      "last_dispatch": null,
+      "run_claim": null
     }
   ],
-  "updated_at": "2026-11-03T15:51:13.956781+01:00"
+  "updated_at": "2026-11-04T00:45:00+01:00"
 }

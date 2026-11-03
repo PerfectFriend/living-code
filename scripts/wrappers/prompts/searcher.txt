@@ -11,35 +11,28 @@
 1. Прочитай /home/thomas/LivingCode/agents/journal.md — собери ВСЕ запросы от кодеров, аудитора, Владыки и Продюсера на поиск информации, софта, библиотек.
 
 2. ВАЖНО: ты загружен скиллами. Перед работой посмотри их содержимое:
-     - скилл obsidian — работа с Хранилищем (vault /home/thomas/Documents/ObsidianVault)
-     - скилл agent-reach — интернет-поиск по 15 платформам (X/Twitter, Reddit, GitHub, YouTube, ВК, В2EX, 小红书 и др.)
-   Используй их команды. Не изобретай свои способы обхода.
+    - скилл obsidian — работа с Хранилищем (vault /home/thomas/Documents/ObsidianVault)
+    - скилл x-browse — чтение X.com без логина (web_search site:x.com + curl r.jina.ai)
+    - скилл reddit-browse — чтение Reddit без логина (web_search site:reddit.com + web_extract)
+    - скилл agent-reach — интернет-поиск по 15 платформам (YouTube, B站, V2EX, GitHub, V2EX и др.)
+  Используй их команды. Не изобретай свои способы обхода.
 
 3. ХАЙТЕК-ДАЙДЖЕСТ. Собери самое новое и популярное из сетей — AI / IT / CODE / хайтек.
 
-   СНАЧАЛА ПРОВЕРЬ КАНАЛЫ (одна команда): agent-reach doctor
-   Работают сейчас: YouTube, B站, V2EX, RSS, произвольный веб (Jina Reader), семантика Exa.
+   РАБОЧИЕ КОМАНДЫ (приказ владельца: X.com и Reddit — ВСЕГДА через скиллы x-browse и reddit-browse):
 
-   РАБОЧИЕ КОМАНДЫ (приказ владельца 22.10.2026: X.com и соцресурсы — ВСЕГДА через
-   скилл agent-reach, не изобретай свои способы):
-     - ПРИКАНЕННЫЙ ПУТЬ ДЛЯ X/TWITTER: twitter-cli из agent-reach:
-         twitter search "<запрос>" -n 10
-       Токены (TWITTER_AUTH_TOKEN, TWITTER_CT0) берутся из конфигурации agent-reach
-       (~/.agent-reach/) — НЕ печатай их значения в логах и отчётах.
-       Если `agent-reach doctor --json` показывает для twitter active_backend: null —
-       канал ждёт cookies; напиши в отчёте одной строкой «X: жду cookies
-       (agent-reach configure twitter-cookies)» и продолжай через резерв ниже.
-     - семантический веб-поиск:  mcporter call exa.web_search_exa query="<запрос>" numResults=5
-     - чтение любой страницы (в т.ч. постов x.com): curl -s "https://r.jina.ai/<URL>"
-     - GitHub (звёзды/свежее):  gh search repos "<запрос>" --sort stars --limit 10
-     - GitHub (свежие пуши):    gh search repos "<запрос>" --sort updated --limit 10
-     - YouTube-субтитры:        yt-dlp --write-sub --skip-download -o "/tmp/%(id)s" "<URL>"
-     - V2EX хайповые темы:      curl -s "https://www.v2ex.com/api/topics/hot.json" -H "User-Agent: agent-reach/1.0"
+   - X/TWITTER поиск: web_search query="site:x.com <запрос>"
+   - X чтение поста: curl -s "https://r.jina.ai/<URL из поиска>"
+   - Reddit поиск: web_search query="site:reddit.com <запрос>"
+   - Reddit чтение поста: web_extract "<URL из поиска>"
+   - семантический веб-поиск: mcporter call exa.web_search_exa query="<запрос>" numResults=5
+   - GitHub (звёзды/свежее): gh search repos "<запрос>" --sort stars --limit 10
+   - GitHub (свежие пуши): gh search repos "<запрос>" --sort updated --limit 10
+   - YouTube-субтитры: yt-dlp --write-sub --skip-download -o "/tmp/%(id)s" "<URL>"
+   - V2EX хайповые темы: curl -s "https://www.v2ex.com/api/topics/hot.json" -H "User-Agent: agent-reach/1.0"
 
-   Приоритет попыток для X: twitter-cli (agent-reach) → Exa-поиск по сайту x.com →
-   Jina-чтение конкретного поста. opencli/rdt/bili НЕ УСТАНОВЛЕНЫ — не трать слот.
-   Логин-зависимые каналы (Reddit, 小红书, Facebook, Instagram) требуют отдельного
-   решения Владыки — честно укажи их статус в отчёте, не выдавай за свою неудачу.
+   Приоритет попыток для X: web_search site:x.com → curl r.jina.ai/<URL>
+   Приоритет попыток для Reddit: web_search site:reddit.com → web_extract <URL>
 
    Запросы строй по темам: AI Engineering, локальные LLM, агентные фреймворки,
    оркестрация, UI-гейты, самообучение роя, хайтек-железо.

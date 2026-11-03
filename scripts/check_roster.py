@@ -23,14 +23,13 @@ ORC = pathlib.Path.home() / "LivingCode/orchestration"
 ROSTER = ORC / "roster.json"
 HERMES_JOBS = pathlib.Path.home() / ".hermes/cron/jobs.json"
 
-# 01.11.2026 ревизия: minimax-m3.1-flash на nvidia висит 39-120с — все роли стояли.
-# ВСЕ роли — на живой паре nvidia/nemotron-3-ultra-550b-a55b (замер ≈1с, content
-# непустой). Локальная Laya остаётся судьёй (logprobs). Фолбэки — в движке.
-PROTOCOL_MODEL = "nvidia/nemotron-3-ultra-550b-a55b"
+# 01.11.2026 ревизия: minimax-m3.1-flash на nvidia висит 39-120с; nemotron-3-ultra-550b-a55b мёртвая с того же числа (rc=75 на кронах кодеров 03.11).
+# Единственная живая удалённая пара протокола — nvidia/nemotron-3.5-super-vl-120b-a12b (nvidia); фолбэк — mistral-large-4-1t-a52b.
+# Локальная Laya остаётся судьёй (logprobs).
+PROTOCOL_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 PROTOCOL_PROVIDER = "nvidia"
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
-    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),
     ("mistralai/mistral-large-4-1t-a52b", "nvidia"),
 })
 
