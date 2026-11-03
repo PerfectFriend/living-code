@@ -22,7 +22,12 @@ except Exception:
 pools = d.get("credential_pool") or d.get("pools") or d.get("credential_pools") or {}
 if isinstance(pools, dict):
     for name, pool in pools.items():
-        keys = pool.get("keys") or pool.get("credentials") or (pool if isinstance(pool, list) else [])
+        if isinstance(pool, dict):
+            keys = pool.get("keys") or pool.get("credentials") or []
+        elif isinstance(pool, list):
+            keys = pool
+        else:
+            keys = []
         print(f"пул {name}: {len(keys)} ключ(ей)")
 else:
     print(f"пулов: {len(pools)}")
@@ -33,8 +38,7 @@ try:
     d = json.load(open(sys.argv[1]))
     pools = d.get("credential_pool") or d.get("pools") or d.get("credential_pools") or {}
     if isinstance(pools, dict):
-        lines = [f"{n}:{len(p.get('keys') or p.get('credentials') or p) if isinstance(p, (list, dict)) else 0}"
-                 for n, p in pools.items()]
+        lines = [f"{n}:{len(p) if isinstance(p, list) else (len(p.get('keys') or p.get('credentials') or [])) if isinstance(p, dict) else 0}" for n, p in pools.items()]
         print("пулы: " + ", ".join(lines) if lines else "пулов нет")
     else:
         print(f"пулов: {len(pools)}")

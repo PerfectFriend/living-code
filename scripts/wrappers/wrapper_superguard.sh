@@ -23,4 +23,4 @@ EOF
 
 NEXT_JOB_ID="f683abe80fb5"
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"

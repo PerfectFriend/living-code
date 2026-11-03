@@ -46,7 +46,7 @@ if mountpoint -q "$DISK"; then
 else
     mkdir -p "$BACKUPS"
     TAR="$BACKUPS/hermes-config-$STAMP.tar.gz"
-    tar czf "$TAR" -C "$HOME/.hermes" cron config.yaml skills 2>/dev/null
+    tar czf "$TAR" --ignore-failed-read --warning=no-file-changed -C "$HOME/.hermes" cron config.yaml skills 2>/dev/null
     ls -1t "$BACKUPS"/hermes-config-*.tar.gz 2>/dev/null | tail -n +$((KEEP_TARBALLS + 1)) | xargs -r rm --
     log "внешний диск не смонтирован → локальный архив: $TAR (держим $KEEP_TARBALLS копий)"
 fi

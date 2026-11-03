@@ -56,4 +56,4 @@ NEXT_JOB_ID="pt5a7c9e1d2f3"
 
 cd /home/thomas/LivingCode || exit 1
 /usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py \
-  "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-lightning-30b-a3b" "nvidia"
+  "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"

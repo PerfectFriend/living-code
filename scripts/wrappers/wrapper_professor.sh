@@ -19,4 +19,4 @@ PROMPT=$(cat "$DIR/wrappers/prompts/professor.txt")
 # Полное имя однозначно. Тела у обоих идентичны, отличается лишь frontmatter.
 SKILLS="note-taking/obsidian"
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "nvidia/nemotron-3-ultra-550b-a55b" "nvidia" "$SKILLS"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia" "$SKILLS"

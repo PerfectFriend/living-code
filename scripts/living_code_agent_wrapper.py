@@ -75,7 +75,7 @@ LLAMA_CPP_MODEL = os.environ.get("LLAMA_CPP_MODEL", "deepseek-coder-v2-16b")
 # (за гранью stale-guard 60с) — протокол стоял. Замер (probe, max_tokens=1024):
 # живая быстрая nvidia/nemotron-3-ultra-550b-a55b (≈1с, content непустой) —
 # она первичная; minimax вынесен в HISTORICALLY_DEAD.
-PROTOCOL_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
+PROTOCOL_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 PROTOCOL_PROVIDER = "nvidia"
 PRIMARY_PROVIDER = PROTOCOL_PROVIDER
 PRIMARY_PROFILE = "cathedral"
@@ -94,7 +94,7 @@ LOG_DIR = Path(__file__).resolve().parents[1] / "logs" / "inference"
 DEFAULT_PAIR = (PROTOCOL_MODEL, PROTOCOL_PROVIDER)
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
-    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),
+    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),
     ("mistralai/mistral-large-4-1t-a52b", "nvidia"),
 })
 
@@ -124,7 +124,7 @@ assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), "мёртвая модель п�
 # ═══════════════════════════════════════════════════════════════════════
 FREE_POOL = (
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
-    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),
+    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),
 )
 
 # Evidence Gate — путь к модулю валидации
@@ -867,7 +867,7 @@ def main():
     state = load_budget_state()
     # Предпочтение внутри NVIDIA-хвоста: единственная разрешённая пара — первая.
     _NVIDIA_PREF = {
-        "nvidia/nemotron-3.5-lightning-30b-a3b": 0,
+        "nvidia/nemotron-3.5-super-vl-120b-a12b": 0,
         "nvidia/nemotron-3-ultra-550b-a55b": 1,
         "mistralai/mistral-large-4-1t-a52b": 2,
     }
