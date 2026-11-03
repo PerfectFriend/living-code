@@ -77,6 +77,54 @@ Treat model routing as a system-wide invariant, not a per-file edit.
 
 Before changing policy or adding the local judge, follow `references/model-routing-and-local-judge.md`.
 
+## Self-HPO cycle (H-step / P-step)
+
+The harness (`jobs.json`, role prompts, skills, model pins) and the agent policy (what each role does per run) are separate layers and evolve on different loops:
+
+- **H-step (harness optimization):** one role — `LV-harness-opt` (formerly `LV-supervisor`) — reviews attempt logs, `check_roster` results, and `l3_critic` verdicts once per day (hour `:45`). It rewrites `jobs.json` and role prompts to fix recurring failures (rc=75, stale, timeout chains). Output: `reports/harness-opt-*.md` + commit in `orchestration/jobs/jobs.json`.
+- **P-step (execution):** every coder/artist/musician/producer runs by the current prompt; result is recorded in its off-report; the next slot reads the previous off-report and corrects.
+- **Gate:** the cycle is successful only if — per 24h — 0 new `stale/unresponsive`, all 4 project cron jobs green, and ≥1 release artifact produced.
+
+## A-Evolve: 3-layer protocol evolution
+
+Layer 1 — Task-harness: `orchestration/jobs/jobs.json`, `~/.hermes/config.yaml`, role prompts, `agents/templates/`. Lives in the repo under version control.
+Layer 2 — Evolver: `living_code_agent_wrapper.py` + `check_roster.py` + the cron scheduler. Cycle: model call → off-report → check → commit.
+Layer 3 — Meta-evolver: `LV-harness-opt` extends into editing `living_code_agent_wrapper.py`, `cycle_close.py`, `l3_critic.py`. Output: PR in `orchestration` + Lord review.
+
+## l3_critic deterministic gate
+
+Before every coder commit, run `python3 <scripts>/l3_critic.py <deliverable> <criteria>` → verdict `stabilen` / `regress` / `nuzhna_rabota`.
+- `stabilen` → commit
+- `regress` → do not commit, fix code, re-run check
+- `nuzhna_rabota` → note in off-report that rework is needed
+This is the cycle-closing gate: a deterministic reconciliation of the agent's numeric claims against machine-readable facts (actual test run, defect registry). Absence of data counts as FAILURE, not success. Never wire a linter or self-report as the cycle gate.
+
+## Auto-release
+
+When the Lord (`LV-lord-of-code`) issues verdict `ГОРЯЧИЙ` for a project and `l3_critic` returns `stabilen`, `LV-producer` automatically:
+1. Tags the commit `vX.Y.Z`
+2. Copies APKs to `~/apkexport/` as `<project>-vX.Y.Z-<имя>.apk`
+3. Writes `reports/release-<project>-vX.Y.Z.md`
+4. Pushes the tag
+
+No human confirmation is needed. If verdict is not `ГОРЯЧИЙ` or `l3_critic` is not `stabilen`, the release is skipped and the off-report states why.
+
+## Telegram delivery from role prompts
+
+All report delivery in role prompts and wrapper scripts goes through **GodModeCoder bot** via `curl` + Telegram Bot API (`sendDocument`), NOT through `hermes send` or `--profile cathedral`. The Hermes gateway may be blocked from self-restart; bypass it entirely.
+
+Replace every `hermes send --to telegram ... MEDIA:<path>` with:
+
+```bash
+curl -s -X POST "https://api.telegram.org/bot<GODMODECODER_TOKEN>/sendDocument" \
+  -F chat_id=-1004431090317 \
+  -F message_thread_id=252 \
+  -F caption="Отчёт <role>" \
+  -F document="@/home/thomas/LivingCode/reports/<file>.md"
+```
+
+Send one file at a time with pauses between requests; on HTTP 429 wait `retry_after` seconds then retry the same file. Reports go as Markdown files (documents), never as raw text. Do not print bot tokens in output; read them at runtime from the profile's `.env`.
+
 ## Cron Job Configuration
 
 Use the current Hermes CLI rather than legacy `cronjob update` syntax:

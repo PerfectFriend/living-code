@@ -98,6 +98,8 @@ Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile i
 | Secret redaction, PII, approval modes, "reset permissions" | `references/security-privacy.md` |
 | Delegation, cron, curator, kanban | `references/background-systems.md` |
 | Changing the model/provider of existing cron jobs | `references/cron-model-pinning.md` |
+| Cron-job report delivery as media files to Telegram | `references/cron-media-delivery.md` |
+| Image generation: `image_gen` provider/model, `image_generate` tool, provider 402s | `references/configuration.md` (раздел Image generation) |
 | MCP servers (add, catalog, `hermes mcp`) | `references/native-mcp.md` |
 | Webhook routes and event-driven runs | `references/webhooks.md` |
 | A custom theme/skin ("synthwave theme", "change the gold ●") | `references/themes.md` + `templates/skin.yaml` |

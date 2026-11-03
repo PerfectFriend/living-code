@@ -1,4 +1,4 @@
-_config_version: 51
+_config_version: 52
 agent:
   fast_auto_seconds: 60
   max_turns: 150
@@ -64,8 +64,6 @@ auxiliary:
     timeout: 60
 browser:
   cloud_provider: nous
-  extension_control:
-    enabled: false
   inactivity_timeout: 120
   use_real_profile: true
 code_execution:
@@ -141,13 +139,13 @@ gateway:
   loop_watchdog: true
   loop_watchdog_max_strikes: 3
   loop_watchdog_probe_interval_s: 30
-  loop_watchdog_probe_timeout_s: 10
+  loop_watchdog_probe_timeout_s: 60
   max_inbound_media_bytes: 134217728
   media_delivery_allow_dirs: []
   message_timestamps:
     enabled: false
   multiplex_profiles: true
-  platform_connect_timeout: 30
+  platform_connect_timeout: 120
   profile_routes: []
   respawn_storm:
     max_starts: 5
@@ -157,7 +155,7 @@ gateway:
     max_restarts: 3
     window_seconds: 60
   scale_to_zero:
-    idle_timeout_minutes: 2
+    idle_timeout_minutes: 10
   signal_interrupt_grace_timeout: 1
   startup_watchdog: true
   startup_watchdog_timeout_seconds: 300
@@ -169,6 +167,7 @@ gateway:
 group_sessions_per_user: true
 image_gen:
   provider: nous
+  model: fal-ai/nano-banana-2
 kanban:
   review_dispatch: true
 max_concurrent_sessions:
@@ -218,6 +217,7 @@ runtime:
   nofile_soft_limit: 4096
 skills:
   creation_nudge_interval: 15
+  disabled: []
 streaming:
   enabled: true
 stt:
@@ -375,6 +375,13 @@ providers:
     key_env: APINEX_API_KEY
     api_mode: chat_completions
     model: free/deepseek-v4.1-flash
+  orcarouter:
+    name: OrcaRouter
+    base_url: https://api.orcarouter.ai/v1
+    key_env: ORCAROUTER_API_KEY
+    api_mode: chat_completions
+    discover_models: true
+    model: orcarouter/auto
 tts:
   provider: nous
 model_overrides:
@@ -383,3 +390,10 @@ model_overrides:
       context_window: 262144
 sessions:
   auto_prune: 90
+mcp_servers:
+  beatapi:
+    url: https://beatapi.io/mcp
+    headers:
+      Authorization: Bearer ${MCP_BEATAPI_API_KEY}
+local_runtime:
+  enabled: false

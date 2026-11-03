@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-02T02:30:20.086580+01:00",
+  "_generated": "2026-11-02T15:27:25.348229+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
@@ -23,7 +23,7 @@
     },
     "LV-coder-superguard": {
       "cron_id": "9773866ed22c",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_superguard.sh",
       "model": "nvidia/nemotron-3-ultra-550b-a55b",
@@ -273,7 +273,7 @@
     },
     "LV-coder-paranoidx": {
       "cron_id": "94484e0e54e3",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_paranoidx.sh",
       "model": "nvidia/nemotron-3-ultra-550b-a55b",

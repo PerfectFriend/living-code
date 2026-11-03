@@ -52,6 +52,13 @@ All base URLs are OpenAI-compatible (`/v1/chat/completions`) unless noted.
 - Catalog (apmix.ai/models — 51 models, vendor-prefixed ids; short ids also accepted): anthropic/claude-* ×12, openai/gpt-* ×9, google/gemini-* ×5, xai/grok-* ×5, zai/glm-* ×4, moonshot/kimi-* ×4, deepseek/* ×3, minimax/* ×2, meta/muse-* ×2, xiaomi/mimo-* ×2, alibaba/qwen* ×2, tencent/hy4-preview ×1. Cheapest entry: `deepseek/deepseek-v4.1-flash` (0.3×, Starter plan).
 - Also serves `/v1/responses` and Anthropic-format `/v1/messages` (key in `x-api-key`).
 
+## orcarouter (custom provider, credit-gated aggregator) — validated 2026-11-02
+- Base: `https://api.orcarouter.ai/v1`; key `sk-orca-...` (NOT openrouter's `sk-or-`).
+- Register: `providers.orcarouter` in config.yaml (name `OrcaRouter` / base_url / `key_env: ORCAROUTER_API_KEY` / api_mode chat_completions / discover_models true / model `orcarouter/auto`) + `ORCAROUTER_API_KEY` in `~/.hermes/.env`; use as `orcarouter/<model-id>` (e.g. `-m orcarouter/auto --provider orcarouter`, `/model orcarouter/fusion-flash`).
+- `GET /v1/models` → 200 with 216 models (orcarouter/auto|free|fusion|fusion-flash|fusion-mini|pod + vendor-prefixed ids). 200 here is NOT key validation — the endpoint is public.
+- Validation probe: `POST /v1/chat/completions`. Valid key, $0 balance → HTTP 402 `insufficient_user_quota` ("You're out of credits … required_usd"); free models → 402 `free_quota_exhausted` or 429 `free_rate_limited` (free tier requires an established linked GitHub account). 401/403 would mean a bad key. Keep a zero-balance key — it activates on top-up (console/billing).
+- Hermes E2E proof: `hermes chat -q ping -m orcarouter/auto --provider orcarouter` reaching the provider's own 402 in the output = base_url + key_env wired correctly.
+
 ## Cleaning up a wrongly-populated pool
 ```bash
 hermes auth list                       # find indexes

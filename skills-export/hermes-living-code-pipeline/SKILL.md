@@ -102,7 +102,7 @@ Use when you need to:
 - Верификация после раздачи: py_compile движка и check_roster → `check_roster.py --update` (0 ошибок) → смоук первичной модели через движок (тривиальный вопрос, rc=0).
 - Прогон «по старой цепочке» ≠ патч не встал: процесс, стартовавший до записи файла, держит старый код до своего конца (cron `last=` — это финиш, не старт). Сравнивать время старта прогона с mtime правленого файла, а не перепатчивать уже вставший патч.
 - Искатель: X.com и прочие соцресурсы — ВСЕГДА через скилл agent-reach (вшито в `wrapper_searcher.sh`, приказ в `prompts/searcher.txt`); блок про «каналы, закрытые по логину» не возвращать и не смягчать — это прямой приказ владельца; X закрыт, пока cookies не заведены в `~/.agent-reach/`.
-- Пуш orchestration — только ребейзом на origin/main (история пересобрана: те же тексты под другими SHA; форс запрещён): `git rebase --onto origin/main <parent-моего-коммита> main && git push origin main`. При грязном дереве (мусор машины tmp_*/маркеры) — `git pull --rebase --autostash origin main && git push origin main`: чистый `--rebase` откажет на unstaged-изменениях. Пушить с `GIT_TERMINAL_PROMPT=0`: без tty git висит до таймаута, ожидая Username, когда keychain разлогинен; отказ пуша ≠ потеря коммита — повтор после восстановления доступа.
+- Пуш orchestration — только ребейзом на origin/main (история пересобрана: те же тексты под другими SHA; форс запрещён): `git rebase --onto origin/main <parent-моего-коммита> main && git push origin main`. Перед ребейзом — бэкап-ветка (`git branch backup-<тег> <мой-коммит>`); после — сверить `git log --oneline origin/main..main` НЕ пуст: rebase может молча выбросить коммит как «empty» (содержимое уже в upstream) — тогда восстановить через `git cherry-pick <sha>` из бэкап-ветки. При грязном дереве (мусор машины tmp_*/маркеры) — `git pull --rebase --autostash origin main && git push origin main`: чистый `--rebase` откажет на unstaged-изменениях. Пушить с `GIT_TERMINAL_PROMPT=0`: без tty git висит до таймаута, ожидая Username, когда keychain разлогинен; отказ пуша ≠ потеря коммита — повтор после восстановления доступа.
 - Зеркало на флешку: ПЕРЕД fetch проверить монтировку (`ls /run/media/thomas/`) — стики простаивают и сами отмонтируются; перемонтировка `udisksctl mount -b /dev/<partition>`, затем `git --git-dir=<флеш>/living-code.git fetch <repo> '+refs/heads/*:refs/heads/*'` и сверка SHA == origin. Незамонтированная флешка — не ошибка пуша: GitHub и локальный коммит живут сами, зеркало догоняет после ремоунта.
 - Команда, вставшая в ожидании аппрува владельца и упавшая по таймауту, не перезапускается и не добивается тем же исходом через другой инструмент (patch/write_file/execute_code) — обход молчаливого блока раздражает владельца; зафиксировать открытый пункт и идти дальше. Перед `git add -A` сверить `git status --short`: tmp_*/.hermes-tmp* в коммит не идут (если попали — `git reset --soft HEAD~1`, `git reset -q HEAD -- 'scripts/tmp_*'`, перекоммит). Дрейф вне своих файлов в `git diff origin/main main --stat` в коммит не включать: в skills-export локально лежат живые ключи, на remote они заредактированы — там авторитетен remote.
 - Рецепт замера и критерии-таблица: `references/model-assignment.md`; пробник: `scripts/probe_provider_models.py`.
@@ -120,7 +120,8 @@ Use when you need to:
 - Паттерн адресной доставки ролью: движок (`living_code_agent_wrapper.py`, `deliver_role_digest()`) после успеха шлёт хвост вывода модели — включатель живёт в обёртке роли (`export LIVING_CODE_TELEGRAM=telegram:<chat>:<topic>` + `LIVING_CODE_ROLE=<метка>`); хвост резать до ~3500 симв. (лимит Telegram 4096 — заголовок и запас); send — fail-soft: неуспех доставки не валил забег.
 - Обёртка без env-включателя = движок молчит: правка движка без правки всех обёрток кодеров не даёт ни одного сообщения. Список обёрток брать из jobs.json (script-путь задачи), не из каталога wrappers.
 - Межролевой контракт = машиночитаемая строка-маркер, не проза: парсер промоушена искал в отчёте Владыки русские «горяч/холодн», а отчёт писал «hot/cold» по-английски → вечное «неясно» → промоушен не двигался. Решения, от которых зависит следующий шаг конвейера, писать детерминированной строкой `ВЕРДИКТ: <проект> — ГОРЯЧИЙ|ХОЛОДНЫЙ|ВЕРНУТЬ` (скрипт приписывает её при заморозке; промпт требует её в отчёт при возврате), а парсер читает строку ВЕРДИКТ первой и лишь потом фолбэк на ключевые слова.
-- Доставка из крона: `hermes send` в cron-профиле может остаться без токена (`TELEGRAM_BOT_TOKEN` живёт в окружении профиля) — интерактивный успех не доказывает кроновый. Delivery-код обязан проверять rc и «sent», при отсутствии токена падать на Bot API напрямую (tg_send.py). Открытый пункт машины: `deliver_role_digest()` пока не проверяет rc — в кроне может рапортовать «отправлен» при молчаливом фейле.
+- Доставка из крона: `hermes send` в cron-профиле может остаться без токена (`TELEGRAM_BOT_TOKEN` живёт в окружении профиля) — интерактивный успех не доказывает кроновый. Delivery-код обязан проверять rc и «sent», при отсутствии токена падать на Bot API напрямую. Шлюз нельзя перезапустить изнутри своего процесса (`hermes gateway restart`/`stop`/SIGTERM гасят дочерние) — использовать обход через inline curl: `curl -s -X POST "https://api.telegram.org/bot<токен_бота>/sendDocument" -F chat_id=<чат> -F message_thread_id=<топик> -F caption=<подпись> -F document="@<путь>"`, токен брать из .env целевого профиля во время выполнения, никогда не печатать.
+- Отправка отчёта ролями идёт через бота GodModeCoder (профиль thomas), а не Cathedral — профиль определяет идентичность отправителя, проверять один раз за сессию через `GET /getMe` по каждому кандидату токена (ответ username/first_name показывает, чей бот).
 
 ## Тёплый сервис Laya (production-путь, с 27 сен 2026)
 
@@ -166,7 +167,7 @@ Use when you need to:
 - Художник/музыкант берут свежайшую заявку без ответа, исполняют, переименовывают её в `.done` и отвечают в журнал детерминированной строкой `[ART_DONE] <project> | <артефакт> | <что сделано>` / `[SND_DONE] …` — кодер видит готовность в своём цикле.
 - Гейты качества обязательны: UI/графика — `ui_gate` тёплого сервиса (:8731) по СКРИНШОТУ, а не по текстовому описанию (урок VISTA); аудио — ffmpeg ebur128 (музыка −14 LUFS, речь −16 LUFS), без клиппинга, длительность в допуске заявки; генераций максимум 3, далее лучший вариант + примечание в отчёте.
 - Артефакты — в `Projects/<project>/assets/` (+ `assets/sounds/`), коммитит их кодер в своём цикле. Доставка отчётов ролей — поле deliver задания (`telegram:<chat>:<topic>`), задаётся через `hermes cron edit <id> --deliver … --failure-deliver …`.
-- Локальные генераторы: ComfyUI :8188, XTTS v2 :8731, piper ru_RU-ruslan-medium, ACE-Step на iGPU; сервис выключен — фолбэк `image_generate`.
+- Генерация графики: primary — tool `image_generate` (`image_gen.provider: nous` + `image_gen.model: fal-ai/nano-banana-2`; при HTTP 402 — не хватает баланса Nous Portal, тогда фолбэк на локальный ComfyUI :8188; альтернатива на OpenRouter — `image_gen.provider: openrouter` + `image_gen.openrouter.model: google/gemini-nano-banana-2.1`). Провайдеры/402-семантика/каталог — `hermes-agent` → `references/configuration.md`, раздел Image generation. Аудио: XTTS v2 :8731, piper ru_RU-ruslan-medium, ACE-Step на iGPU.
 
 ## Laya Bridge — внешний судья (с 26 сен 2026)
 
@@ -189,6 +190,49 @@ Use when you need to:
 - Верифицировать мост «как его зовёт крон»: `cd /home/thomas/.hermes/scripts && bash <bridge>.sh` — ручной прогон из своего cwd с шелл-PATH ничего не доказывает, расхождение вскрывается только в среде крона.
 - Модули, нужные крону, ставить в запиненный интерпретатор: `/home/thomas/build/bin/python3 -m pip install --break-system-packages <pkg>` — `uv pip install --system` для build-питона не прилипает. Сначала импорт в целевом скрипте, потом установка: у пакетов-тёзок (`frontmatter` vs `python-frontmatter`) одно имя модуля и разный API — они конфликтуют.
 - Машина эволюционирует СВОИ скрипты между волнами: перед репатчем файла перечитать его и глянуть git diff/mtime — ночной цикл мог уже запинить интерпретатор или починить пути; копия из памяти агента затрёт правки машины своей старой версией.
+
+## Авто-релиз конвейера — Lord → Producer (с 02 ноя 2026)
+
+Вердикт Владыки `ВЕРДИКТ: <проект> — ГОРЯЧИЙ` + `l3_critic stabilen` = автоматический релиз без участия владельца. Продюсер:
+1. Тегирует коммит `vX.Y.Z` и пушит тег в GitHub.
+2. Копирует APK в `~/apkexport/` как `<project>-vX.Y.Z-<имя>.apk` (`find . -name '*.apk'` → `cp` без перезаписи).
+3. Пишет отчёт `reports/release-<project>-vX.Y.Z-<дата>.md`.
+4. Доставляет отчёт файлом через `hermes send --to telegram:<chat>:<topic> MEDIA:<путь>` в топик 252.
+
+Чек-лист релиза: код холодный, нет `[СР]`, `check_roster` rc=0, UI-гейт пройден, артефакты художника/музыканта закоммичены. Если ВЕРДИКТ ≠ ГОРЯЧИЙ или l3_critic ≠ stabilen — релиз не запускается, отчёт «релиз не запущен: не выполнены условия».
+
+## l3_critic gate перед коммитом кодера (с 02 ноя 2026)
+
+Кодер запускает `python3 /home/thomas/LivingCode/orchestration/scripts/l3_critic.py <deliverable> <criteria>` ПЕРЕД каждым коммитом:
+- `stabilen` — закоммитить изменения.
+- `regress` — не коммитить, исправить код, повторить проверку.
+- `nuzhna_rabota` — указать в отчёте, что требуется доработка.
+
+## Graphify — граф знаний кодовой базы (установлен 02 ноя 2026)
+
+Установка: `uv tool install graphifyy` (даёт команды `graphify` и `graphify-mcp`, v0.9.97).
+- Построение графа: `graphify <путь_к_проекту>` → `graphify-out/` (graph.html, graph.json, GRAPH_REPORT.md).
+- MCP-сервер для агентов: `graphify <путь> --mcp` (stdio).
+- Установка скилла в Hermes: `graphify install --platform hermes`.
+- Пример: граф `elemental-life-2` — 798 узлов, 1413 рёбер, 65 сообществ, 82% EXTRACTED / 18% INFERRED / 0% AMBIGUOUS, 0 токенов.
+- См. `references/graphify-install.md` для развёрнутой процедуры.
+
+## Обновление TELEGRAM_BOT_TOKEN в профиле (с 02 ноя 2026)
+
+Токен живёт в `~/.hermes/profiles/cathedral/.env` — две строки (закомментированная и активная). Обновлять обе. После изменения шлюз нужно перезапустить — `hermes gateway restart` заблокирован изнутри процесса шлюза (SIGTERM гасит дочерние процессы), используйте отдельный процесс/оболочку вне текущего терминала.
+
+## Структура роя v3 — Self-HPO + A-Evolve (с 02 ноя 2026)
+
+Удалённые роли (избыточные/не работают): `LV-night-artist`, `LV-night-musician` (Script not found), `LV-ui-gate` (встроено в кодера/артиста), `LV-coder-project1..4`, `LV-coder-paranoidx` (пустые промпты).
+Новая роль: `LV-harness-opt` (бывший `LV-supervisor`) — H-step Self-HPO: раз в сутки оптимизирует `jobs.json` + промпты на основе attempt-логов и l3_critic.
+Каждый кодер = одна роль на проект, 1 пункт плана за запуск, l3_critic перед коммитом.
+
+## Pitfalls — доставка отчётов и шлюз (с 02 ноя 2026)
+
+- `elemental-life`/`cybertarot` rc=75 «Unknown remote outcome» — движок не может завершить вызов модели через шлюз; `hermes cron run` зависает на таймаут. Корневая причина — шлюз Telegram не отвечает (старый токен, недоступный бот, или топик не зарегистрирован у бота).
+- `hermes send MEDIA:<path>` падает с `No deliverable text or media remained after processing MEDIA tags` — шлюз не доходит до бота Telegram, а перезапуск шлюза изнутри его же процесса заблокирован (SIGTERM гасит дочерние). Обход: inline curl на Bot API целевого бота (`sendDocument`, `sendPhoto`), токен из .env профиля во время выполнения. Проверять `hermes send --list telegram` и токен в `.env` профиля.
+- Питание GodModeCoder (профиль thomas) вместо Cathedral: профиль задаёт идентичность отправителя, подтверждать через `GET /getMe`.
+- Топик Telegram должен существовать у бота и быть виден в `hermes send --list telegram` — несуществующий topic_id ведёт к таймауту, а не к ошибке «not found».
 
 ## Related Skills
 

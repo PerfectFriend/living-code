@@ -24,6 +24,16 @@ Manage Hermes Agent messaging gateways: start/stop all profiles, debug startup f
 - Custom profile in foreground: `hermes --profile <name> gateway run` (add `--replace` to auto-kill a stale instance).
 - Check status: `hermes gateway list` → shows each profile + PID + running/stopped.
 
+### Sending via a specific profile
+Telegram delivery targets a chat in a profile. Use `--profile <name>` so the right bot token and thread are used:
+```bash
+hermes send --profile cathedral --to telegram:-1004431090317:252 "MEDIA:<path>"
+```
+Without `--profile`, Hermes uses the default profile's token; if the target chat belongs to a different profile's bot, the send hangs or fails.
+
+### No self-restart from inside the gateway
+`hermes gateway stop` and `hermes gateway restart` are blocked when invoked from within the gateway process itself (SIGTERM propagates to the caller). **Fix:** kill the gateway PID externally (`kill <pid>` from a separate shell), then `hermes gateway start`. Never attempt `stop`/`restart` from a command the gateway is executing.
+
 ## CRITICAL PITFALL: Telegram token conflict
 Each Telegram **bot token** can only be connected by ONE gateway at a time. If two profiles share the same `TELEGRAM_BOT_TOKEN`, the second fails with:
 `telegram: Telegram bot token already in use by the 'default' profile gateway (PID ...)`
@@ -53,3 +63,23 @@ A profile gateway that only delivers cron reports will silently IGNORE incoming 
 
 ## User-correction note (embedded workflow)
 The agent once falsely told the user "I can't write tokens to .env because the tool masks secrets". This is WRONG. `write_file`/`patch` mask secrets only in the **terminal/display output** (shown as `***`), NOT in the actual file contents. Tokens written via terminal Python (`open().write()`) land in the file cleanly. To verify a token is real (not `***`), call `getMe` via the Bot API — it returns the bot username. Do not refuse to write credentials; write them via terminal and verify with `getMe`.
+
+## When the gateway cannot self-restart — bypass via Bot API
+`hermes gateway stop` and `hermes gateway restart` are blocked when invoked from within the gateway process itself (SIGTERM propagates to the caller, exit -15). If you need to change a bot token or profile and the gateway won't restart:
+1. Kill the gateway PID externally from a separate shell (never from a command the gateway is executing).
+2. Start again: `hermes gateway start` (default profile) or `hermes --profile <name> gateway run` (non-default profile).
+3. OR bypass the gateway entirely: deliver reports via `curl` + Telegram Bot API directly (`POST https://api.telegram.org/bot<TOKEN>/sendDocument` with `-F document=@<file>`). This is the working delivery path when the gateway is blocked; do not fall back to `hermes send` which will hang or fail.
+
+## GodModeCoder bot as report delivery target
+When the user wants all Living Code reports through the GodModeCoder bot instead of Cathedral:
+1. Put the GodModeCoder token in the profile's `.env`: `TELEGRAM_BOT_TOKEN=<godmodecoder_token>` (never print the token; verify with `GET /getMe` via Bot API).
+2. Set `TELEGRAM_HOME_CHANNEL=-1004431090317` and `TELEGRAM_HOME_CHANNEL_THREAD_ID=252` in that profile's `.env` (the group/topic for reports).
+3. Start that profile's gateway OR bypass it entirely via Bot API curl.
+4. In all role prompts and wrapper scripts: replace `hermes send --to telegram ... MEDIA:<path>` with `curl ... sendDocument ... -F document=@<path> -F chat_id=<chat> -F message_thread_id=<thread>`.
+5. Delete every `hermes send` reference from active code; only historical `.patch`/`.orig` files may keep it.
+
+## Telegram rate limit (429) handling
+When Telegram returns `{"ok":false,"error_code":429,"parameters":{"retry_after":N}}`:
+- Wait exactly `retry_after` seconds before the next request; never burst-send.
+- Send one file/document at a time, with a pause between requests (e.g. 20s).
+- If a send fails with 429, retry the same document after the wait — do not skip it.

@@ -20,6 +20,7 @@ Full reference: https://hermes-agent.nousresearch.com/docs/user-guide/configurat
 | `delegation` | `model`, `provider`, `max_concurrent_children`, `max_iterations` (50), `max_spawn_depth` |
 | `checkpoints` | `enabled`, `max_snapshots` (50) |
 | `curator` | `enabled`, `consolidate` (false, opt-in aux-model consolidation), `interval_hours`, `stale_after_days` |
+| `image_gen` | `provider` (`nous`/`fal`/имя плагина из `plugins/image_gen/`), `model`, `<provider>.model` — см. раздел Image generation ниже |
 
 `hermes config check` reports sections missing from an older config.
 
@@ -87,3 +88,19 @@ Auto-detect priority: local faster-whisper (`python -c "import pm; pm.sync_venv(
 | NeuTTS / Piper / KittenTTS (local) | None | Free |
 
 Voice commands: `/voice on` (voice-to-voice), `/voice tts` (always voice), `/voice off`.
+
+## Image generation (`image_gen`)
+
+Tool `image_generate` (toolset `image_gen`): args `prompt`, `aspect_ratio` (landscape/square/portrait), `image_url` (edit/ img2img), `reference_image_urls` (до 3 референсов). Результат — URL или абсолютный путь к файлу в поле `image`.
+
+**Ключи конфига:** `image_gen.provider`, `image_gen.model`, провайдер-специфичный `image_gen.<provider>.model` (для openrouter — passthrough любого id) + env-оверрайды (`FAL_IMAGE_MODEL`, `OPENROUTER_IMAGE_MODEL`). Неизвестный `image_gen.model` логает warning и откатывается на DEFAULT_MODEL — проверяй `hermes config get image_gen` после set.
+
+**Провайдеры и их 402-семантика (различать по тексту ошибки):**
+- `nous` (дефолт) — managed FAL-прокси через Nous Portal: `HTTP 402 insufficient_funds` = не хватает баланса подписки, а НЕ плохой ключ. Каталог моделей — in-tree `tools/image_generation_catalog.py` (`FAL_MODELS`, ~25 id: `fal-ai/nano-banana-2`, `google/nano-banana-2-lite`, flux-2, seedream, recraft, …; у nano-banana-2 есть edit-эндпоинт и до 14 референсов, PNG, 1:1/16:9/9:16, 1K).
+- `fal` — прямой fal.ai, нужен `FAL_KEY`; без него фолбэк на managed-маршрут.
+- Плагины из `plugins/image_gen/` (`openrouter`, `openai`, `xai`, `krea`, `deepinfra`, `meta-ai`, …): выбираются через `image_gen.provider: <имя>`. OpenRouter-плагин говорит chat/completions-протоколом (`modalities: ["image","text"]`, ответ в `message.images[].image_url.url`), дефолтная цепочка `openai/gpt-5.4-image-2` → фолбэк `google/gemini-3-pro-image`; у него же есть Dedicated Image API (`POST /images/generations`, свой каталог). Ключ OpenRouter с нулевым балансом → `HTTP 402 "never purchased credits"`.
+- `provider` не задан — in-tree FAL-фолбэк, даже если зарегистрированы другие плагины.
+
+**Листинг провайдера ≠ наличие image-модели:** NIM (`integrate.api.nvidia.com`) отдаёт только текстовые модели — перед допущением проверяй `GET /v1/models` и grep по `image|banana|imagen`. То же для агрегаторов (kiosapi/codecraft/apmix/apinex): у части `/models` 403 — тогда суди по факту вызова, не по листингу.
+
+**Верификация — end-to-end через сам tool `image_generate`,** а не только сырым curl: текст ошибки tool называет маршрут, который упал (gateway vs direct vs billing). Если генерация недоступна по балансу — фиксируй 402 в отчёте и переходи на локальный фолбэк (ComfyUI), не ретрая тот же платный маршрут.

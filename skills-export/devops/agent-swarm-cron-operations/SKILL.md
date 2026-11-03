@@ -87,14 +87,16 @@ auditing, and reviving such a swarm — not the catalogue of any one swarm's rol
     through the exact pinned path (`hermes chat -m … --provider … -q 'ok'`) separates prompt-prefill
     cost from provider latency: minutes with 0 tool calls = the system prompt (skills index) is huge;
     the same delay with a lean toolset = measure the raw provider API before blaming Hermes.
-13. **A structural trace linter is not a truth gate.** Linters that validate call shape (schema,
-    tool-error signals, retry loops, malformed JSON) check form, not meaning, and will report
-    "clean" on a trace where an agent falsely declared "tests green, all defects fixed". Verified
-    live: 0 findings, exit 0, with a full tool contract loaded. Never wire such a linter as the
-    cycle-closing gate. What closes the cycle is a deterministic reconciliation of the agent's
-    numeric claims against machine-readable facts (actual test run, defect registry), where
-    absence of data counts as FAILURE, not success. Recipe, fixture set and contract-annotation
-    tuning: `references/deterministic-claim-gates.md`.
+### Deterministic reconciliation gate (replaces linter-as-gate)
+
+A structural trace linter checks form, not meaning. It will report "clean" on a trace where an agent falsely declared "tests green, all defects fixed". Never wire such a linter as the cycle-closing gate. What closes the cycle is `l3_critic`: a deterministic reconciliation of the agent's numeric claims against machine-readable facts (actual test run, defect registry), where absence of data counts as FAILURE, not success. Run `python3 <scripts>/l3_critic.py <deliverable> <criteria>` before every commit and treat `regress` as a hard stop.
+
+### Sending via a specific profile
+Role prompts that call `hermes send` must include `--profile cathedral` so Telegram delivery uses the cathedral profile's bot token and thread (topic 252):
+```bash
+hermes send --profile cathedral --to telegram:-1004431090317:252 "MEDIA:<path>"
+```
+Reports go as files (`MEDIA:<path>`), never as raw text.
 14. **A once-kind link is single-use — the hand-off must re-arm it.** `hermes cron run <id>`
     on a `kind=once` job fires it once and the scheduler seals it (`state=completed`,
     `enabled=false`); every later `cron run` refuses with "Cannot run: job … is completed
