@@ -18,6 +18,14 @@
 3. ЗАПИШИ В ЖУРНАЛ (в конец файла):
      "[PRODUCER_GRADE] ProjectN — готовность ~NN%: <итог одной строкой>"
 
+3a. MEASURED-СЛОЙ LAYA (план v3, фаза 4) — до LLM-суждений прогони локального судью над
+   последним отчётом кодера:
+     LATEST=$(ls -t /home/thomas/LivingCode/reports/*coder*.md 2>/dev/null | head -1)
+     [ -n "$LATEST" ] && python3 /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py verdict --file "$LATEST"
+   затем в журнал одной строкой:
+     "[LAYA_VERDICT_LOCAL] ProjectN <verdict-строка laya> — [VERIFIED laya_bridge verdict]"
+   (если laya-warm не ответил — в журнале появится [LAYA_FALLBACK], зафиксируй, это норма)
+
 4. ПРОЕКТ ХОЛОДНЫЙ (свежая строка [TRIGGER_PRODUCER] и уровень 100%) — РЕЛИЗ:
    Запиши в конец журнала:
      "[COLD_RELEASE] ProjectN"

@@ -1,12 +1,12 @@
 {
-  "_generated": "2026-11-04T00:26:06.463498+01:00",
+  "_generated": "2026-11-04T07:42:47.359959+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/living-code-extinction-check.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -16,7 +16,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "run_graph_pulse.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
@@ -26,7 +26,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_superguard.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Projects/superguard"
@@ -36,7 +36,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_elemental_life.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Projects/elemental-life"
@@ -46,7 +46,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_cybertarot.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Projects/cybertarot"
@@ -56,7 +56,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_elemental_life_2.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Projects/elemental-life-2"
@@ -66,7 +66,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_lord_of_code.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -76,7 +76,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_producer.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -86,7 +86,7 @@
       "enabled": true,
       "no_agent": false,
       "script": null,
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -96,7 +96,7 @@
       "enabled": true,
       "no_agent": false,
       "script": null,
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -106,7 +106,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_searcher.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -116,7 +116,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_professor.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -126,7 +126,7 @@
       "enabled": true,
       "no_agent": false,
       "script": null,
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -136,7 +136,7 @@
       "enabled": true,
       "no_agent": false,
       "script": null,
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -146,7 +146,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "cycle_start_cron.py",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
@@ -156,7 +156,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "run_vault_sync.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
@@ -166,7 +166,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "sync_models.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
@@ -176,7 +176,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "node_health.py",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -186,7 +186,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_night_artist.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -196,7 +196,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_night_musician.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -206,7 +206,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "topic252_to_textbook.py",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
@@ -216,7 +216,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "backup-config.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": null
@@ -226,7 +226,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_ui_gate.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -236,7 +236,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project1.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Project1"
@@ -246,7 +246,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project2.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Project2"
@@ -256,7 +256,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project3.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Project3"
@@ -266,7 +266,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project4.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Project4"
@@ -276,7 +276,7 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_paranoidx.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
@@ -286,7 +286,7 @@
       "enabled": false,
       "no_agent": true,
       "script": "wrappers/wrapper_cybertarot_full.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Projects/cybertarot-full"
@@ -296,10 +296,40 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_super_supervisor.sh",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-critic": {
+      "cron_id": "560a7ff96d7d",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_critic.sh",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode/orchestration"
+    },
+    "LV-proposer": {
+      "cron_id": "74dbec7efa04",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_proposer.sh",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode/orchestration"
+    },
+    "LV-role-pulse": {
+      "cron_id": "65832fd38d11",
+      "enabled": true,
+      "no_agent": true,
+      "script": "role_pulse.py",
+      "model": null,
+      "provider": null,
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode/orchestration"
     }
   }
 }

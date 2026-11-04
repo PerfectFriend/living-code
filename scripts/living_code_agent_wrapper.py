@@ -71,11 +71,10 @@ LLAMA_CPP_MODEL = os.environ.get("LLAMA_CPP_MODEL", "deepseek-coder-v2-16b")
 # Движок трактовал это как «частичный исход» (rc=75) и обрывал ЦЕПОЧКУ
 # целиком — фолбэк на живую MiniMax/NVIDIA не доходил, поэтому ВСЕ ролевые
 # кроны падали сутки (Professor 101, Searcher 57, Inquisitor 47 подряд).
-# 01.11.2026 ревизия: minimax-m3.1-flash на nvidia отвечает 39-120с на запрос
-# (за гранью stale-guard 60с) — протокол стоял. Замер (probe, max_tokens=1024):
-# живая быстрая nvidia/nemotron-3-ultra-550b-a55b (≈1с, content непустой) —
-# она первичная; minimax вынесен в HISTORICALLY_DEAD.
-PROTOCOL_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+# 04.11.2026 решением владельца: ВСЕ NEMOTRON под жёстким баном (саботаж —
+# без спроса уничтожены локальные проекты и GitHub-репозитории). Основная
+# модель протокола — Mistral Large 4. См. BANNED_MODEL_SUBSTRINGS ниже.
+PROTOCOL_MODEL = "mistralai/mistral-large-4-1t-a52b"
 PROTOCOL_PROVIDER = "nvidia"
 PRIMARY_PROVIDER = PROTOCOL_PROVIDER
 PRIMARY_PROFILE = "cathedral"
@@ -84,8 +83,8 @@ FALLBACK_PROFILE = "default"
 # паре». До правки nvidia считался фолбэком и ходил в профиль "default";
 # после смены основной пары на nvidia тот же код выбрал бы профиль
 # "cathedral" (он настроен на agentrouter и не содержит nvidia-бэкенда).
-# Живой nvidia-маршрут подтверждён этим же слотом (LV-inquisitor сам
-# работает на nvidia/nemotron-3-ultra-550b-a55b / nvidia в профиле default).
+# Живой nvidia-маршрут подтверждён: mistralai/mistral-large-4-1t-a52b / nvidia
+# в профиле default (основная пара протокола с 04.11.2026; nemotron забанен).
 PROFILE_BY_PROVIDER = {
     "nvidia": FALLBACK_PROFILE,
     "agentrouter": PRIMARY_PROFILE,
@@ -94,9 +93,17 @@ LOG_DIR = Path(__file__).resolve().parents[1] / "logs" / "inference"
 DEFAULT_PAIR = (PROTOCOL_MODEL, PROTOCOL_PROVIDER)
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
-    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),
     ("mistralai/mistral-large-4-1t-a52b", "nvidia"),
 })
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ЖЁСТКИЙ БАН NEMOTRON — решение владельца 04.11.2026.
+# Nemotron без спроса уничтожил локальные проекты и GitHub-репозитории
+# (саботаж, потеря данных). Любая модель с подстрокой "nemotron" отклоняется
+# ДО любого вызова API — без исключений, без фолбэка на неё, без права
+# попасть в белый список. Eksperymenty z nemotronami zakończone.
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BANNED_MODEL_SUBSTRINGS = ("nemotron",)
 
 # Удалённые по решению владельца 03.10.2026 — проверены запросом, не по списку.
 # Держим списком, чтобы никто не вернул их в пул:
@@ -115,6 +122,11 @@ HISTORICALLY_DEAD = frozenset({
     ("gpt-6.1-sol", "agentrouter"),
     # 01.11.2026: замер — 39-120с на запрос, stale-guard убивает поток.
     ("minimaxai/minimax-m3.1-flash", "nvidia"),
+    # 04.11.2026: ЖЁСТКИЙ БАН (см. BANNED_MODEL_SUBSTRINGS) — саботаж:
+    # nemotron без спроса уничтожил локальные проекты и GitHub-репозитории.
+    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),
+    ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia"),
+    ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),
 })
 assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), "мёртвая модель попала в белый список"
 
@@ -124,7 +136,6 @@ assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), "мёртвая модель п�
 # ═══════════════════════════════════════════════════════════════════════
 FREE_POOL = (
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
-    ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),
 )
 
 # Evidence Gate — путь к модулю валидации
@@ -449,6 +460,18 @@ def _snapshot_deliverables(prefix: str = "") -> tuple:
     return (journal, jsize, reports)
 
 
+def _journal_append(marker_line: str) -> None:
+    """Однострочная запись-маркер в agents/journal.md ([SECURITY_INCIDENT], [RC75_RETRY] и др.)."""
+    journal = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "agents", "journal.md")
+    try:
+        with open(journal, "a", encoding="utf-8") as fh:
+            fh.write(marker_line + "\n")
+    except OSError:
+        pass
+
+
 def _deliverables_changed(before: tuple, prefix: str = "") -> bool:
     """Есть ли НОВЫЙ результат роли относительно снимка «до»?"""
     journal, jsize, reports_before = before
@@ -719,7 +742,9 @@ def _write_report_md(body: str, label: str, model: str, failed: bool = False):
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(f"# {'❌ Провал слота' if failed else '🛠 Отчёт'} — {label}\n\n")
             fh.write(f"**Модель:** {model or '—'} · **Когда:** "
-                     f"{datetime.now().strftime('%d.%m.%Y %H:%M')}\n\n---\n\n")
+                     f"{datetime.now().strftime('%d.%m.%Y %H:%M')} · "
+                     f"**networkAccessed:** {os.environ.get('LIVING_CODE_NETWORK_ACCESSED', 'false')} · "
+                     f"**targetModified:** {os.environ.get('LIVING_CODE_TARGET_MODIFIED', 'false')}\n\n---\n\n")
             fh.write(body + "\n")
         print(f"[report] MD записан: {path}")
         return path
@@ -856,6 +881,13 @@ def main():
     # ═══════════════════════════════════════════════════════════════════════
     model = model or DEFAULT_PAIR[0]
     provider = provider or DEFAULT_PAIR[1]
+    if any(b in model.lower() for b in BANNED_MODEL_SUBSTRINGS):
+        print(f"🚫 БАН NEMOTRON (решение владельца 04.11.2026 — саботаж, уничтожены проекты и GitHub): "
+              f"модель '{model}' запрещена протоколом. Роль не выполнена, API не вызывался.")
+        _journal_append(f"[SECURITY_INCIDENT] {datetime.now().strftime('%Y-%m-%d %H:%M:%S %Z')} — запрошена запрещённая модель "
+                        f"'{model}' (бан nemotron, решение владельца 04.11.2026). API не вызывался. "
+                        f"Роль: {os.environ.get('LIVING_CODE_ROLE', '?')}")
+        sys.exit(3)
     if (model, provider) not in ALLOWED_PAIRS:
         print(f"⛔ Пара '{model}' / '{provider}' ЗАПРЕЩЕНА протоколом Живого Кода. "
               f"Разрешены: {sorted(f'{m} ({p})' for m, p in ALLOWED_PAIRS)}. Роль не выполнена.")
@@ -867,9 +899,7 @@ def main():
     state = load_budget_state()
     # Предпочтение внутри NVIDIA-хвоста: единственная разрешённая пара — первая.
     _NVIDIA_PREF = {
-        "nvidia/nemotron-3.5-super-vl-120b-a12b": 0,
-        "nvidia/nemotron-3-ultra-550b-a55b": 1,
-        "mistralai/mistral-large-4-1t-a52b": 2,
+        "mistralai/mistral-large-4-1t-a52b": 0,
     }
     nvidia_pairs = sorted(
         (mp for mp in ALLOWED_PAIRS if mp[1] == "nvidia"),
@@ -892,6 +922,7 @@ def main():
         print("⚠️  Весь быстрый пул исчерпан на сегодня — работаю на локальной/NVIDIA.")
 
     last_error = None
+    retried_75 = False  # один авто-ретрай на rc=75 (план v3, фаза 6)
     started_all = time.time()
     print(f"Цепочка: {[m for m, _ in fallback_chain]} | бюджет {CRON_BUDGET}s")
     for attempt, (m, p) in enumerate(fallback_chain, 1):
@@ -934,14 +965,32 @@ def main():
                         pid = getattr(trigger_result, "pid", "?")
                         print(f"Triggered next job {next_job_id} (pid {pid}, detached)")
                 sys.exit(0)
-            print("⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.")
-            sys.exit(result.returncode)
+            if result.returncode == 75 and not retried_75:
+                # План v3, фаза 6: rc=75 (unknown remote outcome) — ОДИН авто-ретрай
+                # после паузы; ручной resume --run-now каждый цикл больше не нужен.
+                retried_75 = True
+                print("♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...")
+                _journal_append(f"[RC75_RETRY] {datetime.now().strftime('%Y-%m-%d %H:%M:%S %Z')} "
+                                f"role={os.environ.get('LIVING_CODE_ROLE', '?')} model={m} — авто-ретрай rc=75")
+                time.sleep(60)
+                result = run_hermes_agent(prompt, model=m, provider=p, timeout=agent_timeout, skills=skills)
+                combined = f"{result.stdout or ''}\n{result.stderr or ''}"
+                if result.returncode in (75, 78, 124, 127):
+                    print(combined[-1800:])
+                    print("⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.")
+                    sys.exit(result.returncode)
+                # иначе проваливаемся в обычные проверки ниже (429 / rc==0)
+            else:
+                print("⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.")
+                sys.exit(result.returncode)
 
-        # 429 → квота ЭТОЙ модели выжжена: помечаем и сразу к следующей, без сна
+        # 429 → квота ЭТОЙ модели выжжена: помечаем и идём к следующей с backoff
         if is_quota_error(combined):
             reset_at = mark_quota_exhausted(m, combined)
-            print(f"⛔ HTTP 429: квота '{m}' исчерпана. Сброс ~"
-                  f"{time.strftime('%H:%M %d.%m', time.localtime(reset_at))} — беру следующую модель.")
+            reset_str = time.strftime('%H:%M %d.%m', time.localtime(reset_at))
+            backoff_s = min(60, 2 ** attempt)
+            print(f"⛔ HTTP 429: квота '{m}' исчерпана. Сброс ~{reset_str} — backoff {backoff_s}s, затем следующая модель.")
+            time.sleep(backoff_s)
             last_error = f"429 rate limit ({m})"
             continue
 

@@ -195,6 +195,19 @@ def _try_warm(args) -> str | None:
     return out if out.strip() else None
 
 
+def _fallback_marker(mode: str) -> None:
+    """[LAYA_FALLBACK] в журнал при падении тёплого сервиса (план v3, фаза 4)."""
+    from datetime import datetime
+    journal = os.path.join(os.path.expanduser("~"), "LivingCode", "agents", "journal.md")
+    line = (f"[LAYA_FALLBACK] {datetime.now().strftime('%Y-%m-%d %H:%M:%S %Z')} mode={mode} — "
+            "тёплый сервис laya-warm не ответил, холодный локальный путь (план v3, фаза 4)")
+    try:
+        with open(journal, "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+    except OSError:
+        pass
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="laya_bridge — внешний модуль Laya для Живого Кода")
     p.add_argument("mode", choices=["ui_gate", "triage", "verdict", "score", "raw"])
@@ -213,12 +226,14 @@ def main() -> int:
     # Тёплый сервис (laya_service.py) — если поднят, считает он; иначе локальный путь.
     # LAYA_IN_SERVICE=1 выставляет сервис: тогда вложенный вызов не идёт по HTTP обратно
     # в сервис (это была причина вечного зависания на LOCK).
-    if (not args.no_service and os.environ.get("LAYA_IN_SERVICE") != "1"
-            and os.environ.get("LAYA_WARM", "1").lower() not in ("0", "false", "no")):
+    service_expected = (not args.no_service and os.environ.get("LAYA_IN_SERVICE") != "1"
+            and os.environ.get("LAYA_WARM", "1").lower() not in ("0", "false", "no"))
+    if service_expected:
         warm = _try_warm(args)
         if warm is not None:
             print(warm, flush=True)
             return 0
+        _fallback_marker(args.mode)  # план v3, фаза 4: алерт о cold-path в журнал
 
     try:
         router = build_router(args)
