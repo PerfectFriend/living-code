@@ -54,12 +54,12 @@ auxiliary:
     # Локальная llama.cpp отключена (VRAM/swap). Компрессор = NVIDIA Nemotron Lightning.
     # ВАЖНО: model:'' + provider:auto отправляли сжатие на ОСНОВНУЮ модель с окном
     # 65536 → «Compacting context…» по кругу до таймаута 1800s. Только явный рабочий id.
-    model: nvidia/nemotron-3.5-super-vl-120b-a12b
+    model: mistralai/mistral-large-4-1t-a52b
     provider: nvidia
     timeout: 900
     no_progress_timeout: 300
   title_generation:
-    model: nvidia/nemotron-3.5-super-vl-120b-a12b
+    model: mistralai/mistral-large-4-1t-a52b
     provider: nvidia
     timeout: 60
 browser:
@@ -81,7 +81,7 @@ compression:
   codex_responses_native: false
   # 2026-10-04: Nemotron 3.5 Lightning 30B-A3B — удалённый компрессор сессий.
   # Живой тест: 3.2 с, чистый вывод. ВАЖНО: id требует префикс "nvidia/" (без него 404).
-  compressor_model: nvidia/nemotron-3.5-super-vl-120b-a12b
+  compressor_model: mistralai/mistral-large-4-1t-a52b
   enabled: true
   hygiene_max_turn_hold_seconds: 10
   idle_compact_after_seconds: 0
@@ -104,13 +104,13 @@ cron:
   catch_up_missed: true
   script_timeout_seconds: 14400
   max_parallel_jobs: 3
-  model: nvidia/nemotron-3.5-super-vl-120b-a12b
+  model: mistralai/mistral-large-4-1t-a52b
   model_provider: nvidia
 database:
   journal_mode: wal
 delegation:
   max_iterations: 250
-  model: nvidia/nemotron-3.5-super-vl-120b-a12b
+  model: mistralai/mistral-large-4-1t-a52b
   provider: nvidia
 display:
   background_process_notifications: concise
@@ -277,20 +277,20 @@ moa:
           model: space-bunny-free
           enabled: true
         - provider: nvidia
-          model: nvidia/nemotron-3.5-super-vl-120b-a12b
+          model: mistralai/mistral-large-4-1t-a52b
           enabled: true
       aggregator:
         provider: nvidia
-        model: nvidia/nemotron-3.5-super-vl-120b-a12b
+        model: mistralai/mistral-large-4-1t-a52b
       degraded_reference_policy: loud
       fanout: user_turn
   reference_models:
     - provider: nvidia
-      model: nvidia/nemotron-3.5-super-vl-120b-a12b
+      model: mistralai/mistral-large-4-1t-a52b
       enabled: true
   aggregator:
     provider: nvidia
-    model: nvidia/nemotron-3.5-super-vl-120b-a12b
+    model: mistralai/mistral-large-4-1t-a52b
   degraded_reference_policy: loud
   fanout: user_turn
   enabled: true

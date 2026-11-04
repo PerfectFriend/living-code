@@ -1,6 +1,6 @@
 #!/bin/bash
-# Роль закреплена за моделью: nvidia/nemotron-3.5-super-vl-120b-a12b (nvidia) — nemotron-3-ultra-550b-a55b выведена из оборота 24.10.2026 (ЗАПРЕЩЕНА).
-# Обслуживающие роли идут на nvidia/nemotron-3.5-super-vl-120b-a12b: судит Laya, а не LLM.
+# Роль закреплена за моделью: mistralai/mistral-large-4-1t-a52b (nvidia) — nemotron-3-ultra-550b-a55b выведена из оборота 24.10.2026 (ЗАПРЕЩЕНА).
+# Обслуживающие роли идут на mistralai/mistral-large-4-1t-a52b: судит Laya, а не LLM.
 # а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-cybertarot job [ecc3105fe44d] — восстановлена из промпта задачи
 # Laya-хуки: согласно карте интеграции роли кодер/продюсер Laya не решают
@@ -27,4 +27,4 @@ EOF
 
 NEXT_JOB_ID="f683abe80fb5"
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "mistralai/mistral-large-4-1t-a52b" "nvidia"

@@ -22,4 +22,4 @@ PROMPT='Ты UI Finish-Gate Reviewer в Протоколе Живого Кода
 
 NEXT_JOB_ID="f683abe80fb5"   # после UI-гейта работает Аудитор
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "mistralai/mistral-large-4-1t-a52b" "nvidia"

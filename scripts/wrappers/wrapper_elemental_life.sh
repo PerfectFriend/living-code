@@ -1,6 +1,6 @@
 #!/bin/bash
-# Роль закреплена за моделью: nvidia/nemotron-3.5-super-vl-120b-a12b (nvidia) — nemotron-3-ultra-550b-a55b мёртвая с 01.11.2026 (minimax висел 39-120с).
-# Обслуживающие роли идут на живой nvidia/nemotron-3.5-super-vl-120b-a12b: судит Laya, а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
+# Роль закреплена за моделью: mistralai/mistral-large-4-1t-a52b (nvidia) — nemotron-3-ultra-550b-a55b мёртвая с 01.11.2026 (minimax висел 39-120с).
+# Обслуживающие роли идут на живой mistralai/mistral-large-4-1t-a52b: судит Laya, а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-elemental-life job [f9365e6513e5] — восстановлена из промпта задачи
 # Laya-хуки: согласно карте интеграции роли кодер/продюсер Laya не решают
 # (вердикты — у Владыки и Аудитора); здесь только движок с фолбэком моделей.
@@ -22,4 +22,4 @@ EOF
 
 NEXT_JOB_ID="f683abe80fb5"
 
-/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"
+/usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "mistralai/mistral-large-4-1t-a52b" "nvidia"

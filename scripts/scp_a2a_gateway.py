@@ -322,7 +322,7 @@ def demo():
     contact = SCPContact(
         agent_id="coder-superguard",
         capabilities=["code_generation", "test_writing", "refactoring", "debugging"],
-        metadata={"model": "nvidia/nemotron-3-ultra-550b-a55b", "provider": "nvidia"}
+        metadata={"model": "mistralai/mistral-large-4-1t-a52b", "provider": "nvidia"}
     )
     result = gateway.handle_scp_message(SCPPayload(
         message_id=str(uuid.uuid4()),

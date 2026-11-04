@@ -10,4 +10,4 @@ export LIVING_CODE_CRON_BUDGET=1200
 PROMPT=$(cat "$DIR/wrappers/prompts/auditor.txt")
 NEXT_JOB_ID="12aa48017088"  # LV-lord-of-code
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "nvidia/nemotron-3.5-super-vl-120b-a12b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "mistralai/mistral-large-4-1t-a52b" "nvidia"

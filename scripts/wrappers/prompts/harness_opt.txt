@@ -28,7 +28,7 @@
 
 Шаг 6. На основе всех метрик внеси изменения:
     а) ~/.hermes/cron/jobs.json:
-       - Исправь модели на ненужные (кроме nemotron-3.5-super-vl-120b-a12b и mistralai/mistral-large-4-1t-a52b)
+       - Исправь модели на запрещённые: ЛЮБЫЕ nemotron под жёстким баном (решение владельца 04.11.2026 — саботаж), разрешена только mistralai/mistral-large-4-1t-a52b (nvidia)
        - Исправь расписание если кроны падают по таймауту
        - Исправь skills если навыки отсутствуют или не работают
        - Исправь deliver если доставка в Telegram не работает
@@ -57,6 +57,5 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Приоритет моделей для исправления (только белый список протокола):
-- Основная: nvidia/nemotron-3.5-super-vl-120b-a12b (nvidia)
-- Фолбэк: mistralai/mistral-large-4-1t-a52b (nvidia)
-- ЗАПРЕЩЕНО: nemotron-3-ultra-550b-a55b, minimax-m3.1-flash, gpt-6.1-sol/agentrouter и др. (HISTORICALLY_DEAD)
+- Единственная разрешённая: mistralai/mistral-large-4-1t-a52b (nvidia) — и основная, и фолбэк
+- ЗАПРЕЩЕНО НАВСЕГДА: все nemotron (бан 04.11.2026, саботаж — уничтожены проекты и GitHub), minimax-m3.1-flash, gpt-6.1-sol/agentrouter и др. (HISTORICALLY_DEAD)
