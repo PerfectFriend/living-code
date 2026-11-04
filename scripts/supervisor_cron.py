@@ -41,7 +41,12 @@ PROJECTS_DIR = LIVING_CODE_ROOT / "Projects"
 REPORTS_DIR = LIVING_CODE_ROOT / "reports"
 AGENTS_DIR = LIVING_CODE_ROOT / "agents"
 JOURNAL = AGENTS_DIR / "journal.md"
-JOBS_JSON = ORCHESTRATION / "jobs" / "jobs.json"
+# ЖИВОЙ реестр кронов (04.11.2026): супервизор читал зеркало
+# orchestration/jobs/jobs.json, которое отстаёт от диска — отсюда фантомные
+# «проблемы с кронами». Живой файл первичен, зеркало — только фолбэк.
+JOBS_JSON = ((HOME / ".hermes/cron/jobs.json")
+             if (HOME / ".hermes/cron/jobs.json").exists()
+             else ORCHESTRATION / "jobs" / "jobs.json")
 L3_CRITIC = ORCHESTRATION / "scripts" / "l3_critic.py"
 CYCLE_CLOSE = ORCHESTRATION / "scripts" / "cycle_close.py"
 APKEXPORT = HOME / "apkexport"
@@ -132,10 +137,13 @@ def check_cron_health(jobs: dict) -> list[str]:
             problems.append(f"{name}: крон не найден в jobs.json")
             continue
         if not job.get("enabled"):
-            problems.append(f"{name}: крон на паузе (enabled=false)")
-        if job.get("last_status") != "ok":
+            # 04.11.2026: выключенный/завершённый once-джоб — ШТАТНОЕ состояние
+            # (цепочка триггеров сама перевзводит его через resume --run-now),
+            # как и пауза, поставленная владельцем. Это НЕ дефект крона.
+            continue
+        if job.get("last_status") == "error":
             problems.append(
-                f"{name}: last_status={job.get('last_status')}, "
+                f"{name}: last_status=error, "
                 f"ошибка={job.get('last_error') or job.get('last_delivery_error') or 'нет деталей'}"
             )
         failure_streak = job.get("failure_streak", 0)
@@ -449,9 +457,10 @@ def main() -> int:
     elif not tg_token:
         log("⚠️ CATHEDRAL_BOT_TOKEN не задан — отчёт не доставлен в Telegram")
 
-    # 9. Код завершения
-    if cron_problems or git_problems:
-        return 1
+    # 9. Код завершения. 04.11.2026: найденные проблемы — это СОДЕРЖИМОЕ
+    # отчёта, а не сбой супервизора. Прежний `return 1` превращал каждую
+    # находку в cron-инцидент (18 инцидентов подряд у super-supervisor),
+    # хотя отчёт был успешно составлен и доставлен. Успех = отчёт записан.
     return 0
 
 
