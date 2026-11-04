@@ -64,7 +64,7 @@
    что установлено и кому извещено.
 
 9. Отправь Инквизитору через Telegram Bot API (Cathedral бот, curl):
-    curl -s -X POST "https://api.telegram.org/bot8883516682:AAH0Vuc8LvKjwWUUFxJUL8WWvqen7sc-HMg/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Отчёт Searcher" -F document="@/home/thomas/LivingCode/reports/searcher-$(date +%Y%m%d-%H%M).md"
+   Доставку отчёта в Telegram выполняет протокол (движок) — САМ НЕ ОТПРАВЛЯЙ.
 
 10. ВРЕМЯ ИСТЕКЛО — СТОП. Триггер Профессора: запиши в журнал "[TRIGGER_PROFESSOR]".
 

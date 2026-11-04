@@ -598,29 +598,130 @@ def extract_slot_report(agent_stdout: str) -> str:
     return block.strip()[-3500:]
 
 
-def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
-    """Отчёт слота роли: MD-файл (+PNG-превью) документом в Telegram-топик 252.
+def _pick_agent_report(prefix: str, since: float = 0.0) -> str:
+    """Новейший MD-отчёт роли, созданный агентом в текущем слоте.
 
-    Главное правило владельца (23.10.2026, «давай только главное правило»):
-    отчёты кодеров СНАЧАЛА пишутся в MD-файл (лучше с красивой картинкой),
-    и затем файл отправляется в группу 252. Отправляем через hermes send (шлюз
-    cathedral) — это не конфликтует с поллингом. Резерв тоже файловый
-    (hermes send MEDIA:): текстовые отчёты владельцем ЗАПРЕЩЕНЫ (23.10.2026).
-    Неуспех доставки не валит забег.
+    Приказ владельца (04.11.2026): один агент — один этап — ровно ОДИН отчёт
+    в MD. Агент пишет свой файл (путь задан в промпте); движок доставляет
+    именно его, а не второй «дайджест» рядом.
+    """
+    if not prefix:
+        return ""
+    try:
+        names = os.listdir(REPORTS_DIR)
+    except OSError:
+        return ""
+    best, best_mtime = "", 0.0
+    for name in names:
+        if not name.endswith(".md") or not name.startswith(prefix):
+            continue
+        path = os.path.join(REPORTS_DIR, name)
+        try:
+            mtime = os.path.getmtime(path)
+        except OSError:
+            continue
+        if since and mtime < since - 5:
+            continue
+        if mtime > best_mtime:
+            best, best_mtime = path, mtime
+    return best
+
+
+def _quarantine_extra_reports(prefix: str, keep: str, since: float = 0.0) -> int:
+    """Лишние отчёты роли (агент создал несколько файлов) → reports/_superseded/.
+
+    Владелец (04.11.2026): «нам не нужен лишний мусор». Файлы не удаляются,
+    а убираются из рабочего каталога — на случай разбора.
+    """
+    moved = 0
+    if not prefix:
+        return 0
+    dst_dir = os.path.join(REPORTS_DIR, "_superseded")
+    try:
+        names = os.listdir(REPORTS_DIR)
+    except OSError:
+        return 0
+    for name in names:
+        if not name.endswith(".md") or not name.startswith(prefix):
+            continue
+        path = os.path.join(REPORTS_DIR, name)
+        if os.path.abspath(path) == os.path.abspath(keep):
+            continue
+        try:
+            mtime = os.path.getmtime(path)
+        except OSError:
+            continue
+        if since and mtime < since - 5:
+            continue
+        try:
+            os.makedirs(dst_dir, exist_ok=True)
+            os.replace(path, os.path.join(dst_dir, name))
+            moved += 1
+        except OSError:
+            continue
+    return moved
+
+
+def deliver_role_digest(agent_stdout: str, model: str = "",
+                        report_prefix: str = "", run_started: float = 0.0) -> None:
+    """Отчёт слота роли: РОВНО ОДИН MD-файл документом в топик 252.
+
+    Правила владельца:
+    * 23.10.2026 — отчёты только файлами (текст запрещён).
+    * 04.11.2026 — PNG-превью ОТМЕНЕНЫ (картинки никто не просил), дубли
+      «professor» (агент) + «профессор» (движок) устранены: доставляется
+      агентский файл отчёта, а если агент его не создал — один дайджест.
+      Всё прочее, что агент нагенерил, уходит в reports/_superseded/.
     """
     target = os.environ.get("LIVING_CODE_TELEGRAM",
                             "telegram:-1004431090317:252").strip()
     apply_target_env(target)
     label = os.environ.get("LIVING_CODE_ROLE", "Роль Живого Кода")
     body = extract_slot_report(agent_stdout)
+
+    # 1) Агентский отчёт (основной путь) — доставляем ЕГО, ровно один.
+    agent_md = _pick_agent_report(report_prefix, run_started)
+    if agent_md:
+        try:
+            with open(agent_md, encoding="utf-8", errors="replace") as fh:
+                body = fh.read()
+        except OSError:
+            body = ""
+        passed, gate_result = run_evidence_gate(body, label)
+        if not passed:
+            print(f"[evidence-gate] ОТЧЁТ НЕ ПРОШЁЛ ВАЛИДАЦИЮ: {gate_result.get('violations', [])}")
+            fail_body = (f"**Статус:** ❌ Evidence Gate REJECTED\n\n"
+                         f"**Нарушения:**\n" +
+                         "\n".join(f"- {v}" for v in gate_result.get('violations', [])) +
+                         f"\n\n**Метрики:** {json.dumps(gate_result.get('metrics', {}), ensure_ascii=False)}")
+            _fail_md = _write_report_md(fail_body, label, model, failed=True)
+            if _fail_md:
+                _send_report_file(_fail_md, target,
+                                  f"❌ {label} — Evidence Gate rejected", label)
+            return
+        moved = _quarantine_extra_reports(report_prefix, agent_md, run_started)
+        if moved:
+            print(f"[report] лишних отчётов роли убрано в _superseded: {moved}")
+        cap = f"🛠 {label} — отчёт · {model or '—'}"
+        try:
+            _tg_rate_limit_wait()
+            chat_id, thread_id = _tg_chat_thread(target)
+            if _send_tg_document(agent_md, chat_id, thread_id, cap):
+                print(f"[telegram] MD-отчёт доставлен через Cathedral Bot API ({label})")
+                return
+            print(f"[telegram] MD-документ не ушёл через Cathedral Bot API ({label})")
+        except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
+            print(f"[telegram] ошибка документ-канала ({type(e).__name__}: {e})")
+        _send_report_file(agent_md, target, cap, label)
+        return
+
+    # 2) Агент файл не создал — ровно один дайджест от движка.
     if not body:
         body = "(пустой вывод модели — слот прошёл без текстового итога)"
 
-    # Evidence Gate: детерминированная валидация перед доставкой
     passed, gate_result = run_evidence_gate(body, label)
     if not passed:
         print(f"[evidence-gate] ОТЧЁТ НЕ ПРОШЁЛ ВАЛИДАЦИЮ: {gate_result.get('violations', [])}")
-        # Записываем отчёт о провале гейта
         fail_body = (f"**Статус:** ❌ Evidence Gate REJECTED\n\n"
                      f"**Нарушения:**\n" +
                      "\n".join(f"- {v}" for v in gate_result.get('violations', [])) +
@@ -632,43 +733,18 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
         return
 
     md_path = _write_report_md(body, label, model)
-    png_path = _render_report_png(md_path, body, label, model) if md_path else None
-
-    # Основной канал: Telegram Bot API через GodModeCoder бота (curl, минуя шлюз Hermes)
-    # Шлюз нельзя перезапустить изнутри, поэтому отчёты идут напрямую через Bot API.
     if md_path:
         cap = f"🛠 {label} — отчёт слота · {model or '—'}"
         try:
             _tg_rate_limit_wait()
             chat_id, thread_id = _tg_chat_thread(target)
-            ok = _send_tg_document(md_path, chat_id, thread_id, cap)
-            if ok:
+            if _send_tg_document(md_path, chat_id, thread_id, cap):
                 print(f"[telegram] MD-отчёт доставлен через Cathedral Bot API ({label})")
-                if png_path:
-                    ok2 = False
-                    for attempt, delay in enumerate((2, 5), start=1):
-                        time.sleep(delay)
-                        _tg_rate_limit_wait()
-                        try:
-                            ok2 = _send_tg_document(png_path, chat_id, thread_id, cap)
-                        except Exception as e2:  # noqa: BLE001
-                            print(f"[telegram] PNG-превью, попытка {attempt}: "
-                                  f"{type(e2).__name__}: {e2}")
-                            continue
-                        if ok2:
-                            break
-                    print(f"[telegram] PNG-превью: "
-                          f"{'доставлено' if ok2 else 'не ушло'}")
                 return
-            else:
-                print(f"[telegram] MD-документ не ушёл через Cathedral Bot API ({label})")
-        except Exception as e:  # noqa: BLE001 — доставка не должна ломать забег
+            print(f"[telegram] MD-документ не ушёл через Cathedral Bot API ({label})")
+        except Exception as e:  # noqa: BLE001
             print(f"[telegram] ошибка документ-канала ({type(e).__name__}: {e})")
-
-    # Резерв: только файловый канал. Текстовые отчёты кронов запрещены.
-    if md_path and os.path.exists(md_path):
-        _send_report_file(md_path, target,
-                          f"🛠 {label} — отчёт слота · {model or '—'}", label)
+        _send_report_file(md_path, target, cap, label)
 
 
 def _cathedral_token() -> str:
@@ -765,72 +841,12 @@ def _write_report_md(body: str, label: str, model: str, failed: bool = False):
         return None
 
 
-def _render_report_png(md_path: str, body: str, label: str, model: str):
-    """PNG-превью отчёта через headless chromium; None — если рендер не удался."""
-    chrome = os.environ.get("CHROME_BIN") or shutil.which("chromium") \
-        or shutil.which("google-chrome") or shutil.which("chromium-browser")
-    if not chrome or not body:
-        return None
-    html_path = md_path[:-3] + ".html"
-    png_path = md_path[:-3] + ".png"
-    try:
-        with open(html_path, "w", encoding="utf-8") as fh:
-            fh.write(_report_html(body, label, model))
-        est_h = max(900, min(8000, 320 + 26 * (body.count("\n") + 12)))
-        subprocess.run(
-            [chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
-             "--disable-dev-shm-usage", "--hide-scrollbars",
-             f"--screenshot={png_path}", f"--window-size=1000,{est_h}",
-             "file://" + html_path],
-            capture_output=True, timeout=120)
-        if os.path.exists(png_path) and os.path.getsize(png_path) > 5000:
-            print(f"[report] PNG-превью: {png_path}")
-            return png_path
-    except Exception as e:  # noqa: BLE001 — превью опционально
-        print(f"[report] PNG-превью не удалось ({type(e).__name__}: {e})")
-    return None
-
-
 def _report_html(body: str, label: str, model: str) -> str:
-    """Мини-конвертер отчёта в самодостаточный HTML (тёмная тема, без сети)."""
-    import html as _html
-    out, in_code = [], False
-    for raw in body.split("\n"):
-        esc = _html.escape(raw)
-        if esc.startswith("```"):
-            out.append("</pre>" if in_code else "<pre>")
-            in_code = not in_code
-            continue
-        if in_code:
-            out.append(esc)
-        elif esc.startswith("### "):
-            out.append(f"<h3>{esc[4:]}</h3>")
-        elif esc.startswith("## "):
-            out.append(f"<h2>{esc[3:]}</h2>")
-        elif esc.startswith("# "):
-            out.append(f"<h1>{esc[2:]}</h1>")
-        elif esc.startswith(("- ", "* ")):
-            out.append(f"<li>{esc[2:]}</li>")
-        elif esc.strip() in ("---", "***"):
-            out.append("<hr>")
-        else:
-            out.append(f"<p>{esc or '&nbsp;'}</p>")
-    content = "\n".join(out)
-    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
-body{{background:#0d1117;color:#e6edf3;font-family:-apple-system,'Segoe UI',Roboto,
-'Fira Sans',sans-serif;margin:0;padding:28px 34px;width:932px}}
-h1{{color:#58a6ff;font-size:26px;margin:0 0 6px}}
-h2{{color:#79c0ff;font-size:20px;border-bottom:1px solid #21262d;padding-bottom:6px}}
-h3{{color:#a5d6ff;font-size:16px}} pre{{background:#161b22;border:1px solid #30363d;
-border-radius:8px;padding:14px;font-family:'JetBrains Mono',Consolas,monospace;
-font-size:13px;white-space:pre-wrap;color:#d2a8ff;overflow:hidden}}
-p{{margin:6px 0;line-height:1.5;font-size:14px}} hr{{border:0;border-top:1px solid #21262d}}
-li{{margin:3px 0;font-size:14px}} .meta{{color:#8b949e;font-size:12px;margin-bottom:14px}}
-</style></head><body>
-<div class="meta">GodModeCoder · Живой Код · {model or ''}</div>
-<h1>🛠 {label}</h1>
-{content}
-</body></html>"""
+    """Мини-конвертер отчёта в HTML — УДАЛЁН (04.11.2026: картинки отменены).
+
+    Функция оставлена только как документация формата; вызовов нет.
+    """
+    return ""
 
 
 def run_evidence_gate(report_text: str, role: str) -> tuple[bool, dict]:
@@ -897,6 +913,18 @@ def main():
                             "с командами и их выводом. Без этого отчёт отклоняется Evidence Gate.")
     if evidence_instruction not in prompt:
         prompt = prompt + evidence_instruction
+
+    # Единый контракт отчёта (04.11.2026, приказ владельца): ровно ОДИН MD-файл
+    # на роль за слот, коротко и по делу, на русском. Агент НЕ отправляет отчёт
+    # сам — доставку выполняет движок (один документ в топик 252, без картинок).
+    report_contract = (
+        "\n\nВажно (контракт отчёта, 04.11.2026): создай РОВНО ОДИН файл отчёта — "
+        "тот, что указан в шаге ОТЧЁТ твоего задания. Отчёт короткий (5–15 строк), "
+        "по делу, ТОЛЬКО на русском языке. Дополнительные файлы отчётов НЕ создавай. "
+        "Сам отчёт никуда НЕ отправляй (ни Telegram, ни curl, ни tg_send) — "
+        "доставку выполнит протокол автоматически.")
+    if report_contract not in prompt:
+        prompt = prompt + report_contract
     
     # ═══════════════════════════════════════════════════════════════════════
     # Current verified allowlist, not historical catalogue/provider entries.
@@ -1019,7 +1047,9 @@ def main():
         if result.returncode == 0:
             print("Success with Hermes!")
             print(result.stdout)
-            deliver_role_digest(result.stdout or "", m)
+            deliver_role_digest(result.stdout or "", m,
+                                report_prefix=report_prefix,
+                                run_started=started_all)
             if next_job_id:
                 trigger_result = trigger_next_cron_job(next_job_id)
                 # Popen отдаёт returncode=None — процесс ещё жив, это НЕ ошибка.
