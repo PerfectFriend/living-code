@@ -38,6 +38,7 @@ HOME = Path.home()
 LIVING_CODE_ROOT = HOME / "LivingCode"
 ORCHESTRATION = LIVING_CODE_ROOT / "orchestration"
 PROJECTS_DIR = LIVING_CODE_ROOT / "Projects"
+COMPLETE_PROJECTS_DIR = LIVING_CODE_ROOT / "CompleteProjects"
 REPORTS_DIR = LIVING_CODE_ROOT / "reports"
 AGENTS_DIR = LIVING_CODE_ROOT / "agents"
 JOURNAL = AGENTS_DIR / "journal.md"
@@ -322,6 +323,37 @@ def write_report(content: str) -> Path:
 # Главная функция
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+def enforce_released_crons_off() -> list[str]:
+    """Инвариант владельца (04.11.2026): проект перенесён в CompleteProjects/ →
+    его крон кодера ОБЯЗАН быть выключен. Если разъехалось — выключает сам и
+    возвращает строки для отчёта. Готовые проекты не должны крутить циклы.
+    """
+    import json as _json
+    lines: list[str] = []
+    try:
+        jobs = _json.loads(read_text(HERMES_CRON_JOBS)).get("jobs", [])
+    except Exception as e:
+        return [f"не удалось прочитать реестр кронов ({e})"]
+    if not COMPLETE_PROJECTS_DIR.exists():
+        return []
+    for archived in sorted(COMPLETE_PROJECTS_DIR.iterdir()):
+        if not archived.is_dir():
+            continue
+        proj = archived.name.rsplit("_", 1)[0]  # superguard_20260816_232832 → superguard
+        job = next((j for j in jobs if j.get("name") == f"LV-coder-{proj}"), None)
+        if job is None:
+            continue
+        if not job.get("enabled"):
+            continue
+        rc, out, err = run(["hermes", "-p", "default", "cron", "pause", job["id"]])
+        if rc == 0:
+            log(f"Инвариант релизов: {proj} в архиве — крон LV-coder-{proj} выключен")
+            lines.append(f"- **{proj}**: проект в CompleteProjects/, крон кодера выключен автоматически")
+        else:
+            lines.append(f"- **{proj}**: проект в архиве, но крон НЕ выключен (rc={rc}: {(out+err)[:100]})")
+    return lines
+
+
 def main() -> int:
     log("=== Super-Supervisor started (Фаза 0: пост-верификация + релиз-тегирование) ===")
 
@@ -349,6 +381,15 @@ def main() -> int:
         log("✅ Все 4 проектных крона активны и без ошибок")
         report_lines.append("## ✅ Кроны кодеров: все 4 активны, без ошибок")
     report_lines.append("")
+
+    # 2.5 Инвариант релизов (04.11.2026, владелец): проект в CompleteProjects/
+    # → крон кодера выключен. Супервизор — тот, кто «занимается этим»: если
+    # продюсер заархивировал, а крон крутится — глушим и фиксируем в отчёте.
+    released_lines = enforce_released_crons_off()
+    if released_lines:
+        report_lines.append("## 📦 Инвариант релизов (архив → крон выкл.)")
+        report_lines.extend(released_lines)
+        report_lines.append("")
 
     # 3. Проверка git-чистоты
     git_problems = check_git_clean()

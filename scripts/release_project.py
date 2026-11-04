@@ -360,6 +360,31 @@ def migrate_to_complete_projects(proj: str) -> tuple[bool, str]:
     except Exception as e:
         return False, f"Ошибка переноса {proj} в CompleteProjects/: {e}"
 
+def pause_coder_cron(proj: str) -> str:
+    """После архивации проекта выключает его крон кодера (LV-coder-<proj>).
+
+    04.11.2026, владелец: «не гонять по кругу тесты уже готовых проектов».
+    Релиз без выключения крона оставлял кодеру циклы по уже заархивированной
+    директории — замыкаем контур: заархивирован = крон выключен.
+    """
+    import json as _json
+    live = HOME / ".hermes/cron/jobs.json"
+    try:
+        jobs = _json.loads(live.read_text(encoding="utf-8")).get("jobs", [])
+    except Exception as e:
+        return f"не удалось прочитать реестр кронов ({e})"
+    job = next((j for j in jobs if j.get("name") == f"LV-coder-{proj}"), None)
+    if job is None:
+        return f"крон LV-coder-{proj} не найден в реестре"
+    if not job.get("enabled"):
+        return f"LV-coder-{proj} уже выключен"
+    rc, out, err = run(["hermes", "-p", "default", "cron", "pause", job["id"]])
+    if rc == 0:
+        log(f"Крон LV-coder-{proj} выключен (проект заархивирован)")
+        return f"✅ LV-coder-{proj} выключен — проект в архиве, циклы по нему больше не нужны"
+    return f"⚠️ пауза крона не удалась (rc={rc}): {(out + err)[:150]}"
+
+
 def release_project(proj: str) -> int:
     """Выполняет полный цикл релиза для проекта."""
     log(f"=== Авто-релиз проекта {proj} (Фаза 3) ===")
@@ -431,6 +456,12 @@ def release_project(proj: str) -> int:
     # 8. Миграция в CompleteProjects (FROZEN архив)
     migr_ok, migr_msg = migrate_to_complete_projects(proj)
     report_lines.append(f"\n## Архивация: {'✅ ' + migr_msg if migr_ok else '⚠️ ' + migr_msg}")
+
+    # 9. Выключить крон кодера заархивированного проекта (04.11.2026):
+    # релиз без паузы крона оставлял кодеру бесконечные циклы по готовому
+    # проекту — тратил время слотов и ресурсы системы впустую.
+    cron_msg = pause_coder_cron(proj)
+    report_lines.append(f"\n## Крон кодера: {cron_msg}")
 
     return 0
 
