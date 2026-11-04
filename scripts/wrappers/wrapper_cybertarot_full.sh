@@ -1,7 +1,7 @@
 #!/bin/bash
 # Wrapper for LV-coder-cybertarot-full job [e66796ccbbb4] — создан 01.11.2026 при ревизии протокола
-# (в реестре задания для cybertarot-full не было). Модель роли: nvidia/nemotron-3-ultra-550b-a55b (nvidia)
-# — миграция 01.11.2026: minimax висел 39-120с, основная — nemotron-3-ultra-550b.
+# (в реестре задания для cybertarot-full не было). Модель роли: nvidia/nemotron-3.5-super-vl-120b-a12b (nvidia).
+# nemotron-3-ultra-550b-a55b выведена из оборота 24.10.2026 (ЗАПРЕЩЕНА); minimax висел 39-120с.
 # Laya-хуки: согласно карте интеграции роли кодер/продюсер Laya не решают
 # (вердикты — у Владыки и Аудитора); здесь только движок с фолбэком моделей.
 

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Роль закреплена за моделью: nvidia/nemotron-3-ultra-550b-a55b (nvidia) — миграция 01.11.2026: minimax висел 39-120с, основная — nemotron-3-ultra-550b
-# Обслуживающие роли идут на быстрой nvidia/nemotron-3-ultra-550b-a55b: судит Laya,
+# Роль закреплена за моделью: nvidia/nemotron-3.5-super-vl-120b-a12b (nvidia) — nemotron-3-ultra-550b-a55b выведена из оборота 24.10.2026 (ЗАПРЕЩЕНА).
+# Обслуживающие роли идут на nvidia/nemotron-3.5-super-vl-120b-a12b: судит Laya, а не LLM.
 # а не LLM (см. orchestration/LAYA_WARM_SERVICE.md).
 # Wrapper for LV-coder-superguard job [9773866ed22c] — восстановлена из промпта задачи
 # Laya-хуки: согласно карте интеграции роли кодер/продюсер Laya не решают

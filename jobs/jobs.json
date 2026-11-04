@@ -29,15 +29,15 @@
       "schedule_display": "0 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 23
+        "completed": 24
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-15T23:03:31.175711+02:00",
-      "next_run_at": "2026-11-04T03:00:00+01:00",
-      "last_run_at": "2026-11-03T03:00:52.524160+01:00",
+      "next_run_at": "2026-11-05T03:00:00+01:00",
+      "last_run_at": "2026-11-04T03:00:47.456583+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -48,9 +48,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T03:00:00+01:00",
-        "dispatched_at": "2026-11-03T03:00:51.601991+01:00",
-        "lateness_seconds": 51.6,
+        "scheduled_at": "2026-11-04T03:00:00+01:00",
+        "dispatched_at": "2026-11-04T03:00:46.444796+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       }
     },
@@ -89,7 +89,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-15T23:03:51.010796+02:00",
-      "next_run_at": "2026-11-03T16:00:00+01:00",
+      "next_run_at": "2026-11-04T04:00:00+01:00",
       "last_run_at": "2026-11-03T12:00:14.852086+01:00",
       "last_status": "ok",
       "last_error": null,
@@ -136,15 +136,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 1623
+        "completed": 1629
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T20:13:05.159530+02:00",
-      "next_run_at": "2026-11-03T16:00:00+01:00",
-      "last_run_at": "2026-11-03T15:30:14.774937+01:00",
+      "next_run_at": "2026-11-04T04:00:00+01:00",
+      "last_run_at": "2026-11-04T03:00:50.506480+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -152,12 +152,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.hermes/scripts",
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-04T03:30:47.250248+01:00",
+        "by": "cathedral:2976:40756627fc004bae9e7e3fc9d471ac83"
+      },
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:30:00+01:00",
-        "dispatched_at": "2026-11-03T15:30:13.160982+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T03:30:00+01:00",
+        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
       "last_failure": {
@@ -507,15 +510,15 @@
       "schedule_display": "30 0,2,4,6,8,10,12,14,16,18,20,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 135
+        "completed": 137
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.157351+02:00",
-      "next_run_at": "2026-11-03T16:30:00+01:00",
-      "last_run_at": "2026-11-03T14:32:51.466660+01:00",
+      "next_run_at": "2026-11-04T04:30:00+01:00",
+      "last_run_at": "2026-11-04T02:31:36.531738+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -526,9 +529,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T14:30:00+01:00",
-        "dispatched_at": "2026-11-03T14:30:13.160420+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T02:30:00+01:00",
+        "dispatched_at": "2026-11-04T02:30:46.445310+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
       "last_failure": {
@@ -536,7 +539,7 @@
         "detail": "RuntimeError: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry."
       },
       "canonical_completions": [
-        "22d29728ecd04df1a89a178177209bca"
+        "67ce0255b39d4a2da9284bb37a1734cf"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -570,15 +573,15 @@
       "schedule_display": "40 1,3,5,7,9,11,13,15,17,19,21,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 138
+        "completed": 139
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.191225+02:00",
-      "next_run_at": "2026-11-03T17:40:00+01:00",
-      "last_run_at": "2026-11-03T15:40:59.365132+01:00",
+      "next_run_at": "2026-11-04T03:40:00+01:00",
+      "last_run_at": "2026-11-04T01:45:43.049766+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -589,13 +592,13 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:40:00+01:00",
-        "dispatched_at": "2026-11-03T15:40:13.160199+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T01:40:00+01:00",
+        "dispatched_at": "2026-11-04T01:40:46.447708+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
       "canonical_completions": [
-        "3736d1f135cc444ba32b1b9f05b6f470"
+        "21647ebd1df44f8082d49f2d37e38936"
       ],
       "last_failure": {
         "at": "2026-11-02T02:18:52.280583+01:00",
@@ -631,14 +634,14 @@
       "schedule_display": "cron 50 * * * *",
       "repeat": {
         "times": null,
-        "completed": 225
+        "completed": 228
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.215661+02:00",
-      "last_run_at": "2026-11-03T14:53:38.371210+01:00",
+      "last_run_at": "2026-11-04T02:54:59.734225+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -647,15 +650,12 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "failure_streak": 0,
-      "next_run_at": "2026-11-03T16:50:00+01:00",
-      "fire_claim": {
-        "at": "2026-11-03T15:51:13.956055+01:00",
-        "by": "cathedral:3009:190b8c02aeef41aca3f072ac885b0f17"
-      },
+      "next_run_at": "2026-11-04T03:50:00+01:00",
+      "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:50:00+01:00",
-        "dispatched_at": "2026-11-03T15:50:13.160813+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T02:50:00+01:00",
+        "dispatched_at": "2026-11-04T02:50:46.445660+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
       "last_failure": {
@@ -691,14 +691,14 @@
       "schedule_display": "cron */30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 303
+        "completed": 306
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.251514+02:00",
-      "last_run_at": "2026-11-03T15:50:59.459355+01:00",
+      "last_run_at": "2026-11-04T03:01:47.180134+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -707,14 +707,17 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "failure_streak": 0,
-      "next_run_at": "2026-11-03T16:00:00+01:00",
+      "next_run_at": "2026-11-04T04:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:30:00+01:00",
-        "dispatched_at": "2026-11-03T15:30:13.160982+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T03:30:00+01:00",
+        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-04T03:30:47.195811+01:00",
+        "by": "cathedral:2976:e2722ecec4a24a408c2fd405052c03ee"
+      },
       "last_failure": {
         "at": "2026-11-03T12:00:15.799099+01:00",
         "detail": "Script exited with code 2\nstdout:\n⛔ Пара 'nvidia/nemotron-3-ultra-550b-a55b' / 'nvidia' ЗАПРЕЩЕНА протоколом Живого Кода. Разрешены: ['mistralai/mistral-large-4-1t-a52b (nvidia)', 'nvidia/nemotron-3.5-lightning-30b-a3b (nvidia)']. Роль не выполнена."
@@ -748,15 +751,15 @@
       "schedule_display": "35 * * * *",
       "repeat": {
         "times": null,
-        "completed": 183
+        "completed": 186
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.553895+02:00",
-      "next_run_at": "2026-11-03T16:35:00+01:00",
-      "last_run_at": "2026-11-03T15:47:49.266422+01:00",
+      "next_run_at": "2026-11-04T03:35:00+01:00",
+      "last_run_at": "2026-11-04T02:44:28.020963+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -767,9 +770,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:35:00+01:00",
-        "dispatched_at": "2026-11-03T15:35:13.161821+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T02:35:00+01:00",
+        "dispatched_at": "2026-11-04T02:35:46.444733+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
       "last_failure": {
@@ -777,7 +780,7 @@
         "detail": "GatewayUnavailableError: Gateway draining: update_paused"
       },
       "canonical_completions": [
-        "b52b550b655742da8d57eaf4255e2f31"
+        "f2e2126ea7114f56ae9c5660479e344b"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -808,15 +811,15 @@
       "schedule_display": "0 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 227
+        "completed": 228
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.587162+02:00",
-      "next_run_at": "2026-11-03T16:45:00+01:00",
-      "last_run_at": "2026-11-03T14:58:34.601286+01:00",
+      "next_run_at": "2026-11-05T03:00:00+01:00",
+      "last_run_at": "2026-11-04T03:04:42.964228+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -824,15 +827,12 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": {
-        "at": "2026-11-03T15:51:13.933683+01:00",
-        "by": "cathedral:3009:297e685ab2e34772a0bd8847d871338e"
-      },
+      "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:45:00+01:00",
-        "dispatched_at": "2026-11-03T15:45:13.160284+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T03:00:00+01:00",
+        "dispatched_at": "2026-11-04T03:00:46.444796+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
       "last_failure": {
@@ -840,7 +840,7 @@
         "detail": "GatewayUnavailableError: Gateway draining: update_paused"
       },
       "canonical_completions": [
-        "4ec39bee2eff4087a7c95659add146de"
+        "f21e0384fe244421b40121b9137d1f3c"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -876,7 +876,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:27:51.275820+02:00",
-      "next_run_at": "2026-11-03T16:00:00+01:00",
+      "next_run_at": "2026-11-04T04:00:00+01:00",
       "last_run_at": "2026-11-03T12:00:17.045819+01:00",
       "last_status": "ok",
       "last_error": null,
@@ -919,15 +919,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 353
+        "completed": 360
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T00:47:18.098461+02:00",
-      "next_run_at": "2026-11-03T16:00:00+01:00",
-      "last_run_at": "2026-11-03T15:30:14.357809+01:00",
+      "next_run_at": "2026-11-04T04:00:00+01:00",
+      "last_run_at": "2026-11-04T03:30:47.636895+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -938,14 +938,14 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:30:00+01:00",
-        "dispatched_at": "2026-11-03T15:30:13.160982+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T03:30:00+01:00",
+        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-10-24T16:00:40.061400+02:00",
-        "detail": "Script exited with code 128\nstderr:\nfatal: Unable to create '/home/thomas/Documents/ObsidianVault/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, e.g.\nan editor opened by 'git commit'. Please make sure all processes\nare terminated then try again. If it still fails, a git process\nmay have crashed in this repository earlier:\nremove the file manually to continue.\nstdout:\n[2026-10-24 14:00:39] === Vault Sync Started ==="
+        "at": "2026-11-04T01:30:47.381299+01:00",
+        "detail": "Script exited with code 126\nstderr:\n/home/thomas/LivingCode/orchestration/scripts/run_vault_sync.sh: line 4: /home/thomas/LivingCode/scripts/vault_sync.sh: Permission denied"
       }
     },
     {
@@ -1027,15 +1027,15 @@
       "schedule_display": "*/1 * * * *",
       "repeat": {
         "times": null,
-        "completed": 8791
+        "completed": 8973
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T12:57:02.051323+02:00",
-      "next_run_at": "2026-11-03T15:52:00+01:00",
-      "last_run_at": "2026-11-03T15:51:01.657106+01:00",
+      "next_run_at": "2026-11-04T03:31:00+01:00",
+      "last_run_at": "2026-11-04T03:30:49.740661+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1046,9 +1046,9 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:50:00+01:00",
-        "dispatched_at": "2026-11-03T15:50:13.160813+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T03:30:00+01:00",
+        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
       "last_failure": {
@@ -1171,15 +1171,15 @@
       "schedule_display": "*/15 * * * *",
       "repeat": {
         "times": null,
-        "completed": 2778
+        "completed": 2791
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-27T04:45:17+02:00",
-      "next_run_at": "2026-11-03T16:00:00+01:00",
-      "last_run_at": "2026-11-03T15:47:52.489314+01:00",
+      "next_run_at": "2026-11-04T03:45:00+01:00",
+      "last_run_at": "2026-11-04T03:30:50.726629+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1191,9 +1191,9 @@
       "failure_streak": 0,
       "drift_alerted": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:45:00+01:00",
-        "dispatched_at": "2026-11-03T15:45:13.160284+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T03:30:00+01:00",
+        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       }
     },
@@ -1227,7 +1227,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-09-26T02:55:24.419482+02:00",
-      "next_run_at": "2026-11-04T03:30:00+01:00",
+      "next_run_at": "2026-11-05T03:30:00+01:00",
       "last_run_at": "2026-11-03T03:32:04.152221+01:00",
       "last_status": "error",
       "last_error": "Script exited with code 2\nstdout:\n[backup-config] слепки сняты: config.yaml, jobs.json, скиллы\nСканирую /home/thomas/LivingCode/orchestration/skills-export\n  очищено   2 в devops/repair-api-keys/SKILL.md\n  очищено  21 в devops/repair-api-keys/scripts/full_clean.sh\n  очищено   9 в hermes/hermes-api-key-rotation/references/key-file-format.md\nСканирую /home/thomas/LivingCode/orchestration/hermes-config\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/jobs\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/runtime\n  чисто — ключей не найдено\n\nВсего очищено: 32\n[backup-config] коммит создан\n[backup-config] git push: OK",
@@ -1242,12 +1242,15 @@
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia",
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T03:30:00+01:00",
-        "dispatched_at": "2026-11-03T03:30:51.601701+01:00",
-        "lateness_seconds": 51.6,
+        "scheduled_at": "2026-11-04T03:30:00+01:00",
+        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-04T03:30:51.576517+01:00",
+        "by": "cathedral:2976:c89a87c465d943a6acc367f9b8755a72"
+      },
       "last_failure": {
         "at": "2026-11-03T03:32:04.152221+01:00",
         "detail": "Script exited with code 2\nstdout:\n[backup-config] слепки сняты: config.yaml, jobs.json, скиллы\nСканирую /home/thomas/LivingCode/orchestration/skills-export\n  очищено   2 в devops/repair-api-keys/SKILL.md\n  очищено  21 в devops/repair-api-keys/scripts/full_clean.sh\n  очищено   9 в hermes/hermes-api-key-rotation/references/key-file-format.md\nСканирую /home/thomas/LivingCode/orchestration/hermes-config\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/jobs\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/runtime\n  чисто — ключей не найдено\n\nВсего очищено: 32\n[backup-config] коммит создан\n[backup-config] git push: OK"
@@ -1327,7 +1330,7 @@
       "schedule_display": "cron 0 3,7,11,15,19,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 111
+        "completed": 112
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1335,15 +1338,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project1",
-      "next_run_at": "2026-11-03T19:00:00+01:00",
+      "next_run_at": "2026-11-04T07:00:00+01:00",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:00:00+01:00",
-        "dispatched_at": "2026-11-03T15:00:13.163659+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T03:00:00+01:00",
+        "dispatched_at": "2026-11-04T03:00:46.444796+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
-      "last_run_at": "2026-11-03T15:08:32.094799+01:00",
+      "last_run_at": "2026-11-04T03:12:57.828338+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1393,7 +1396,7 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project2",
-      "next_run_at": "2026-11-03T16:00:00+01:00",
+      "next_run_at": "2026-11-04T04:00:00+01:00",
       "last_dispatch": {
         "scheduled_at": "2026-11-03T12:00:00+01:00",
         "dispatched_at": "2026-11-03T12:00:13.161303+01:00",
@@ -1451,7 +1454,7 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project3",
-      "next_run_at": "2026-11-03T17:00:00+01:00",
+      "next_run_at": "2026-11-04T05:00:00+01:00",
       "last_dispatch": {
         "scheduled_at": "2026-11-03T13:00:00+01:00",
         "dispatched_at": "2026-11-03T13:00:13.157431+01:00",
@@ -1501,7 +1504,7 @@
       "schedule_display": "cron 0 6,10,14,18,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 95
+        "completed": 96
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1509,15 +1512,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project4",
-      "next_run_at": "2026-11-03T18:00:00+01:00",
+      "next_run_at": "2026-11-04T06:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T14:00:00+01:00",
-        "dispatched_at": "2026-11-03T14:00:13.159111+01:00",
-        "lateness_seconds": 13.2,
-        "kind": "on_time"
+        "scheduled_at": "2026-11-03T18:00:00+01:00",
+        "dispatched_at": "2026-11-04T00:27:46.445659+01:00",
+        "lateness_seconds": 23266.4,
+        "kind": "catch_up"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-03T14:15:56.473510+01:00",
+      "last_run_at": "2026-11-04T00:38:22.279432+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1557,15 +1560,15 @@
       "schedule_display": "7 * * * *",
       "repeat": {
         "times": null,
-        "completed": 41
+        "completed": 44
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-03T12:38:16.736118+02:00",
-      "next_run_at": "2026-11-03T16:07:00+01:00",
-      "last_run_at": "2026-11-03T15:12:12.527580+01:00",
+      "next_run_at": "2026-11-04T04:07:00+01:00",
+      "last_run_at": "2026-11-04T03:13:44.980190+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1577,9 +1580,9 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T15:07:00+01:00",
-        "dispatched_at": "2026-11-03T15:07:13.160355+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T03:07:00+01:00",
+        "dispatched_at": "2026-11-04T03:07:46.447441+01:00",
+        "lateness_seconds": 46.4,
         "kind": "on_time"
       },
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
@@ -1677,27 +1680,36 @@
       "schedule_display": "0 * * * *",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 3
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T00:00:00+01:00",
-      "next_run_at": null,
-      "last_run_at": null,
-      "last_status": null,
-      "last_error": null,
+      "next_run_at": "2026-11-04T04:00:00+01:00",
+      "last_run_at": "2026-11-04T03:00:52.549793+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 1\nstdout:\n[2026-11-04 02:00:52 UTC] === Super-Supervisor started (Фаза 0: пост-верификация + релиз-тегирование) ===\n[2026-11-04 02:00:52 UTC] ⛔ Проблемы с кронами: 9\n[2026-11-04 02:00:52 UTC] ⛔ Uncommitted-изменения: 3 проектов\n[2026-11-04 02:00:52 UTC] Отчёт записан: /home/thomas/LivingCode/reports/super-supervisor-20261104-0300.md\n[2026-11-04 02:00:52 UTC] ⚠️ CATHEDRAL_BOT_TOKEN не задан — отчёт не доставлен в Telegram\n[super-supervisor] завершён rc=1",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
-      "failure_streak": 0,
-      "last_dispatch": null,
-      "run_claim": null
+      "failure_streak": 3,
+      "last_dispatch": {
+        "scheduled_at": "2026-11-04T03:00:00+01:00",
+        "dispatched_at": "2026-11-04T03:00:46.444796+01:00",
+        "lateness_seconds": 46.4,
+        "kind": "on_time"
+      },
+      "run_claim": null,
+      "last_failure": {
+        "at": "2026-11-04T03:00:52.549793+01:00",
+        "detail": "Script exited with code 1\nstdout:\n[2026-11-04 02:00:52 UTC] === Super-Supervisor started (Фаза 0: пост-верификация + релиз-тегирование) ===\n[2026-11-04 02:00:52 UTC] ⛔ Проблемы с кронами: 9\n[2026-11-04 02:00:52 UTC] ⛔ Uncommitted-изменения: 3 проектов\n[2026-11-04 02:00:52 UTC] Отчёт записан: /home/thomas/LivingCode/reports/super-supervisor-20261104-0300.md\n[2026-11-04 02:00:52 UTC] ⚠️ CATHEDRAL_BOT_TOKEN не задан — отчёт не доставлен в Telegram\n[super-supervisor] завершён rc=1"
+      }
     }
   ],
-  "updated_at": "2026-11-04T00:45:00+01:00"
+  "updated_at": "2026-11-04T03:30:51.577539+01:00"
 }

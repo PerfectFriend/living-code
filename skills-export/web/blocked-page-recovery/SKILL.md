@@ -87,18 +87,27 @@ done
 **Validate the body, not the status code** — a 429 still ships several KB of
 rate-limit HTML that looks like a success to a size check alone.
 
-### 3. Jina Reader (requires JINA_API_KEY)
+### 3. Jina Reader
 
 `r.jina.ai` re-renders the live page in a real browser server-side and
-returns markdown. Anonymous access is dead (401 → Turnstile); a key is
-required:
+returns markdown. Anonymous access works for some sites (notably x.com posts)
+without a key; for others it returns 401 → Turnstile and requires
+`JINA_API_KEY`:
 
 ```bash
+# Анонимно (работает для x.com постов):
+curl -s "https://r.jina.ai/{URL}"
+# С ключом (для остальных сайтов):
 curl -s -H "Authorization: Bearer $JINA_API_KEY" "https://r.jina.ai/{URL}"
 ```
 
-Handles JS SPAs that archives can't. Skip this route entirely when the env
-var is unset.
+Handles JS SPAs that archives can't. For X.com specifically, prefer the
+`x-browse` skill (web_search site:x.com + anonymous Jina Reader) instead of
+direct fetch. For Reddit, prefer `reddit-browse` (web_search site:reddit.com
++ web_extract) — Jina Reader for reddit.com returns 403.
+
+Skip this route entirely when the env var is unset and anonymous access
+fails.
 
 ### 4. API-first pivot
 

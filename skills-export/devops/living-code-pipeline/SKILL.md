@@ -1,6 +1,6 @@
 ---
 name: living-code-pipeline
-description: Use for Living Code routing, cron stages, model switches.
+description: Use for Living Code routing, cron stages, model switches, and repository publication with three-language localization.
 version: 1.3.0
 author: Hermes Agent
 license: MIT
@@ -207,6 +207,59 @@ The Searcher → Professor knowledge flow is now optimized:
 - **Flash drive not found**: The backup-skills-to-flash job expects a flash drive mounted at a specific location; update the script if your mount point differs.
 - **Conveyor edge cases**: If queue is empty when promotion triggers, active slot stays empty until next project added. If multiple projects complete simultaneously, promote_check processes them sequentially in active list order.
 - **Script robustness**: Always check for executable existence before invoking them in scripts (e.g., `if [ -x "/path/to/python" ]; then ...`). Provide fallbacks to system executables when virtual environment paths may not exist. Use `command -v` or `[ -x "$path" ]` checks to prevent hard failures.
+
+## Repository Publication with Localization
+
+Publish a Living Code Protocol repository on GitHub with full three-language documentation (Russian, English, Spanish), Grok illustration prompts, and all phase reports.
+
+### Trigger
+Use when the protocol documentation, reports, and prompts are ready for public repository publication and the user wants a clean, localized repo without references from other sessions.
+
+### Procedure
+
+**1. Audit for cross-session contamination before committing.**
+- Grep all Markdown, docs, and script files for references to other sessions/projects (e.g., `NeXXus-Node`, `Nexus Node`, `living-code-protocol` URLs pointing to the wrong remote).
+- Replace any foreign remote URLs with the correct Living Code Protocol remote (`https://github.com/PerfectFriend/living-code-protocol.git`).
+- Replace any `git clone .../NeXXus-Node.git` or `cd NeXXus-Node` occurrences with `living-code-protocol`.
+- Why: two sessions can leak into one working tree; pushing to the wrong repo publishes another session's artifacts under this project's name.
+
+**2. Build the three-language documentation set.**
+- `README.ru.md`, `README.en.md`, `README.es.md` — badges, architecture, quick start, Grok prompts section, contributing, license, acknowledgments.
+- `docs/CATHEDRAL_AUTONOMOUS_CODE_MACHINE.{ru,en,es}.md` — full technical documentation of Cathedral Code Machine protocol.
+- `docs/USER_GUIDE.{ru,en,es}.md` — practical user guide.
+- Every doc must carry the same structure and cross-links in all three languages. Do not publish a language variant that lacks a section present in the others.
+
+**3. Set up the Grok illustrations folder.**
+- `images/README.md` — describes the image structure (banner-main, banner-footer, phase-0 through phase-5, receipt-log).
+- `prompts/grok/illustration-prompts.{ru,en,es}.md` — 9 prompts adapted from GodModeCoder (`GodModeCoder_Banner_Prompts.md`), cyberpunk + Van Gogh + Gaudi style, neon typography, cosmic swirls.
+- The images folder starts empty; Grok renders the images and they are placed here by the user or a later step.
+
+**4. Configure `.gitignore` for Living Code Protocol.**
+- Include `orchestration/` scripts (they are part of the protocol).
+- Exclude `Projects/*/`, `CompleteProjects/`, `*.apk`, `*.aab`, `.hermes/`, `__pycache__/`, `node_modules/`, `.env`, `*.key`, `*.pem`, IDE dirs, logs, scratch.
+- Large binaries live in `~/apkexport`, never in the repo.
+
+**5. Set the git remote correctly.**
+- Remove any stale remote (`git remote remove origin`) before adding the correct one.
+- Add `origin = https://github.com/PerfectFriend/living-code-protocol.git`.
+- Verify with `git remote -v` before pushing. A forced push to the wrong remote is destructive and hard to undo.
+
+**6. Stage and commit only protocol files.**
+- Stage: READMEs, LICENSE, `.gitignore`, `docs/`, `prompts/grok/`, `images/`, `reports/phase-*.md`, `reports/super-supervisor-*.md`.
+- Do NOT stage `orchestration/` as a submodule — it is a nested git repo. Add its individual scripts if they belong in the protocol repo, or leave it out entirely.
+- Do NOT stage `Projects/`, `artifacts/`, `events/`, `textbook/`, `knowledge-base/`, `nodes/`, `cache/` — these are runtime artifacts, not protocol docs.
+- Commit with a message describing the publication phase and the three-language scope.
+
+**7. Push to the correct remote.**
+- `git fetch origin` first, then `git rebase origin/main` if the remote has new commits.
+- If a corrupted ref blocks fetch (e.g., `main.bak.bak.bak`), remove it from `.git/refs/remotes/origin/` and retry.
+- Push with `git push -u origin main` (or `--force` only when replacing an intentionally superseded state — owner approval required).
+
+### Pitfalls
+- **Nested git repo**: `orchestration/` has its own `.git`. `git add orchestration/` creates a gitlink, not the files. Either `git rm --cached orchestration` and add individual scripts, or use `git submodule add`.
+- **Force-push to wrong remote**: always verify `git remote -v` and `git log --oneline origin/main -1` after fetch before pushing.
+- **Corrupted remote ref**: if `git fetch` fails with `bad object refs/remotes/origin/main.bak.bak.bak`, delete the broken ref file directly from `.git/refs/remotes/origin/`.
+- **Missing language variant**: publishing RU but not EN/ES breaks the localization contract. All three READMEs and all three docs files must exist together.
 
 ## References
 
