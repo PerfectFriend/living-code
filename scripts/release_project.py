@@ -290,6 +290,8 @@ def write_report(content: str) -> Path:
 
 def deliver_report(report_path: Path) -> None:
     """Доставляет отчёт в топик 252 через Telegram Bot API."""
+    from _secrets import load_cathedral_token as _load_secrets
+    _load_secrets()
     tg_token = os.environ.get("CATHEDRAL_BOT_TOKEN", "")
     if not tg_token:
         log("⚠️ CATHEDRAL_BOT_TOKEN не задан — отчёт не доставлен в Telegram")
