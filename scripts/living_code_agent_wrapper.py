@@ -671,7 +671,19 @@ def deliver_role_digest(agent_stdout: str, model: str = "") -> None:
                           f"🛠 {label} — отчёт слота · {model or '—'}", label)
 
 
-CATHEDRAL_TOKEN = "8883516682:AAH0Vuc8LvKjwWUUFxJUL8WWvqen7sc-HMg"
+def _cathedral_token() -> str:
+    """Токен Cathedral-бота живёт ТОЛЬКО в env CATHEDRAL_BOT_TOKEN или в
+    ~/.hermes/secrets/cathedral_bot_token (600, вне git). Инлайн-токен в коде
+    считается скомпрометированным и зачищается (04.11.2026)."""
+    t = os.environ.get("CATHEDRAL_BOT_TOKEN", "")
+    if not t:
+        try:
+            t = Path.home().joinpath(".hermes/secrets/cathedral_bot_token").read_text(encoding="utf-8").strip()
+        except OSError:
+            t = ""
+    return t
+
+CATHEDRAL_TOKEN = _cathedral_token()
 TG_API_BASE = f"https://api.telegram.org/bot{CATHEDRAL_TOKEN}"
 
 
@@ -875,6 +887,16 @@ def main():
     russian_instruction = "\n\nВажно: Всё общение и отчёты должны вестись исключительно на русском языке. Не используй английский."
     if russian_instruction not in prompt:
         prompt = prompt + russian_instruction
+
+    # Evidence Gate (04.11.2026, инквизитор): 5 слотов подряд REJECTED, потому что
+    # в отчёте не было artifacts_checked (N=0 ⇒ не проверено). Обязываем все роли
+    # явно deklarировать число проверенных артефактов и прикладывать receipt-блоки.
+    evidence_instruction = ("\n\nВажно: в финальном отчёте отдельной строкой укажи "
+                            "`artifacts_checked: <N>` — число реально проверенных артефактов "
+                            "(коммиты, файлы, прогоны команд), и приложи receipt-блоки "
+                            "с командами и их выводом. Без этого отчёт отклоняется Evidence Gate.")
+    if evidence_instruction not in prompt:
+        prompt = prompt + evidence_instruction
     
     # ═══════════════════════════════════════════════════════════════════════
     # Current verified allowlist, not historical catalogue/provider entries.
