@@ -131,22 +131,29 @@ def run_recruiter_agent(project: str) -> tuple[int, str]:
 
 
 def rewire_cron(job_id: str, old_name: str, project: str) -> str:
-    """Вписать новый проект в опустевший крон и запустить его."""
+    """Вписать новый проект в опустевший крон и запустить его.
+
+    05.11.2026: осиротевшие once-джобы бывают в terminal-состоянии (прошедшее
+    once-время), где cron edit/resume отказывает. Надёжный путь — пересоздать
+    джобу заново с регулярным расписанием (каждые 2 ч, минута из имени
+    проекта, чтобы не совпадать с intake :15 и инквизитором :35).
+    """
     slug = re.sub(r"[^a-z0-9-]+", "-", project.lower()).strip("-")
     new_name = f"LV-coder-{slug}"
+    minute = 20 + (sum(slug.encode("utf-8")) % 35)
+    sched = f"{minute} */2 * * *"
     tpl = CODER_TEMPLATE.read_text(encoding="utf-8").replace("{PROJECT}", project)
-    tmp = Path("/tmp") / f"intake_prompt_{int(time.time())}.txt"
-    tmp.write_text(tpl, encoding="utf-8")
-    r1 = subprocess.run([HERMES, "-p", "default", "cron", "edit", job_id,
-                         "--name", new_name, "--prompt", f"file:{tmp}"],
-                        capture_output=True, text=True)
-    tmp.unlink(missing_ok=True)
-    if r1.returncode != 0:
-        return f"edit failed: {(r1.stderr or r1.stdout)[:200]}"
-    r2 = subprocess.run([HERMES, "-p", "default", "cron", "resume", job_id, "--run-now"],
-                        capture_output=True, text=True)
-    ok = r2.returncode == 0
-    return f"переименован {old_name} → {new_name}, resume --run-now: {'ok' if ok else (r2.stderr or r2.stdout)[:150]}"
+    subprocess.run([HERMES, "-p", "default", "cron", "remove", job_id],
+                   capture_output=True, text=True)
+    r = subprocess.run([HERMES, "-p", "default", "cron", "create", sched,
+                        "--name", new_name,
+                        "--model", PROTOCOL_MODEL, "--provider", PROTOCOL_PROVIDER,
+                        "--pin", "--workdir", str(LC_ROOT), "--deliver", "local", tpl],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return f"create failed: {(r.stderr or r.stdout)[:200]}"
+    return (f"{old_name} → {new_name}, расписание {sched} "
+            f"(пересоздан: {(r.stdout or '').strip().splitlines()[0][:60]})")
 
 
 def journal_note(line: str) -> None:
@@ -158,6 +165,15 @@ def journal_note(line: str) -> None:
 
 
 def main() -> int:
+    # flock: два параллельных прогона (ручной + плановый) назначали один и
+    # тот же слот дважды, а второй проект оставался без кодера (гон 02:31).
+    import fcntl
+    lock = open("/tmp/lc_intake.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        log("предыдущий прогон ещё работает — тихий выход")
+        return 0
     log("=== Рекрутёр: скан входной очереди ~/Projects ===")
     jobs = load_jobs()
     if not jobs:
