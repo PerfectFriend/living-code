@@ -13,7 +13,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/living-code-extinction-check.sh",
       "no_agent": true,
@@ -66,7 +66,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "run_graph_pulse.sh",
       "no_agent": true,
@@ -82,15 +82,15 @@
       "schedule_display": "0 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 85
+        "completed": 91
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-15T23:03:51.010796+02:00",
-      "next_run_at": "2026-11-04T04:00:00+01:00",
-      "last_run_at": "2026-11-03T12:00:14.852086+01:00",
+      "next_run_at": "2026-11-05T04:00:00+01:00",
+      "last_run_at": "2026-11-05T00:00:28.197358+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -101,9 +101,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T12:00:00+01:00",
-        "dispatched_at": "2026-11-03T12:00:13.161303+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-05T00:00:00+01:00",
+        "dispatched_at": "2026-11-05T00:00:24.140325+01:00",
+        "lateness_seconds": 24.1,
         "kind": "on_time"
       },
       "last_failure": {
@@ -120,7 +120,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "monitor_llm_keys.sh",
       "no_agent": true,
@@ -136,15 +136,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 1629
+        "completed": 1670
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T20:13:05.159530+02:00",
-      "next_run_at": "2026-11-04T04:00:00+01:00",
-      "last_run_at": "2026-11-04T03:00:50.506480+01:00",
+      "next_run_at": "2026-11-05T03:00:00+01:00",
+      "last_run_at": "2026-11-05T02:18:19.067916+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -152,26 +152,28 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.hermes/scripts",
-      "fire_claim": {
-        "at": "2026-11-04T03:30:47.250248+01:00",
-        "by": "cathedral:2976:40756627fc004bae9e7e3fc9d471ac83"
-      },
+      "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T03:30:00+01:00",
-        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "dispatched_at": "2026-11-05T02:31:04.463522+01:00",
+        "lateness_seconds": 64.5,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-01T15:30:17.080329+01:00",
-        "detail": "Script exited with code 1\nstdout:\n[key-rotation] auth.json не читается\n[key-rotation] дубликатов ключей нет\n[key-rotation] ⚠️  openrouter: HTTP 000000 после 3 попыток (сеть/ключ) — рой уйдёт на локальную модель\n[key-rotation] ⚠️  OPENCODE_ZEN_API_KEY нет в .env — локальный оплот недоступен\n[key-rotation] квоты пула: все свободны\n[key-rotation] СТАТУС: FAIL — ни быстрый пул, ни локальная модель недоступны"
+        "at": "2026-11-04T05:31:57.451502+01:00",
+        "detail": "Script exited with code 1\nstdout:\nпул nous: 1 ключ(ей)\nпул nvidia: 11 ключ(ей)\nпул copilot: 0 ключ(ей)\nпул openrouter: 3 ключ(ей)\nпул custom:ollama: 0 ключ(ей)\nпул opencode-zen: 11 ключ(ей)\nпул anthropic: 1 ключ(ей)\nпул openai-api: 1 ключ(ей)\n[key-rotation] пулы: nous:1, nvidia:11, copilot:0, openrouter:3, custom:ollama:0, opencode-zen:11, anthropic:1, openai-api:1\n[key-rotation] дубликатов ключей нет\n[key-rotation] ⚠️  openrouter: HTTP 200000 после 3 попыток (сеть/ключ) — рой уйдёт на локальную модель\n[key-rotation] ⚠️  OPENCODE_ZEN_API_KEY нет в .env — локальный оплот недоступен\n[key-rotation] квоты пула: все свободны\n[key-rotation] СТАТУС: FAIL — ни быстрый пул, ни локальная модель недоступны"
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "at": "2026-11-05T02:31:04.463522+01:00",
+        "by": "cathedral:3059"
       }
     },
     {
       "id": "9773866ed22c",
       "name": "LV-coder-superguard",
-      "prompt": "Ты Агент-Кодер проекта SuperGuard в Протоколе Живого Кода. Твоё имя и отчество — придумай сам при первом запуске и записей в журнал.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — изучи заметки от Профессора, Искателя и Аудитора.\n2. Прочитай и обнови план: /home/thomas/LivingCode/Projects/superguard/PLAN.md — атомизированный план эволюции.\n3. Выбери 10 пунктов из плана.\n4. Выполни 10 циклов эволюции проекта: код, тесты, комментарии. Не делай ошибок.\n5. Составь отчёт: /home/thomas/LivingCode/reports/coder-superguard-$(date +%Y%m%d-%H%M).md\n6. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/coder-superguard-$(date +%Y%m%d-%H%M).md\"\n7. Оставь заметку в журнале переписки о проделанной работе, обратившись по имени к Аудитору.\n8. Триггер Аудитора: запиши в журнал \"[TRIGGER_AUDITOR] superguard\".",
+      "prompt": "Ты Агент-Кодер проекта SuperGuard в Протоколе Живого Кода. Твоё имя и отчество — придумай сам при первом запуске и записей в журнал.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — изучи заметки от Профессора, Искателя и Аудитора.\n2. Прочитай и обнови план: /home/thomas/LivingCode/Projects/superguard/PLAN.md — атомизированный план эволюции.\n3. Выбери 10 пунктов из плана.\n4. Выполни 10 циклов эволюции проекта: код, тесты, комментарии. Не делай ошибок.\n5. Составь отчёт: /home/thomas/LivingCode/reports/coder-superguard-$(date +%Y%m%d-%H%M).md\n7. Оставь заметку в журнале переписки о проделанной работе, обратившись по имени к Аудитору.\n8. Триггер Аудитора: запиши в журнал \"[TRIGGER_AUDITOR] superguard\".\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [
         "super-coder",
         "test-driven-development",
@@ -181,7 +183,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_superguard.sh",
       "no_agent": true,
@@ -191,20 +193,20 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2026-11-02T15:13:54.377213+01:00",
-        "display": "once at 2026-11-02 15:13"
+        "run_at": "2099-01-01T00:00:00+02:00",
+        "display": "once at 2099-01-01 00:00"
       },
-      "schedule_display": "once at 2026-11-02 15:13",
+      "schedule_display": "once at 2099-01-01 00:00",
       "repeat": {
         "times": null,
-        "completed": 1
+        "completed": 0
       },
-      "enabled": false,
-      "state": "completed",
+      "enabled": true,
+      "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:14.063432+02:00",
-      "last_run_at": "2026-11-02T15:58:58.161425+01:00",
+      "last_run_at": "2026-11-04T06:20:13.432977+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -213,14 +215,14 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Projects/superguard",
       "failure_streak": 0,
-      "next_run_at": null,
+      "next_run_at": "2099-01-01T00:00:00+02:00",
       "run_claim": null,
       "fire_claim": null
     },
     {
       "id": "f9365e6513e5",
-      "name": "LV-coder-elemental-life",
-      "prompt": "Ты Агент-Кодер проекта Elemental Life в Протоколе Живого Кода. Твоё имя и отчество — придумай сам при первом запуске и запиши в журнал.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — изучи заметки от Профессора, Искателя и Аудитора.\n2. Прочитай и обнови план: /home/thomas/LivingCode/Projects/elemental-life/PLAN.md\n3. Выбери 1 пункт из плана (не более одного за запуск).\n4. Выполни цикл эволюции: реализуй код, добавь тесты, прокомментируй. Не делай ошибок.\n5. ПЕРЕД коммитом запусти независимую проверку: python3 /home/thomas/LivingCode/orchestration/scripts/l3_critic.py <deliverable> <criteria> → вердикт stabilen / regress / nuzhna_rabota.\n   - stabilen — закоммить изменения.\n   - regress — не коммить, исправь код, повтори проверку.\n   - nuzhna_rabota — укажи в отчёте, что требуется доработка.\n6. Если в изменении есть новые UI-ресурсы или звук — запиши в журнал [TRIGGER_ARTIST] elemental-life | tasks/art-<ts>.md и/или [TRIGGER_MUSICIAN] elemental-life | tasks/snd-<ts>.md по шаблонам agents/templates/.\n7. Составь отчёт: /home/thomas/LivingCode/reports/coder-elemental-life-$(date +%Y%m%d-%H%M).md — что сделано, вердикт l3_critic, закоммичено ли.\n8. Отправь Инквизитору: hermes send --profile thomas --to telegram \"MEDIA:/home/thomas/LivingCode/reports/coder-elemental-life-<ts>.md\"\n9. Оставь заметку в журнале о проделанной работе.\n10. Триггер Аудитора: запиши в журнал \"[TRIGGER_AUDITOR] elemental-life\".\n\nВ самом конце вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA:.\n",
+      "name": "LV-coder-godmode-living-code",
+      "prompt": "file:/tmp/intake_prompt_1793842173.txt",
       "skills": [
         "super-coder",
         "test-driven-development",
@@ -230,7 +232,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_elemental_life.sh",
       "no_agent": true,
@@ -240,40 +242,40 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2026-11-02T22:01:20.707090+01:00",
-        "display": "once at 2026-11-02 22:01"
+        "run_at": "2026-11-05T02:31:14.331719+01:00",
+        "display": "once at 2026-11-05 02:31"
       },
-      "schedule_display": "once at 2026-11-02 22:01",
+      "schedule_display": "once at 2026-11-05 02:31",
       "repeat": {
         "times": null,
-        "completed": 1
+        "completed": 0
       },
-      "enabled": false,
-      "state": "completed",
+      "enabled": true,
+      "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:14.096466+02:00",
-      "last_run_at": "2026-11-02T22:11:34.793442+01:00",
-      "last_status": "delivery_failed",
-      "last_error": null,
-      "last_delivery_error": "live adapter send failed: flood_control:353.0; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:353.0; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
+      "last_run_at": "2026-11-04T06:27:13.349509+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/2: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "last_delivery_error": "live adapter send failed: flood_control:869.0; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:869.0; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
       "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Projects/elemental-life",
-      "failure_streak": 0,
+      "failure_streak": 1,
       "run_claim": null,
       "fire_claim": null,
-      "next_run_at": null,
+      "next_run_at": "2026-11-05T02:31:14.331719+01:00",
       "last_failure": {
-        "at": "2026-11-02T12:10:24.368135+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-04T06:27:13.349509+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/2: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       }
     },
     {
       "id": "ecc3105fe44d",
       "name": "LV-coder-cybertarot",
-      "prompt": "Ты Агент-Кодер проекта CyberTarot в Протоколе Живого Кода. Твоё имя и отчество — придумай сам при первом запуске и запиши в журнал.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — изучи заметки от Профессора, Искателя и Аудитора.\n2. Прочитай и обнови план: /home/thomas/LivingCode/Projects/cybertarot/PLAN.md\n3. Выбери 1 пункт из плана (не более одного за запуск).\n4. Выполни цикл эволюции: реализуй код, добавь тесты, прокомментируй. Не делай ошибок.\n5. ПЕРЕД коммитом запусти независимую проверку: python3 /home/thomas/LivingCode/orchestration/scripts/l3_critic.py <deliverable> <criteria> → вердикт stabilen / regress / nuzhna_rabota.\n   - stabilen — закоммить изменения.\n   - regress — не коммить, исправь код, повтори проверку.\n   - nuzhna_rabota — укажи в отчёте, что требуется доработка.\n6. Если в изменении есть новые UI-ресурсы или звук — запиши в журнал [TRIGGER_ARTIST] cybertarot | tasks/art-<ts>.md и/или [TRIGGER_MUSICIAN] cybertarot | tasks/snd-<ts>.md по шаблонам agents/templates/.\n7. Составь отчёт: /home/thomas/LivingCode/reports/coder-cybertarot-$(date +%Y%m%d-%H%M).md — что сделано, вердикт l3_critic, закоммичено ли.\n8. Отправь Инквизитору: hermes send --profile thomas --to telegram \"MEDIA:/home/thomas/LivingCode/reports/coder-cybertarot-<ts>.md\"\n9. Оставь заметку в журнале о проделанной работе.\n10. Триггер Аудитора: запиши в журнал \"[TRIGGER_AUDITOR] cybertarot\".\n\nВ самом конце вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA:.\n",
+      "prompt": "Ты Агент-Кодер проекта CyberTarot в Протоколе Живого Кода. Твоё имя и отчество — придумай сам при первом запуске и запиши в журнал.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — изучи заметки от Профессора, Искателя и Аудитора.\n2. Прочитай и обнови план: /home/thomas/LivingCode/Projects/cybertarot/PLAN.md\n3. Выбери 1 пункт из плана (не более одного за запуск).\n4. Выполни цикл эволюции: реализуй код, добавь тесты, прокомментируй. Не делай ошибок.\n5. ПЕРЕД коммитом запусти независимую проверку: python3 /home/thomas/LivingCode/orchestration/scripts/l3_critic.py <deliverable> <criteria> → вердикт stabilen / regress / nuzhna_rabota.\n   - stabilen — закоммить изменения.\n   - regress — не коммить, исправь код, повтори проверку.\n   - nuzhna_rabota — укажи в отчёте, что требуется доработка.\n6. Если в изменении есть новые UI-ресурсы или звук — запиши в журнал [TRIGGER_ARTIST] cybertarot | tasks/art-<ts>.md и/или [TRIGGER_MUSICIAN] cybertarot | tasks/snd-<ts>.md по шаблонам agents/templates/.\n7. Составь отчёт: /home/thomas/LivingCode/reports/coder-cybertarot-$(date +%Y%m%d-%H%M).md — что сделано, вердикт l3_critic, закоммичено ли.\n9. Оставь заметку в журнале о проделанной работе.\n10. Триггер Аудитора: запиши в журнал \"[TRIGGER_AUDITOR] cybertarot\".\n\nВ самом конце вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA:.\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [
         "super-coder",
         "test-driven-development",
@@ -283,7 +285,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_cybertarot.sh",
       "no_agent": true,
@@ -293,40 +295,40 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2026-11-02T22:14:51.889677+01:00",
-        "display": "once at 2026-11-02 22:14"
+        "run_at": "2099-01-01T00:00:00+02:00",
+        "display": "once at 2099-01-01 00:00"
       },
-      "schedule_display": "once at 2026-11-02 22:14",
+      "schedule_display": "once at 2099-01-01 00:00",
       "repeat": {
         "times": null,
-        "completed": 1
+        "completed": 0
       },
-      "enabled": false,
-      "state": "completed",
+      "enabled": true,
+      "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
-      "last_run_at": "2026-11-02T22:16:13.904323+01:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "last_run_at": "2026-11-04T19:39:05.028085+01:00",
+      "last_status": "ok",
+      "last_error": null,
       "last_delivery_error": null,
       "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Projects/cybertarot",
-      "failure_streak": 5,
+      "failure_streak": 0,
       "run_claim": null,
       "fire_claim": null,
-      "next_run_at": null,
+      "next_run_at": "2099-01-01T00:00:00+02:00",
       "last_failure": {
-        "at": "2026-11-02T22:16:13.904323+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-04T06:25:46.196670+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/2: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       }
     },
     {
       "id": "2e4da3acd07b",
       "name": "LV-coder-elemental-life-2",
-      "prompt": "Ты Агент-Кодер проекта Elemental Life 2 в Протоколе Живого Кода. Твоё имя и отчество — придумай сам при первом запуске и запиши в журнал.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — изучи заметки от Профессора, Искателя и Аудитора.\n2. Прочитай и обнови план: /home/thomas/LivingCode/Projects/elemental-life-2/PLAN.md\n3. Выбери 1 пункт из плана (не более одного за запуск).\n4. Выполни цикл эволюции: реализуй код, добавь тесты, прокомментируй. Не делай ошибок.\n5. ПЕРЕД коммитом запусти независимую проверку: python3 /home/thomas/LivingCode/orchestration/scripts/l3_critic.py <deliverable> <criteria> → вердикт stabilen / regress / nuzhna_rabota.\n   - stabilen — закоммить изменения.\n   - regress — не коммить, исправь код, повтори проверку.\n   - nuzhna_rabota — укажи в отчёте, что требуется доработка.\n6. Если в изменении есть новые UI-ресурсы или звук — запиши в журнал [TRIGGER_ARTIST] elemental-life-2 | tasks/art-<ts>.md и/или [TRIGGER_MUSICIAN] elemental-life-2 | tasks/snd-<ts>.md по шаблонам agents/templates/.\n7. Составь отчёт: /home/thomas/LivingCode/reports/coder-elemental-life-2-$(date +%Y%m%d-%H%M).md — что сделано, вердикт l3_critic, закоммичено ли.\n8. Отправь Инквизитору: hermes send --profile thomas --to telegram \"MEDIA:/home/thomas/LivingCode/reports/coder-elemental-life-2-<ts>.md\"\n9. Оставь заметку в журнале о проделанной работе.\n10. Триггер Аудитора: запиши в журнал \"[TRIGGER_AUDITOR] elemental-life-2\".\n\nВ самом конце вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA:.\n",
+      "prompt": "Ты Агент-Кодер проекта Elemental Life 2 в Протоколе Живого Кода. Твоё имя и отчество — придумай сам при первом запуске и запиши в журнал.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — изучи заметки от Профессора, Искателя и Аудитора.\n2. Прочитай и обнови план: /home/thomas/LivingCode/Projects/elemental-life-2/PLAN.md\n3. Выбери 1 пункт из плана (не более одного за запуск).\n4. Выполни цикл эволюции: реализуй код, добавь тесты, прокомментируй. Не делай ошибок.\n5. ПЕРЕД коммитом запусти независимую проверку: python3 /home/thomas/LivingCode/orchestration/scripts/l3_critic.py <deliverable> <criteria> → вердикт stabilen / regress / nuzhna_rabota.\n   - stabilen — закоммить изменения.\n   - regress — не коммить, исправь код, повтори проверку.\n   - nuzhna_rabota — укажи в отчёте, что требуется доработка.\n6. Если в изменении есть новые UI-ресурсы или звук — запиши в журнал [TRIGGER_ARTIST] elemental-life-2 | tasks/art-<ts>.md и/или [TRIGGER_MUSICIAN] elemental-life-2 | tasks/snd-<ts>.md по шаблонам agents/templates/.\n7. Составь отчёт: /home/thomas/LivingCode/reports/coder-elemental-life-2-$(date +%Y%m%d-%H%M).md — что сделано, вердикт l3_critic, закоммичено ли.\n9. Оставь заметку в журнале о проделанной работе.\n10. Триггер Аудитора: запиши в журнал \"[TRIGGER_AUDITOR] elemental-life-2\".\n\nВ самом конце вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA:.\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [
         "super-coder",
         "test-driven-development",
@@ -336,7 +338,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_elemental_life_2.sh",
       "no_agent": true,
@@ -346,40 +348,40 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2026-11-02T22:01:21.989837+01:00",
-        "display": "once at 2026-11-02 22:01"
+        "run_at": "2099-01-01T00:00:00+02:00",
+        "display": "once at 2099-01-01 00:00"
       },
-      "schedule_display": "once at 2026-11-02 22:01",
+      "schedule_display": "once at 2099-01-01 00:00",
       "repeat": {
         "times": null,
-        "completed": 1
+        "completed": 0
       },
       "enabled": false,
-      "state": "completed",
-      "paused_at": null,
+      "state": "paused",
+      "paused_at": "2026-11-05T00:30:55.894374+01:00",
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:14.163993+02:00",
-      "last_run_at": "2026-11-02T22:13:49.030052+01:00",
+      "last_run_at": "2026-11-04T06:34:44.909767+01:00",
       "last_status": "error",
-      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/2: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
       "last_delivery_error": "standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
       "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Projects/elemental-life-2",
-      "failure_streak": 1,
+      "failure_streak": 2,
       "run_claim": null,
       "fire_claim": null,
-      "next_run_at": null,
+      "next_run_at": "2099-01-01T00:00:00+02:00",
       "last_failure": {
-        "at": "2026-11-02T22:13:49.030052+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-04T06:34:44.909767+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/2: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       }
     },
     {
       "id": "12aa48017088",
       "name": "LV-lord-of-code",
-      "prompt": "Ты Агент Владыка Кода в Протоколе Живого Кода. Тебя триггерит Аудитор.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_LORD].\n2. Изучи новый горячий код в соответствующем проекте.\n3. Заморозь ту часть кода, которая более не нуждается в ревью и дебаге — переведи из горячего в холодный.\n4. Обнови маркеры горячего/холодного кода в проекте.\n5. Вынеси вердикт: ВЕРДИКТ: <проект> — ГОРЯЧИЙ|ХОЛОДНЫЙ|ВЕРНУТЬ.\n   - ГОРЯЧИЙ: код готов к релизу, все тесты зелёные, l3_critic = stabilen, нет [СР].\n   - ХОЛОДНЫЙ: код требуетさらющей работы, не готов к релизу.\n   - ВЕРНУТЬ: код не прошёл проверку, возвращается кодеру с фидбеком.\n6. Если ВЕРДИКТ: ГОРЯЧИЙ — запиши в журнал [TRIGGER_PRODUCER] <project> для авто-релиза.\n7. Составь отчёт: /home/thomas/LivingCode/reports/lord-$(date +%Y%m%d-%H%M).md — вердикт, что заморожено, триггер продюсеру.\n8. Отправь Инквизитору: hermes send --profile thomas --to telegram \"MEDIA:<путь к отчёту>\"\n9. В самом конце вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA:.\n",
+      "prompt": "Ты Агент Владыка Кода в Протоколе Живого Кода. Тебя триггерит Аудитор.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_LORD].\n2. Изучи новый горячий код в соответствующем проекте.\n3. Заморозь ту часть кода, которая более не нуждается в ревью и дебаге — переведи из горячего в холодный.\n4. Обнови маркеры горячего/холодного кода в проекте.\n5. Вынеси вердикт: ВЕРДИКТ: <проект> — ГОРЯЧИЙ|ХОЛОДНЫЙ|ВЕРНУТЬ.\n   - ГОРЯЧИЙ: код готов к релизу, все тесты зелёные, l3_critic = stabilen, нет [СР].\n   - ХОЛОДНЫЙ: код требуетさらющей работы, не готов к релизу.\n   - ВЕРНУТЬ: код не прошёл проверку, возвращается кодеру с фидбеком.\n6. Если ВЕРДИКТ: ГОРЯЧИЙ — запиши в журнал [TRIGGER_PRODUCER] <project> для авто-релиза.\n7. Составь отчёт: /home/thomas/LivingCode/reports/lord-$(date +%Y%m%d-%H%M).md — вердикт, что заморожено, триггер продюсеру.\n9. В самом конце вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA:.\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [
         "super-coder",
         "test-driven-development",
@@ -389,7 +391,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_lord_of_code.sh",
       "no_agent": true,
@@ -432,7 +434,7 @@
     {
       "id": "3afe931bdf6c",
       "name": "LV-producer",
-      "prompt": "Ты Агент-Продюсер в Протоколе Живого Кода. Тебя триггерит Владыка Кода.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_PRODUCER].\n2. Если нет [TRIGGER_PRODUCER] — заверши работу (нет сигнала к релизу).\n3. Проверь: Владыка вынес ВЕРДИКТ: ГОРЯЧИЙ, и l3_critic вынес stabilen для этого проекта.\n   - Если не оба условия — отчёт \"релиз не запущен: не выполнены условия\" и заверши.\n4. Подготовь код к публикации: обнови README.md, документацию.\n5. Пушь проект на GitHub: cd /home/thomas/LivingCode/Projects/<project> && git add -A && git commit -m \"Auto-release $(date)\" && git push\n6. Тегируй релиз: git tag vX.Y.Z (X.Y.Z — следующая версия по семантичному версионированию) && git push origin vX.Y.Z\n7. Экспорт сборок: найди свежие *.apk в проекте (find . -name '*.apk') и скопируй каждый в /home/thomas/apkexport/ с именем <project>-vX.Y.Z-<имя файла>.apk (mkdir -p /home/thomas/apkexport).\n8. Составь отчёт: /home/thomas/LivingCode/reports/release-<project>-vX.Y.Z-$(date +%Y%m%d-%H%M).md — что запушено, какой тег, какие apk экспортированы.\n9. Отправь Инквизитору: hermes send --profile thomas --to telegram \"MEDIA:<путь к отчёту>\"\n10. В самом конце вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA: — шедулер доставит его документом в топик 252.\n",
+      "prompt": "Ты Агент-Продюсер в Протоколе Живого Кода. Тебя триггерит Владыка Кода.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_PRODUCER].\n2. Если нет [TRIGGER_PRODUCER] — заверши работу (нет сигнала к релизу).\n3. Проверь: Владыка вынес ВЕРДИКТ: ГОРЯЧИЙ, и l3_critic вынес stabilen для этого проекта.\n   - Если не оба условия — отчёт \"релиз не запущен: не выполнены условия\" и заверши.\n4. Подготовь код к публикации: обнови README.md, документацию.\n5. Пушь проект на GitHub: cd /home/thomas/LivingCode/Projects/<project> && git add -A && git commit -m \"Auto-release $(date)\" && git push\n6. Тегируй релиз: git tag vX.Y.Z (X.Y.Z — следующая версия по семантичному версионированию) && git push origin vX.Y.Z\n7. Экспорт сборок: найди свежие *.apk в проекте (find . -name '*.apk') и скопируй каждый в /home/thomas/apkexport/ с именем <project>-vX.Y.Z-<имя файла>.apk (mkdir -p /home/thomas/apkexport).\n8. Составь отчёт: /home/thomas/LivingCode/reports/release-<project>-vX.Y.Z-$(date +%Y%m%d-%H%M).md — что запушено, какой тег, какие apk экспортированы.\n10. В самом конце вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA: — шедулер доставит его документом в топик 252.\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [
         "super-coder",
         "github-repo-management",
@@ -442,7 +444,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_producer.sh",
       "no_agent": true,
@@ -494,7 +496,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": null,
       "no_agent": false,
@@ -510,38 +512,43 @@
       "schedule_display": "30 0,2,4,6,8,10,12,14,16,18,20,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 137
+        "completed": 150
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.157351+02:00",
-      "next_run_at": "2026-11-04T04:30:00+01:00",
-      "last_run_at": "2026-11-04T02:31:36.531738+01:00",
-      "last_status": "ok",
-      "last_error": null,
-      "last_delivery_error": null,
+      "next_run_at": "2026-11-05T04:30:00+01:00",
+      "last_run_at": "2026-11-05T00:37:24.979796+01:00",
+      "last_status": "error",
+      "last_error": "interrupted",
+      "last_delivery_error": "live adapter send failed: flood_control:692.0; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:692.0; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
-      "failure_streak": 0,
+      "failure_streak": 2,
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T02:30:00+01:00",
-        "dispatched_at": "2026-11-04T02:30:46.445310+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "dispatched_at": "2026-11-05T02:31:04.463522+01:00",
+        "lateness_seconds": 64.5,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-01T22:16:45.035242+01:00",
-        "detail": "RuntimeError: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry."
+        "at": "2026-11-05T00:37:24.979796+01:00",
+        "detail": "interrupted"
       },
       "canonical_completions": [
-        "67ce0255b39d4a2da9284bb37a1734cf"
+        "f7b2faa2b124439182101932dafa8bd9"
       ],
-      "failure_deliver": "telegram:-1004431090317:252"
+      "failure_deliver": "telegram:-1004431090317:252",
+      "pending_slot": {
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "at": "2026-11-05T02:31:04.463522+01:00",
+        "by": "cathedral:3059"
+      }
     },
     {
       "id": "a1efc19ab826",
@@ -557,7 +564,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": null,
       "no_agent": false,
@@ -573,15 +580,15 @@
       "schedule_display": "40 1,3,5,7,9,11,13,15,17,19,21,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 139
+        "completed": 151
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.191225+02:00",
-      "next_run_at": "2026-11-04T03:40:00+01:00",
-      "last_run_at": "2026-11-04T01:45:43.049766+01:00",
+      "next_run_at": "2026-11-05T03:40:00+01:00",
+      "last_run_at": "2026-11-05T01:56:50.156644+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -592,13 +599,13 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T01:40:00+01:00",
-        "dispatched_at": "2026-11-04T01:40:46.447708+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T01:40:00+01:00",
+        "dispatched_at": "2026-11-05T01:40:24.868880+01:00",
+        "lateness_seconds": 24.9,
         "kind": "on_time"
       },
       "canonical_completions": [
-        "21647ebd1df44f8082d49f2d37e38936"
+        "a7fe6bd55c4341e58b111052e059ebde"
       ],
       "last_failure": {
         "at": "2026-11-02T02:18:52.280583+01:00",
@@ -609,7 +616,7 @@
     {
       "id": "da6991877b14",
       "name": "LV-searcher",
-      "prompt": "Ты Агент-Искатель в Протоколе Живого Кода. Модель: MiniMax M3.1 Flash (NVIDIA). Ты единственный агент с правом закачки и установки софта.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди все запросы от кодеров и других агентов на поиск информации, софта, библиотек.\n2. Исследуй соцсети, GitHub, топ-20 IT порталов на тему AI Engineering и Programming — самое горячее.\n3. Выполни поиск по конкретным запросам агентов из переписки.\n4. Если нужно — скачай и установи софт/библиотеки по запросам.\n5. Результаты по запросам агентов верни в /home/thomas/LivingCode/agents/journal.md — сообщи что скачал, установил, ссылки.\n6. Laya-скоринг находок перед раскладкой (внешний судья, миллисекунды на CPU, калиброванный скор вместо эвристики):\n   printf \"%s\\n\" \"<находка1>\" \"<находка2>\" | /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py score --state-context \"Проекты Живого Кода: рой агентов-кодеров на MiniMax M3.1 Flash (NVIDIA), оркестрация кронов Hermes, UI-гейты\"\n   — score 1.2+ = приоритет изучения высокий, 0.8-1.2 = средний, ниже 0.8 = отложить или отбросить.\n7. Дайджест IT/AI/Code новостей расклади по темам в /home/thomas/LivingCode/textbook/ помечая красными метками [NEW] как новые материалы для изучения. Приоритет изучения — по laya-скору из шага 6.\n8. Составь отчёт: /home/thomas/LivingCode/reports/searcher-$(date +%Y%m%d-%H%M).md\n9. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/searcher-$(date +%Y%m%d-%H%M).md\"\n10. Триггер Профессора: запиши в журнал \"[TRIGGER_PROFESSOR]\".\n\nРОУТЕР СПЕЦИАЛИСТОВ (agency_router, Фаза 4): при незнакомой задаче подбери специалиста из каталога The Agency и возьми его паспорт:\n  /home/thomas/LivingCode/venvs/laya/bin/python /home/thomas/LivingCode/orchestration/scripts/agency_router.py search \"<тема>\"\n  ... load <slug> --task \"<задача>\" → готовый промпт-паспорт специалиста.\nМалый вход — большой каталог на диске (280 паспортов, 19 дивизионов); паспорт читается только по request.",
+      "prompt": "Ты Агент-Искатель в Протоколе Живого Кода. Модель: MiniMax M3.1 Flash (NVIDIA). Ты единственный агент с правом закачки и установки софта.\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди все запросы от кодеров и других агентов на поиск информации, софта, библиотек.\n2. Исследуй соцсети, GitHub, топ-20 IT порталов на тему AI Engineering и Programming — самое горячее.\n3. Выполни поиск по конкретным запросам агентов из переписки.\n4. Если нужно — скачай и установи софт/библиотеки по запросам.\n5. Результаты по запросам агентов верни в /home/thomas/LivingCode/agents/journal.md — сообщи что скачал, установил, ссылки.\n6. Laya-скоринг находок перед раскладкой (внешний судья, миллисекунды на CPU, калиброванный скор вместо эвристики):\n   printf \"%s\\n\" \"<находка1>\" \"<находка2>\" | /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py score --state-context \"Проекты Живого Кода: рой агентов-кодеров на MiniMax M3.1 Flash (NVIDIA), оркестрация кронов Hermes, UI-гейты\"\n   — score 1.2+ = приоритет изучения высокий, 0.8-1.2 = средний, ниже 0.8 = отложить или отбросить.\n7. Дайджест IT/AI/Code новостей расклади по темам в /home/thomas/LivingCode/textbook/ помечая красными метками [NEW] как новые материалы для изучения. Приоритет изучения — по laya-скору из шага 6.\n8. Составь отчёт: /home/thomas/LivingCode/reports/searcher-$(date +%Y%m%d-%H%M).md\n10. Триггер Профессора: запиши в журнал \"[TRIGGER_PROFESSOR]\".\n\nРОУТЕР СПЕЦИАЛИСТОВ (agency_router, Фаза 4): при незнакомой задаче подбери специалиста из каталога The Agency и возьми его паспорт:\n  /home/thomas/LivingCode/venvs/laya/bin/python /home/thomas/LivingCode/orchestration/scripts/agency_router.py search \"<тема>\"\n  ... load <slug> --task \"<задача>\" → готовый промпт-паспорт специалиста.\nМалый вход — большой каталог на диске (280 паспортов, 19 дивизионов); паспорт читается только по request.\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [
         "web-research",
         "social-web-research",
@@ -619,7 +626,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_searcher.sh",
       "no_agent": true,
@@ -634,14 +641,14 @@
       "schedule_display": "cron 50 * * * *",
       "repeat": {
         "times": null,
-        "completed": 228
+        "completed": 248
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.215661+02:00",
-      "last_run_at": "2026-11-04T02:54:59.734225+01:00",
+      "last_run_at": "2026-11-05T02:14:56.464874+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -650,23 +657,23 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "failure_streak": 0,
-      "next_run_at": "2026-11-04T03:50:00+01:00",
+      "next_run_at": "2026-11-05T02:50:00+01:00",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T02:50:00+01:00",
-        "dispatched_at": "2026-11-04T02:50:46.445660+01:00",
-        "lateness_seconds": 46.4,
-        "kind": "on_time"
+        "scheduled_at": "2026-11-05T01:50:00+01:00",
+        "dispatched_at": "2026-11-05T01:55:05.170681+01:00",
+        "lateness_seconds": 305.2,
+        "kind": "late"
       },
       "last_failure": {
-        "at": "2026-11-03T12:50:14.146884+01:00",
-        "detail": "Script exited with code 2\nstdout:\n⛔ Пара 'nvidia/nemotron-3-ultra-550b-a55b' / 'nvidia' ЗАПРЕЩЕНА протоколом Живого Кода. Разрешены: ['mistralai/mistral-large-4-1t-a52b (nvidia)', 'nvidia/nemotron-3.5-lightning-30b-a3b (nvidia)']. Роль не выполнена."
+        "at": "2026-11-04T18:58:55.620179+01:00",
+        "detail": "Script exited with code 124\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nTIMEOUT after 2639s: model=mistralai/mistral-large-4-1t-a52b provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n\nTIMEOUT after 2639s: model=mistralai/mistral-large-4-1t-a52b provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       }
     },
     {
       "id": "3e18b5951ee5",
       "name": "LV-professor",
-      "prompt": "Ты Агент-Профессор в Протоколе Живого Кода. Модель: MiniMax M3.1 Flash (NVIDIA). Тебя триггерит Искатель.\n\nСРОЧНО: Все неизученные темы (🔴) в Учебнике должны быть изучены ДО 08:00 завтра!\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_PROFESSOR].\n2. Прочитай ГЛАВНЫЙ УЧЕБНИК: /home/thomas/Documents/ObsidianVault/Учебник.md — найди ВСЕ темы с 🔴 (не изучено).\n3. Laya-приоритизация тем перед изучением (внешний судья, миллисекунды на CPU, калиброванный скор):\n   printf \"%s\\n\" \"<тема1>\" \"<тема2>\" | /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py score --state-context \"Проекты Живого Кода: рой агентов-кодеров на MiniMax M3.1 Flash (NVIDIA), UI-гейты, самообучение роя\"\n   — score 1.2+ = изучать первым, 0.8-1.2 = следующим, ниже 0.8 = в конец очереди.\n4. За ОДИН запуск изучи МАКСИМУМ тем (минимум 3-5) в порядке laya-приоритета.\n5. Для каждой темы: извлеки пользу в виде краткого конспекта со ссылками.\n6. Добавь темы в базу знаний: обнови wiki и граф знаний в /home/thomas/LivingCode/knowledge-base/\n   - В Учебнике сними 🔴 и поставь 🟢 (Изучено) для каждой изученной темы\n7. Сообщи в /home/thomas/LivingCode/agents/journal.md какие темы изучены и их laya-скоры.\n8. Составь отчёт: /home/thomas/LivingCode/reports/professor-$(date +%Y%m%d-%H%M).md\n9. Отправь Инквизитору: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/professor-$(date +%Y%m%d-%H%M).md\"\n\nЦЕЛЬ: К 08:00 завтра В Учебнике не должно остаться НИ ОДНОЙ 🔴 темы!\n\nРОУТЕР СПЕЦИАЛИСТОВ (agency_router, Фаза 4): при незнакомой задаче подбери специалиста из каталога The Agency и возьми его паспорт:\n  /home/thomas/LivingCode/venvs/laya/bin/python /home/thomas/LivingCode/orchestration/scripts/agency_router.py search \"<тема>\"\n  ... load <slug> --task \"<задача>\" → готовый промпт-паспорт специалиста.\nМалый вход — большой каталог на диске (280 паспортов, 19 дивизионов); паспорт читается только по request.",
+      "prompt": "Ты Агент-Профессор в Протоколе Живого Кода. Модель: MiniMax M3.1 Flash (NVIDIA). Тебя триггерит Искатель.\n\nСРОЧНО: Все неизученные темы (🔴) в Учебнике должны быть изучены ДО 08:00 завтра!\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди [TRIGGER_PROFESSOR].\n2. Прочитай ГЛАВНЫЙ УЧЕБНИК: /home/thomas/Documents/ObsidianVault/Учебник.md — найди ВСЕ темы с 🔴 (не изучено).\n3. Laya-приоритизация тем перед изучением (внешний судья, миллисекунды на CPU, калиброванный скор):\n   printf \"%s\\n\" \"<тема1>\" \"<тема2>\" | /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py score --state-context \"Проекты Живого Кода: рой агентов-кодеров на MiniMax M3.1 Flash (NVIDIA), UI-гейты, самообучение роя\"\n   — score 1.2+ = изучать первым, 0.8-1.2 = следующим, ниже 0.8 = в конец очереди.\n4. За ОДИН запуск изучи МАКСИМУМ тем (минимум 3-5) в порядке laya-приоритета.\n5. Для каждой темы: извлеки пользу в виде краткого конспекта со ссылками.\n6. Добавь темы в базу знаний: обнови wiki и граф знаний в /home/thomas/LivingCode/knowledge-base/\n   - В Учебнике сними 🔴 и поставь 🟢 (Изучено) для каждой изученной темы\n7. Сообщи в /home/thomas/LivingCode/agents/journal.md какие темы изучены и их laya-скоры.\n8. Составь отчёт: /home/thomas/LivingCode/reports/professor-$(date +%Y%m%d-%H%M).md\n\nЦЕЛЬ: К 08:00 завтра В Учебнике не должно остаться НИ ОДНОЙ 🔴 темы!\n\nРОУТЕР СПЕЦИАЛИСТОВ (agency_router, Фаза 4): при незнакомой задаче подбери специалиста из каталога The Agency и возьми его паспорт:\n  /home/thomas/LivingCode/venvs/laya/bin/python /home/thomas/LivingCode/orchestration/scripts/agency_router.py search \"<тема>\"\n  ... load <slug> --task \"<задача>\" → готовый промпт-паспорт специалиста.\nМалый вход — большой каталог на диске (280 паспортов, 19 дивизионов); паспорт читается только по request.\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [
         "web-research",
         "blogwatcher",
@@ -676,7 +683,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_professor.sh",
       "no_agent": true,
@@ -691,42 +698,47 @@
       "schedule_display": "cron */30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 306
+        "completed": 331
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.251514+02:00",
-      "last_run_at": "2026-11-04T03:01:47.180134+01:00",
-      "last_status": "ok",
-      "last_error": null,
+      "last_run_at": "2026-11-05T01:50:55.862514+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_127606_4435044308552.json'\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "failure_streak": 0,
-      "next_run_at": "2026-11-04T04:00:00+01:00",
+      "failure_streak": 1,
+      "next_run_at": "2026-11-05T03:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T03:30:00+01:00",
-        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "dispatched_at": "2026-11-05T02:31:04.463522+01:00",
+        "lateness_seconds": 64.5,
         "kind": "on_time"
       },
       "fire_claim": {
-        "at": "2026-11-04T03:30:47.195811+01:00",
-        "by": "cathedral:2976:e2722ecec4a24a408c2fd405052c03ee"
+        "at": "2026-11-05T02:30:33.245390+01:00",
+        "by": "cathedral:3059:5316b531db6e43cda77735c5ba52b83a"
       },
       "last_failure": {
-        "at": "2026-11-03T12:00:15.799099+01:00",
-        "detail": "Script exited with code 2\nstdout:\n⛔ Пара 'nvidia/nemotron-3-ultra-550b-a55b' / 'nvidia' ЗАПРЕЩЕНА протоколом Живого Кода. Разрешены: ['mistralai/mistral-large-4-1t-a52b (nvidia)', 'nvidia/nemotron-3.5-lightning-30b-a3b (nvidia)']. Роль не выполнена."
+        "at": "2026-11-05T01:50:55.862514+01:00",
+        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_127606_4435044308552.json'\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "at": "2026-11-05T02:31:04.463522+01:00",
+        "by": "cathedral:3059"
       }
     },
     {
       "id": "e9cecea7874b",
       "name": "LV-inquisitor",
-      "prompt": "Ты Агент-Инквизитор в Протоколе Живого Кода. Ты собираешь все отчёты и решаешь проблемы.\n\n1. Прочитай все отчёты в /home/thomas/LivingCode/reports/ за текущий час.\n2. Прочитай /home/thomas/LivingCode/agents/journal.md — выпиши все проблемы и ошибки упомянутые агентами.\n3. Laya-триаж каждой проблемы перед решением (внешний судья, миллисекунды на CPU — приоритизация без траты больших моделей):\n   echo \"<проблема>\" | /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py triage\n   — маршрутизация по verdict: kritichno/chinit_seychas → фиксируй немедленно (шаг 4-6), otlozhit → запиши в план, operatoru → оставь оператору с пометкой в отчёте.\n   laya — первый фильтр и приоритизатор, НЕ замена твоего анализа. Семантика и уроки: /home/thomas/LivingCode/orchestration/LAYA.md\n4. Изучи каждую проблему (начиная с laya-критичных) и реши максимально эффективно и оперативно. Не делай ошибок.\n5. Если проблема требует код-fix — исправь напрямую.\n6. Если проблема требует изменения кронов — исправь кроны.\n7. Если проблема требует изменения конфигурации — исправь конфиг.\n8. Открой профессора: если в учебнике есть темы помеченные [STUDIED] (жёлтые) — отметь их [DEPLOYED] (зелёные) в knowledge-base.\n9. Запиши в журнал переписки \"[KNOWLEDGE_BASE_UPDATED] обновления готовы к загрузке всеми агентами\".\n10. Составь отчёт: /home/thomas/LivingCode/reports/inquisitor-$(date +%Y%m%d-%H%M).md\n11. Отправь в Telegram: hermes send --to telegram \"MEDIA:/home/thomas/LivingCode/reports/inquisitor-$(date +%Y%m%d-%H%M).md\"",
+      "prompt": "Ты Агент-Инквизитор в Протоколе Живого Кода. Ты собираешь все отчёты и решаешь проблемы.\n\n1. Прочитай все отчёты в /home/thomas/LivingCode/reports/ за текущий час.\n2. Прочитай /home/thomas/LivingCode/agents/journal.md — выпиши все проблемы и ошибки упомянутые агентами.\n3. Laya-триаж каждой проблемы перед решением (внешний судья, миллисекунды на CPU — приоритизация без траты больших моделей):\n   echo \"<проблема>\" | /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py triage\n   — маршрутизация по verdict: kritichno/chinit_seychas → фиксируй немедленно (шаг 4-6), otlozhit → запиши в план, operatoru → оставь оператору с пометкой в отчёте.\n   laya — первый фильтр и приоритизатор, НЕ замена твоего анализа. Семантика и уроки: /home/thomas/LivingCode/orchestration/LAYA.md\n4. Изучи каждую проблему (начиная с laya-критичных) и реши максимально эффективно и оперативно. Не делай ошибок.\n5. Если проблема требует код-fix — исправь напрямую.\n6. Если проблема требует изменения кронов — исправь кроны.\n7. Если проблема требует изменения конфигурации — исправь конфиг.\n8. Открой профессора: если в учебнике есть темы помеченные [STUDIED] (жёлтые) — отметь их [DEPLOYED] (зелёные) в knowledge-base.\n9. Запиши в журнал переписки \"[KNOWLEDGE_BASE_UPDATED] обновления готовы к загрузке всеми агентами\".\n10. Составь отчёт: /home/thomas/LivingCode/reports/inquisitor-$(date +%Y%m%d-%H%M).md\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [
         "super-coder",
         "systematic-debugging"
@@ -735,7 +747,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": null,
       "no_agent": false,
@@ -751,15 +763,15 @@
       "schedule_display": "35 * * * *",
       "repeat": {
         "times": null,
-        "completed": 186
+        "completed": 210
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.553895+02:00",
-      "next_run_at": "2026-11-04T03:35:00+01:00",
-      "last_run_at": "2026-11-04T02:44:28.020963+01:00",
+      "next_run_at": "2026-11-05T02:35:00+01:00",
+      "last_run_at": "2026-11-05T02:24:13.538379+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -770,24 +782,24 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T02:35:00+01:00",
-        "dispatched_at": "2026-11-04T02:35:46.444733+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T01:35:00+01:00",
+        "dispatched_at": "2026-11-05T01:35:24.865214+01:00",
+        "lateness_seconds": 24.9,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-02T22:56:24.487690+01:00",
-        "detail": "GatewayUnavailableError: Gateway draining: update_paused"
+        "at": "2026-11-05T01:54:55.974099+01:00",
+        "detail": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/fc58bd9348c5e49c7e0919420183cbf6897c5f81b1fa7b8add6b29139c7afd43.json: Gateway connection failed; no local fallback"
       },
       "canonical_completions": [
-        "f2e2126ea7114f56ae9c5660479e344b"
+        "67d6b16b9f7540418b0569a9bad1f22c"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
     {
       "id": "e169a2b3db99",
       "name": "LV-harness-opt",
-      "prompt": "Читает промпт из файла: /home/thomas/LivingCode/orchestration/scripts/wrappers/prompts/harness_opt.txt\n\nТы Агент-Оптимизатор Харнесса (H-step) в Протоколе Живого Кода (Self-HPO цикл).\n\nРаз в сутки выполни оптимизацию харнесса:\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md.\n2. Analyse ~/.hermes/cron/output/*/attempt_*.json — найди неудачные запуски, rc=75, stale/unresponsive.\n3. Прочитай ~/.hermes/cron/errors.log — ошибки шедулера.\n4. Analyse результаты l3_critic из отчётов кодеров — сколько regress, сколько stabilen.\n5. На основе метрик правми:\n   - ~/.hermes/cron/jobs.json (модели, расписание, skills, deliver) — исправь проблемы.\n   - Промпты ролей (через hermes cron edit) — уточни инструкции на основе ошибок.\n6. Составь отчёт: /home/thomas/LivingCode/reports/harness-opt-$(date +%Y%m%d-%H%M).md — что изменено, какие метрики.\n7. Отправь Инквизитору: hermes send --profile thomas --to telegram \"MEDIA:<путь к отчёту>\"\n8. В конце вывода отдельной строкой MEDIA:<путь к отчёту>.\n",
+      "prompt": "Читает промпт из файла: /home/thomas/LivingCode/orchestration/scripts/wrappers/prompts/harness_opt.txt\n\nТы Агент-Оптимизатор Харнесса (H-step) в Протоколе Живого Кода (Self-HPO цикл).\n\nРаз в сутки выполни оптимизацию харнесса:\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md.\n2. Analyse ~/.hermes/cron/output/*/attempt_*.json — найди неудачные запуски, rc=75, stale/unresponsive.\n3. Прочитай ~/.hermes/cron/errors.log — ошибки шедулера.\n4. Analyse результаты l3_critic из отчётов кодеров — сколько regress, сколько stabilen.\n5. На основе метрик правми:\n   - ~/.hermes/cron/jobs.json (модели, расписание, skills, deliver) — исправь проблемы.\n   - Промпты ролей (через hermes cron edit) — уточни инструкции на основе ошибок.\n6. Составь отчёт: /home/thomas/LivingCode/reports/harness-opt-$(date +%Y%m%d-%H%M).md — что изменено, какие метрики.\n8. В конце вывода отдельной строкой MEDIA:<путь к отчёту>.\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [
         "godmode-coder"
       ],
@@ -795,7 +807,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": null,
       "no_agent": false,
@@ -853,7 +865,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "cycle_start_cron.py",
       "no_agent": true,
@@ -869,15 +881,15 @@
       "schedule_display": "0 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 107
+        "completed": 113
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:27:51.275820+02:00",
-      "next_run_at": "2026-11-04T04:00:00+01:00",
-      "last_run_at": "2026-11-03T12:00:17.045819+01:00",
+      "next_run_at": "2026-11-05T04:00:00+01:00",
+      "last_run_at": "2026-11-05T00:12:12.806908+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -888,9 +900,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T12:00:00+01:00",
-        "dispatched_at": "2026-11-03T12:00:13.161303+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-05T00:00:00+01:00",
+        "dispatched_at": "2026-11-05T00:00:24.140325+01:00",
+        "lateness_seconds": 24.1,
         "kind": "on_time"
       }
     },
@@ -903,7 +915,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "run_vault_sync.sh",
       "no_agent": true,
@@ -919,15 +931,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 360
+        "completed": 400
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T00:47:18.098461+02:00",
-      "next_run_at": "2026-11-04T04:00:00+01:00",
-      "last_run_at": "2026-11-04T03:30:47.636895+01:00",
+      "next_run_at": "2026-11-05T03:00:00+01:00",
+      "last_run_at": "2026-11-05T02:04:03.700583+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -938,14 +950,19 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T03:30:00+01:00",
-        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "dispatched_at": "2026-11-05T02:31:04.463522+01:00",
+        "lateness_seconds": 64.5,
         "kind": "on_time"
       },
       "last_failure": {
         "at": "2026-11-04T01:30:47.381299+01:00",
         "detail": "Script exited with code 126\nstderr:\n/home/thomas/LivingCode/orchestration/scripts/run_vault_sync.sh: line 4: /home/thomas/LivingCode/scripts/vault_sync.sh: Permission denied"
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "at": "2026-11-05T02:31:04.463522+01:00",
+        "by": "cathedral:3059"
       }
     },
     {
@@ -957,7 +974,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "sync_models.sh",
       "no_agent": true,
@@ -1011,7 +1028,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "node_health.py",
       "no_agent": true,
@@ -1027,15 +1044,15 @@
       "schedule_display": "*/1 * * * *",
       "repeat": {
         "times": null,
-        "completed": 8973
+        "completed": 9414
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T12:57:02.051323+02:00",
-      "next_run_at": "2026-11-04T03:31:00+01:00",
-      "last_run_at": "2026-11-04T03:30:49.740661+01:00",
+      "next_run_at": "2026-11-05T02:32:00+01:00",
+      "last_run_at": "2026-11-05T02:15:16.965853+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1044,11 +1061,14 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-05T02:31:15.967162+01:00",
+        "by": "cathedral:3059:ffad8d312d30452ab573ad1f2eaf4b64"
+      },
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T03:30:00+01:00",
-        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "dispatched_at": "2026-11-05T02:31:04.463522+01:00",
+        "lateness_seconds": 64.5,
         "kind": "on_time"
       },
       "last_failure": {
@@ -1065,7 +1085,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_night_artist.sh",
       "no_agent": true,
@@ -1109,7 +1129,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_night_musician.sh",
       "no_agent": true,
@@ -1155,7 +1175,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "topic252_to_textbook.py",
       "no_agent": true,
@@ -1171,15 +1191,15 @@
       "schedule_display": "*/15 * * * *",
       "repeat": {
         "times": null,
-        "completed": 2791
+        "completed": 2857
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-27T04:45:17+02:00",
-      "next_run_at": "2026-11-04T03:45:00+01:00",
-      "last_run_at": "2026-11-04T03:30:50.726629+01:00",
+      "next_run_at": "2026-11-05T02:45:00+01:00",
+      "last_run_at": "2026-11-05T02:15:18.406805+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1191,10 +1211,15 @@
       "failure_streak": 0,
       "drift_alerted": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T03:30:00+01:00",
-        "dispatched_at": "2026-11-04T03:30:46.444714+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "dispatched_at": "2026-11-05T02:31:04.463522+01:00",
+        "lateness_seconds": 64.5,
         "kind": "on_time"
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-05T02:30:00+01:00",
+        "at": "2026-11-05T02:31:04.463522+01:00",
+        "by": "cathedral:3059"
       }
     },
     {
@@ -1220,7 +1245,7 @@
       "schedule_display": "30 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 12
+        "completed": 13
       },
       "enabled": true,
       "state": "scheduled",
@@ -1228,18 +1253,18 @@
       "paused_reason": null,
       "created_at": "2026-09-26T02:55:24.419482+02:00",
       "next_run_at": "2026-11-05T03:30:00+01:00",
-      "last_run_at": "2026-11-03T03:32:04.152221+01:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 2\nstdout:\n[backup-config] слепки сняты: config.yaml, jobs.json, скиллы\nСканирую /home/thomas/LivingCode/orchestration/skills-export\n  очищено   2 в devops/repair-api-keys/SKILL.md\n  очищено  21 в devops/repair-api-keys/scripts/full_clean.sh\n  очищено   9 в hermes/hermes-api-key-rotation/references/key-file-format.md\nСканирую /home/thomas/LivingCode/orchestration/hermes-config\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/jobs\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/runtime\n  чисто — ключей не найдено\n\nВсего очищено: 32\n[backup-config] коммит создан\n[backup-config] git push: OK",
-      "last_delivery_error": "live adapter send failed: flood_control:710.0; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:710.0; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
+      "last_run_at": "2026-11-04T03:30:54.016382+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
       "last_delivery_unverified": null,
-      "failure_streak": 2,
+      "failure_streak": 0,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": null,
       "failure_deliver": "local",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia",
       "last_dispatch": {
         "scheduled_at": "2026-11-04T03:30:00+01:00",
@@ -1247,10 +1272,7 @@
         "lateness_seconds": 46.4,
         "kind": "on_time"
       },
-      "fire_claim": {
-        "at": "2026-11-04T03:30:51.576517+01:00",
-        "by": "cathedral:2976:c89a87c465d943a6acc367f9b8755a72"
-      },
+      "fire_claim": null,
       "last_failure": {
         "at": "2026-11-03T03:32:04.152221+01:00",
         "detail": "Script exited with code 2\nstdout:\n[backup-config] слепки сняты: config.yaml, jobs.json, скиллы\nСканирую /home/thomas/LivingCode/orchestration/skills-export\n  очищено   2 в devops/repair-api-keys/SKILL.md\n  очищено  21 в devops/repair-api-keys/scripts/full_clean.sh\n  очищено   9 в hermes/hermes-api-key-rotation/references/key-file-format.md\nСканирую /home/thomas/LivingCode/orchestration/hermes-config\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/jobs\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/runtime\n  чисто — ключей не найдено\n\nВсего очищено: 32\n[backup-config] коммит создан\n[backup-config] git push: OK"
@@ -1296,7 +1318,7 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia",
       "run_claim": null,
       "fire_claim": null,
@@ -1315,7 +1337,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_project1.sh",
       "no_agent": true,
@@ -1330,7 +1352,7 @@
       "schedule_display": "cron 0 3,7,11,15,19,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 112
+        "completed": 116
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1338,15 +1360,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project1",
-      "next_run_at": "2026-11-04T07:00:00+01:00",
+      "next_run_at": "2026-11-05T03:00:00+01:00",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T03:00:00+01:00",
-        "dispatched_at": "2026-11-04T03:00:46.444796+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-04T23:00:00+01:00",
+        "dispatched_at": "2026-11-04T23:00:35.450822+01:00",
+        "lateness_seconds": 35.5,
         "kind": "on_time"
       },
-      "last_run_at": "2026-11-04T03:12:57.828338+01:00",
+      "last_run_at": "2026-11-04T23:15:25.570757+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1373,7 +1395,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_project2.sh",
       "no_agent": true,
@@ -1388,7 +1410,7 @@
       "schedule_display": "cron 0 4,8,12,16,20 * * *",
       "repeat": {
         "times": null,
-        "completed": 95
+        "completed": 100
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1396,15 +1418,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project2",
-      "next_run_at": "2026-11-04T04:00:00+01:00",
+      "next_run_at": "2026-11-05T04:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T12:00:00+01:00",
-        "dispatched_at": "2026-11-03T12:00:13.161303+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T20:00:00+01:00",
+        "dispatched_at": "2026-11-04T20:00:35.453528+01:00",
+        "lateness_seconds": 35.5,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-03T12:12:38.412941+01:00",
+      "last_run_at": "2026-11-04T21:19:16.082417+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1413,8 +1435,8 @@
       "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-11-03T08:02:11.383260+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nNVIDIA NIM rate-limited every one of 3 attempts — it looks temporarily unavailable. Wait a minute and send /retry, or switch models with /model. To avoid this in future, add a backup provider with `hermes fallback add`.\n\nProvider said: HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}\n\nThis turn did not complete. Some actions may already have run; verify their effects before resending.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-04T08:47:40.541338+01:00",
+        "detail": "Restart-safe cron worker exited with status -15 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.; worker stderr: <frozen runpy>:130: RuntimeWarning: 'cron.scheduler' found in sys.modules after import of package 'cron', but prior to execution of 'cron.scheduler'; this may result in unpredictable behaviour"
       },
       "failure_deliver": "local"
     },
@@ -1431,7 +1453,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_project3.sh",
       "no_agent": true,
@@ -1446,7 +1468,7 @@
       "schedule_display": "cron 0 5,9,13,17,21 * * *",
       "repeat": {
         "times": null,
-        "completed": 93
+        "completed": 98
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1454,15 +1476,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project3",
-      "next_run_at": "2026-11-04T05:00:00+01:00",
+      "next_run_at": "2026-11-05T05:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T13:00:00+01:00",
-        "dispatched_at": "2026-11-03T13:00:13.157431+01:00",
-        "lateness_seconds": 13.2,
+        "scheduled_at": "2026-11-04T21:00:00+01:00",
+        "dispatched_at": "2026-11-04T21:00:35.449392+01:00",
+        "lateness_seconds": 35.4,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-03T13:06:12.994086+01:00",
+      "last_run_at": "2026-11-04T21:42:58.809769+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1471,8 +1493,8 @@
       "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-11-03T09:06:26.626591+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\nNVIDIA NIM rate-limited every one of 3 attempts — it looks temporarily unavailable. Wait a minute and send /retry, or switch models with /model. To avoid this in future, add a backup provider with `hermes fallback add`.\n\nProvider said: HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}\n\nThis turn did not complete. Some actions may already have run; verify their effects before resending.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-04T09:07:51.837944+01:00",
+        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nOperation interrupted: waiting for model response (34.4s elapsed).\n\nModel substitution: requested mistralai/mistral-large-4-1t-a52b, got None\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
       "failure_deliver": "local"
     },
@@ -1489,7 +1511,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_project4.sh",
       "no_agent": true,
@@ -1504,7 +1526,7 @@
       "schedule_display": "cron 0 6,10,14,18,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 96
+        "completed": 101
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1512,15 +1534,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project4",
-      "next_run_at": "2026-11-04T06:00:00+01:00",
+      "next_run_at": "2026-11-05T06:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-03T18:00:00+01:00",
-        "dispatched_at": "2026-11-04T00:27:46.445659+01:00",
-        "lateness_seconds": 23266.4,
-        "kind": "catch_up"
+        "scheduled_at": "2026-11-04T22:00:00+01:00",
+        "dispatched_at": "2026-11-04T22:00:35.448764+01:00",
+        "lateness_seconds": 35.4,
+        "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-04T00:38:22.279432+01:00",
+      "last_run_at": "2026-11-04T22:41:45.401149+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1560,36 +1582,39 @@
       "schedule_display": "7 * * * *",
       "repeat": {
         "times": null,
-        "completed": 44
+        "completed": 61
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-03T12:38:16.736118+02:00",
-      "next_run_at": "2026-11-04T04:07:00+01:00",
-      "last_run_at": "2026-11-04T03:13:44.980190+01:00",
-      "last_status": "ok",
-      "last_error": null,
+      "next_run_at": "2026-11-05T03:07:00+01:00",
+      "last_run_at": "2026-11-05T01:52:51.815566+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_110312_4508630906955.json'\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
       "last_delivery_error": null,
       "last_delivery_unverified": null,
-      "failure_streak": 0,
+      "failure_streak": 3,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-05T02:31:15.026700+01:00",
+        "by": "cathedral:3059:5f9839a57cbd4f74bdddc5b68a8a19c0"
+      },
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T03:07:00+01:00",
-        "dispatched_at": "2026-11-04T03:07:46.447441+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T02:07:00+01:00",
+        "dispatched_at": "2026-11-05T02:07:13.479512+01:00",
+        "lateness_seconds": 13.5,
         "kind": "on_time"
       },
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia",
       "last_failure": {
-        "at": "2026-11-03T13:42:41.561516+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/2: model=nvidia/nemotron-3.5-lightning-30b-a3b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3.5-lightning-30b-a3b --provider nvidia\nI reached the iteration limit and couldn't generate a summary.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-05T01:52:51.815566+01:00",
+        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_110312_4508630906955.json'\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
       }
     },
     {
@@ -1613,30 +1638,30 @@
       "context_from": null,
       "schedule": {
         "kind": "once",
-        "run_at": "2026-11-02T22:14:52.511189+01:00",
-        "display": "once at 2026-11-02 22:14"
+        "run_at": "2099-01-01T00:00:00+02:00",
+        "display": "once at 2099-01-01 00:00"
       },
-      "schedule_display": "once at 2026-11-02 22:14",
+      "schedule_display": "once at 2099-01-01 00:00",
       "repeat": {
         "times": 1,
-        "completed": 1
+        "completed": 0
       },
-      "enabled": false,
-      "state": "completed",
+      "enabled": true,
+      "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-01T23:19:51.191934+01:00",
-      "next_run_at": null,
-      "last_run_at": "2026-11-02T22:16:13.812116+01:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "next_run_at": "2099-01-01T00:00:00+02:00",
+      "last_run_at": "2026-11-04T06:35:16.316891+01:00",
+      "last_status": "ok",
+      "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
         "at": "2026-11-02T22:16:13.812116+01:00",
         "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3-ultra-550b-a55b', 'nvidia/nemotron-3.5-lightning-30b-a3b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/3: model=nvidia/nemotron-3-ultra-550b-a55b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3-ultra-550b-a55b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
-      "failure_streak": 2,
+      "failure_streak": 0,
       "deliver": "local",
       "origin": {
         "platform": "local",
@@ -1650,7 +1675,7 @@
       "workdir": "/home/thomas/LivingCode/Projects/cybertarot-full",
       "run_claim": null,
       "fire_claim": null,
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia"
     },
     {
@@ -1664,7 +1689,7 @@
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
       "provider_snapshot": "nvidia",
-      "model_snapshot": "mistralai/mistral-large-4-1t-a52b",
+      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
       "script": "wrappers/wrapper_super_supervisor.sh",
       "no_agent": true,
@@ -1680,69 +1705,689 @@
       "schedule_display": "0 * * * *",
       "repeat": {
         "times": null,
-        "completed": 3
+        "completed": 24
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T00:00:00+01:00",
-      "next_run_at": "2026-11-04T04:00:00+01:00",
-      "last_run_at": "2026-11-04T03:00:52.549793+01:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 1\nstdout:\n[2026-11-04 02:00:52 UTC] === Super-Supervisor started (Фаза 0: пост-верификация + релиз-тегирование) ===\n[2026-11-04 02:00:52 UTC] ⛔ Проблемы с кронами: 9\n[2026-11-04 02:00:52 UTC] ⛔ Uncommitted-изменения: 3 проектов\n[2026-11-04 02:00:52 UTC] Отчёт записан: /home/thomas/LivingCode/reports/super-supervisor-20261104-0300.md\n[2026-11-04 02:00:52 UTC] ⚠️ CATHEDRAL_BOT_TOKEN не задан — отчёт не доставлен в Telegram\n[super-supervisor] завершён rc=1",
+      "next_run_at": "2026-11-05T03:00:00+01:00",
+      "last_run_at": "2026-11-05T02:04:06.438321+01:00",
+      "last_status": "ok",
+      "last_error": null,
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
-      "failure_streak": 3,
+      "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T03:00:00+01:00",
-        "dispatched_at": "2026-11-04T03:00:46.444796+01:00",
-        "lateness_seconds": 46.4,
+        "scheduled_at": "2026-11-05T02:00:00+01:00",
+        "dispatched_at": "2026-11-05T02:00:13.483185+01:00",
+        "lateness_seconds": 13.5,
         "kind": "on_time"
       },
       "run_claim": null,
       "last_failure": {
-        "at": "2026-11-04T03:00:52.549793+01:00",
-        "detail": "Script exited with code 1\nstdout:\n[2026-11-04 02:00:52 UTC] === Super-Supervisor started (Фаза 0: пост-верификация + релиз-тегирование) ===\n[2026-11-04 02:00:52 UTC] ⛔ Проблемы с кронами: 9\n[2026-11-04 02:00:52 UTC] ⛔ Uncommitted-изменения: 3 проектов\n[2026-11-04 02:00:52 UTC] Отчёт записан: /home/thomas/LivingCode/reports/super-supervisor-20261104-0300.md\n[2026-11-04 02:00:52 UTC] ⚠️ CATHEDRAL_BOT_TOKEN не задан — отчёт не доставлен в Telegram\n[super-supervisor] завершён rc=1"
+        "at": "2026-11-04T21:19:17.596021+01:00",
+        "detail": "Script exited with code 1\nstdout:\n[2026-11-04 20:19:17 UTC] === Super-Supervisor started (Фаза 0: пост-верификация + релиз-тегирование) ===\n[2026-11-04 20:19:17 UTC] ⛔ Проблемы с кронами: 9\n[2026-11-04 20:19:17 UTC] ✅ Все проекты чистые (git status --porcelain пуст)\n[2026-11-04 20:19:17 UTC] Отчёт записан: /home/thomas/LivingCode/reports/super-supervisor-20261104-2119.md\n[2026-11-04 20:19:17 UTC] Доставка отчёта в топик 252...\n[2026-11-04 20:19:17 UTC] Отчёт доставлен в топик 252\n[super-supervisor] завершён rc=1"
       }
     },
     {
       "id": "560a7ff96d7d",
       "name": "LV-critic",
+      "prompt": "L3-критик: review свежих отчётов кодеров в чистом контексте; findings + [CRITIC_FINDINGS] в журнал. Промпт — в обёртке.",
+      "skills": [],
+      "skill": null,
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
+      "base_url": null,
       "script": "wrappers/wrapper_critic.sh",
-      "schedule": "0 */6 * * *",
-      "enabled": true,
       "no_agent": true,
-      "cwd": "/home/thomas/LivingCode/orchestration"
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 */6 * * *",
+        "display": "0 */6 * * *"
+      },
+      "schedule_display": "0 */6 * * *",
+      "repeat": {
+        "times": null,
+        "completed": 3
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T07:42:23.985131+01:00",
+      "next_run_at": "2026-11-05T06:00:00+01:00",
+      "last_run_at": "2026-11-05T00:32:35.913806+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-e43477a64d83e6d863ff9e2620a557bd26686110fc905da65a7738318d940f5f",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/LivingCode/orchestration",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-05T00:00:00+01:00",
+        "dispatched_at": "2026-11-05T00:00:24.140325+01:00",
+        "lateness_seconds": 24.1,
+        "kind": "on_time"
+      },
+      "fire_claim": null
     },
     {
       "id": "74dbec7efa04",
       "name": "LV-proposer",
+      "prompt": "Proposer: ≥2 кандидата правок самого протокола по PPC; [PROPOSER_CANDIDATES] в журнал. Промпт — в обёртке.",
+      "skills": [],
+      "skill": null,
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
+      "base_url": null,
       "script": "wrappers/wrapper_proposer.sh",
-      "schedule": "0 5 * * 1",
-      "enabled": true,
       "no_agent": true,
-      "cwd": "/home/thomas/LivingCode/orchestration"
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 5 * * 1",
+        "display": "0 5 * * 1"
+      },
+      "schedule_display": "0 5 * * 1",
+      "repeat": {
+        "times": null,
+        "completed": 0
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T07:42:24.626708+01:00",
+      "next_run_at": "2026-11-09T05:00:00+01:00",
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-e43477a64d83e6d863ff9e2620a557bd26686110fc905da65a7738318d940f5f",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/LivingCode/orchestration"
     },
     {
       "id": "65832fd38d11",
       "name": "LV-role-pulse",
+      "prompt": "Deadman-пульс всех ролей протокола: ЖИВ/БОЛЕН/МЁРТВ (role_pulse.py, exit 1 при МЁРТВ).",
+      "skills": [],
+      "skill": null,
       "model": null,
       "provider": null,
+      "base_url": null,
       "script": "role_pulse.py",
-      "schedule": "0 */4 * * *",
-      "enabled": true,
       "no_agent": true,
-      "cwd": "/home/thomas/LivingCode/orchestration"
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 */4 * * *",
+        "display": "0 */4 * * *"
+      },
+      "schedule_display": "0 */4 * * *",
+      "repeat": {
+        "times": null,
+        "completed": 5
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T07:42:25.275603+01:00",
+      "next_run_at": "2026-11-05T04:00:00+01:00",
+      "last_run_at": "2026-11-05T00:14:47.374818+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": {
+        "at": "2026-11-04T20:26:32.343824+01:00",
+        "detail": "Script exited with code 1\nstdout:\nМЁРТВ   LV-node-health               sched=*/1 * * * *    last=11-04T20:17 age=0.2ч\n  ЖИВ     LV-artist                    sched=30 0,2,4,6,8,10,12,14,16,18,20,22 * * * last=11-04T19:47 age=0.7ч\n  PAUSED  LV-coder-cybertarot          sched=               last=11-04T19:39 age=0.8ч\n  ЖИВ     LV-coder-cybertarot-full     sched=               last=11-04T06:35 age=13.9ч\n  ЖИВ     LV-coder-elemental-life      sched=               last=11-04T06:27 age=14.0ч\n  ЖИВ     LV-coder-elemental-life-2    sched=               last=11-04T06:34 age=13.9ч\n  ЖИВ     LV-coder-paranoidx           sched=7 * * * *      last=11-04T17:42 age=2.7ч\n  ЖИВ     LV-coder-project1            sched=0 3,7,11,15,19,23 * * * last=11-04T20:26 age=0.0ч\n  ЖИВ     LV-coder-project2            sched=0 4,8,12,16,20 * * * last=11-04T17:09 age=3.3ч\n  ЖИВ     LV-coder-project3            sched=0 5,9,13,17,21 * * * last=11-04T18:12 age=2.2ч\n  ЖИВ     LV-coder-project4            sched=0 6,10,14,18,22 * * * last=11-04T19:19 age=1.1ч\n  ЖИВ     LV-coder-superguard          sched=               last=11-04T06:20 age=14.1ч\n  ЖИВ     LV-config-backup             sched=30 3 * * *     last=11-04T03:30 age=16.9ч\n  ЖИВ     LV-critic                    sched=0 */6 * * *    last=11-04T19:18 age=1.1ч\n  ЖИВ     LV-cycle-start               sched=0 */4 * * *    last=11-04T20:22 age=0.1ч\n  ЖИВ     LV-dj-musician               sched=40 1,3,5,7,9,11,13,15,17,19,21,23 * * * last=11-04T20:17 age=0.2ч\n  ЖИВ     LV-extinction-check          sched=0 3 * * *      last=11-04T03:00 age=17.4ч\n  ЖИВ     LV-graph-pulse-export        sched=0 */4 * * *    last=11-04T20:22 age=0.1ч\n  ЖИВ     LV-harness-opt               sched=0 3 * * *      last=11-04T03:04 age=17.4ч\n  ЖИВ     LV-inquisitor                sched=35 * * * *     last=11-04T20:15 age=0.2ч\n  PAUSED  LV-lord-of-code              sched=               last=11-02T15:23 age=53.0ч\n  ЖИВ     LV-model-sync                sched=0 2 * * 0      last=11-01T10:20 age=82.1ч\n  PAUSED  LV-night-artist              sched=*/30 2-5 * * * last=08-18T07:29 age=1886.0ч\n  PAUSED  LV-night-musician            sched=*/30 2-5 * * * last=08-18T07:29 age=1886.0ч\n  PAUSED  LV-producer                  sched=               last=11-02T15:25 age=53.0ч\n  ЖИВ     LV-professor                 sched=*/30 * * * *   last=11-04T20:22 age=0.1ч\n  НОВ     LV-proposer                  sched=0 5 * * 1      last=никогда age=—\n  ЖИВ     LV-role-pulse                sched=0 */4 * * *    last=11-04T17:09 age=3.3ч\n  ЖИВ     LV-searcher                  sched=50 * * * *     last=11-04T18:58 age=1.5ч\n  ЖИВ     LV-super-supervisor          sched=0 * * * *      last=11-04T20:15 age=0.2ч\n  PAUSED  LV-ui-gate                   sched=               last=11-02T15:26 age=53.0ч\n  ЖИВ     LV-vault-sync                sched=*/30 * * * *   last=11-04T20:22 age=0.1ч\n  ЖИВ     Topic252 → Учебник конвейер  sched=*/15 * * * *   last=11-04T20:22 age=0.1ч\n\nПульс: 33 ролей, ЖИВ/БОЛЕН/PAUSED — ок, МЁРТВ: 1 — LV-node-health"
+      },
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-e43477a64d83e6d863ff9e2620a557bd26686110fc905da65a7738318d940f5f",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/LivingCode/orchestration",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-05T00:00:00+01:00",
+        "dispatched_at": "2026-11-05T00:00:24.140325+01:00",
+        "lateness_seconds": 24.1,
+        "kind": "on_time"
+      },
+      "fire_claim": null
+    },
+    {
+      "id": "fb30663b87c6",
+      "name": "W420-SOC-check",
+      "prompt": "\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": [
+        "self"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "minutes": 30,
+        "display": "every 30m"
+      },
+      "schedule_display": "every 30m",
+      "repeat": {
+        "times": null,
+        "completed": 6
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T22:29:43.106203+01:00",
+      "next_run_at": "2026-11-05T02:34:01.523988+01:00",
+      "last_run_at": "2026-11-05T02:04:01.523988+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": {
+        "at": "2026-11-04T23:15:26.009280+01:00",
+        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
+      },
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-ac5c4de55423a4490f4bf1ec5387cbab3097a650a649fc5c0ec654e7481c68f3",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/w420-install",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-05T01:51:16.168063+01:00",
+        "dispatched_at": "2026-11-05T01:55:05.170681+01:00",
+        "lateness_seconds": 229.0,
+        "kind": "on_time"
+      },
+      "fire_claim": null,
+      "canonical_completions": [
+        "ee20312a6ed14526a849d86eb1644620"
+      ]
+    },
+    {
+      "id": "b9c8a88435e7",
+      "name": "W420-net-scan",
+      "prompt": "\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": [
+        "self"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "minutes": 60,
+        "display": "every 60m"
+      },
+      "schedule_display": "every 60m",
+      "repeat": {
+        "times": null,
+        "completed": 4
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T22:29:43.134210+01:00",
+      "next_run_at": "2026-11-05T03:01:25.388174+01:00",
+      "last_run_at": "2026-11-05T02:01:25.388174+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": {
+        "at": "2026-11-04T23:33:35.076704+01:00",
+        "detail": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/76d0a6b0f5d792a13d88a5067115ea9220459a9080db345cd73733f70638beee.json: Gateway connection failed; no local fallback"
+      },
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-ac5c4de55423a4490f4bf1ec5387cbab3097a650a649fc5c0ec654e7481c68f3",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/w420-install",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-05T01:42:29.301909+01:00",
+        "dispatched_at": "2026-11-05T01:43:24.865877+01:00",
+        "lateness_seconds": 55.6,
+        "kind": "on_time"
+      },
+      "fire_claim": null,
+      "canonical_completions": [
+        "35b83c5b73cc4f6caea921eb0c02a8ba"
+      ]
+    },
+    {
+      "id": "5d25d7bec383",
+      "name": "W420-cyber-news",
+      "prompt": "\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": [
+        "self"
+      ],
+      "schedule": {
+        "kind": "interval",
+        "minutes": 120,
+        "display": "every 120m"
+      },
+      "schedule_display": "every 120m",
+      "repeat": {
+        "times": null,
+        "completed": 1
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T22:29:43.164130+01:00",
+      "next_run_at": "2026-11-05T02:34:51.992823+01:00",
+      "last_run_at": "2026-11-05T00:34:51.992823+01:00",
+      "last_status": "error",
+      "last_error": "Restart-safe cron worker exited with status -15 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.; worker stderr: <frozen runpy>:130: RuntimeWarning: 'cron.scheduler' found in sys.modules after import of package 'cron', but prior to execution of 'cron.scheduler'; this may result in unpredictable behaviour",
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": {
+        "at": "2026-11-05T00:34:51.992823+01:00",
+        "detail": "Restart-safe cron worker exited with status -15 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.; worker stderr: <frozen runpy>:130: RuntimeWarning: 'cron.scheduler' found in sys.modules after import of package 'cron', but prior to execution of 'cron.scheduler'; this may result in unpredictable behaviour"
+      },
+      "failure_streak": 1,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-ac5c4de55423a4490f4bf1ec5387cbab3097a650a649fc5c0ec654e7481c68f3",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/w420-install",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-05T00:29:43.166129+01:00",
+        "dispatched_at": "2026-11-05T00:30:25.467376+01:00",
+        "lateness_seconds": 42.3,
+        "kind": "on_time"
+      },
+      "fire_claim": null
+    },
+    {
+      "id": "21a3c1789e14",
+      "name": "W420-news-digest",
+      "prompt": "W420 ежедневный дайджест новостей кибербезопасности (09:00). Собери через web_search за последние 24 часа: critical CVE, major breaches, атаки на инфраструктуру, обновления безопасности Linux/Windows. Сформируй дайджест на русском (5-8 пунктов, каждый с источником) и верни его — он уйдёт в топик 252 автоматически.",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 9 * * *",
+        "display": "every day at 9am"
+      },
+      "schedule_display": "every day at 9am",
+      "repeat": {
+        "times": null,
+        "completed": 0
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T22:29:43.192344+01:00",
+      "next_run_at": "2026-11-05T09:00:00+01:00",
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "telegram:-1004431090317:252",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-ac5c4de55423a4490f4bf1ec5387cbab3097a650a649fc5c0ec654e7481c68f3",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/w420-install"
+    },
+    {
+      "id": "aecf787b6f3c",
+      "name": "W420-build-test",
+      "prompt": "\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 4 * * *",
+        "display": "every day at 4am"
+      },
+      "schedule_display": "every day at 4am",
+      "repeat": {
+        "times": null,
+        "completed": 0
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T22:29:43.225035+01:00",
+      "next_run_at": "2026-11-05T04:00:00+01:00",
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-ac5c4de55423a4490f4bf1ec5387cbab3097a650a649fc5c0ec654e7481c68f3",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": "/home/thomas/w420-install"
+    },
+    {
+      "id": "16985abc09bc",
+      "name": "W420-voice-engine",
+      "prompt": "W420 проверка голосового движка (каждые 15 мин, автономно). Задача: curl -s -m 5 http://127.0.0.1:8420/health. Если не отвечает — подними: cd ~/.w420/tts-server && W420_TTS_TOKEN=$(grep W420_TTS_TOKEN ~/.w420/tts.env | cut -d= -f2) nohup ./.venv/bin/python -m w420_tts --port 8420 >> ~/.w420/tts.log 2>&1 & затем подожди 5 с и проверь /health снова. Ответь: движок up/down, voices count, были ли рестарт.",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "interval",
+        "minutes": 15,
+        "display": "every 15m"
+      },
+      "schedule_display": "every 15m",
+      "repeat": {
+        "times": null,
+        "completed": 10
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-04T22:29:43.255150+01:00",
+      "next_run_at": "2026-11-05T02:46:15.233941+01:00",
+      "last_run_at": "2026-11-05T02:15:13.881835+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": {
+        "at": "2026-11-04T23:20:23.183571+01:00",
+        "detail": "GatewayUnavailableError: Gateway starting: deadline"
+      },
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-ac5c4de55423a4490f4bf1ec5387cbab3097a650a649fc5c0ec654e7481c68f3",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": "/home/thomas/.w420",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-05T02:30:13.881835+01:00",
+        "dispatched_at": "2026-11-05T02:31:04.463522+01:00",
+        "lateness_seconds": 50.6,
+        "kind": "on_time"
+      },
+      "fire_claim": null,
+      "canonical_completions": [
+        "ecbf5914ffe44a17b24618248e118327"
+      ],
+      "pending_slot": {
+        "scheduled_at": "2026-11-05T02:30:13.881835+01:00",
+        "at": "2026-11-05T02:31:04.463522+01:00",
+        "by": "cathedral:3059"
+      }
+    },
+    {
+      "id": "c6dea81ddeb4",
+      "name": "W420-emergency-drift",
+      "prompt": "\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "interval",
+        "minutes": 60,
+        "display": "every 60m"
+      },
+      "schedule_display": "every 60m",
+      "repeat": {
+        "times": null,
+        "completed": 2
+      },
+      "enabled": false,
+      "state": "paused",
+      "paused_at": "2026-11-04T23:34:50.911973+01:00",
+      "paused_reason": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/82b0d8c44bb148af6440956efa8dcc082936712dcfbdfc81ab101fd0f2fa30d8.json: Gateway connection failed; no local fallback",
+      "created_at": "2026-11-04T22:29:43.290575+01:00",
+      "next_run_at": "2026-11-05T00:34:53.159822+01:00",
+      "last_run_at": "2026-11-04T23:34:53.159822+01:00",
+      "last_status": "error",
+      "last_error": "Cron admission missing: the owner never admitted this fire",
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": {
+        "at": "2026-11-04T23:34:53.159822+01:00",
+        "detail": "Cron admission missing: the owner never admitted this fire"
+      },
+      "failure_streak": 2,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-ac5c4de55423a4490f4bf1ec5387cbab3097a650a649fc5c0ec654e7481c68f3",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": "/home/thomas/w420-install",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-04T23:29:43.292588+01:00",
+        "dispatched_at": "2026-11-04T23:30:24.096809+01:00",
+        "lateness_seconds": 40.8,
+        "kind": "on_time"
+      },
+      "fire_claim": null,
+      "canonical_completions": [
+        "043cfdbe274e42e5845508edd120d8d9"
+      ]
+    },
+    {
+      "id": "3559121cb5be",
+      "name": "LV-intake",
+      "prompt": "",
+      "skills": [],
+      "skill": null,
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
+      "base_url": null,
+      "script": "intake_cron.sh",
+      "no_agent": true,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "15 */2 * * *",
+        "display": "15 */2 * * *"
+      },
+      "schedule_display": "15 */2 * * *",
+      "repeat": {
+        "times": null,
+        "completed": 1
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-05T01:29:59.172433+01:00",
+      "next_run_at": "2026-11-05T04:15:00+01:00",
+      "last_run_at": "2026-11-05T02:31:15.473623+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-e43477a64d83e6d863ff9e2620a557bd26686110fc905da65a7738318d940f5f",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/LivingCode",
+      "fire_claim": null,
+      "last_dispatch": {
+        "scheduled_at": "2026-11-05T02:15:00+01:00",
+        "dispatched_at": "2026-11-05T02:15:13.487272+01:00",
+        "lateness_seconds": 13.5,
+        "kind": "on_time"
+      }
     }
   ],
-  "updated_at": "2026-11-04T07:45:00+01:00"
+  "updated_at": "2026-11-05T02:31:15.985336+01:00"
 }
