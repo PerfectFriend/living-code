@@ -42,6 +42,7 @@ COMPLETE_PROJECTS_DIR = LIVING_CODE_ROOT / "CompleteProjects"
 REPORTS_DIR = LIVING_CODE_ROOT / "reports"
 AGENTS_DIR = LIVING_CODE_ROOT / "agents"
 JOURNAL = AGENTS_DIR / "journal.md"
+COMPLETE_DIR = LIVING_CODE_ROOT / "CompleteProjects"
 # ЖИВОЙ реестр кронов (04.11.2026): супервизор читал зеркало
 # orchestration/jobs/jobs.json, которое отстаёт от диска — отсюда фантомные
 # «проблемы с кронами». Живой файл первичен, зеркало — только фолбэк.
@@ -182,6 +183,47 @@ def check_git_clean() -> list[str]:
                 f"{proj}: uncommitted-изменения:\n{stdout.strip()[:500]}"
             )
     return problems
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Проверка 2.5: замороженные проекты не должны иметь живых кодер-кронов
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+def enforce_closed_projects(jobs: dict) -> list[str]:
+    """Гейт жизненного цикла (04.11.2026, приказ владельца).
+
+    Проект в CompleteProjects/ (маркер FROZEN_AT.md) с включённым кодер-кроном —
+    несоответствие: готовый проект продолжал бы гоняться тестами по кругу,
+    отнимая время и ресурсы. Такие кроны ставятся на паузу.
+    Возвращает список принятых мер (это INFO, не проблемы).
+    """
+    actions: list[str] = []
+    if not COMPLETE_DIR.exists():
+        return actions
+    try:
+        frozen = {p.name for p in COMPLETE_DIR.iterdir()
+                  if p.is_dir() and (p / "FROZEN_AT.md").exists()}
+    except OSError:
+        return actions
+    if not frozen:
+        return actions
+    for j in jobs.get("jobs", []):
+        if not j.get("enabled"):
+            continue
+        name = str(j.get("name") or "")
+        workdir = str(j.get("workdir") or "")
+        script = str(j.get("script") or "")
+        hit = next((f for f in frozen
+                    if name == f"LV-coder-{f}" or f"/{f}/" in workdir or f"/{f}/" in script),
+                   None)
+        if not hit:
+            continue
+        rc, out, err = run(["hermes", "-p", "default", "cron", "pause", j["id"]])
+        if rc == 0:
+            actions.append(f"{name} ({j['id']}): крон поставлен на паузу — проект {hit} заморожен")
+        else:
+            actions.append(f"{name} ({j['id']}): НЕ удалось поставить на паузу: {(err or out)[:150]}")
+    return actions
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -402,6 +444,15 @@ def main() -> int:
         log("✅ Все проекты чистые (git status --porcelain пуст)")
         report_lines.append("## ✅ Git: все проекты чистые, нет uncommitted-изменений")
     report_lines.append("")
+
+    # 3.5. Гейт жизненного цикла: FROZEN-проект → кодер-крон на паузу
+    closed_actions = enforce_closed_projects(jobs)
+    if closed_actions:
+        log(f"🧊 Гейт жизненного цикла: закрыто кронов замороженных проектов: {len(closed_actions)}")
+        report_lines.append("## 🧊 Гейт жизненного цикла: замороженные проекты")
+        for a in closed_actions:
+            report_lines.append(f"- {a}")
+        report_lines.append("")
 
     # 4. Вердикты Владыки из journal.md
     journal_text = read_text(JOURNAL)

@@ -1,0 +1,42 @@
+# Headless verification recipe for W420 phases (no DISPLAY / no Xvfb on this host)
+
+Order matters — run all, capture real output, only then claim done:
+
+```bash
+source ~/build/env.sh && cd /home/thomas/w420-install
+
+# 1. unit tests (whole lib)
+cargo test -p w420 --lib            # expect: all pass except known env-dependent failures (e.g. sysops::gitleaks) — name them explicitly
+
+# 2. targeted module tests
+cargo test -p w420 --lib -- firewall siem edr emergency voice
+
+# 3. release build
+cargo build --release               # must exit 0; binary: /home/thomas/build/cache/cargo-target/release/w420
+
+# 4. frontend syntax + HTML balance
+cd app/dist
+for f in *.js; do node --check "$f" || echo "JS FAIL $f"; done
+python3 - <<'PY'
+h = open('index.html').read()
+assert h.count('<div') == h.count('</div>'), 'div imbalance'
+assert h.count('<section') == h.count('</section>'), 'section imbalance'
+PY
+
+# 5. live kernel / NVIDIA / voice tests (marked #[ignore]) — run explicitly, keep output
+cargo test -p w420 --lib <name> -- --ignored --nocapture   # e.g. live_siem, live_apply_revert_profile
+
+# 6. sidecar health (voice server on 8420)
+curl -s http://127.0.0.1:8420/health
+TOK=$(grep -oP 'W420_TTS_TOKEN=\K.*' ~/.w420/tts.env)
+curl -s -X POST http://127.0.0.1:8420/speak -H "X-W420-Token: $TOK" \
+  -H 'Content-Type: application/json' -d '{"text":"тест","lang":"ru"}' -o /tmp/t.wav -w '%{http_code} %{size_download}\n'
+
+# 7. nft live check (works unprivileged after setcap)
+nft list table inet w420_fw 2>&1 | head -5   # error 'No such file' = table absent (OK, not a failure)
+```
+
+Rules:
+- A phase is "verified" only with the real outputs above in hand — no "should work" claims.
+- Kernel-touching tests must clean up after themselves (delete the test table) so the host is left unchanged.
+- Then write `<phase>-report.md` in the repo root and send it: `hermes --profile cathedral send --to telegram:-1004431090317:252 "MEDIA:/home/thomas/w420-install/<phase>-report.md"` (expect `sent`; one file per call).

@@ -76,6 +76,7 @@ ffmpeg -y -i output.wav -c:a libopus -b:a 12k -vbr on output.ogg
 - **⚠️ Use isolated VENV**: XTTS v2 must be run from `/home/thomas/.venv-tts11/bin/python` to avoid conflicts with system Python
 - **⚠️ Message thread ID**: When replying in a forum topic, include `message_thread_id` in Telegram API calls
 - **⚠️ User skill is read-only**: `xtts-voice-cloning` skill cannot be patched (created_by=None)
+- **⚠️ Neural TTS memory gate**: any local neural TTS (XTTS, VibeVoice) needs ~8 GB free RAM or a GPU — check `free -m` BEFORE loading the model; if low, stay on espeak-ng (instant, zero model) and treat the neural engine as optional/auto-fallback
 
 ## Alternatives (no GPU) — verified local engines
 
@@ -85,6 +86,7 @@ ffmpeg -y -i output.wav -c:a libopus -b:a 12k -vbr on output.ogg
 | **Silero v3 ru** | Clean, neural | Free, local | 6 speakers; model file is a torch.package |
 | **Piper ru_RU** | Even but flatter | Free, local | 4 voices, 22.05 kHz mono; lightest and most robust |
 | **XTTS v2** | Best for cloning | Free, local | CPU-only; ~8 GB free RAM needed or the OOM killer takes it (exit 137) |
+| **VibeVoice-Realtime-0.5B** | EN-first; RU only via voice-sample clone | Free, local | Streaming TTS ~200–300 ms to first audio; model ~2 GB (`microsoft/VibeVoice-Realtime-0.5B` on HF). Voice is a cached prompt `.pt`, NOT a raw WAV — load presets with `torch.load(..., weights_only=False)` (trusted source only). On CPU load bf16 (fp32 OOMs under ~8 GB free); needs `transformers==4.51.x` (5.x breaks it) + `vibevoice` pip package from the GitHub repo. GGUF q4_k (699 MB) exists (`cstr/vibevoice-realtime-0.5b-GGUF`). No RU preset ships with it — clone RU via the fork's 1.5B long-form model (`voice_samples=[[wav]]` API) or build a custom `.pt` from a 24 kHz sample. Keep espeak-ng as instant prod fallback when RAM/GPU is insufficient |
 | **NeuTTS Air** | Cloning, GGUF | Free, local | Built into Hermes as provider `neutts` |
 | **Edge TTS** | Basic | Free | Cloud endpoint — needs working outbound access to Microsoft |
 | **ElevenLabs** | High | Paid | API key required |

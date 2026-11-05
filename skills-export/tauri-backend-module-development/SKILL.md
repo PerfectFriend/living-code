@@ -1,7 +1,7 @@
 ---
 name: tauri-backend-module-development
 description: Add feature modules to a Tauri v2 Rust backend workspace.
-version: 1.1.0
+version: 1.2.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -110,6 +110,11 @@ cargo build --release
 | `tokio::spawn` in `setup()` closure | No Tokio reactor is running inside `setup()`; `tokio::spawn` panics with "there is no reactor running". | Use `std::thread::spawn` with a local `tokio::runtime::Runtime::new().block_on(...)` |
 | `app.get_window("label")` not found | Method renamed in Tauri 2.x. | Use `app.get_webview_window("label")` |
 | Hardcoded credentials in source | Tokens committed to git are a security violation and will be rejected. | Read via `std::env::var().ok()`, set via environment or systemd user service |
+| async `#[tauri::command]` with `State<'_, T>` returning a plain value | Tauri requires async commands with reference inputs to return `Result` (E0277) and the generated future to be `'static`/`Send` (E0597: `__tauri_message__` borrowed). | Thin wrapper: `async fn cmd(...) -> Result<T, String> { Ok(inner(...).await) }` with a plain non-command inner fn holding the logic |
+| `rusqlite::Connection` or `MutexGuard` alive across `.await` | Neither is `Send`, so the command future stops being `Send` and the crate fails to compile. | Do all DB/lock work in a sync block and drop the guard/connection BEFORE the first `.await` |
+| JS `invoke()` argument name mismatch | Tauri converts snake_case Rust params to camelCase in JS: `timeout_ms`→`timeoutMs`, `os_type`→`osType`, `voice_id`→`voiceId`, `auto_on_alert`→`autoOnAlert`. | Call invoke with camelCase keys; a runtime "missing required argument" means the casing is wrong, not the arg |
+| Manager method called from another module's command | Methods are private by default (`fn start_ids`), invisible outside their module. | Mark cross-module-called manager methods `pub` |
+| Duplicate view section added to index.html | A JS module that self-builds its view (guard like `if (Q('#v-voice')) return`) silently skips ALL wiring when the section id already exists in the HTML — buttons stay dead. | Extend the JS module's innerHTML template and its wiring block; never add a same-id section to index.html |
 
 ---
 

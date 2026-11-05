@@ -41,7 +41,7 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
   7. Оставь заметку в журнале переписке о проделанной работе, обратившись по имени к Владыке.
   8. Триггер Владыки: запиши в журнал \"[TRIGGER_LORD] lord-of-code\"."
   NEXT_JOB_ID="12aa48017088"
-  MODEL="nvidia/nemotron-3-ultra-550b-a55b"
+  MODEL="mistralai/mistral-large-4-1t-a52b"   # PROTOCOL_MODEL движка; banned-подстроки отклоняются exit(3) ДО вызова API
   PROVIDER="nvidia"
   /home/thomas/.hermes/scripts/living_code_agent_wrapper.py "$PROMPT" "$NEXT_JOB_ID" "$MODEL" "$PROVIDER"
   ```
@@ -52,8 +52,9 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
   ```python
   FREE_POOL = (
       (PROTOCOL_MODEL, PROTOCOL_PROVIDER),               # первичная модель (замеренная живой)
-      ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),  # живой фолбэк
   )
+  # Жёсткий бан: BANNED_MODEL_SUBSTRINGS — модель с запрещённой подстрокой отклоняется
+  # sys.exit(3) ДО любого вызова API, без фолбэка. Не возвращать ban-модели в пул/whitelist/обёртки.
   ALLOWED_PAIRS = frozenset({...})                    # whitelist: пара вне списка = exit(2) до запуска
   HISTORICALLY_DEAD = {("<мёртвая пара>", "<провайдер>"), ...}  # мёртвые пары + причина; инвариант: assert ALLOWED_PAIRS ∩ HISTORICALLY_DEAD = ∅
   DEFAULT_PAIR = (PROTOCOL_MODEL, PROTOCOL_PROVIDER)
@@ -68,7 +69,7 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
 
 ### 5. Common Fixes Applied
 - Fixed wrapper_auditor.sh and wrapper_producer.sh quoting issues
-- Updated living_code_agent_wrapper.py fallback chain to prioritize nvidia/nemotron-3-super-120b-a12b
+- Model routing is set by owner order — live value lives in the engine's PROTOCOL_MODEL/ALLOWED_PAIRS and the cron registry, not in this skill; banned substrings are rejected with exit(3) before any API call (BANNED_MODEL_SUBSTRINGS)
 - Fixed living-code-supervisor.py report generation to output Russian only
 - Fixed monitor_llm_keys.sh to send reports as file attachments with Russian content
 - The pool/registry model is set by owner order — check the live value in the engine's FREE_POOL and the cron registry, not in this section
@@ -168,11 +169,15 @@ frontmatter. Проверка: `hermes chat -s note-taking/obsidian -q "пинг
    устаревшие комментарии в шапках; после правки — `for f in wrapper_*.sh; do bash -n "$f"; done`.
 3. CI-гейт `check_roster.py`: его `ALLOWED_PAIRS` должен совпадать с движковым, иначе гейт
    краснеет на живой конфигурации.
-4. Реестр кронов: цикл `hermes cron edit <id> --model M --provider P` по всем id из jobs.json;
-   верификация — `grep -o '"model": *"[^"]*"' jobs.json | sort | uniq -c`. Остатки старой
-   модели внутри `last_error` — история прогонов, не конфиг: не переписывать.
+4. Реестр кронов: цикл `hermes cron edit <id> --model M --provider P --pin` по всем id из jobs.json.
+   Скан на запрещённую подстроку — ТОЛЬКО по активным полям маршрутизации (job.model, ключи `model:`
+   в конфигах, аргументы движка), а не сырым grep по файлу: константа бана (BANNED_MODEL_SUBSTRINGS),
+   блок HISTORICALLY_DEAD, комментарии и исторические model_snapshot/last_error легитимно содержат
+   токен — сырой grep даёт ложные срабатывания на самом определении бана.
+   Новый крон: `hermes cron create "<cron-expr>" --name <N> --no-agent --script <path> --model M --provider nvidia --pin --workdir <dir> --deliver local "<промпт ПОЗИЦИОННО>"` — отдельного флага --prompt нет.
 5. Снимок: `python3 check_roster.py --update` (roster.json генерируется из живого реестра),
-   затем прогон гейта обязан выйти rc=0.
+   затем прогон гейта обязан выйти rc=0. После ЛЮБОГО изменения live jobs.json — дописать джоб в
+   зеркало `orchestration/jobs/jobs.json` и прогнать `--update`; иначе ростер расходится с диском.
 6. Смоук движка: `LIVING_CODE_CRON_BUDGET=600 timeout 500 python3 living_code_agent_wrapper.py
    "Ответь ровно одним словом: готов" None M P > ~/.hermes/cache/scratch/engine_smoke.log 2>&1` —
    доказательство успеха: строка `Success with Hermes!` и фактический ответ В ФАЙЛЕ (любой
@@ -183,6 +188,72 @@ frontmatter. Проверка: `hermes chat -s note-taking/obsidian -q "пинг
    Коммит прохода — в репозиторий `orchestration` (remote origin).
 
 Актуальный runbook миграции (11 шагов: бэкапы → движок incl. HISTORICALLY_DEAD-инвариант → check_roster → обёртки → шаблон `orchestration/hermes-config/config.yaml` → реестр кронов → py_compile → roster → grep-sweep → смоук → re-arm `resume --run-now`, incl. ручной перевзвод умерших с rc 75/unknown outcome, + live-правка промптов/skills/deliver через `hermes cron edit` с синхронизацией зеркала jobs.json) — в скилле `hermes-living-code-pipeline`, `references/model-assignment.md` §6. Там же §1: замер латентности по раундам — модель медленнее stale-guard (~60с) мертва для протокола независимо от HTTP 200.
+
+### HTTP 429 — экспоненциальный backoff перед фолбэком
+
+При HTTP 429 (квота модели исчерпана) движок не перепрыгивает к следующей модели мгновенно — это усиливает нагрузку на фолбэк-провайдеров и может привести к каскадному исчерпанию квот. В `living_code_agent_wrapper.py` добавлен экспоненциальный backoff:
+
+```python
+backoff_s = min(60, 2 ** attempt)
+time.sleep(backoff_s)
+```
+
+Backoff применяется перед переходом к следующей модели в фолбэк-цепочке. Квота помечается исчерпанной через `mark_quota_exhausted(m, combined)` и не используется повторно до сброса.
+
+### Компакция state.db (2.5 ГБ+)
+
+`state.db` разрастается из-за дублирующихся копий сообщений и индекса инструментов в старом layout. Компакция возможна только при остановленном gateway (блокировка на state.db):
+
+```bash
+# 1. Остановить gateway
+systemctl stop hermes-gateway  # или pkill -f "hermes.*gateway"
+
+# 2. Компактовать
+hermes sessions optimize-storage --yes
+
+# 3. Перезапустить gateway
+systemctl start hermes-gateway  # или nohup hermes gateway start &
+```
+
+Готовый скрипт: `orchestration/scripts/compact_state_db.sh` (обёртка с остановкой/запуском gateway) и `compact_state_db.py` (Python-обёртка с подтверждением и отчётом об освобождённом месте).
+
+### Архивация FROZEN-проектов в CompleteProjects/
+
+Завершённый (FROZEN) проект переносится из `Projects/` в `CompleteProjects/` функцией `migrate_to_complete_projects(proj)` в `orchestration/scripts/release_project.py`:
+
+1. Проверяет существование проекта в `Projects/`
+2. Создаёт `CompleteProjects/` при необходимости
+3. Перемещает всю директорию проекта (включая `.git`, историю коммитов, теги) в архив
+4. Создаёт маркерный файл `FROZEN_AT.md` с датой и причиной замораживания
+5. Интегрирован как шаг 8 в `release_project()` после доставки отчёта в топик 252
+
+### Обновление orchestrator_state.json
+
+`state/orchestrator_state.json` не обновлялся с августа 2026 (`cycle=1`, `git_commits=0`). Обновлять при каждом цикле эволюции:
+- `last_updated` — текущая дата
+- `git_commits` — количество коммитов в репозитории
+- `errors` — актуальные известные дефекты
+- Модель протокола — primary + fallback
+
+### Перевзвод завершённых cron-заданий
+
+Once-задание после первого прогона консервируется (`state=completed`, terminal) — все последующие `cron run` отказывают «Cannot run: job … is completed (terminal)». Перевзвод:
+
+```bash
+hermes -p default cron resume <job_id> --run-now
+```
+
+ID задач берутся из `orchestration/jobs/jobs.json`. Взвод без запуска — `resume <id> --at 2099-01-01T00:00:00+02:00`. Голый `resume <id>` на paused once-job — не «включение»: catch-up может поставить задание на реальный прогон.
+
+## Слой гейтов протокола (прогонять после любой правки протокола)
+
+- `orchestration/tests/protocol_benchmark.py` — held-out benchmark протокола (LC-EVAL); обязан быть зелёным после ЛЮБОЙ правки. Детерминированность: волатильные входы (хвост живого журнала) — только INFO, никогда fail.
+- `orchestration/scripts/release_gate.py` — L2-гейт приёмки (py_compile + bash -n + check_roster + guard selftest + kg_validate); уже в чек-листе release_project.py.
+- `orchestration/tests/test_admission_gate.py` — null/liar-тесты admission-гейта; при правке evidence_gate.py прогонять обязательно.
+- Правило N=0: гейт со счётчиком проверенных артефактов обязан падать при нуле (N=0 ⇒ не проверено) — зашито в evidence_gate.py и check_roster.py.
+- `scripts/guard_action.py` — human-гейт ТОЛЬКО на линии разлома: push-protected, delete, model-change, ban-edit, cron-disable; остальное — постфактум-аудит. Пуш репо протокола — через `scripts/git_push_guarded.sh`.
+- `scripts/condition_snapshot.py snapshot` — после каждой принятой правки протокола; `check` = STALE при расхождении. Снимок хеширует только стабильные поля: hermes перезаписывает таймстемпы в jobs.json при каждом list/run, сырой хеш файла протухал бы сам по себе.
+- Инвентарь всех гейтов и команды: `references/protocol-gates.md`.
 
 ## Troubleshooting
 - If seeing "unexpected EOF while looking for matching '": Fix wrapper script quoting
@@ -196,3 +267,6 @@ frontmatter. Проверка: `hermes chat -s note-taking/obsidian -q "пинг
 - Scripts location: /home/thomas/.hermes/scripts/
 - Wrappers location: /home/thomas/.hermes/scripts/wrappers/
 - Reports location: /home/thomas/.hermes/reports/
+- state.db compaction: orchestration/scripts/compact_state_db.py, compact_state_db.sh
+- CompleteProjects migration: orchestration/scripts/release_project.py (migrate_to_complete_projects)
+- Cron re-arming: hermes -p default cron resume <id> --run-now

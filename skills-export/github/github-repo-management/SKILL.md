@@ -501,6 +501,14 @@ for g in json.load(sys.stdin):
     print(f\"  {g['id']}  {g['description'] or '(no desc)':40}  {files}\")"
 ```
 
+## 11. Зеркала на внешний диск и безопасные пуши (питфоллы)
+
+- **Никогда `git add -A` в репо с runtime-директориями** (`reports/`, `.reef/`, `work/`, `tmp_search/`): там встроенные git-репо и `skills-export/` с живыми ключами — GitHub push protection (GH013) отклонит весь пуш с «Push cannot contain secrets». Коммитить явными путями; `skills-export/` и `.reef/` держать в `.gitignore`. Перед пушем сканировать staged diff: `git diff --cached | grep -cE '^\+.*([0-9]{8,10}:[A-Za-z0-9_-]{30,}|ghp_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})'` — ожидается 0.
+- **Bare-зеркало на диске:** после `git init --bare` выполнить `git -C <mirror> symbolic-ref HEAD refs/heads/<ветка>`, иначе `git log` в зеркале смотрит в пустую ветку по умолчанию.
+- **Если локальная ветка ≠ main** (напр. `meta-evolver-layer3`), пушить в зеркало как `git push backup +HEAD:main` — иначе уйдёт устаревшая локальная `main`.
+- Пуш всегда верифицировать чтением: `git ls-remote <remote> | grep refs/heads/main` == локальный `git rev-parse HEAD`.
+- **Репозитории разрабатываемых проектов пушить ТОЛЬКО на флешку** (remote `backup` → `/run/media/thomas/F2DB-14E5/git/LC-*.git`), на GitHub — нет (standing-правило владельца). Сам протокол (`living-code-protocol`, `living-code`) на GitHub пушить можно.
+
 ## Quick Reference Table
 
 | Action | gh | git + curl |

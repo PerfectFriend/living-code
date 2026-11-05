@@ -83,7 +83,7 @@ git push local-github master
 
 - **graphify-out/ is generated cache**: Never commit it. `git add` only source files explicitly.
 - **f-string + JS template literal collision**: In Python f-strings, `{{` produces `{` and `}}` produces `}`. JS `${data.cycle}` inside an f-string breaks. Solution: extract CSS and JS into static triple-quoted string variables, use f-string only for Python variable interpolation.
-- **Stale model in core module**: If the file header says `Uses model: nemotron-3-ultra`, update it to `nemotron-3.5-super-vl-120b-a12b`. Lightning is banned for code work.
+- **Stale model in file headers**: read the live `PROTOCOL_MODEL` from the engine (`orchestration/scripts/living_code_agent_wrapper.py`) and write that; models matching `BANNED_MODEL_SUBSTRINGS` are rejected with exit(3) before any API call — never write a banned model name into code, configs, or wrappers.
 - **Partial commit**: Don't leave uncommitted changes in the working tree. Commit everything related to the item before moving to the next.
 - **`--state` is both input and output**: CLI commands like `--rollback-and-branch` load state from `--state` and save the rolled-back state back to the *same* `--state` file. When testing via CLI subprocess, verify the state file was overwritten with the new state — there is no separate output file for this flag.
 - **`evolve_if_allowed` returns a dict, not the engine**: It returns `{"evolved": bool, "reason": str, ...}`. When `evolved` is False, the engine state is unchanged — check `evolved` before asserting the state advanced.

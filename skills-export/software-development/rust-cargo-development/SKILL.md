@@ -79,8 +79,8 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 - **Use full path qualification instead of imports for items only reachable from `main.rs`.** `use crate::net::routing::RoutingTable;` triggers `unused import` under `-D warnings` when clippy analyzes the test target and finds no test usage.
   *Why:* Clippy's dead-code analysis does not count binary-target-only usage for the test compilation unit.
 
-- **Module-level `#![allow(dead_code)]` covers interim public APIs used only in `main.rs`.** Item-level `#[allow(dead_code)]` on the struct does not protect its methods or associated imports from the test-target lint pass.
-  *Why:* The test target compiles the binary crate's lib surface; unused pub items and their imports fire `dead_code` there.
+- **Module-level `#![allow(dead_code)]` covers interim public APIs used only in `main.rs` — but for this owner it is a red flag, not a resting state.** The standing requirement is that stubs become live code: wire the item into a real call path, gate test-only helpers with `#[cfg(test)]`, or delete it. Never leave `#[allow(dead_code)]` as the final state of a phase; the phase is done when the grep for it comes back empty (or every hit is justified in the report). Item-level `#[allow(dead_code)]` on the struct does not protect its methods or associated imports from the test-target lint pass.
+  *Why:* The test target compiles the binary crate's lib surface as a separate unit; unused pub items and their imports fire `dead_code` there even when the bin target is clean, so suppressions have to be module-level — and silencing a lint is not the same as making the code reachable.
 
 - **`hex_encode(&array)` is a needless borrow — pass the array directly.** `clippy::needless_borrows_for_generic_args` fires on `hex_encode(&our_id.0)`.
   *Why:* `hex_encode` takes `AsRef<[u8]>`, and `[u8; 32]` implements it directly; `&[u8; 32]` is redundant.
@@ -89,6 +89,17 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 
 - **Kademlia bucket index max is 255, not 256.** XOR distance over 256-bit IDs has MSB at bit 255; clamp to 255.
   *Why:* Bucket index = bit position of most significant differing bit; valid range is `0..=255`.
+
+- **Signed-frame connections are announce-first: the first frame on a connection must be a self-signed NodeAnnounce carrying the Ed25519 pubkey inside its payload; verify every later frame against that bound key.** Reject frames from unannounced peers with one error code, bad signatures with another, and close the connection on a bad signature.
+  *Why:* there is nothing to verify against before a key is bound; self-signing the announce binds the pubkey to the very first frame, so a stolen pubkey alone is useless without the announce's signature.
+
+### Async runtime and test invocation
+
+- **Use `Mutex::try_lock()` in async code, never `blocking_lock()`** — the latter panics inside a tokio runtime. Pattern-match `Ok(guard)` and read the inner value via `*guard`.
+  *Why:* tokio's `Mutex` forbids blocking the runtime thread; `try_lock` returns `TryLockError` on contention instead of parking.
+
+- **`cargo test` accepts exactly one test-name filter.** `cargo test -p crate name_a name_b` is a CLI usage error, not a run; pass a single substring that matches the target tests (e.g. `cargo test -p nexxus-node is_rejected`).
+  *Why:* libtest takes one FILTER positional after `--`; extra positionals are rejected before any test runs.
 
 ### Tor / arti-client integration (feature-gated)
 
@@ -103,6 +114,26 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 
 - **Gate every Tor-only item under `#[cfg(feature = "tor")]`, including `use std::sync::Arc`, type aliases, and `impl` blocks.** The non-Tor build must compile without them.
   *Why:* Clippy's dead-code and unused-import analysis runs on all targets; ungated Tor-only imports fire `unused_imports` and `dead_code` under `-D warnings`.
+
+- **arti-client 0.47 needs `features = ["experimental-api", "keymgr"]`**, and `tor-cell` + `safelog` must be enabled as direct optional deps (`dep:tor-cell`, `dep:safelog`).
+  *Why:* the onion-service API and key management live behind those cargo features, and `tor_cell`/`safelog` types appear in public signatures across crate boundaries — undeclared transitive crates fail the build with unresolved-crate errors.
+
+- **`TorClientConfig` in 0.47 has no `state_dir`/`cache_dir` setters — build it with `TorClientConfigBuilder::from_directories(state_dir, cache_dir).build()?`** and pass to `TorClient::create_bootstrapped(config)`.
+  *Why:* directory configuration moved into the builder; the old setter pair no longer exists.
+
+- **Publish an onion v3 with `client.launch_onion_service(cfg).await?`, not `create_onion_service(...)`.** `launch_` returns the running handle; drive rendezvous servicing in a spawned task via the service's `hs_circ_pool.handle_rend_requests(...)`, and answer incoming `StreamRequest`s with `req.accept(Connected::new_empty()).await?`. The service config builder is `tor_hsservice::config::OnionServiceConfigBuilder::default().nickname(HsNickname::from_str(...)?).build()?`.
+  *Why:* without `handle_rend_requests` the HS circuit is built (logs show `IPT ... success`) but no rendezvous is ever serviced, so remote dials connect the intro circuit and then hang forever on the application stream.
+
+- **Render the v3 address unredacted: `safelog::DisplayRedacted::display_unredacted(&hs_id).to_string()` + `".onion"`.** `HsId`'s own `Display` is deliberately redacted.
+  *Why:* printing `HsId` directly yields a masked placeholder, not the dialable address.
+
+- **Dial an onion with `client.connect("<addr>.onion:<port>").await?` returning `arti_client::DataStream`**, which implements tokio `AsyncRead + AsyncWrite + Unpin + Send` — unify frame IO over a generic `S: AsyncRead + AsyncWrite + Unpin + Send` so the same P2P handshake code runs over TCP and onion streams.
+  *Why:* per-stream-type copies of the frame code drift; one generic bound covers both transports.
+
+- **Verify onion bring-up layer by layer with `RUST_LOG=warn,arti_client=info,tor_hsservice=debug,tor_hsclient=debug`** (init via `tracing_subscriber::fmt` with `EnvFilter`): bootstrap → descriptor upload (HSDir) → HS circuit/IPT → rendezvous → BEGIN/CONNECTED.
+  *Why:* each layer logs under its own target, so the last log line localizes which stage is stuck; "IPT success then silence" always means the service side is not servicing rendezvous.
+
+- See `references/arti-0.47-api.md` for the full call sequence and layer log map.
 
 - **Optional dependencies and `dep:` feature refs live only in the consuming crate's `Cargo.toml`, never the workspace root.** Workspace `[dependencies]` cannot mark a crate `optional = true`. Declare `dep:arti-client` and `dep:tor-rtcompat` in the crate's own `[features]`, then reference `{ workspace = true }` in `[dependencies]`.
   *Why:* Cargo forbids optional workspace dependencies; they must be crate-local.
@@ -194,6 +225,15 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 - **`AccessGuard<V>` from `table.iter()` cannot be dereferenced with `*key`, `key.as_ref()`, or `key.into_inner()`.** Use `key.value()` which returns `V::SelfType<'_>` (for fixed-width keys like `[u8; 32]`, this is `&[u8; 32]`).
   *Why:* redb's `AccessGuard` wraps a page guard; it exposes `value()` not `Deref`. Casting via `as_ref()` or `into_inner()` does not exist on this type.
 
+- **redb 2.x has no `create_table` on write transactions — `wtx.open_table(def)` creates the table when it is missing.** Create every schema table eagerly in `open()` inside one write tx, so legacy databases written without a table stay readable.
+  *Why:* reads against a missing table fail with `TableError::TableDoesNotExist`; eager creation at open upgrades old stores in place instead of crashing every read.
+
+- **Scope the table guard in a block before `wtx.commit()`.** `let mut t = wtx.open_table(..); ... wtx.commit()` is a borrow error because the table mutably borrows the tx — wrap the table use in `{ ... }` so it drops first.
+  *Why:* redb's `Table` holds the borrow until dropped; `commit()` needs the transaction back.
+
+- **Treat `Err(redb::TableError::TableDoesNotExist(_))` on reads as an empty result** (`None` / `Vec::new()`), not an error.
+  *Why:* a missing table in an older store means "no data yet", not corruption — propagating it turns every read on a legacy DB into a hard failure.
+
 #### Clippy 1.99 quirks
 
 - **`0 | HARDENED` triggers `clippy::identity_op`.** Write `HARDENED` directly instead of `0 | HARDENED` in const arrays.
@@ -215,6 +255,21 @@ cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 Exit only when all three report clean.
+
+## Phase-gated verification for multi-phase plans
+
+When work proceeds as a written plan with phases, gate EVERY phase — do not batch verification to the end of the plan: `cargo test --workspace`, `cargo clippy --workspace --all-targets` in BOTH the default and `--no-default-features` configurations, `cargo build --release --workspace`, and a live smoke of the daemon binary with real env vars. Mark the phase done in the plan file only after all gates pass.
+*Why:* feature-gated code compiles differently per configuration, so a single-config clippy run hides warnings in the config you skipped; a phase marked done without its gates is an unverified claim, not a milestone.
+
+## Offline cargo registry
+
+- **Before patching against a dependency's API in an offline environment, read the vendored source in the cargo registry cache** — e.g. `R=$(ls -d $CARGO_HOME/registry/src/*/arti-client-0.47.0); grep -rn "pub fn launch_onion_service" $R/src/`. Guessing signatures from memory costs a full crate rebuild per wrong guess.
+  *Why:* the compiler only reports a signature mismatch after recompiling the dependency graph; the local source answers the same question in milliseconds.
+
+## Disk free space without unsafe
+
+- **Use `fs2::available_space(path)` for free-disk reporting** when the workspace denies `unsafe` — hand-rolled `statvfs` FFI is out, `fs2` is the safe wrapper.
+  *Why:* workspace lint policy forbids `unsafe` blocks, so the safe wrapper is the only compliant route to statvfs.
 
 ---
 

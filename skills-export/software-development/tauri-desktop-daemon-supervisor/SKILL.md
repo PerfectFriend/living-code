@@ -37,6 +37,20 @@ Building or maintaining a Tauri 2.x desktop application that manages the lifecyc
 
 ## Mandatory Workflow
 
+### 0. Tauri 2.x API Porting Notes
+
+| Tauri 1.x pattern | Tauri 2.x equivalent | Notes |
+|-------------------|----------------------|-------|
+| `app.get_window("main")` | `app.get_webview_window("main")` | `get_window()` doesn't exist in Tauri 2.x |
+| `tokio::spawn(...)` in `setup()` | `tauri::async_runtime::spawn(...)` | raw `tokio::spawn` panics "no reactor running" in setup; Tauri's async runtime IS initialized by setup time — prefer it over `std::thread::spawn` + `Runtime::block_on()` |
+| `SystemTray::new().with_menu(menu)` + `.on_system_tray_event()` (1.x) | Programmatic tray in `setup()`: `TrayIconBuilder::with_id(..).icon(tauri::include_image!(..)).tooltip(..).menu(&menu).show_menu_on_left_click(false).on_menu_event(..).on_tray_icon_event(..).build(app)?` | `on_menu_event` dispatches by `event.id().as_ref()`; `on_tray_icon_event` matches `TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. }` for open-dashboard on left click; no `tray` section in tauri.conf.json needed |
+| `derive(Default)` on enum | `#[default]` on one variant required | `#[derive(Default)]` on enum with no `#[default]` variant is E0665 compile error |
+| `futures_util::{SinkExt, StreamExt}` | Must add `futures-util` to Cargo.toml | Not transitive — must declare explicitly |
+| `tokio_tungstenite::connect_async` | Must add `tokio-tungstenite` to Cargo.toml | Not transitive — must declare explicitly |
+| `url::Url` | Must add `url` to Cargo.toml | Not transitive — must declare explicitly |
+
+**Why**: Tauri 2.x splits the builder API across multiple methods; raw `tokio::spawn` inside `setup()` fails with "no reactor running" — use `tauri::async_runtime::spawn`, whose reactor is ready by setup time.
+
 ### 1. Architecture Decision (Before Writing Code)
 
 Decide the supervision model:
@@ -118,6 +132,10 @@ loop {
 - On unhealthy: send Telegram notification, then attempt auto-restart
 - On restart success: send Telegram notification
 - On restart failure: send Telegram notification with error
+- Spawn the health loop **exactly once** (in `setup()`); a toggle command must only flip an enabled flag — spawning per toggle stacks duplicate pollers and duplicate Telegram notification streams
+- **Transition-only alerts**: send "unhealthy" only when `prev_state` was healthy/restarting; notifying on every failed poll spams one message per interval (10 s)
+- Report functional activation (e.g. onion address appears) by comparing the field to its previous value; ignore "unknown"/"disabled" placeholders
+- Heartbeat via tick counter (`ticks * interval >= HEARTBEAT_INTERVAL`, reset on send) — no extra timer task
 
 ---
 
@@ -212,15 +230,16 @@ Wants=network-online.target
 Type=simple
 User=thomas
 Environment="WAYLAND_DISPLAY=wayland-0"
-Environment="NEXXUS_TG_BOT_TOKEN=<token>"
-Environment="NEXXUS_TG_CHAT_ID=<chat>"
 ExecStart=/path/to/nexxus-desktop
-Restart=always
+# Token never in the unit: TelegramBot::new() reads env first, falls back to a 0600 secrets file
+Restart=on-failure
 RestartSec=5
 
 [Install]
 WantedBy=graphical-session.target
 ```
+
+**Token & restart policy**: never embed `NEXXUS_TG_BOT_TOKEN` in the unit or any tracked config — `TelegramBot::new()` reads the env var first, then falls back to a 0600 secrets file (e.g. `$HOME/.hermes/secrets/<bot>_token`), trimming whitespace and never logging the value; use `Restart=on-failure`, because a guardian has a deliberate full-shutdown tray action (`exit(0)`) that `Restart=always` would resurrect.
 
 **Install:**
 ```bash
@@ -236,10 +255,41 @@ systemctl --user enable --now nexxus-monitor.service
 The `.desktop` file launches the monitor first; the monitor starts the daemon:
 
 ```ini
-Exec=sh -c 'if ! pgrep -f "nexxusd.*store.redb" > /dev/null; then /path/to/nexxusd /path/to/store.redb & sleep 2; fi; export WAYLAND_DISPLAY=...; /path/to/nexxus-desktop'
+[Desktop Entry]
+Name=NeXXus Node Monitor
+Exec=/path/to/launch-script
+Icon=nexxus-desktop
+Terminal=false
+Type=Application
+Actions=Show;Quit
+
+[Desktop Action Show]
+Name=Показать панель управления
+Exec=/path/to/nexxus-desktop
+
+[Desktop Action Quit]
+Name=Выход
+Exec=pkill -f nexxus-desktop
 ```
 
+Install steps:
+1. Copy `.desktop` to `~/.local/share/applications/`
+2. `chmod +x` it
+3. `update-desktop-database ~/.local/share/applications/`
+4. Copy icon SVG to `~/.local/share/icons/hicolor/scalable/apps/`
+5. `gtk-update-icon-cache ~/.local/share/icons/hicolor/`
+
+**Pitfall**: Add `Actions=Show;Quit` in the main block — without it, `desktop-file-validate` reports "action group exists but no matching action" errors and the actions don't appear in context menus.
+
+**Pitfall**: Use `Icon=nexxus-desktop` (theme name), not a full path — the icon lookup fails otherwise.
+
 **Pitfall**: The `.desktop` Exec must point to the **current built binary**, not a stale copy in `~/.local/bin/`. Copy the new binary after every `cargo tauri build`.
+
+**Pitfall**: In the launch script, use `exec "$DESKTOP"` instead of `wait $DESKTOP_PID` — `wait` blocks the shell and the desktop environment may kill the launcher before the app starts.
+
+## References
+
+- `references/tauri-2x-api-migration.md` — detailed Tauri 2.x API differences from 1.x: window access, async runtime in setup, tray configuration, enum Default derive, WebSocket cargo deps, config schema constraints.
 
 ---
 
@@ -254,9 +304,23 @@ Exec=sh -c 'if ! pgrep -f "nexxusd.*store.redb" > /dev/null; then /path/to/nexxu
 | `pgrep -x` misses full-path process | Process name differs from binary name | Use `pgrep -f "pattern.*args"` |
 | Daemon not ready when API probed | Ports bind asynchronously | Poll API with retry loop (up to 30s) |
 | Stale binary in ~/.local/bin/ | `cargo tauri build` output not copied | `cp target/release/nexxus-desktop ~/.local/bin/` after build |
+| Shared CARGO_TARGET_DIR wiped by another project's build | Old binaries vanish (nexxusd "No such file"), monitor can't start node → dashboard shows «connection refused» | Give each project an isolated target dir (e.g. `cargo-target-nexxus/`); monitor's NEXXUSD_BIN path and systemd unit ExecStart must point there |
 | `.desktop` category invalid | `Network` rejected by Tauri bundler | Use `Utility` |
+| `.desktop` actions invalid | Missing `Actions=Show;Quit` key | Add `Actions=Show;Quit` in Desktop Entry block |
+| `.desktop` Exec hangs | `wait $PID` blocks desktop environment | Use `exec "$DESKTOP"` instead of `wait` |
+| `get_window()` doesn't exist | Tauri 2.x renamed to `get_webview_window()` | Use `get_webview_window("main")` everywhere |
+| `tokio::spawn` panics in setup | No Tokio reactor in `setup()` closure | `std::thread::spawn` + `Runtime::block_on()` |
+| `#[derive(Default)]` on enum fails | No `#[default]` variant marked | Add `#[default]` to one enum variant |
 | Wayland display not set | `DISPLAY` empty on KDE/GNOME | `export WAYLAND_DISPLAY=wayland-0` or auto-detect |
 | Window hidden by default | Tauri doesn't call `show()` automatically | `window.show()` + `window.set_focus()` in `setup()` |
+| `tauri.conf.json` unknown properties | Schema rejects extra keys | Remove `bundle.macOS.*`, `bundle.deb`, top-level `description`/`author`/`tray` |
+| Tray icon not found | Full path in `Icon=` instead of theme name | Use `Icon=nexxus-desktop` + install SVG to icon theme |
+| `include_image!("icons/x.png")` fails to build | Macro resolves relative to the **package root** (Cargo.toml dir), not the source file's dir | With sources in `src-tauri/`, write `include_image!("src-tauri/icons/tray-icon.png")` |
+| Guardian restarts after user-driven full shutdown | systemd `Restart=always` restarts on clean `exit(0)` | `Restart=on-failure` in the user unit |
+| Tray icon renders as outline only / wrong shape | `ImageDraw.polygon(..., width=..)` may skip the fill; a hand-computed vertex typo degenerates the polygon | Generate icons with a script: fill-only polygon + separate `d.line` outline (both angle terms must match), then assert inside/outside/center pixel colors before saving |
+| Duplicate Telegram alerts every poll interval | health loop notifies on every failed poll | transition-only: notify when `prev_state` differs (see Health Monitoring Loop rules) |
+| Missing WebSocket cargo deps | `futures-util`, `tokio-tungstenite`, `url` not declared | Add all three explicitly to `Cargo.toml` |
+| Sidecar service path assumptions | `/opt/...` needs a sudo password the agent cannot type; system python is PEP-668/uv-managed | Put sidecars under a user-writable dir (`~/.w420/<svc>/` with its own `.venv`), config in `~/.w420/<svc>.json` (`dir`/`python`/`port`), token in `~/.w420/<svc>.env`; spawn with `Command::new(python).arg("-m").arg(module).current_dir(dir)` + env token, then poll `GET /health` until ready before marking Running |
 
 ---
 
@@ -266,11 +330,14 @@ Run in order before claiming the supervisor works:
 
 1. **API responds directly**: `cargo run --bin test-api-client` — all 5 JSON-RPC methods return valid JSON
 2. **Desktop builds**: `cargo tauri build` — deb, rpm, appimage all succeed
-3. **Guardian starts daemon**: Click «Запустить ноду» — state transitions Stopped → Starting → Running
-4. **Health monitoring works**: Toggle monitoring — failed_checks stays 0 when daemon is healthy
-5. **Auto-restart works**: Kill nexxusd process — guardian detects unhealthy, restarts, state returns to Running
-6. **Telegram notifications**: Set `NEXXUS_TG_BOT_TOKEN` and `NEXXUS_TG_CHAT_ID`, click «Тест Telegram» — message arrives
-7. **systemd service**: `systemctl --user status nexxus-monitor` — active, enabled
+3. **Desktop validates**: `desktop-file-validate ~/.local/share/applications/*.desktop` — no errors
+4. **Icon resolves**: `gtk-update-icon-cache` runs without warnings
+5. **Guardian starts daemon**: Click «Запустить ноду» — state transitions Stopped → Starting → Running
+6. **Health monitoring works**: Toggle monitoring — failed_checks stays 0 when daemon is healthy
+7. **Auto-restart works**: Kill nexxusd process — guardian detects unhealthy, restarts, state returns to Running
+8. **Telegram notifications**: Set `NEXXUS_TG_BOT_TOKEN` and `NEXXUS_TG_CHAT_ID`, click «Тест Telegram» — message arrives
+9. **systemd service**: `systemctl --user status nexxus-monitor` — active, enabled
+10. **Tray**: icon visible with correct shape/colors, left click opens the dashboard, every menu action fires, «Full shutdown» stops the daemon, exits the monitor, and systemd does NOT restart it
 
 ---
 
@@ -280,11 +347,13 @@ Run in order before claiming the supervisor works:
 |------|---------|
 | `nexxus-desktop/src-tauri/guardian.rs` | Guardian state machine, daemon start/restart/stop, health monitoring |
 | `nexxus-desktop/src-tauri/telegram.rs` | Telegram Bot API client, notification methods |
-| `nexxus-desktop/src-tauri/main.rs` | Tauri commands, AppState with Guardian, setup with health monitor spawn |
+| `nexxus-desktop/src-tauri/main.rs` | Tauri commands, AppState with Guardian, tray icon + menu, setup spawning auto-daemon-start + single health loop via `tauri::async_runtime::spawn` |
+| `nexxus-desktop/src-tauri/api_client.rs` | WebSocket JSON-RPC client — requires `futures-util`, `tokio-tungstenite`, `url` Cargo deps |
 | `nexxus-desktop/src/main.js` | Guardian UI functions, stage log, Telegram test |
 | `nexxus-desktop/src/index.html` | Guardian panel markup, control buttons, stage log table |
 | `nexxus-desktop/src/style.css` | Guardian panel styles, badge colors, log font |
 | `nexxus-desktop/tauri.conf.json` | CSP connect-src, category Utility, frontendDist path |
+| `nexxus-desktop/make_icons.py` | Icon generator (heptagon + letter, all sizes incl. tray) with pixel self-check — rerun after any visual change |
 | `deploy/desktop/nexxus-desktop-launch` | Launch script: monitor first, daemon second |
 | `deploy/desktop/NeXXus-Node-Monitor.desktop` | Desktop shortcut pointing to current binary |
 | `deploy/systemd/nexxus-monitor.service` | User systemd unit for unattended operation |

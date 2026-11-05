@@ -108,6 +108,26 @@ Reports go as files (`MEDIA:<path>`), never as raw text.
     schedule a real run. State table, CLI paths and a throwaway-link probe recipe:
     `references/once-job-trigger-lifecycle.md`.
 
+## Standalone monitoring/alerting jobs (cronjob_manage, outside a swarm)
+
+Rules for single-purpose recurring jobs (SOC checks, net scans, news digests, build gates,
+watchdogs) created via the `cronjob_manage` tool:
+
+1. **Prompts must be fully self-contained** — each run is a fresh session with no chat context;
+   restate paths, DB names, and the exact send command inside the prompt.
+2. **`continuity: true` on dedup jobs** (alerts, news) so each run sees its own previous output
+   and only reports what is new.
+3. **Deliver strategy**: routine output → `deliver: "local"`; digests/exceptional findings →
+   the chat/topic (`deliver: "telegram:<chat>:<topic>"`) or, for conditional alerts, keep
+   `deliver: local` and let the prompt send to the topic itself only when something is found
+   (avoids spamming the channel every tick).
+4. **Don't pin the model unless asked** — jobs follow the main agent model by default; `pinned`
+   is only for jobs that must survive later `/model` changes.
+5. **Schedule forms**: `every 30m` / `every day at 9am` / cron `0 9 * * *`; `in 30m` is one-shot.
+   Prefer staggering unrelated jobs (offset minutes) so they don't share rate limits.
+6. **Watchdogs restart via the same command the app uses** (read config from `~/.w420/*.json` /
+   `.env` inside the prompt), then verify with a curl `/health` in a follow-up, not in the same call.
+
 ## Pitfalls
 
 - **Roles write outside their scope.** Status markers (`# HOT`) end up inside JSON manifests and

@@ -21,6 +21,8 @@ Use this skill when you need to audit a software project's codebase and produce 
 - Verify build state against install.log and the actual target directory, not against what scripts claim. Paths in launch scripts may diverge from CARGO_TARGET_DIR used during build.
 - Check git status but handle a missing .git directory gracefully — it is not an error condition.
 - Mark every finding as verified (from logs, test output, or running binaries) or claimed (from docs only). Do not present claimed behavior as verified.
+- When the audited project is mid-development, classify every gap as **broken** (regression), **dead** (written but not wired in), or **unbuilt** (planned, not implemented) — never report an unbuilt item as a defect.
+- Verify every fix twice before claiming it: an automated test that failed first and passes after (RED→GREEN), plus a live re-probe of the running artifact.
 - Distinguish real features from simulations: look for [SIM]/[live] tags, placeholder stubs, and SIM-marked UI. Report them separately.
 - Never include credentials, keys, or secrets in the report. Redact anything found with [REDACTED].
 
@@ -33,7 +35,8 @@ Use this skill when you need to audit a software project's codebase and produce 
 5. Read tooling: tools/fetch-sidecars.mjs, tools/sidecars.lock.json, tools/grant-tun.sh, tools/tests/*
 6. Check build artifacts: git status (if repo exists), src-tauri/target/ or CARGO_TARGET_DIR, install.log for build/test outcomes.
 7. Verify claimed test results against install.log and any test fixtures under tests/fixtures/.
-8. Compile the audit report: project identity, tech stack, verified state, unverified claims, problems found, verdict.
+8. Live-smoke any restored or running service: start the binary on a COPY of its data directory with non-default ports (env-overridden listen/API addrs), probe its API end to end, then stop it by exact process name (`pgrep -x <binary>`; never `pkill -f` a pattern that can match your own shell).
+9. Compile the audit report: project identity, tech stack, verified state, unverified claims, problems found, verdict.
 
 ## Pitfalls
 
@@ -42,6 +45,9 @@ Use this skill when you need to audit a software project's codebase and produce 
 - read_file truncates large files at ~120 lines; use offset and limit to page through the rest rather than assuming you saw the whole file.
 - ls -la may exit non-zero on some paths; use targeted directory listings instead of broad recursive listings.
 - A missing .git directory makes git commands fail — handle gracefully with 2>/dev/null and continue; do not treat absence of git as a project defect.
+- A JSON-RPC-over-WebSocket API that closes the connection after one reply needs ONE CONNECTION PER CALL in probes — a shared connection times out after the first response because the server sends Close and breaks its loop.
+- When patching files whose old_string comes from a compacted conversation, re-read the exact region first — text reconstructed from memory does not match; the matcher needs the real current bytes.
+- Foreground terminal commands reject `&` backgrounding — start daemons with background=true and health-check them in a separate call.
 - Install scripts may run full system updates (e.g. pacman -Syu on Arch) — note as an operational consideration, not a bug.
 
 ## references/

@@ -81,3 +81,15 @@ cronjob action=create name="LLM Key Watchdog" schedule="every 6h" \
 - **Вспомогательная генерация (заголовки) гонится моделью прогона:** 404/410 в «Auxiliary title generation failed» = мертва модель прогона; чинить модель, не конфиг.
 - **Миграция модели по системе — процедурой** (порядок важен): движок (пул фолбэков → дефолт → whitelist) → механический sed по всем обёрткам → выравнивание CI-гейта → реестр кронов циклом `hermes cron edit <id> --model M --provider P` по id из jobs.json → пересчёт сгенерированных снимков → `bash -n` по обёрткам → `rm -rf __pycache__` + py_compile (в .pyc остаются строки прежней модели) → смоук прогоном движка с бюджетом. Реестр верифицировать подсчётом значений `"model":`; остатки старой модели внутри полей `last_error` — история прогонов, её не переписывать.
 - **Конфиг Hermes правится не патчем файла:** прямая правка `~/.hermes/config.yaml` агенту отказана (guard) — использовать `hermes config set <key> <value>` (для списков принимает JSON-строку).
+
+## 8. Скан free-моделей по всем настроенным провайдерам
+
+Готовый скрипт: `scripts/scan_free_models.py` — `python3 <skill_dir>/scripts/scan_free_models.py`. Ключи берёт из env и `~/.hermes/auth.json` и **никогда их не печатает**; результат — JSON + таблица в stdout.
+
+Порядок:
+1. Провайдеры = `credential_pool` в `~/.hermes/auth.json` (значения — **списки** записей; ключ в полях `api_key`/`access_token`/`agent_key`; base — `base_url` или дефолт: nvidia `https://integrate.api.nvidia.com/v1`, openrouter `https://api.openrouter.ai/api/v1`, nous `https://inference-api.nousresearch.com/v1`, opencode-zen `https://opencode.ai/zen/v1`) плюс env-кастомы: `ORCAROUTER_API_KEY`→`api.orcarouter.ai/v1`, `APINEX_API_KEY`→`api.apinex.bond/v1`, `CODECRAFT_API_KEY`→`codecraftapi.com/v1`, `KIOSAPI_API_KEY`→`kiosapi.com/v1`, `HERMES_CUSTOM_APMIX_API_KEY`→`api.apmix.ai/v1`.
+2. `GET {base}/models`; при 403 повторить с заголовком `x-api-key` (ряд агрегаторов принимает только его).
+3. Free-детект: все `pricing.prompt/completion/request == "0"` ИЛИ `:free`/`free` в id модели.
+4. Бенчмарк: `POST {base}/chat/completions`, крошечный промпт, `max_tokens=5`, замер wall-time, 6 потоков; сортировка по ms от быстрейшей.
+5. **Из финального списка вычёркивать модели по бан-списку** (напр. nemotron) — бан действует через любого провайдера, включая openrouter `:free`.
+6. Чтение ошибок: 402 у apinex = нужен daily check-in или подписка; 429 = rate limit аккаунта (apinex ~15 RPM); 404 у NIM = модель не развёрнута для этого аккаунта; таймаут на большой модели = «не отвечает», а не «медленная». Запускать скрипт НЕ из директории со своим `inspect.py` (са́дит stdlib).

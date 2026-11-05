@@ -94,6 +94,7 @@ A session missing from the Desktop sidebar is almost never deleted. Diagnose fir
 
 ### References
 - `references/session-commands.md` – quick reference table.
+- `references/state-db-maintenance.md` – компакция/чистка state.db (VACUUM, state_meta, окно остановленного gateway).
 - `scripts/delete-non-pinned-sessions.sh` – ready-to-run script.
 
 ### Related Skills

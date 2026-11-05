@@ -41,6 +41,14 @@ If the owner says the surface is mid-build ("the buttons are drawn, the logic
 isn't finished"), the deliverable is a map of what is missing plus a plan.
 Reporting deliberate incompleteness as a bug list is a misread of the brief.
 
+### Stub elimination is wiring, not suppression
+
+When the owner states that stubs must become live code, a lint suppression (`#[allow(dead_code)]`, `#![allow(...)]`, `#[allow(unused)]`) is not a resolution — it is the finding still open. Resolve every dead item one of three ways: wire it into a real call path, gate it under `#[cfg(test)]` if only tests reach it, or delete it. In a Rust workspace, clippy analyzes the bin and test targets as separate compilation units, so an item used only from the binary's entry point fires `dead_code` in the test target even with a module-level allow — the real call site beats the attribute. Before declaring a stub sweep done, grep the tree for `allow(dead_code)` / `allow(unused` and account for every remaining hit; zero unexplained hits is the gate.
+
+### Stub elimination is wiring, not suppression
+
+When the owner states that stubs must become live code, a lint suppression (`#[allow(dead_code)]`, `#![allow(...)]`, `#[allow(unused)]`) is not a resolution — it is the finding still open. Resolve every dead item one of three ways: wire it into a real call path, gate it under `#[cfg(test)]` if only tests reach it, or delete it. In a Rust workspace, clippy analyzes the bin and test targets as separate compilation units, so an item used only from the binary's entry point fires `dead_code` in the test target even with a module-level allow — the real call site beats the attribute. Before declaring a stub sweep done, grep the tree for `allow(dead_code)` / `allow(unused` and account for every remaining hit; zero unexplained hits is the gate.
+
 **Report shape for an honesty audit, in this order:** (1) *works for real* — every claim carrying its proof (the command run, `file:line`); (2) *sloppy work / simulation / deception* findings, each classified broken/dead/unbuilt; (3) *not verified* — naming the unperformed method (live probe, real network call, mutation) instead of folding silence into the green results. When the owner re-asks the same audit, widen coverage (every module, the test suite, packaging, the docs' claims) rather than rewording the first pass — the expanded proof set is what they are buying.
 
 ## The cross-check that matters

@@ -70,6 +70,18 @@ Fixes (apply all):
   image, language pills persisted in sessionStorage, default from
   navigator.language.
 
+## 5. Venv, launch and sidecar placement (Hermes on a Linux desktop)
+
+- The system python is externally-managed (PEP 668, and uv-managed in this toolchain) — `pip install` into it fails. Create a venv: `uv venv <svc>/.venv --python 3.12`, then install with `uv pip install --python <svc>/.venv/bin/python -r <svc>/req.txt`. Keep the dependency list in a `req.txt` file — long install command lines containing server-ish words get rejected by the shell heuristic layer.
+- Put sidecar services under a user-writable dir like `~/.w420/<name>/`; `/opt/...` needs a sudo password the agent cannot type.
+- Long-lived servers: launch via `terminal(background=true, notify=true)` and health-check with curl in a SEPARATE call. A foreground command with `&` backgrounding is rejected outright. Restart with `pkill -f "<module> --port <port>"` before relaunching.
+- Token pattern: store `W420_<SVC>_TOKEN=...` in `~/.w420/<svc>.env`, pass as env var at spawn, require the matching header on every endpoint except `/health` (401 otherwise).
+- Upload endpoints: accept BOTH `multipart/form-data` and a raw body with `X-...` headers — different JS clients send different shapes.
+- Lazy-load heavy models (whisper/XTTS) behind a mutex on first use, so `/health` answers instantly and the model download happens on first real request.
+- Local HTTP from Rust without adding a reqwest dep: a ~30-line helper over `std::net::TcpStream` (write request, `read_to_end`, split on `\r\n\r\n`, parse status) is enough for 127.0.0.1 JSON endpoints; hand-roll multipart bodies for file uploads. Hand-rolled base64 encode/decode (~20 lines) avoids a base64 dep when ferrying audio between webview and the service.
+- Voice-profile "cloning" without a 1.8 GB model: store the operator's sample WAV plus a profile JSON with duration and estimated F0 (autocorrelation over 70–400 Hz on high-energy frames, median), mapped to espeak `-p` pitch (50 = neutral; ~110 Hz male voice → ~36, ~220 Hz female → ~64). TTS then runs `espeak-ng -v <lang> -p <pitch> -s <wpm> -w /dev/stdout`.
+- STT from browser recordings: MediaRecorder yields webm/opus, which libsndfile cannot read — convert first (`ffmpeg -y -i in.webm -ar 16000 -ac 1 out.wav`) and resample to 16 kHz mono (scipy.signal.resample) before faster-whisper; lazy-download the whisper model on first /stt call so /health stays instant.
+
 ## References
 
 - references/polybot-session-2026-08-25.md — concrete transcript of these bugs

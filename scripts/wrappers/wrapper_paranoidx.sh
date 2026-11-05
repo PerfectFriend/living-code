@@ -42,7 +42,7 @@ PROMPT=$(cat <<'EOF'
 6. Составь отчёт: /home/thomas/LivingCode/reports/coder-paranoidx-$(date +%Y%m%d-%H%M).md
    В отчёте ОБЯЗАТЕЛЬНО: что менял, результат мутации (PASS=* FAIL=*), что осталось
    горячим и почему.
-7. Отправь Инквизитору: curl -s -X POST "https://api.telegram.org/bot8883516682:AAH0Vuc8LvKjwWUUFxJUL8WWvqen7sc-HMg/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Отчёт кодера paranoidx" -F document="@/home/thomas/LivingCode/reports/coder-paranoidx-$(date +%Y%m%d-%H%M).md"
+7. Отправь Инквизитору: curl -s -X POST "https://api.telegram.org/bot[REDACTED]/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Отчёт кодера paranoidx" -F document="@/home/thomas/LivingCode/reports/coder-paranoidx-$(date +%Y%m%d-%H%M).md"
 8. Оставь заметку в журнале, обратившись по имени к Аудитору.
 9. Триггер Аудитора: запиши в журнал "[TRIGGER_AUDITOR] paranoidx".
    Укажи в заметке, что проект по симлинку и где физически лежат файлы.

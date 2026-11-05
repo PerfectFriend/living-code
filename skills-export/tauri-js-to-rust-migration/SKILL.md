@@ -33,6 +33,15 @@ Migrating business logic from JavaScript frontend to Rust `invoke` commands in a
 6. Write unit tests porting JS test fixtures
 7. Verify workspace builds: cargo build, cargo build --release
 
+## Command registration & async pitfalls (Tauri 2.x)
+- **An async `#[tauri::command]` that takes `State<'_, T>` (or any reference) MUST return `Result<T, E>`** — the compiler rejects plain `T` with "async commands that contain references as inputs must return a Result". Fix: keep the logic in a plain `async fn inner(...)` and make the command a thin wrapper returning `Ok(inner(...).await)`.
+- **`rusqlite::Connection` is not `Send`** — read/write the DB inside a sync block and drop the connection BEFORE the first `.await`, otherwise the future is not `Send` and `generate_handler!` fails to compile.
+- **`MutexGuard` is not `Send` either** — clone the value out of the guard and drop the guard before any `.await`.
+- **JS arg names are camelCased**: a Rust param `egress_strict` arrives in `invoke('cmd', { egressStrict: ... })`. Get it wrong and the arg is silently `undefined`.
+- **Build in this toolchain**: `source ~/build/env.sh && cargo build --release`; `CARGO_TARGET_DIR` is redirected, so the binary lands at `~/build/cache/cargo-target/release/<name>`, NOT `target/release/<name>` — scripts and launchers must point there.
+- **Frontend views come in two kinds**: (a) static `<section class="view" id="v-x">` in index.html + an entry in the JS `tabs` array (nav button is auto-created); (b) sections built dynamically by a JS module (pattern: `build()` with an early-return guard like `if (Q('#v-voice')) return;`) that also appends its own nav button. For kind (b) NEVER add the section to index.html — you get a duplicate nav entry and dead buttons; extend the JS template string instead. For kind (a) add both the section and the tabs entry.
+- i18n dictionaries are keyed by the original Russian source string (exact or prefix match for interpolations); a MutationObserver translates dynamically added DOM, so new UI text needs no i18n wiring.
+
 ## TTS on Rust with espeak-ng
 Replace Python XTTS-v2 (1.8 GB models) with axum + espeak-ng on 127.0.0.1:8420.
 Endpoints: GET /health, GET /voices, POST /speak (WAV 22050 Hz), POST /stt (501).

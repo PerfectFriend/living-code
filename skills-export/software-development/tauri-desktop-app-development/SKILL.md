@@ -117,6 +117,12 @@ export WAYLAND_DISPLAY=wayland-0  # or detect: ls /run/user/$(id -u)/wayland-*
 | `pgrep -x nexxusd` misses daemon | Process launched via full path, name differs | Use `pgrep -f "nexxusd.*store.redb"` to match by args/path |
 | F12 doesn't open dev tools in Tauri | Tauri doesn't bind F12 to dev tools by default | Run binary from terminal; check stderr/Rust logs |
 | `Connection refused` to localhost:4010 | nexxusd not running, or frontend binary built without Tauri CLI (frontend not embedded) | Rebuild `cargo tauri build`; verify ports with `ss -tlnp` |
+| `futures::executor::block_on()` inside sync Tauri `#[command]` | Tauri 2.x runs commands inside tokio runtime; `block_on` inside an already-running runtime panics with "cannot start a runtime from within a runtime" | Make the command `pub async fn`, use `.await` on async calls instead of `block_on` |
+| `std::sync::MutexGuard` not `Send` across `.await` | `MutexGuard` from `std::sync::Mutex` does not implement `Send`; holding it across an `.await` point breaks `future: Send` required by Tauri command futures | Scope the lock in a block that ends before the first `.await`: `let val = { let g = mutex.lock()?; g.field.clone() };` |
+| `rusqlite::Connection` not `Send` across `.await` | `rusqlite::Connection` (via `AIProviderDB`) is not `Send`; keeping it alive across `.await` breaks `future: Send` | Drop the DB connection in a block before any `.await`; copy needed data into owned `String`/`Vec` first |
+| `KeyRotation::add_provider()` / `add_key()` called without `.await` | Both methods are `async` (they write to `Arc<RwLock<...>>`); calling without `.await` creates a Future that never runs — providers/keys never load into rotation | Always `.await` on `add_provider`, `add_key`, `chat_completion_with_rotation` |
+| `generate_handler![]` missing new commands | New Tauri `#[command]` functions must be listed in `tauri::generate_handler![...]` or they are unreachable from the frontend | Add every new command to the `invoke_handler` macro call in `main.rs`/`lib.rs` |
+| `.manage()` not called for new state struct | New state types registered via `.manage(Type::default())` must be added before `.invoke_handler()`; otherwise `State<'_, Type>` in command signatures fails | Add `.manage(NewType::default())` alongside existing `.manage()` calls in `run()` |
 
 ---
 

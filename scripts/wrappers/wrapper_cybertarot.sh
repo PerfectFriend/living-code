@@ -19,7 +19,7 @@ PROMPT=$(cat <<'EOF'
    - если времени не хватит — закоммить то, что гарантированно работает (пусть меньше), и опиши остаток в отчёте;
    - НИКОГДА не переходи к следующему пункту плана. Один запуск = один пункт = один цикл.
 5. Составь отчёт: /home/thomas/LivingCode/reports/coder-cybertarot-$(date +%Y%m%d-%H%M).md
-6. Отправь Инквизитору: curl -s -X POST "https://api.telegram.org/bot8883516682:AAH0Vuc8LvKjwWUUFxJUL8WWvqen7sc-HMg/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Отчёт кодера cybertarot" -F document="@/home/thomas/LivingCode/reports/coder-cybertarot-$(date +%Y%m%d-%H%M).md"
+6. Отправь Инквизитору: curl -s -X POST "https://api.telegram.org/bot[REDACTED]/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Отчёт кодера cybertarot" -F document="@/home/thomas/LivingCode/reports/coder-cybertarot-$(date +%Y%m%d-%H%M).md"
 7. Оставь заметку в журнале переписки о проделанной работе.
 8. Триггер Аудитора: запиши в журнал "[TRIGGER_AUDITOR] cybertarot".
 EOF
