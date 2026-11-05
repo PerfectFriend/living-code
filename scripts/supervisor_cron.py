@@ -120,7 +120,25 @@ def load_json(path: Path) -> dict | None:
         return None
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+def frozen_projects() -> set[str]:
+    """
+    Имена проектов, легально архивированных в CompleteProjects/ (маркер FROZEN_AT.md).
+
+    У такого проекта директории в Projects/ может не быть, а кодер-крон —
+    завершённым или переименованным на INTAKE (05.11.2026: elemental-life →
+    LV-coder-godmode-living-code). Это ШТАТНОЕ состояние, не дефект: проверки
+    кронов и git-чистоты замороженные проекты пропускают.
+    """
+    if not COMPLETE_DIR.exists():
+        return set()
+    try:
+        return {p.name for p in COMPLETE_DIR.iterdir()
+                if p.is_dir() and (p / "FROZEN_AT.md").exists()}
+    except OSError:
+        return set()
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Проверка 1: все ли 4 проектных крона активны и без ошибок
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -131,8 +149,13 @@ def check_cron_health(jobs: dict) -> list[str]:
     """
     problems = []
     live_jobs = {j["name"]: j for j in jobs.get("jobs", [])}
+    frozen = frozen_projects()
 
     for proj in PROJECTS:
+        if proj in frozen:
+            # 05.11.2026: проект в CompleteProjects/ (FROZEN_AT.md) — вне области
+            # проверок; его крон может быть completed/переименован (INTAKE).
+            continue
         name = f"LV-coder-{proj}"
         job = live_jobs.get(name)
         if not job:
@@ -166,7 +189,12 @@ def check_git_clean() -> list[str]:
     перед релизом).
     """
     problems = []
+    frozen = frozen_projects()
     for proj in PROJECTS:
+        if proj in frozen:
+            # 05.11.2026: проект архивирован в CompleteProjects/ — директории
+            # в Projects/ нет по штату, «не найдена» — не проблема.
+            continue
         proj_dir = PROJECTS_DIR / proj
         if not proj_dir.exists():
             problems.append(f"{proj}: директория проекта не найдена {proj_dir}")
