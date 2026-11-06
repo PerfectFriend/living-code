@@ -63,6 +63,20 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 
 ## Pitfalls
 
+### Build directory isolation
+
+- **Give every Rust project its own `CARGO_TARGET_DIR`.** Two projects sharing one target directory lose each other's binaries: a `cargo clean` or a full rebuild in one wipes the other's `release/` output, and the survivor fails at runtime with «No such file or directory» instead of a compile error.
+  *Why:* cargo owns the whole target directory and has no notion of which project wrote which artifact, so cleaning or recreating it removes foreign binaries too.
+
+- **Export per-project variables from the shared toolchain env instead of one global target.** Keep the generic `CARGO_TARGET_DIR` only as a default and add explicit ones (`CARGO_TARGET_DIR_<PROJECT>`), then set `CARGO_TARGET_DIR` per project inside that project's build/launch scripts.
+  *Why:* a single exported default silently points every project at the same directory; explicit per-project variables make the isolation visible and overridable.
+
+- **Every hardcoded binary path must match the project's own target dir** — launcher scripts, systemd `ExecStart=`, desktop `Exec=`, and Rust constants that spawn the binary. After moving a project to its own target dir, grep the repo for the old path and fix every hit; copy the already-built binary into the new directory so the app still starts before the next full rebuild.
+  *Why:* a stale path fails silently at runtime (the service starts, the daemon never comes up) instead of failing at build time.
+
+- **A "two projects are mixed up" report is usually a shared build cache, not shared source.** Check source roots first (each project keeps its own tree), then compare build/output paths, unit names, desktop-entry names and data dirs before touching code.
+  *Why:* identical build caches and identical icon-theme names produce exactly the symptoms of mixed-up projects — foreign icons, vanished binaries — while the sources are perfectly separate.
+
 ### Module editing
 
 - **`write_file` overwrites an existing file completely.** Before editing a file you did not just create, `read_file` it first so `mod` declarations and existing imports are not lost.

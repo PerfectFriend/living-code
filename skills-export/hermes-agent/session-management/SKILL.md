@@ -94,8 +94,10 @@ A session missing from the Desktop sidebar is almost never deleted. Diagnose fir
 
 ### References
 - `references/session-commands.md` – quick reference table.
-- `references/state-db-maintenance.md` – компакция/чистка state.db (VACUUM, state_meta, окно остановленного gateway).
+- `references/state-db-maintenance.md` – компакция/чистка state.db (VACUUM, state_meta, массовый delete старых сессий, окно остановленного gateway).
+- `references/self-health-cron.md` – рецепт recurring self-health крона: пауза всех джобов на время обслуживания, затем resume.
 - `scripts/delete-non-pinned-sessions.sh` – ready-to-run script.
+- `scripts/self_health.sh` – готовый скрипт самопроверки/обслуживания для cron (после `cron create` подставить свой job id в SELF_ID).
 
 ### Related Skills
 

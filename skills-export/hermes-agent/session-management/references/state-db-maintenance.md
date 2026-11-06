@@ -38,3 +38,23 @@ nohup hermes gateway start >/dev/null 2>&1 &   # cron.scheduler поднимае
 ```
 
 После — проверить: `pgrep -af "gateway run|cron.scheduler"`, `hermes cron list` (джобы на месте).
+
+## Массовое удаление старых сессий (онлайн, при живом gateway)
+
+- `hermes sessions prune --older-than 7d` выбирает ТОЛЬКО завершённые (ended) сессии: archived и pinned исключены по умолчанию, а старые oneshot/cron-сессии без `end_reason` prune вообще недосягаемы. Для них — цикл `hermes sessions delete --yes <id>`.
+- ID брать read-only запросом (pinned=0 в COALESCE, чтобы NULL не считался запиненным к удалению):
+
+```bash
+$S "file:$DB?mode=ro" "SELECT id FROM sessions WHERE started_at < strftime('%s','now')-7*86400 AND COALESCE(pinned,0)=0;"
+```
+
+- Рабочий рецепт (параллельно, с логом и подсчётом фейлов):
+
+```bash
+$S "file:$DB?mode=ro" "SELECT id FROM sessions WHERE started_at < strftime('%s','now')-7*86400 AND COALESCE(pinned,0)=0;" > ids.txt
+xargs -P 4 -I{} sh -c 'hermes sessions delete --yes "$1" >>del.log 2>&1 || echo "FAIL $1" >>del.log' _ {} del.log < ids.txt
+# verify: COUNT(*) WHERE started_at < cutoff должен стать 0; pinned-сессии на месте
+```
+
+- Pitfall: в `sh -c 'script' _ {}` входной item — это `$1`; без placeholder `_` он уходит в `$0`, и команда молча выполняется с пустым id («No session ''»). Всегда давать xargs stdin редиректом `< ids.txt` — без него xargs читает пустой ввод и завершается rc=0, вообще ничего не удалив.
+- `PRAGMA wal_checkpoint(TRUNCATE)` и чистка state_meta (выше) — онлайн-безопасны в WAL с `PRAGMA busy_timeout`; VACUUM — только в окне остановленного gateway (ниже). Файл после удаления строк не уменьшается сам — место уходит во freelist и переиспользуется новыми записями.

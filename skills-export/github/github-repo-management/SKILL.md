@@ -155,6 +155,20 @@ curl -s -X POST \
   -d '{"owner": "'"$GH_USER"'", "name": "my-new-app", "private": false}'
 ```
 
+### Verify a new repo and its first push server-side
+
+A successful `gh repo create` / `git push` exit code is not proof of remote state — read the target back:
+
+```bash
+gh repo create OWNER/name --private --description "..."   # creates under the ACTIVE account
+cd <project> && git init -b main && git add -A && git commit -m "..." \
+  && git remote add origin https://github.com/OWNER/name.git && git push -u origin main
+gh api repos/OWNER/name --jq '{private, default_branch, pushed_at}'  # private=true, pushed_at=now
+gh api repos/OWNER/name/contents --jq '.[].name'                    # files actually on the remote
+```
+
+Check `gh api user --jq .login` BEFORE creating: if another account's token in hosts.yml is stale (`Bad credentials` — see github-auth), `gh repo create OWNER/...` silently uses whichever account actually authenticates. Always report the real owner.
+
 ## 3. Forking Repositories
 
 **With gh:**

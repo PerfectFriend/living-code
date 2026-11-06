@@ -83,3 +83,10 @@ When Telegram returns `{"ok":false,"error_code":429,"parameters":{"retry_after":
 - Wait exactly `retry_after` seconds before the next request; never burst-send.
 - Send one file/document at a time, with a pause between requests (e.g. 20s).
 - If a send fails with 429, retry the same document after the wait — do not skip it.
+
+## CRITICAL PITFALL: flaky systemd-resolved DNS → fatal Telegram adapter error → unclean gateway exit
+When the system resolver (systemd-resolved stub 127.0.0.53) intermittently fails upstream, `api.telegram.org` lookups return `Temporary failure in name resolution`. During such an outage the Telegram adapter's `updater.stop()` misses the network-recovery deadline and the gateway logs `Fatal telegram adapter error (telegram_network_error)` and exits uncleanly — the next start records `previous_unclean_exit` in `~/.hermes/logs/gateway-exit-diag.log` and `exited UNCLEANLY` in the lifecycle_ledger. Diagnose crash history by counting those tags in the exit-diag log and grepping gateway.log for the fatal adapter line.
+**Fix:** pin the endpoints in `/etc/hosts` (`files` wins over `dns` in nsswitch): `149.154.166.110 api.telegram.org` plus the current CloudFront IPs for `integrate.api.nvidia.com` (get them via `dig +short @8.8.8.8 <host>`). Editing /etc/hosts needs interactive sudo — piping into `sudo tee` from a non-TTY shell fails auth; run sudo from an interactive shell or hand the block to the user.
+
+## Memory pressure from cron children inside the gateway cgroup
+`systemctl --user status hermes-gateway` shows the cgroup Memory line (drop-ins set MemoryHigh/MemoryMax) and the process tree: external cron workers and their builds (e.g. Gradle daemons) run as children of the gateway and share its cgroup. Heavy cron children push the gateway to `Agent cache pressure: anon RSS … over budget` (gateway.log) and system-wide swap pressure — a contributor to hangs and unclean kills. When diagnosing slowness, check this Memory line and `free -h` before blaming the model provider; provider-side stream stalls (ReadTimeout / "Stream stale … Killing connection") are a separate, provider-caused class that the client already retries.

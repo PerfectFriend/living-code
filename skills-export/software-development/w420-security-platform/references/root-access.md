@@ -5,7 +5,7 @@ All root provisioning goes through `/home/thomas/w420-install/scripts/root_setup
 
 The script sets up:
 - setcap: `cap_net_raw,cap_net_admin+ep` on `/usr/bin/tcpdump`; `cap_net_admin+ep` on `/usr/sbin/nft`.
-- `/etc/sudoers.d/w420` NOPASSWD for the agent user: `/usr/sbin/nft`, `/usr/bin/tcpdump`, `/usr/bin/wg`, `/usr/sbin/wg-quick`, `/usr/sbin/ip`, `/usr/bin/apt-get`, `/usr/bin/apt`, `cat /var/log/apt/history.log`.
+- `/etc/sudoers.d/w420` NOPASSWD for the agent user: `/usr/sbin/nft`, `/usr/bin/tcpdump`, `/usr/bin/wg`, `/usr/bin/wg-quick` (both live in **/usr/bin**, not /usr/sbin), `/usr/sbin/ip`, `/usr/bin/apt-get`, `/usr/bin/apt`, `/usr/bin/cat /var/log/apt/history.log`, plus the exact-arg entries for WireGuard config push: `/usr/bin/tee /etc/wireguard/w420wg.conf`, `/usr/bin/mkdir /etc/wireguard`.
 - Installs `nmap`, `suricata` if missing.
 - AppArmor local override `/etc/apparmor.d/local/usr.bin.tcpdump` (permits `owner /home/<user>/.w420/** rwk,`) + `apparmor_parser -r`.
 
@@ -23,3 +23,10 @@ Never point tcpdump directly at `~/.w420`. The AppArmor override in root_setup.s
 - `sudo -n nft list tables` — must succeed with no password prompt.
 - `nft -f` apply a throwaway `inet w420_test` table, then delete it — proves atomic apply/revert works unprivileged.
 - Capture 3 packets via the /tmp workaround and read them back with `tcpdump -r`.
+
+## sudoers & WireGuard pitfalls (vpn.rs)
+- **sudoers forbids wildcards in command arguments** (`wildcards are not allowed in command arguments`) — always write the exact path with exact args, e.g. `/usr/bin/tee /etc/wireguard/w420wg.conf`, never `/usr/bin/tee /etc/wireguard/*`.
+- The AppArmor profile for `wg` reads ONLY `/etc/wireguard/` — the app must push its config via `sudo -n tee /etc/wireguard/w420wg.conf` (not write `~/.w420/wg/…` and point wg at it), and add NOPASSWD entries for `tee`/`mkdir` of that exact path.
+- `wg setconf` accepts ONLY the pure wg(8) format — wg-quick fields (`Address`, `PostUp`) make it fail. Keep two renderings of the config: the wg-quick file for humans, a stripped copy (drop `Address`/`PostUp`/`Table` lines) for `wg setconf`.
+- Bring-up order matters: `ip link add … type wireguard` BEFORE `wg setconf` (setconf fails on a nonexistent interface), then `ip address add`, then `ip link set up`. NAT goes through an nft table (`w420_nat` masquerade), NOT iptables PostUp lines — mixing them double-applies.
+- Verify live with `sudo -n wg show all` after each peer add/revoke, not just by reading the config file.

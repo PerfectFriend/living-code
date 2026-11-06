@@ -276,8 +276,10 @@ Install steps:
 1. Copy `.desktop` to `~/.local/share/applications/`
 2. `chmod +x` it
 3. `update-desktop-database ~/.local/share/applications/`
-4. Copy icon SVG to `~/.local/share/icons/hicolor/scalable/apps/`
-5. `gtk-update-icon-cache ~/.local/share/icons/hicolor/`
+4. Copy icon SVG to `~/.local/share/icons/hicolor/scalable/apps/` and PNGs to `~/.local/share/icons/hicolor/64x64/apps/` and `128x128/apps/` (same basename as `Icon=`)
+5. `gtk-update-icon-cache ~/.local/share/icons/hicolor/` (KDE picks up new theme files on its own; drop a stale `~/.cache/icon-*.cache` if the old icon persists)
+
+**Icon distribution rule**: `Icon=` must name a theme file you regenerated — the DE never reads your bundle icons directly, it resolves the theme name. Change the design only after all four artifacts (in-app image, bundle PNG/SVG set, installed theme files, `.desktop` `Icon=` name) are updated together, otherwise the tray keeps the previous artwork.
 
 **Pitfall**: Add `Actions=Show;Quit` in the main block — without it, `desktop-file-validate` reports "action group exists but no matching action" errors and the actions don't appear in context menus.
 
@@ -305,6 +307,10 @@ Install steps:
 | Daemon not ready when API probed | Ports bind asynchronously | Poll API with retry loop (up to 30s) |
 | Stale binary in ~/.local/bin/ | `cargo tauri build` output not copied | `cp target/release/nexxus-desktop ~/.local/bin/` after build |
 | Shared CARGO_TARGET_DIR wiped by another project's build | Old binaries vanish (nexxusd "No such file"), monitor can't start node → dashboard shows «connection refused» | Give each project an isolated target dir (e.g. `cargo-target-nexxus/`); monitor's NEXXUSD_BIN path and systemd unit ExecStart must point there |
+| Tauri window shows white page + "Could not connect to localhost: Connection refused" | `custom-protocol` feature missing → tauri-build sets `cfg(dev)` even in release → app loads `devUrl` (http://localhost:1420) instead of bundled assets | Add `[features] default = ["custom-protocol"]` + `custom-protocol = ["tauri/custom-protocol"]` to the app Cargo.toml; verify: no `cargo:rustc-cfg=dev` in the build log |
+| Diagnosing "Connection refused" in a webview | Page load fails before any app code runs | Run the binary with `G_MESSAGES_DEBUG=all`: `px_manager_get_proxies_sync: url=...` prints the exact URL being loaded |
+| Tray shows a foreign/old icon design | The DE renders the icon it resolves from the icon theme by the `.desktop` `Icon=` name — a stale `~/.local/share/icons/hicolor/<name>.svg`/png wins over the app's own `include_image!` | Regenerate all four artifacts together: `src-tauri/icons/tray-icon.png` (in-app), bundle `icons/icon-*.png` + `icons/icon.svg`, the installed theme files (scalable + 64x64 + 128x128), then refresh the icon cache |
+| `.desktop` action fails silently | `Exec=` (including Desktop Actions) still points to the previous build-output path | Repoint every `Exec=` to the current binary whenever the output dir changes; verify by running the exact Exec line |
 | `.desktop` category invalid | `Network` rejected by Tauri bundler | Use `Utility` |
 | `.desktop` actions invalid | Missing `Actions=Show;Quit` key | Add `Actions=Show;Quit` in Desktop Entry block |
 | `.desktop` Exec hangs | `wait $PID` blocks desktop environment | Use `exec "$DESKTOP"` instead of `wait` |
@@ -353,7 +359,7 @@ Run in order before claiming the supervisor works:
 | `nexxus-desktop/src/index.html` | Guardian panel markup, control buttons, stage log table |
 | `nexxus-desktop/src/style.css` | Guardian panel styles, badge colors, log font |
 | `nexxus-desktop/tauri.conf.json` | CSP connect-src, category Utility, frontendDist path |
-| `nexxus-desktop/make_icons.py` | Icon generator (heptagon + letter, all sizes incl. tray) with pixel self-check — rerun after any visual change |
+| `nexxus-desktop/make_icons.py` | Icon generator (heptagon + letter, all sizes incl. tray) with pixel self-check — writes BOTH `src-tauri/icons/` and the bundle `icons/` set (PNG + `icon.svg`); rerun after any visual change and re-install the theme files |
 | `deploy/desktop/nexxus-desktop-launch` | Launch script: monitor first, daemon second |
 | `deploy/desktop/NeXXus-Node-Monitor.desktop` | Desktop shortcut pointing to current binary |
 | `deploy/systemd/nexxus-monitor.service` | User systemd unit for unattended operation |

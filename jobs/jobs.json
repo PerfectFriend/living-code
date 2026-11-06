@@ -29,15 +29,15 @@
       "schedule_display": "0 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 25
+        "completed": 26
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-15T23:03:31.175711+02:00",
-      "next_run_at": "2026-11-06T03:00:00+01:00",
-      "last_run_at": "2026-11-05T03:08:14.869744+01:00",
+      "next_run_at": "2026-11-07T03:00:00+01:00",
+      "last_run_at": "2026-11-06T04:00:54.834443+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -48,9 +48,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:00:00+01:00",
-        "dispatched_at": "2026-11-05T03:01:02.772279+01:00",
-        "lateness_seconds": 62.8,
+        "scheduled_at": "2026-11-06T03:00:00+01:00",
+        "dispatched_at": "2026-11-06T03:00:05.464860+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       }
     },
@@ -82,15 +82,15 @@
       "schedule_display": "0 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 91
+        "completed": 97
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-15T23:03:51.010796+02:00",
-      "next_run_at": "2026-11-05T04:00:00+01:00",
-      "last_run_at": "2026-11-05T00:00:28.197358+01:00",
+      "next_run_at": "2026-11-06T08:00:00+01:00",
+      "last_run_at": "2026-11-06T00:34:19.669532+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -101,9 +101,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T00:00:00+01:00",
-        "dispatched_at": "2026-11-05T00:00:24.140325+01:00",
-        "lateness_seconds": 24.1,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "last_failure": {
@@ -136,15 +136,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 1673
+        "completed": 1711
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T20:13:05.159530+02:00",
-      "next_run_at": "2026-11-05T04:00:00+01:00",
-      "last_run_at": "2026-11-05T03:34:22.234454+01:00",
+      "next_run_at": "2026-11-06T04:30:00+01:00",
+      "last_run_at": "2026-11-06T04:00:46.213550+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -155,14 +155,14 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:30:00+01:00",
-        "dispatched_at": "2026-11-05T03:30:57.080500+01:00",
-        "lateness_seconds": 57.1,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-04T05:31:57.451502+01:00",
-        "detail": "Script exited with code 1\nstdout:\nпул nous: 1 ключ(ей)\nпул nvidia: 11 ключ(ей)\nпул copilot: 0 ключ(ей)\nпул openrouter: 3 ключ(ей)\nпул custom:ollama: 0 ключ(ей)\nпул opencode-zen: 11 ключ(ей)\nпул anthropic: 1 ключ(ей)\nпул openai-api: 1 ключ(ей)\n[key-rotation] пулы: nous:1, nvidia:11, copilot:0, openrouter:3, custom:ollama:0, opencode-zen:11, anthropic:1, openai-api:1\n[key-rotation] дубликатов ключей нет\n[key-rotation] ⚠️  openrouter: HTTP 200000 после 3 попыток (сеть/ключ) — рой уйдёт на локальную модель\n[key-rotation] ⚠️  OPENCODE_ZEN_API_KEY нет в .env — локальный оплот недоступен\n[key-rotation] квоты пула: все свободны\n[key-rotation] СТАТУС: FAIL — ни быстрый пул, ни локальная модель недоступны"
+        "at": "2026-11-05T12:01:22.727694+01:00",
+        "detail": "Script exited with code 1\nstdout:\nпул nous: 1 ключ(ей)\nпул nvidia: 11 ключ(ей)\nпул copilot: 0 ключ(ей)\nпул openrouter: 3 ключ(ей)\nпул custom:ollama: 0 ключ(ей)\nпул opencode-zen: 11 ключ(ей)\nпул anthropic: 1 ключ(ей)\nпул openai-api: 1 ключ(ей)\n[key-rotation] пулы: nous:1, nvidia:11, copilot:0, openrouter:3, custom:ollama:0, opencode-zen:11, anthropic:1, openai-api:1\n[key-rotation] дубликатов ключей нет\n[key-rotation] ⚠️  openrouter: HTTP 000000 после 3 попыток (сеть/ключ) — рой уйдёт на локальную модель\n[key-rotation] ⚠️  OPENCODE_ZEN_API_KEY нет в .env — локальный оплот недоступен\n[key-rotation] квоты пула: все свободны\n[key-rotation] СТАТУС: FAIL — ни быстрый пул, ни локальная модель недоступны"
       }
     },
     {
@@ -264,59 +264,6 @@
       "next_run_at": "2099-01-01T00:00:00+02:00",
       "last_failure": {
         "at": "2026-11-04T06:25:46.196670+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/2: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
-      }
-    },
-    {
-      "id": "2e4da3acd07b",
-      "name": "LV-coder-cybertarotremix",
-      "prompt": "file:/tmp/intake_prompt_1793845788.txt",
-      "skills": [
-        "super-coder",
-        "test-driven-development",
-        "systematic-debugging"
-      ],
-      "skill": "super-coder",
-      "model": "mistralai/mistral-large-4-1t-a52b",
-      "provider": "nvidia",
-      "provider_snapshot": "nvidia",
-      "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
-      "base_url": null,
-      "script": "wrappers/wrapper_elemental_life_2.sh",
-      "no_agent": true,
-      "monitor_script": null,
-      "monitor_url": null,
-      "monitor_state": null,
-      "context_from": null,
-      "schedule": {
-        "kind": "cron",
-        "expr": "50 */2 * * *",
-        "display": "50 */2 * * *"
-      },
-      "schedule_display": "50 */2 * * *",
-      "repeat": {
-        "times": null,
-        "completed": 1
-      },
-      "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
-      "created_at": "2026-08-16T23:06:14.163993+02:00",
-      "last_run_at": "2026-11-05T03:41:37.465791+01:00",
-      "last_status": "ok",
-      "last_error": null,
-      "last_delivery_error": null,
-      "deliver": "telegram:-1004431090317:252",
-      "origin": null,
-      "enabled_toolsets": null,
-      "workdir": "/home/thomas/LivingCode/Projects/elemental-life-2",
-      "failure_streak": 0,
-      "run_claim": null,
-      "fire_claim": null,
-      "next_run_at": "2026-11-05T04:50:00+01:00",
-      "last_failure": {
-        "at": "2026-11-04T06:34:44.909767+01:00",
         "detail": "Script exited with code 75\nstdout:\nЦепочка: ['nvidia/nemotron-3.5-super-vl-120b-a12b', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/2: model=nvidia/nemotron-3.5-super-vl-120b-a12b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model nvidia/nemotron-3.5-super-vl-120b-a12b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       }
     },
@@ -454,36 +401,36 @@
       "schedule_display": "30 0,2,4,6,8,10,12,14,16,18,20,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 151
+        "completed": 163
       },
-      "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
+      "enabled": false,
+      "state": "paused",
+      "paused_at": "2026-11-06T04:00:47.165902+01:00",
+      "paused_reason": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/d24b93a6fe3dfbe7b477d9f55294ae43d32b434c52b9d66d3eb7ccd3e5b79693.json: runtime_draining",
       "created_at": "2026-08-16T23:06:37.157351+02:00",
-      "next_run_at": "2026-11-05T04:30:00+01:00",
-      "last_run_at": "2026-11-05T02:34:05.822825+01:00",
-      "last_status": "ok",
-      "last_error": null,
+      "next_run_at": "2026-11-06T04:30:00+01:00",
+      "last_run_at": "2026-11-06T04:00:47.623625+01:00",
+      "last_status": "error",
+      "last_error": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
-      "failure_streak": 0,
+      "failure_streak": 1,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T02:30:00+01:00",
-        "dispatched_at": "2026-11-05T02:31:04.463522+01:00",
-        "lateness_seconds": 64.5,
+        "scheduled_at": "2026-11-06T02:30:00+01:00",
+        "dispatched_at": "2026-11-06T02:30:05.463711+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-05T00:37:24.979796+01:00",
-        "detail": "interrupted"
+        "at": "2026-11-06T04:00:47.623625+01:00",
+        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
       },
       "canonical_completions": [
-        "3c6db1d8f8d14e6ebdb2df9d5fef2f20"
+        "e8f2ea36db074d3d8ef848b03473ec34"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -517,15 +464,15 @@
       "schedule_display": "40 1,3,5,7,9,11,13,15,17,19,21,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 152
+        "completed": 165
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.191225+02:00",
-      "next_run_at": "2026-11-05T05:40:00+01:00",
-      "last_run_at": "2026-11-05T03:45:19.289548+01:00",
+      "next_run_at": "2026-11-06T05:40:00+01:00",
+      "last_run_at": "2026-11-06T02:47:07.113885+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -536,17 +483,17 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:40:00+01:00",
-        "dispatched_at": "2026-11-05T03:40:57.067852+01:00",
-        "lateness_seconds": 57.1,
+        "scheduled_at": "2026-11-06T03:40:00+01:00",
+        "dispatched_at": "2026-11-06T03:40:05.468037+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "canonical_completions": [
-        "9b2a7fc9be6c42ff99d866d574ebb508"
+        "9c5175ceb8634e74b0230afcf3f2bed0"
       ],
       "last_failure": {
-        "at": "2026-11-02T02:18:52.280583+01:00",
-        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
+        "at": "2026-11-06T00:34:16.724709+01:00",
+        "detail": "interrupted"
       },
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -578,38 +525,33 @@
       "schedule_display": "cron 50 * * * *",
       "repeat": {
         "times": null,
-        "completed": 249
+        "completed": 267
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.215661+02:00",
-      "last_run_at": "2026-11-05T03:08:13.733005+01:00",
+      "last_run_at": "2026-11-06T02:56:06.857192+01:00",
       "last_status": "error",
-      "last_error": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_7647_736617768737.json'\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
+      "last_error": "Script exited with code 124\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nTIMEOUT after 2639s: model=mistralai/mistral-large-4-1t-a52b provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n\nTIMEOUT after 2639s: model=mistralai/mistral-large-4-1t-a52b provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "failure_streak": 1,
-      "next_run_at": "2026-11-05T04:50:00+01:00",
+      "next_run_at": "2026-11-06T04:50:00+01:00",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:50:00+01:00",
-        "dispatched_at": "2026-11-05T03:50:57.070612+01:00",
-        "lateness_seconds": 57.1,
+        "scheduled_at": "2026-11-06T03:50:00+01:00",
+        "dispatched_at": "2026-11-06T03:50:05.464165+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-05T03:08:13.733005+01:00",
-        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_7647_736617768737.json'\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
-      },
-      "pending_slot": {
-        "scheduled_at": "2026-11-05T03:50:00+01:00",
-        "at": "2026-11-05T03:50:57.070612+01:00",
-        "by": "cathedral:3042"
+        "at": "2026-11-06T02:56:06.857192+01:00",
+        "detail": "Script exited with code 124\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nTIMEOUT after 2639s: model=mistralai/mistral-large-4-1t-a52b provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n\nTIMEOUT after 2639s: model=mistralai/mistral-large-4-1t-a52b provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       }
     },
     {
@@ -640,36 +582,33 @@
       "schedule_display": "cron */30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 333
+        "completed": 352
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.251514+02:00",
-      "last_run_at": "2026-11-05T03:09:05.485510+01:00",
+      "last_run_at": "2026-11-06T04:00:57.232296+01:00",
       "last_status": "error",
-      "last_error": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nOperation interrupted: waiting for model response (10.5s elapsed).\n\nModel substitution: requested mistralai/mistral-large-4-1t-a52b, got None\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "last_error": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_152297_6578092796560.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "failure_streak": 3,
-      "next_run_at": "2026-11-05T04:00:00+01:00",
+      "failure_streak": 2,
+      "next_run_at": "2026-11-06T04:30:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:30:00+01:00",
-        "dispatched_at": "2026-11-05T03:30:57.080500+01:00",
-        "lateness_seconds": 57.1,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
-      "fire_claim": {
-        "at": "2026-11-05T03:51:23.215178+01:00",
-        "by": "cathedral:3042:a416fc9ec42d4ead892ca7d093853507"
-      },
+      "fire_claim": null,
       "last_failure": {
-        "at": "2026-11-05T03:09:05.485510+01:00",
-        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nOperation interrupted: waiting for model response (10.5s elapsed).\n\nModel substitution: requested mistralai/mistral-large-4-1t-a52b, got None\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-06T04:00:57.232296+01:00",
+        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_152297_6578092796560.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       }
     },
     {
@@ -700,39 +639,36 @@
       "schedule_display": "35 * * * *",
       "repeat": {
         "times": null,
-        "completed": 210
+        "completed": 232
       },
-      "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
+      "enabled": false,
+      "state": "paused",
+      "paused_at": "2026-11-06T04:00:48.510254+01:00",
+      "paused_reason": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/f86e60bab939703d1a735f2bfe883a52f92e52cc904ebac9c310ef37d89a1564.json: runtime_draining",
       "created_at": "2026-08-16T23:07:05.553895+02:00",
-      "next_run_at": "2026-11-05T04:35:00+01:00",
-      "last_run_at": "2026-11-05T02:24:13.538379+01:00",
-      "last_status": "ok",
-      "last_error": null,
+      "next_run_at": "2026-11-06T04:35:00+01:00",
+      "last_run_at": "2026-11-06T04:00:48.915245+01:00",
+      "last_status": "error",
+      "last_error": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": {
-        "at": "2026-11-05T03:51:26.103913+01:00",
-        "by": "cathedral:3042:42d229fa515e431392c6fbcea422f0d9"
-      },
-      "failure_streak": 0,
+      "fire_claim": null,
+      "failure_streak": 4,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:35:00+01:00",
-        "dispatched_at": "2026-11-05T03:35:57.065559+01:00",
-        "lateness_seconds": 57.1,
+        "scheduled_at": "2026-11-06T03:35:00+01:00",
+        "dispatched_at": "2026-11-06T03:35:05.468489+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-05T01:54:55.974099+01:00",
-        "detail": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/fc58bd9348c5e49c7e0919420183cbf6897c5f81b1fa7b8add6b29139c7afd43.json: Gateway connection failed; no local fallback"
+        "at": "2026-11-06T04:00:48.915245+01:00",
+        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
       },
       "canonical_completions": [
-        "67d6b16b9f7540418b0569a9bad1f22c"
+        "c40bc06114b74e3b8f24fb8eca57269d"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -770,7 +706,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.587162+02:00",
-      "next_run_at": "2026-11-06T03:00:00+01:00",
+      "next_run_at": "2026-11-07T03:00:00+01:00",
       "last_run_at": "2026-11-05T03:12:05.080244+01:00",
       "last_status": "error",
       "last_error": "interrupted",
@@ -779,12 +715,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-06T04:00:58.298135+01:00",
+        "by": "cathedral:3149:0a463c9ff4ce45acb45ca3486297ef7f"
+      },
       "failure_streak": 2,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:00:00+01:00",
-        "dispatched_at": "2026-11-05T03:01:02.772279+01:00",
-        "lateness_seconds": 62.8,
+        "scheduled_at": "2026-11-06T03:00:00+01:00",
+        "dispatched_at": "2026-11-06T03:00:05.464860+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "last_failure": {
@@ -821,15 +760,15 @@
       "schedule_display": "0 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 113
+        "completed": 119
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:27:51.275820+02:00",
-      "next_run_at": "2026-11-05T04:00:00+01:00",
-      "last_run_at": "2026-11-05T00:12:12.806908+01:00",
+      "next_run_at": "2026-11-06T08:00:00+01:00",
+      "last_run_at": "2026-11-06T00:38:44.168264+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -840,9 +779,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T00:00:00+01:00",
-        "dispatched_at": "2026-11-05T00:00:24.140325+01:00",
-        "lateness_seconds": 24.1,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       }
     },
@@ -871,15 +810,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 403
+        "completed": 438
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T00:47:18.098461+02:00",
-      "next_run_at": "2026-11-05T04:00:00+01:00",
-      "last_run_at": "2026-11-05T03:38:22.154273+01:00",
+      "next_run_at": "2026-11-06T04:30:00+01:00",
+      "last_run_at": "2026-11-06T04:01:35.555677+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -890,9 +829,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:30:00+01:00",
-        "dispatched_at": "2026-11-05T03:30:57.080500+01:00",
-        "lateness_seconds": 57.1,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "last_failure": {
@@ -979,15 +918,15 @@
       "schedule_display": "*/1 * * * *",
       "repeat": {
         "times": null,
-        "completed": 9446
+        "completed": 9661
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T12:57:02.051323+02:00",
-      "next_run_at": "2026-11-05T03:52:00+01:00",
-      "last_run_at": "2026-11-05T03:49:59.205484+01:00",
+      "next_run_at": "2026-11-06T04:01:00+01:00",
+      "last_run_at": "2026-11-06T04:00:53.432617+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -998,19 +937,14 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:51:00+01:00",
-        "dispatched_at": "2026-11-05T03:51:57.073028+01:00",
-        "lateness_seconds": 57.1,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "last_failure": {
         "at": "2026-11-05T02:49:11.791058+01:00",
         "detail": "Restart-safe cron worker dispatch failed: cron external worker exited before ownership acknowledgement (exit 1); worker stderr: Failed to start transient scope unit: Transaction for hermes-worker-cron-e6738e2b9396-exec-ef34244fae07441ab55431c5b868ad70.scope/start is destructive (shutdown.target has 'start' job queued, but 'stop' is included in transaction)."
-      },
-      "pending_slot": {
-        "scheduled_at": "2026-11-05T03:51:00+01:00",
-        "at": "2026-11-05T03:51:57.073028+01:00",
-        "by": "cathedral:3042"
       }
     },
     {
@@ -1128,15 +1062,15 @@
       "schedule_display": "*/15 * * * *",
       "repeat": {
         "times": null,
-        "completed": 2862
+        "completed": 2908
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-27T04:45:17+02:00",
-      "next_run_at": "2026-11-05T04:00:00+01:00",
-      "last_run_at": "2026-11-05T03:45:58.081584+01:00",
+      "next_run_at": "2026-11-06T04:15:00+01:00",
+      "last_run_at": "2026-11-06T04:01:36.623611+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1148,9 +1082,9 @@
       "failure_streak": 0,
       "drift_alerted": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:45:00+01:00",
-        "dispatched_at": "2026-11-05T03:45:57.065412+01:00",
-        "lateness_seconds": 57.1,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       }
     },
@@ -1184,7 +1118,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-09-26T02:55:24.419482+02:00",
-      "next_run_at": "2026-11-06T03:30:00+01:00",
+      "next_run_at": "2026-11-07T03:30:00+01:00",
       "last_run_at": "2026-11-05T03:38:25.120053+01:00",
       "last_status": "ok",
       "last_error": null,
@@ -1199,12 +1133,15 @@
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia",
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:30:00+01:00",
-        "dispatched_at": "2026-11-05T03:30:57.080500+01:00",
-        "lateness_seconds": 57.1,
+        "scheduled_at": "2026-11-06T03:30:00+01:00",
+        "dispatched_at": "2026-11-06T03:30:05.464733+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-06T04:01:40.787029+01:00",
+        "by": "cathedral:3149:1a893893c2544a2aba10887b8eee5875"
+      },
       "last_failure": {
         "at": "2026-11-03T03:32:04.152221+01:00",
         "detail": "Script exited with code 2\nstdout:\n[backup-config] слепки сняты: config.yaml, jobs.json, скиллы\nСканирую /home/thomas/LivingCode/orchestration/skills-export\n  очищено   2 в devops/repair-api-keys/SKILL.md\n  очищено  21 в devops/repair-api-keys/scripts/full_clean.sh\n  очищено   9 в hermes/hermes-api-key-rotation/references/key-file-format.md\nСканирую /home/thomas/LivingCode/orchestration/hermes-config\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/jobs\n  чисто — ключей не найдено\nСканирую /home/thomas/LivingCode/orchestration/runtime\n  чисто — ключей не найдено\n\nВсего очищено: 32\n[backup-config] коммит создан\n[backup-config] git push: OK"
@@ -1284,7 +1221,7 @@
       "schedule_display": "cron 0 3,7,11,15,19,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 117
+        "completed": 123
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1292,25 +1229,25 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project1",
-      "next_run_at": "2026-11-05T07:00:00+01:00",
+      "next_run_at": "2026-11-06T07:00:00+01:00",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:00:00+01:00",
-        "dispatched_at": "2026-11-05T03:01:02.772279+01:00",
-        "lateness_seconds": 62.8,
+        "scheduled_at": "2026-11-06T03:00:00+01:00",
+        "dispatched_at": "2026-11-06T03:00:05.464860+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
-      "last_run_at": "2026-11-05T03:09:05.626505+01:00",
-      "last_status": "ok",
-      "last_error": null,
-      "failure_streak": 0,
+      "last_run_at": "2026-11-06T04:01:38.595770+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_154355_6619694040441.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "failure_streak": 1,
       "last_delivery_error": null,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-11-01T23:25:28.486748+01:00",
-        "detail": "Script exited with code 1\nstderr:\nTraceback (most recent call last):\n  File \"/home/thomas/LivingCode/orchestration/scripts/living_code_agent_wrapper.py\", line 91, in <module>\n    assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), \"мёртвая модель попала в белый список\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: мёртвая модель попала в белый список"
+        "at": "2026-11-06T04:01:38.595770+01:00",
+        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_154355_6619694040441.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
       "failure_deliver": "local"
     },
@@ -1342,7 +1279,7 @@
       "schedule_display": "cron 0 4,8,12,16,20 * * *",
       "repeat": {
         "times": null,
-        "completed": 100
+        "completed": 105
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1350,15 +1287,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project2",
-      "next_run_at": "2026-11-05T04:00:00+01:00",
+      "next_run_at": "2026-11-06T08:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T20:00:00+01:00",
-        "dispatched_at": "2026-11-04T20:00:35.453528+01:00",
-        "lateness_seconds": 35.5,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-04T21:19:16.082417+01:00",
+      "last_run_at": "2026-11-05T20:41:44.225788+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1367,8 +1304,8 @@
       "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-11-04T08:47:40.541338+01:00",
-        "detail": "Restart-safe cron worker exited with status -15 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.; worker stderr: <frozen runpy>:130: RuntimeWarning: 'cron.scheduler' found in sys.modules after import of package 'cron', but prior to execution of 'cron.scheduler'; this may result in unpredictable behaviour"
+        "at": "2026-11-05T16:23:15.836284+01:00",
+        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_527048_14956899041352.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
       "failure_deliver": "local"
     },
@@ -1400,7 +1337,7 @@
       "schedule_display": "cron 0 5,9,13,17,21 * * *",
       "repeat": {
         "times": null,
-        "completed": 98
+        "completed": 103
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1408,15 +1345,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project3",
-      "next_run_at": "2026-11-05T05:00:00+01:00",
+      "next_run_at": "2026-11-06T05:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T21:00:00+01:00",
-        "dispatched_at": "2026-11-04T21:00:35.449392+01:00",
-        "lateness_seconds": 35.4,
+        "scheduled_at": "2026-11-05T21:00:00+01:00",
+        "dispatched_at": "2026-11-05T21:00:23.658597+01:00",
+        "lateness_seconds": 23.7,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-04T21:42:58.809769+01:00",
+      "last_run_at": "2026-11-05T22:25:07.098647+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1458,7 +1395,7 @@
       "schedule_display": "cron 0 6,10,14,18,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 101
+        "completed": 105
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1466,15 +1403,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project4",
-      "next_run_at": "2026-11-05T06:00:00+01:00",
+      "next_run_at": "2026-11-06T06:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-04T22:00:00+01:00",
-        "dispatched_at": "2026-11-04T22:00:35.448764+01:00",
-        "lateness_seconds": 35.4,
+        "scheduled_at": "2026-11-05T22:00:00+01:00",
+        "dispatched_at": "2026-11-05T22:00:23.643152+01:00",
+        "lateness_seconds": 23.6,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-04T22:41:45.401149+01:00",
+      "last_run_at": "2026-11-05T23:22:20.770586+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1514,36 +1451,39 @@
       "schedule_display": "7 * * * *",
       "repeat": {
         "times": null,
-        "completed": 63
+        "completed": 75
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-03T12:38:16.736118+02:00",
-      "next_run_at": "2026-11-05T04:07:00+01:00",
-      "last_run_at": "2026-11-05T03:20:56.244621+01:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_8576_377956670435.json'\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
+      "next_run_at": "2026-11-06T04:07:00+01:00",
+      "last_run_at": "2026-11-05T22:45:22.586833+01:00",
+      "last_status": "ok",
+      "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
-      "failure_streak": 5,
+      "failure_streak": 0,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-06T04:01:13.834407+01:00",
+        "by": "cathedral:3149:09748c0c0f684670bcb9b5fd6289017f"
+      },
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:07:00+01:00",
-        "dispatched_at": "2026-11-05T03:12:05.532528+01:00",
-        "lateness_seconds": 305.5,
-        "kind": "late"
+        "scheduled_at": "2026-11-06T03:07:00+01:00",
+        "dispatched_at": "2026-11-06T03:07:05.462109+01:00",
+        "lateness_seconds": 5.5,
+        "kind": "on_time"
       },
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia",
       "last_failure": {
-        "at": "2026-11-05T03:20:56.244621+01:00",
-        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_8576_377956670435.json'\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
+        "at": "2026-11-05T20:56:22.062905+01:00",
+        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_1149660_31264189177867.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       }
     },
     {
@@ -1634,15 +1574,15 @@
       "schedule_display": "0 * * * *",
       "repeat": {
         "times": null,
-        "completed": 25
+        "completed": 47
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T00:00:00+01:00",
-      "next_run_at": "2026-11-05T04:00:00+01:00",
-      "last_run_at": "2026-11-05T03:08:37.097678+01:00",
+      "next_run_at": "2026-11-06T05:00:00+01:00",
+      "last_run_at": "2026-11-06T04:01:39.891722+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1653,9 +1593,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:00:00+01:00",
-        "dispatched_at": "2026-11-05T03:01:02.772279+01:00",
-        "lateness_seconds": 62.8,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "run_claim": null,
@@ -1687,15 +1627,15 @@
       "schedule_display": "0 */6 * * *",
       "repeat": {
         "times": null,
-        "completed": 3
+        "completed": 6
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T07:42:23.985131+01:00",
-      "next_run_at": "2026-11-05T06:00:00+01:00",
-      "last_run_at": "2026-11-05T00:32:35.913806+01:00",
+      "next_run_at": "2026-11-06T06:00:00+01:00",
+      "last_run_at": "2026-11-06T00:55:29.944781+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1714,10 +1654,10 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/orchestration",
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T00:00:00+01:00",
-        "dispatched_at": "2026-11-05T00:00:24.140325+01:00",
-        "lateness_seconds": 24.1,
-        "kind": "on_time"
+        "scheduled_at": "2026-11-06T00:00:00+01:00",
+        "dispatched_at": "2026-11-06T00:47:34.168425+01:00",
+        "lateness_seconds": 2854.2,
+        "kind": "late"
       },
       "fire_claim": null
     },
@@ -1794,22 +1734,22 @@
       "schedule_display": "0 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 5
+        "completed": 11
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T07:42:25.275603+01:00",
-      "next_run_at": "2026-11-05T04:00:00+01:00",
-      "last_run_at": "2026-11-05T00:14:47.374818+01:00",
+      "next_run_at": "2026-11-06T08:00:00+01:00",
+      "last_run_at": "2026-11-06T00:47:38.993249+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-04T20:26:32.343824+01:00",
-        "detail": "Script exited with code 1\nstdout:\nМЁРТВ   LV-node-health               sched=*/1 * * * *    last=11-04T20:17 age=0.2ч\n  ЖИВ     LV-artist                    sched=30 0,2,4,6,8,10,12,14,16,18,20,22 * * * last=11-04T19:47 age=0.7ч\n  PAUSED  LV-coder-cybertarot          sched=               last=11-04T19:39 age=0.8ч\n  ЖИВ     LV-coder-cybertarot-full     sched=               last=11-04T06:35 age=13.9ч\n  ЖИВ     LV-coder-elemental-life      sched=               last=11-04T06:27 age=14.0ч\n  ЖИВ     LV-coder-elemental-life-2    sched=               last=11-04T06:34 age=13.9ч\n  ЖИВ     LV-coder-paranoidx           sched=7 * * * *      last=11-04T17:42 age=2.7ч\n  ЖИВ     LV-coder-project1            sched=0 3,7,11,15,19,23 * * * last=11-04T20:26 age=0.0ч\n  ЖИВ     LV-coder-project2            sched=0 4,8,12,16,20 * * * last=11-04T17:09 age=3.3ч\n  ЖИВ     LV-coder-project3            sched=0 5,9,13,17,21 * * * last=11-04T18:12 age=2.2ч\n  ЖИВ     LV-coder-project4            sched=0 6,10,14,18,22 * * * last=11-04T19:19 age=1.1ч\n  ЖИВ     LV-coder-superguard          sched=               last=11-04T06:20 age=14.1ч\n  ЖИВ     LV-config-backup             sched=30 3 * * *     last=11-04T03:30 age=16.9ч\n  ЖИВ     LV-critic                    sched=0 */6 * * *    last=11-04T19:18 age=1.1ч\n  ЖИВ     LV-cycle-start               sched=0 */4 * * *    last=11-04T20:22 age=0.1ч\n  ЖИВ     LV-dj-musician               sched=40 1,3,5,7,9,11,13,15,17,19,21,23 * * * last=11-04T20:17 age=0.2ч\n  ЖИВ     LV-extinction-check          sched=0 3 * * *      last=11-04T03:00 age=17.4ч\n  ЖИВ     LV-graph-pulse-export        sched=0 */4 * * *    last=11-04T20:22 age=0.1ч\n  ЖИВ     LV-harness-opt               sched=0 3 * * *      last=11-04T03:04 age=17.4ч\n  ЖИВ     LV-inquisitor                sched=35 * * * *     last=11-04T20:15 age=0.2ч\n  PAUSED  LV-lord-of-code              sched=               last=11-02T15:23 age=53.0ч\n  ЖИВ     LV-model-sync                sched=0 2 * * 0      last=11-01T10:20 age=82.1ч\n  PAUSED  LV-night-artist              sched=*/30 2-5 * * * last=08-18T07:29 age=1886.0ч\n  PAUSED  LV-night-musician            sched=*/30 2-5 * * * last=08-18T07:29 age=1886.0ч\n  PAUSED  LV-producer                  sched=               last=11-02T15:25 age=53.0ч\n  ЖИВ     LV-professor                 sched=*/30 * * * *   last=11-04T20:22 age=0.1ч\n  НОВ     LV-proposer                  sched=0 5 * * 1      last=никогда age=—\n  ЖИВ     LV-role-pulse                sched=0 */4 * * *    last=11-04T17:09 age=3.3ч\n  ЖИВ     LV-searcher                  sched=50 * * * *     last=11-04T18:58 age=1.5ч\n  ЖИВ     LV-super-supervisor          sched=0 * * * *      last=11-04T20:15 age=0.2ч\n  PAUSED  LV-ui-gate                   sched=               last=11-02T15:26 age=53.0ч\n  ЖИВ     LV-vault-sync                sched=*/30 * * * *   last=11-04T20:22 age=0.1ч\n  ЖИВ     Topic252 → Учебник конвейер  sched=*/15 * * * *   last=11-04T20:22 age=0.1ч\n\nПульс: 33 ролей, ЖИВ/БОЛЕН/PAUSED — ок, МЁРТВ: 1 — LV-node-health"
+        "at": "2026-11-05T20:39:29.339625+01:00",
+        "detail": "Script exited with code 1\nstdout:\nМЁРТВ   LV-node-health               sched=*/1 * * * *    last=11-05T20:04 age=0.6ч\n  ЖИВ     LV-artist                    sched=30 0,2,4,6,8,10,12,14,16,18,20,22 * * * last=11-05T19:06 age=1.6ч\n  ЖИВ     LV-coder-cybertarot          sched=               last=11-04T19:39 age=25.0ч\n  БОЛЕН   LV-coder-cybertarot-full     sched=               last=11-04T06:35 age=38.1ч\n  ЖИВ     LV-coder-godmode-living-code sched=40 */2 * * *   last=11-05T19:24 age=1.2ч\n  ЖИВ     LV-coder-godmodemarketolog   sched=47 */2 * * *   last=11-05T19:21 age=1.3ч\n  ЖИВ     LV-coder-paranoidx           sched=7 * * * *      last=11-05T19:08 age=1.5ч\n  ЖИВ     LV-coder-project1            sched=0 3,7,11,15,19,23 * * * last=11-05T20:05 age=0.6ч\n  ЖИВ     LV-coder-project2            sched=0 4,8,12,16,20 * * * last=11-05T16:23 age=4.3ч\n  ЖИВ     LV-coder-project3            sched=0 5,9,13,17,21 * * * last=11-05T18:15 age=2.4ч\n  ЖИВ     LV-coder-project4            sched=0 6,10,14,18,22 * * * last=11-05T19:07 age=1.5ч\n  БОЛЕН   LV-coder-superguard          sched=               last=11-04T06:20 age=38.3ч\n  ЖИВ     LV-config-backup             sched=30 3 * * *     last=11-05T03:38 age=17.0ч\n  ЖИВ     LV-critic                    sched=0 */6 * * *    last=11-05T18:56 age=1.7ч\n  ЖИВ     LV-cycle-start               sched=0 */4 * * *    last=11-05T20:22 age=0.3ч\n  ЖИВ     LV-dj-musician               sched=40 1,3,5,7,9,11,13,15,17,19,21,23 * * * last=11-05T20:04 age=0.6ч\n  ЖИВ     LV-extinction-check          sched=0 3 * * *      last=11-05T03:08 age=17.5ч\n  ЖИВ     LV-graph-pulse-export        sched=0 */4 * * *    last=11-05T20:10 age=0.5ч\n  ЖИВ     LV-harness-opt               sched=0 3 * * *      last=11-05T03:12 age=17.5ч\n  ЖИВ     LV-inquisitor                sched=35 * * * *     last=11-05T20:22 age=0.3ч\n  ЖИВ     LV-intake                    sched=15 */2 * * *   last=11-05T18:56 age=1.7ч\n  PAUSED  LV-lord-of-code              sched=               last=11-02T15:23 age=77.3ч\n  ЖИВ     LV-model-sync                sched=0 2 * * 0      last=11-01T10:20 age=106.3ч\n  PAUSED  LV-night-artist              sched=*/30 2-5 * * * last=08-18T07:29 age=1910.2ч\n  PAUSED  LV-night-musician            sched=*/30 2-5 * * * last=08-18T07:29 age=1910.2ч\n  PAUSED  LV-producer                  sched=               last=11-02T15:25 age=77.2ч\n  ЖИВ     LV-professor                 sched=*/30 * * * *   last=11-05T19:59 age=0.7ч\n  НОВ     LV-proposer                  sched=0 5 * * 1      last=никогда age=—\n  ЖИВ     LV-role-pulse                sched=0 */4 * * *    last=11-05T16:23 age=4.3ч\n  ЖИВ     LV-searcher                  sched=50 * * * *     last=11-05T20:39 age=0.0ч\n  ЖИВ     LV-super-supervisor          sched=0 * * * *      last=11-05T20:39 age=0.0ч\n  PAUSED  LV-ui-gate                   sched=               last=11-02T15:26 age=77.2ч\n  ЖИВ     LV-vault-sync                sched=*/30 * * * *   last=11-05T20:22 age=0.3ч\n  ЖИВ     Topic252 → Учебник конвейер  sched=*/15 * * * *   last=11-05T20:22 age=0.3ч\n\nПульс: 34 ролей, ЖИВ/БОЛЕН/PAUSED — ок, МЁРТВ: 1 — LV-node-health"
       },
       "failure_streak": 0,
       "deliver": "local",
@@ -1824,9 +1764,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/orchestration",
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T00:00:00+01:00",
-        "dispatched_at": "2026-11-05T00:00:24.140325+01:00",
-        "lateness_seconds": 24.1,
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -1856,24 +1796,24 @@
       "schedule_display": "every 30m",
       "repeat": {
         "times": null,
-        "completed": 9
+        "completed": 33
       },
-      "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
+      "enabled": false,
+      "state": "paused",
+      "paused_at": "2026-11-06T04:00:50.332134+01:00",
+      "paused_reason": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/24bd665cc6f627b60946678cbe2d5ed776a649e562fee24a970839d93c5fa2a3.json: runtime_draining",
       "created_at": "2026-11-04T22:29:43.106203+01:00",
-      "next_run_at": "2026-11-05T04:08:20.821231+01:00",
-      "last_run_at": "2026-11-05T03:38:20.821231+01:00",
-      "last_status": "ok",
-      "last_error": null,
+      "next_run_at": "2026-11-06T04:30:50.955346+01:00",
+      "last_run_at": "2026-11-06T04:00:50.955346+01:00",
+      "last_status": "error",
+      "last_error": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.",
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-05T02:51:51.639320+01:00",
-        "detail": "interrupted"
+        "at": "2026-11-06T04:00:50.955346+01:00",
+        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
       },
-      "failure_streak": 0,
+      "failure_streak": 2,
       "deliver": "local",
       "origin": {
         "platform": "local",
@@ -1886,14 +1826,14 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/w420-install",
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:21:51.686472+01:00",
-        "dispatched_at": "2026-11-05T03:22:15.940344+01:00",
-        "lateness_seconds": 24.3,
+        "scheduled_at": "2026-11-06T03:44:05.509597+01:00",
+        "dispatched_at": "2026-11-06T03:45:05.464882+01:00",
+        "lateness_seconds": 60.0,
         "kind": "on_time"
       },
       "fire_claim": null,
       "canonical_completions": [
-        "e0ee11d3b0524fbabe3a3526e800b10d"
+        "90c1a5ab6b8b4d2384d7494b58f3cae1"
       ]
     },
     {
@@ -1921,22 +1861,22 @@
       "schedule_display": "every 60m",
       "repeat": {
         "times": null,
-        "completed": 6
+        "completed": 20
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T22:29:43.134210+01:00",
-      "next_run_at": "2026-11-05T04:24:57.118561+01:00",
-      "last_run_at": "2026-11-05T03:24:57.091196+01:00",
+      "next_run_at": "2026-11-06T05:01:31.072653+01:00",
+      "last_run_at": "2026-11-06T03:22:00.446698+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-05T03:17:03.781205+01:00",
-        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
+        "at": "2026-11-05T16:22:59.368920+01:00",
+        "detail": "GatewayUnavailableError: Gateway draining: not_ready"
       },
       "failure_streak": 0,
       "deliver": "local",
@@ -1951,14 +1891,14 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/w420-install",
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:01:25.388174+01:00",
-        "dispatched_at": "2026-11-05T03:12:05.532528+01:00",
-        "lateness_seconds": 640.1,
-        "kind": "late"
+        "scheduled_at": "2026-11-05T23:51:41.569281+01:00",
+        "dispatched_at": "2026-11-06T02:12:06.138690+01:00",
+        "lateness_seconds": 8424.6,
+        "kind": "catch_up"
       },
       "fire_claim": null,
       "canonical_completions": [
-        "a907c682db354b8cb16f2ba9ba4de89d"
+        "5fa6289a512740478b2cc3d6b7330102"
       ]
     },
     {
@@ -1986,24 +1926,24 @@
       "schedule_display": "every 120m",
       "repeat": {
         "times": null,
-        "completed": 2
+        "completed": 9
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T22:29:43.164130+01:00",
-      "next_run_at": "2026-11-05T04:49:12.264024+01:00",
-      "last_run_at": "2026-11-05T02:49:12.264024+01:00",
+      "next_run_at": "2026-11-06T06:01:31.698960+01:00",
+      "last_run_at": "2026-11-06T03:49:55.822677+01:00",
       "last_status": "error",
-      "last_error": "Restart-safe cron worker exited with status -15 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.; worker stderr: <frozen runpy>:130: RuntimeWarning: 'cron.scheduler' found in sys.modules after import of package 'cron', but prior to execution of 'cron.scheduler'; this may result in unpredictable behaviour",
+      "last_error": "RuntimeError: Provider has been unresponsive (no response received) for 6 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.",
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-05T02:49:12.264024+01:00",
-        "detail": "Restart-safe cron worker exited with status -15 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.; worker stderr: <frozen runpy>:130: RuntimeWarning: 'cron.scheduler' found in sys.modules after import of package 'cron', but prior to execution of 'cron.scheduler'; this may result in unpredictable behaviour"
+        "at": "2026-11-06T03:49:55.822677+01:00",
+        "detail": "RuntimeError: Provider has been unresponsive (no response received) for 6 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry."
       },
-      "failure_streak": 2,
+      "failure_streak": 1,
       "deliver": "local",
       "origin": {
         "platform": "local",
@@ -2016,12 +1956,15 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/w420-install",
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T02:34:51.992823+01:00",
-        "dispatched_at": "2026-11-05T02:35:34.925507+01:00",
-        "lateness_seconds": 42.9,
-        "kind": "on_time"
+        "scheduled_at": "2026-11-06T01:16:54.446548+01:00",
+        "dispatched_at": "2026-11-06T02:12:06.138690+01:00",
+        "lateness_seconds": 3311.7,
+        "kind": "late"
       },
-      "fire_claim": null
+      "fire_claim": null,
+      "canonical_completions": [
+        "ce62eec59eaa4a7eb87946ecb19477ed"
+      ]
     },
     {
       "id": "21a3c1789e14",
@@ -2046,18 +1989,18 @@
       "schedule_display": "every day at 9am",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 1
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T22:29:43.192344+01:00",
-      "next_run_at": "2026-11-05T09:00:00+01:00",
-      "last_run_at": null,
-      "last_status": null,
+      "next_run_at": "2026-11-06T09:00:00+01:00",
+      "last_run_at": "2026-11-05T10:01:18.493869+01:00",
+      "last_status": "delivery_failed",
       "last_error": null,
-      "last_delivery_error": null,
+      "last_delivery_error": "live adapter send to telegram:-1004431090317:252 delivered 1 of 2 chunks, then failed: flood_control:899.0",
       "last_delivery_unverified": null,
       "last_failure": null,
       "failure_streak": 0,
@@ -2071,7 +2014,17 @@
         "scope_id": null
       },
       "enabled_toolsets": null,
-      "workdir": "/home/thomas/w420-install"
+      "workdir": "/home/thomas/w420-install",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-05T09:00:00+01:00",
+        "dispatched_at": "2026-11-05T09:00:11.737429+01:00",
+        "lateness_seconds": 11.7,
+        "kind": "on_time"
+      },
+      "fire_claim": null,
+      "canonical_completions": [
+        "535333d5b4a043ea8f1bb48ca827215a"
+      ]
     },
     {
       "id": "aecf787b6f3c",
@@ -2096,20 +2049,23 @@
       "schedule_display": "every day at 4am",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 2
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T22:29:43.225035+01:00",
-      "next_run_at": "2026-11-05T04:00:00+01:00",
-      "last_run_at": null,
-      "last_status": null,
+      "next_run_at": "2026-11-07T04:00:00+01:00",
+      "last_run_at": "2026-11-05T04:23:22.503943+01:00",
+      "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
-      "last_failure": null,
+      "last_failure": {
+        "at": "2026-11-05T04:18:21.324289+01:00",
+        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
+      },
       "failure_streak": 0,
       "deliver": "local",
       "origin": {
@@ -2123,7 +2079,17 @@
       "enabled_toolsets": [
         "terminal"
       ],
-      "workdir": "/home/thomas/w420-install"
+      "workdir": "/home/thomas/w420-install",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
+        "kind": "on_time"
+      },
+      "fire_claim": null,
+      "canonical_completions": [
+        "14fb293b1d40482bbe0546f236a5b68b"
+      ]
     },
     {
       "id": "16985abc09bc",
@@ -2148,22 +2114,22 @@
       "schedule_display": "every 15m",
       "repeat": {
         "times": null,
-        "completed": 14
+        "completed": 49
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T22:29:43.255150+01:00",
-      "next_run_at": "2026-11-05T04:04:59.461750+01:00",
-      "last_run_at": "2026-11-05T03:34:18.167508+01:00",
+      "next_run_at": "2026-11-06T04:16:33.521392+01:00",
+      "last_run_at": "2026-11-06T03:34:34.067896+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-04T23:20:23.183571+01:00",
-        "detail": "GatewayUnavailableError: Gateway starting: deadline"
+        "at": "2026-11-05T20:57:23.667571+01:00",
+        "detail": "RuntimeError: Operation interrupted: waiting for model response (792.7s elapsed)."
       },
       "failure_streak": 0,
       "deliver": "local",
@@ -2180,17 +2146,14 @@
       ],
       "workdir": "/home/thomas/.w420",
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T03:49:18.167508+01:00",
-        "dispatched_at": "2026-11-05T03:49:57.072773+01:00",
-        "lateness_seconds": 38.9,
+        "scheduled_at": "2026-11-06T03:49:34.067896+01:00",
+        "dispatched_at": "2026-11-06T03:50:05.464165+01:00",
+        "lateness_seconds": 31.4,
         "kind": "on_time"
       },
-      "fire_claim": {
-        "at": "2026-11-05T03:52:00.314410+01:00",
-        "by": "cathedral:3042:7a14e22e29e04e1eba987c328b4b1b43"
-      },
+      "fire_claim": null,
       "canonical_completions": [
-        "09bc30ae0d6e4a6aaa81409f23d7009d"
+        "d9b400a2ab5b455eb196509bd9f8d3fa"
       ]
     },
     {
@@ -2281,15 +2244,15 @@
       "schedule_display": "15 */2 * * *",
       "repeat": {
         "times": null,
-        "completed": 1
+        "completed": 11
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-05T01:29:59.172433+01:00",
-      "next_run_at": "2026-11-05T04:15:00+01:00",
-      "last_run_at": "2026-11-05T02:31:15.473623+01:00",
+      "next_run_at": "2026-11-06T04:15:00+01:00",
+      "last_run_at": "2026-11-06T03:34:36.912951+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -2309,16 +2272,16 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-05T02:15:00+01:00",
-        "dispatched_at": "2026-11-05T02:15:13.487272+01:00",
-        "lateness_seconds": 13.5,
+        "scheduled_at": "2026-11-06T02:15:00+01:00",
+        "dispatched_at": "2026-11-06T02:15:05.463322+01:00",
+        "lateness_seconds": 5.5,
         "kind": "on_time"
       }
     },
     {
       "id": "fb3d8361df19",
       "name": "LV-coder-godmode-living-code",
-      "prompt": "file:/tmp/intake_prompt_1793842173.txt",
+      "prompt": "Ты — Кодер протокола Живого Кода (слот перепрофилирован Рекрутёром).\n\nЦелевой проект: godmode-living-code\nПуть: /home/thomas/LivingCode/Projects/godmode-living-code\nПлан: /home/thomas/LivingCode/Projects/godmode-living-code/PLAN.md\n\nПорядок цикла (обязателен):\n\n1. Прочитай PLAN.md и последние журналы проекта. Выбери СЛЕДУЮЩУЮ незавершённую задачу плана (не перескакивай вперёд, не начинай новую, пока текущая не закрыта).\n2. Реализуй задачу: пиши код, обновляй/добавляй тесты.\n3. Проверь сборку и тесты. Если ломается — чини до зелёного состояния, не оставляй сломанный код.\n4. Отметь выполненную задачу в PLAN.md ([x]).\n5. Обнови журнал проекта: /home/thomas/LivingCode/Projects/godmode-living-code/journals/cycle-<дата>.md — что сделано, что дальше.\n6. Закоммить в git проекта осмысленным сообщением по-русски. НЕ пушить никуда.\n7. ОТЧЁТ: ровно ОДИН MD-файл в /home/thomas/LivingCode/reports/coder-godmode-living-code-<дата>.md, 5–15 строк, ПО-РУССКИ, коротко и по делу. НЕ отправляй сам — доставку выполняет движок.\n\nКогда все задачи плана выполнены и критерий завершения достигнут: напиши в журнале «ПРОЕКТ ГОТОВ К ЗАМОРОЗКЕ» и в отчёте укажи это первой строкой.\nЗапрещено: бан на модели-подстроки nemotron; выдумывать результаты проверок.",
       "skills": [],
       "skill": null,
       "model": "mistralai/mistral-large-4-1t-a52b",
@@ -2338,21 +2301,24 @@
       "schedule_display": "40 */2 * * *",
       "repeat": {
         "times": null,
-        "completed": 0
+        "completed": 12
       },
-      "enabled": true,
-      "state": "scheduled",
-      "paused_at": null,
-      "paused_reason": null,
+      "enabled": false,
+      "state": "paused",
+      "paused_at": "2026-11-06T04:00:44.141077+01:00",
+      "paused_reason": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/9de44b300a5d21628a0afc69b3d77cc15ea5836e312e9a876281e6eeef1d1866.json: Gateway disconnected; turn outcome is unknown. Resume the printed session ID to check whether it completed or was interrupted; do not resend the work.",
       "created_at": "2026-11-05T03:44:14.884663+01:00",
-      "next_run_at": "2026-11-05T04:40:00+01:00",
-      "last_run_at": null,
-      "last_status": null,
-      "last_error": null,
+      "next_run_at": "2026-11-06T04:40:00+01:00",
+      "last_run_at": "2026-11-06T04:00:44.390450+01:00",
+      "last_status": "error",
+      "last_error": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.",
       "last_delivery_error": null,
       "last_delivery_unverified": null,
-      "last_failure": null,
-      "failure_streak": 0,
+      "last_failure": {
+        "at": "2026-11-06T04:00:44.390450+01:00",
+        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
+      },
+      "failure_streak": 1,
       "deliver": "local",
       "origin": {
         "platform": "local",
@@ -2363,8 +2329,131 @@
         "scope_id": null
       },
       "enabled_toolsets": null,
-      "workdir": "/home/thomas/LivingCode"
+      "workdir": "/home/thomas/LivingCode",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-06T02:40:00+01:00",
+        "dispatched_at": "2026-11-06T02:40:05.468846+01:00",
+        "lateness_seconds": 5.5,
+        "kind": "on_time"
+      },
+      "fire_claim": null,
+      "canonical_completions": [
+        "dab265c917e2478c99fef460d2fc36c3"
+      ]
+    },
+    {
+      "id": "4e8b1e624d89",
+      "name": "LV-coder-godmodemarketolog",
+      "prompt": "Ты — Кодер протокола Живого Кода (слот перепрофилирован Рекрутёром).\n\nЦелевой проект: GodModeMarketolog\nПуть: /home/thomas/LivingCode/Projects/GodModeMarketolog\nПлан: /home/thomas/LivingCode/Projects/GodModeMarketolog/PLAN.md\n\nПорядок цикла (обязателен):\n\n1. Прочитай PLAN.md и последние журналы проекта. Выбери СЛЕДУЮЩУЮ незавершённую задачу плана (не перескакивай вперёд, не начинай новую, пока текущая не закрыта).\n2. Реализуй задачу: пиши код, обновляй/добавляй тесты.\n3. Проверь сборку и тесты. Если ломается — чини до зелёного состояния, не оставляй сломанный код.\n4. Отметь выполненную задачу в PLAN.md ([x]).\n5. Обнови журнал проекта: /home/thomas/LivingCode/Projects/GodModeMarketolog/journals/cycle-<дата>.md — что сделано, что дальше.\n6. Закоммить в git проекта осмысленным сообщением по-русски. НЕ пушить никуда.\n7. ОТЧЁТ: ровно ОДИН MD-файл в /home/thomas/LivingCode/reports/coder-GodModeMarketolog-<дата>.md, 5–15 строк, ПО-РУССКИ, коротко и по делу. НЕ отправляй сам — доставку выполняет движок.\n\nКогда все задачи плана выполнены и критерий завершения достигнут: напиши в журнале «ПРОЕКТ ГОТОВ К ЗАМОРОЗКЕ» и в отчёте укажи это первой строкой.\nЗапрещено: бан на модели-подстроки nemotron; выдумывать результаты проверок.",
+      "skills": [],
+      "skill": null,
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "47 */2 * * *",
+        "display": "47 */2 * * *"
+      },
+      "schedule_display": "47 */2 * * *",
+      "repeat": {
+        "times": null,
+        "completed": 9
+      },
+      "enabled": false,
+      "state": "paused",
+      "paused_at": "2026-11-06T04:00:43.348752+01:00",
+      "paused_reason": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/f38f9def68b95cf08e1f1394c062bb090a87d673307e1886751435cb07e48a8a.json: Gateway disconnected; turn outcome is unknown. Resume the printed session ID to check whether it completed or was interrupted; do not resend the work.",
+      "created_at": "2026-11-05T07:21:47.479822+01:00",
+      "next_run_at": "2026-11-06T04:47:00+01:00",
+      "last_run_at": "2026-11-06T04:00:43.685304+01:00",
+      "last_status": "error",
+      "last_error": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.",
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": {
+        "at": "2026-11-06T04:00:43.685304+01:00",
+        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
+      },
+      "failure_streak": 1,
+      "deliver": "local",
+      "origin": null,
+      "enabled_toolsets": null,
+      "workdir": "/home/thomas/LivingCode",
+      "last_dispatch": {
+        "scheduled_at": "2026-11-06T02:47:00+01:00",
+        "dispatched_at": "2026-11-06T02:47:05.465284+01:00",
+        "lateness_seconds": 5.5,
+        "kind": "on_time"
+      },
+      "fire_claim": null,
+      "canonical_completions": [
+        "aaf689b1d4834826b971ac5eafc1c56d"
+      ]
+    },
+    {
+      "id": "08675e02fe8e",
+      "name": "self-health-maintenance",
+      "prompt": "",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": "self_health.sh",
+      "no_agent": true,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 */4 * * *",
+        "display": "0 */4 * * *"
+      },
+      "schedule_display": "0 */4 * * *",
+      "repeat": {
+        "times": null,
+        "completed": 2
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-05T14:41:22.110417+01:00",
+      "next_run_at": "2026-11-06T08:00:00+01:00",
+      "last_run_at": "2026-11-06T04:01:34.291386+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": {
+        "platform": "local",
+        "chat_id": "local-8dec29d97e21ca8f92bdefb5682f9b5c0550ff7fe54b84c5f3077223f0de611c",
+        "chat_name": null,
+        "thread_id": null,
+        "user_id": "uid:1000",
+        "scope_id": null
+      },
+      "enabled_toolsets": null,
+      "workdir": null,
+      "last_dispatch": {
+        "scheduled_at": "2026-11-06T04:00:00+01:00",
+        "dispatched_at": "2026-11-06T04:00:05.466288+01:00",
+        "lateness_seconds": 5.5,
+        "kind": "on_time"
+      },
+      "fire_claim": null
     }
   ],
-  "updated_at": "2026-11-05T03:52:00.315384+01:00"
+  "updated_at": "2026-11-06T04:01:40.787910+01:00"
 }

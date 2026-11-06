@@ -13,6 +13,23 @@ description: Debug Tauri 2.x desktop app window not showing content
 - Проверьте API напрямую (curl/websockets), минуя Tauri: `cargo run --bin test-api-client`
 - Если бэкенд отвечает — проблема в desktop-обёртке, а не в API.
 
+### 1a. Отличите ошибку webview от ошибки бэкенда
+- Сообщение вида «Could not connect to localhost: Connection refused» на белом экране — это страница-заглушка самого webview (Chromium/WebKit), а не текст вашего приложения: значит не загрузилась сама страница, а не отвечает API.
+- Проверьте, что ассеты вшиты в бинарь: `strings <binary> | grep -c '<title из index.html>'` — ноль совпадений означает, что фронтенд не встроен.
+- `build.devUrl` присутствует в строках release-бинаря всегда — сам по себе это не признак того, что страница грузится по нему; devUrl используется только в dev-сборке.
+- Фронтенд пересобран, а бинарь — нет: ассеты вшиваются на этапе сборки Rust, поэтому после `npm run build` нужно пересобрать приложение и перезапустить процесс, иначе в окне останется старая версия интерфейса.
+
+### 1b. Прочитайте ошибку с экрана пользователя, а не по догадкам
+- Сделайте скриншот рабочего стола и прочитайте текст через vision: так видно, что реально в окне, и отличается ошибка приложения от заглушки браузера.
+- KDE Plasma (Wayland):
+  ```bash
+  export XDG_RUNTIME_DIR=/run/user/$(id -u)
+  export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+  export WAYLAND_DISPLAY=wayland-0
+  spectacle -b -n -f -o /tmp/shot.png
+  ```
+- `gnome-screenshot` и `org.gnome.Shell.Screenshot` под Plasma недоступны — используйте `spectacle`.
+
 ### 2. Проверьте frontendDist в tauri.conf.json
 - Путь должен быть относительным к папке с `tauri.conf.json`
 - Неверно: `"../src-tauri/gen"` (выходит на уровень выше)
@@ -59,6 +76,7 @@ description: Debug Tauri 2.x desktop app window not showing content
 | Симптом | Причина | Исправление |
 |---------|---------|-------------|
 | Окно с `Connection refused` | frontendDist неверен или фронтенд не собран | Исправить путь в tauri.conf.json, `npm run build`, `cargo tauri build` |
+| Белый экран со страницей-ошибкой webview «Could not connect to localhost: Connection refused» | Сама страница не загрузилась (origin/ассеты), при этом API может отвечать | Проверить вшитые ассеты (`strings`), `build.frontendDist`, origin страницы; не искать причину в бэкенде |
 | Пустое окно, ошибок нет | WAYLAND_DISPLAY не установлен | `export WAYLAND_DISPLAY=wayland-0` |
 | Окно не создаётся | DISPLAY/XAUTHORITY не установлены (X11) | `export DISPLAY=:0; export XAUTHORITY=...` |
 | `invoke` не определен | `import { invoke } from '@tauri-apps/api/core'` отсутствует в main.js | Добавить импорт, сделать `<script type="module">` |
@@ -100,5 +118,7 @@ description: Debug Tauri 2.x desktop app window not showing content
 ### Правило
 
 Если окно Tauri показывает ошибку подключения, а API отвечает при прямом тесте — проблема в 99% случаев в `frontendDist`, способе сборки или `connect-src` в CSP, а не в бэкенде.
+
+Если симптом пережил фикс — не повторяйте ту же гипотезу: выпишите слои (процесс → порт → артефакты сборки → интеграция с DE: иконки, `.desktop`, systemd → скриншот реального UI) и проверьте каждый своим доказательством.
 
 Если элемент не применяет стили (например, лог не ограничен по высоте) — в 99% случаев пропущена закрывающая скобка `}` в CSS выше по файлу.

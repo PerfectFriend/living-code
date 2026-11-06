@@ -6,7 +6,7 @@ Order matters — run all, capture real output, only then claim done:
 source ~/build/env.sh && cd /home/thomas/w420-install
 
 # 1. unit tests (whole lib)
-cargo test -p w420 --lib            # expect: all pass except known env-dependent failures (e.g. sysops::gitleaks) — name them explicitly
+cargo test -p w420 --lib            # expect: all pass — the suite must stay fully green with no standing known-failures; the passed-count grows as tests are added (90/0 after Этап 18), so check the count against the previous phase rather than a hardcoded number; if a test fails, name it explicitly and fix it
 
 # 2. targeted module tests
 cargo test -p w420 --lib -- firewall siem edr emergency voice
@@ -39,4 +39,6 @@ nft list table inet w420_fw 2>&1 | head -5   # error 'No such file' = table abse
 Rules:
 - A phase is "verified" only with the real outputs above in hand — no "should work" claims.
 - Kernel-touching tests must clean up after themselves (delete the test table) so the host is left unchanged.
+- Long cargo runs (>600 s) get auto-promoted to background processes — then poll with `process_manage` (`action=wait/poll`, session_id from the start message) instead of re-running the same command.
+- A terminal command blocked on user approval that times out must NOT be retried or rephrased into the same outcome — wait for the user to respond. Prefer short single-purpose commands over long `&&`-chains (heredocs and compound probes are the usual approval triggers).
 - Then write `<phase>-report.md` in the repo root and send it: `hermes --profile cathedral send --to telegram:-1004431090317:252 "MEDIA:/home/thomas/w420-install/<phase>-report.md"` (expect `sent`; one file per call).
