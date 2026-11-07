@@ -6,7 +6,8 @@ Order matters — run all, capture real output, only then claim done:
 source ~/build/env.sh && cd /home/thomas/w420-install
 
 # 1. unit tests (whole lib)
-cargo test -p w420 --lib            # expect: all pass — the suite must stay fully green with no standing known-failures; the passed-count grows as tests are added (90/0 after Этап 18), so check the count against the previous phase rather than a hardcoded number; if a test fails, name it explicitly and fix it
+cargo test -p w420 --lib            # expect: all pass — the suite must stay fully green with no standing known-failures; the passed-count grows as tests are added, so check the count against the previous phase rather than a hardcoded number; if a test fails, name it explicitly and fix it
+cargo test --workspace              # full workspace, PLAIN — `-- --count=1` is rejected by the tts-rust bin test harness ("Unrecognized option: 'count'") and fails the whole run; use per-crate `--lib` if a flag is needed
 
 # 2. targeted module tests
 cargo test -p w420 --lib -- firewall siem edr emergency voice

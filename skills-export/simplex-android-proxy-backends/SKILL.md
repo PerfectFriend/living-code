@@ -68,14 +68,14 @@ bash ~/Projects/SMPX/hermes-package/scripts/verify_before_build.sh
 ```
 
 ### 7. Attempt the Android build
-Use `background=true` (Hermes terminal) — Gradle builds commonly exceed the 420 s foreground cap.
+Set the env vars, then run the build in a DETACHED tmux session (foreground caps at ~420 s, `background=true` is SIGTERM'd at ~300 s with exit 143 and no incremental progress — tmux survives both):
 ```bash
 export ANDROID_HOME=/home/thomas/build/android-sdk
 export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724
 export JAVA_HOME=/home/thomas/build/jdk/current
 cd /home/thomas/simplex-fork-work/simplex-chat/apps/multiplatform
-./gradlew :android:compileFossDebugKotlin --no-daemon
-./gradlew :android:assembleFossDebug --no-daemon
+tmux new-session -d -s nexxbuild './gradlew :android:compileFossDebugKotlin :android:assembleFossDebug --offline --no-daemon > /tmp/build.log 2>&1; echo "GRADLE_EXIT=$?" >> /tmp/build.log'
+sleep 280; grep -E "GRADLE_EXIT|BUILD" /tmp/build.log | tail -2
 ```
 
 ## Pitfalls
@@ -92,6 +92,8 @@ cd /home/thomas/simplex-fork-work/simplex-chat/apps/multiplatform
 - **libv2ray.aar is ~60 MB:** Confirm packaging does not strip `.so` files.
 - **CMake native library blocker for `assembleFossDebug`:** CMake link stage requires prebuilt `libsimplex.so` and `libsupport.so` in `common/src/commonMain/cpp/android/libs/<abi>/` (arm64-v8a, armeabi-v7a, x86_64, x86). Without them `:android:buildCMakeDebug[arm64-v8a] FAILED` with `ninja: error: ...libsimplex.so, missing and no known rule to make it`. Kotlin compilation (`:common:compileDebugKotlinAndroid`, `:android:compileFossDebugKotlin`) is unaffected — the blocker is only at link/package time. Do not treat this as a proxy-code failure. Fix: obtain prebuilt `.so` files from upstream SimpleX or hermes-package, or build them from upstream C++ sources.
 - **No runtime test without device/emulator:** `adb devices` must show a device or running AVD before `curl -x socks5h://127.0.0.1:<port> https://ifconfig.co`.
+- **Grep for every declaration of a class before patching it:** the fork duplicates some classes across `chat.simplex.app.domain...` and `chat.simplex.common.domain...` (e.g. two `PortAllocator` classes in the proxy backends packages). Patching only the copy one file imports leaves `unresolved reference` in files importing the other copy — `grep -rn "class PortAllocator" --include=*.kt common/src/androidMain` first, then patch all hits (or consolidate to one).
+- **Long Gradle builds must run in tmux, not `background=true`:** background processes are killed at ~300 s (exit 143) mid-compile and Kotlin writes no incremental state on kill, so killed reruns never converge; a detached tmux session survives and the build finishes.
 
 ## Verification
 Success is `:common:compileDebugKotlinAndroid` compiling with 0 errors, then `:android:compileFossDebugKotlin` compiling, then a documented runtime attempt: `curl -x socks5h://127.0.0.1:<PORT> https://ifconfig.co` with full stdout/stderr captured.

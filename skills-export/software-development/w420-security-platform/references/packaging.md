@@ -15,4 +15,5 @@ Tree: `packaging/deb/` (DEBIAN control/postinst/prerm + `lib/systemd/system/w420
 - `dpkg-deb -c <deb>` — must list `/opt/w420/w420` (the ~48 MB binary), the unit, the desktop file, root_setup.sh. Redirect to a file before piping to `head`/`grep`: `dpkg-deb -c … | head` kills dpkg-deb with Broken pipe.
 - `systemd-analyze verify packaging/deb/lib/systemd/system/w420.service`.
 - `./scripts/w420-update.sh --check` — must print a count via NOPASSWD apt.
-- Full ISO build downloads a ~2 GB base ISO — only run when actually needed, not as a smoke test.
+- After ANY `app/dist` change, rebuild ALL artifacts and verify the payload inside: `dpkg-deb -c packaging/w420_*.deb | grep <new-js-file>` must list it; `dpkg-deb -c … | grep -c 'dist/dist'` must be 0. Staging dirs (`opt/w420/dist`, `opt/w420/tts-server`) are `rm -rf`'d by build_deb.sh before `cp -r` — never copy into dirty staging, a nested `dist/dist` ships in the .deb.
+- Full ISO build downloads a ~2 GB base ISO — pass a local base instead to skip the download: `build_iso.sh /path/to/base.iso packaging/w420_1.0.0_amd64.deb`; verify result with `file packaging/w420-os-*.iso` (must say "bootable"). Build the ISO workdir on nvme, not /tmp (tmpfs fills up).

@@ -26,6 +26,20 @@ and repo hygiene that removes junk without touching data.
 settling period. A process wedged mid-request serves nothing and still reports
 `active`, which is why these failures survive a casual check.
 
+**A unit that exited cleanly is not evidence it is running either.**
+`Restart=on-failure` deliberately ignores exit code 0, so an application that
+quits normally — a GUI whose last window closed, a tray app whose event loop
+ended — leaves the unit `inactive (dead)` with `status=0/OK` in the journal.
+That reads like a normal stop, and `NRestarts=0` looks healthy. Check that the
+process still exists *after* the settle period, not merely that the unit is
+active at the instant you look.
+
+**A unit that spawns a child daemon kills it by default.** `KillMode=control-group`
+(the default) signals every process in the unit's cgroup, so stopping or
+restarting the supervisor takes the child with it — silently contradicting a
+unit comment that promises the child survives. Set `KillMode=process` when the
+unit's whole purpose is to outlive a restart of its supervisor.
+
 ## 1. Availability: the fixed-interval stall
 
 **Signature.** The service is unreachable in fixed ~90 s cycles, forever.
@@ -183,6 +197,8 @@ archived items explicitly rather than folding them into a total.
   permission to perform.
 - Do not fix the failing dependency and then verify against a healthy system.
 - Do not trust `active`, "200 eventually", or a single probe as verification.
+- Do not read `inactive (dead)` with `status=0/OK` as a normal stop. Under `Restart=on-failure` a clean exit is the failure mode that never triggers a restart — verify the process still exists after the settle period, and find what made the application quit instead of restarting it into the same exit.
+- Do not let a unit's default `KillMode=control-group` quietly take the child daemon down with its supervisor when the unit promises the child survives.
 - A negative value from a `getattr(obj, "_x", time_call())` fallback is a bug
   in its own right: the fallback calls the clock a second time and becomes the
   start. Clamp anything a watchdog consumes.

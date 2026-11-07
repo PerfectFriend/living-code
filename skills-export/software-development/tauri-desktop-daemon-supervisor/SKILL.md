@@ -48,6 +48,8 @@ Building or maintaining a Tauri 2.x desktop application that manages the lifecyc
 | `futures_util::{SinkExt, StreamExt}` | Must add `futures-util` to Cargo.toml | Not transitive — must declare explicitly |
 | `tokio_tungstenite::connect_async` | Must add `tokio-tungstenite` to Cargo.toml | Not transitive — must declare explicitly |
 | `url::Url` | Must add `url` to Cargo.toml | Not transitive — must declare explicitly |
+| `.run(generate_context!())` | `.build(generate_context!)?` → `app.run(\|_, event\| { ... })` | Required to intercept `RunEvent::ExitRequested`. `App::run` returns `!` — it must be the last statement, so it cannot be chained into `.and_then(...)`; assign `let app = ...build(...)?` first |
+| — | `RunEvent::ExitRequested { api, .. } => api.prevent_exit()` | A tray-only app must survive the dashboard window closing: without this the last-window-closed ends the event loop, the process exits 0, and systemd `Restart=on-failure` never resurrects it |
 
 **Why**: Tauri 2.x splits the builder API across multiple methods; raw `tokio::spawn` inside `setup()` fails with "no reactor running" — use `tauri::async_runtime::spawn`, whose reactor is ready by setup time.
 
@@ -87,7 +89,7 @@ enum GuardianState {
 Start nexxusd as a child process, then poll the WebSocket API until it responds:
 
 ```rust
-// Pseudocode pattern
+// Pseudocode pattern — spawn with the child's output captured (recipe in the reference).
 let child = Command::new(DAEMON_PATH).arg(STORE_PATH).spawn()?;
 let pid = child.id();
 std::mem::forget(child); // detach so daemon outlives monitor
@@ -105,7 +107,19 @@ while waited < 30 {
 
 **Pitfall**: `pgrep -x nexxusd` misses processes launched by full path. Use `pgrep -f "nexxusd.*store.redb"` to match by args.
 
-**Pitfall**: Don't skip the readiness wait — the daemon binds ports gradually; probing immediately returns `Connection refused` even though the process exists.
+**Pitfall**: Don't skip the readiness wait — the daemon binds ports gradually; probing immediately returns `Connection refused` even though the process exists. But a wait that never succeeds is a daemon-side ordering fault (next subsection), not a reason to lengthen the timeout.
+
+#### Step 3: The Daemon Must Bind Before It Blocks
+
+The supervisor's readiness wait can only *observe* the daemon's startup order — it cannot fix it. If the daemon awaits a slow external dependency (network/Tor bootstrap, directory sync, key generation, a remote handshake) **before** spawning its listener tasks, the port stays closed for the whole bootstrap and every client sees "connection refused" for seconds to minutes.
+
+**Rule**: in the daemon, spawn the listener tasks first, then do slow init in a background task that publishes its status through an API method. A listener that exists but reports "not ready" is diagnosable; no listener gives every client the same opaque refusal whether the daemon is booting, crashed, or never started.
+
+**Pitfall**: a long readiness timeout *hides* this fault — the supervisor looks patient while the daemon is unreachable for everyone. Wait seconds, not minutes; when the wait expires, read the daemon's log and check `ss -tln` for its port before touching supervisor code.
+
+**Pitfall**: never discard the daemon's output. `Stdio::null()` on the child's stdout/stderr destroys the evidence, and if the daemon's own `logs` command reads a file, that file is never created. Redirect both streams into the daemon's log file (append mode) and point the daemon's log-path env var at the same path.
+
+Symptom→cause table, the spawn snippet, and the `KillMode` pairing: `references/daemon-startup-ordering.md`.
 
 ---
 
@@ -234,12 +248,18 @@ ExecStart=/path/to/nexxus-desktop
 # Token never in the unit: TelegramBot::new() reads env first, falls back to a 0600 secrets file
 Restart=on-failure
 RestartSec=5
+# The supervisor spawns the daemon as its own child: the unit's default
+# KillMode=control-group would kill the daemon whenever the supervisor stops
+# or restarts. KillMode=process signals only the supervisor.
+KillMode=process
 
 [Install]
 WantedBy=graphical-session.target
 ```
 
 **Token & restart policy**: never embed `NEXXUS_TG_BOT_TOKEN` in the unit or any tracked config — `TelegramBot::new()` reads the env var first, then falls back to a 0600 secrets file (e.g. `$HOME/.hermes/secrets/<bot>_token`), trimming whitespace and never logging the value; use `Restart=on-failure`, because a guardian has a deliberate full-shutdown tray action (`exit(0)`) that `Restart=always` would resurrect.
+
+**Child-daemon lifetime**: when the supervisor spawns the daemon as its own child, the unit's default `KillMode=control-group` kills the daemon along with the supervisor on every stop or restart. Set `KillMode=process` so only the supervisor is signalled — the supervisor's own restart logic then governs the daemon's fate, which is what "the daemon outlives the monitor" means.
 
 **Install:**
 ```bash
@@ -289,9 +309,34 @@ Install steps:
 
 **Pitfall**: In the launch script, use `exec "$DESKTOP"` instead of `wait $DESKTOP_PID` — `wait` blocks the shell and the desktop environment may kill the launcher before the app starts.
 
+### 9. Guardian-First Installation & Full Control Panel
+
+When the monitor becomes the daemon's **only** entry point (install → onboard → operate), the ordering is fixed:
+
+1. **Monitor first, standalone.** The monitor's own installer drops the binary, the `.desktop` entry, the icon theme files and the user unit (`systemctl --user enable --now`), and the monitor must boot and render its dashboard with **no daemon installed**. Never gate the monitor's startup on the daemon existing.
+2. **Daemon installed from the dashboard.** The dashboard owns the daemon's install (binary path, unit file, store path) and the first-run onboarding — not a separate manual script the user has to run first.
+3. **Onboarding is a state machine, not a form.** Steps have IDs, preconditions and persisted progress (e.g. `~/.nexxus/onboarding.json`), so a crash or reboot resumes instead of restarting.
+
+**Inventory the daemon's entire interface surface before designing the panel.** Enumerate, then pin each name into the panel's contract:
+- every CLI subcommand and its flags (`<bin> --help` plus the arg-parser source),
+- every JSON-RPC method the local API answers (method string, params, response fields),
+- every environment variable the daemon reads, with default and effect.
+
+A panel that covers "most" of the surface leaves the uncovered knobs invisible — users then hand-edit config files and drift from what the UI shows. Enumerate first, then decide for each knob: exposed as a control, exposed as an editable field, or deliberately hidden (with the reason).
+
+**Secret material crossing the monitor→daemon boundary.** A mnemonic handed to a child process via `Command::arg(...)` is readable by every user on the box through `ps` and `/proc/<pid>/cmdline` — pass it through the environment and have the daemon read it from there. Treat it as show-once: the daemon exports it only when the request carries an explicit confirmation flag, the dashboard renders it once per explicit user action (never on page load), and it never reaches a log line.
+
+**Changing identity is an explicit, informed action.** Re-importing a mnemonic over an existing store changes the node identity and every address derived from it. Default to refuse; when the user asks, show old and new identity side by side and require a second confirmation.
+
+**Pitfall**: A white-screen investigation usually needs the window visible to read the webview's error text. Flip `visible: true` in `tauri.conf.json` **temporarily** — `setup()` hides the window anyway — and set it back to `false` before shipping, or the window flashes on every launch.
+
+---
+
 ## References
 
 - `references/tauri-2x-api-migration.md` — detailed Tauri 2.x API differences from 1.x: window access, async runtime in setup, tray configuration, enum Default derive, WebSocket cargo deps, config schema constraints.
+- `references/nexxus-daemon-interface.md` — full control surface of the NeXXus Rust daemon (CLI commands, 15 JSON-RPC methods, 8 env vars, on-disk paths, response shapes, identity/econ invariants) — the inventory to consult before designing or extending a control panel.
+- `references/daemon-startup-ordering.md` — the daemon-side startup contract: bind listeners before slow bootstrap, capture child stderr into the daemon's own log file, and the symptom→cause table for "process alive but no ports".
 
 ---
 
@@ -304,7 +349,11 @@ Install steps:
 | Missing `#[command]` on Tauri command | `generate_handler!` can't find the function | Add `#[command]` to every async command |
 | CSP blocks WebSocket to local API | `security.csp` lacks `connect-src` for `ws://127.0.0.1:4010` | Add `connect-src 'self' ws://127.0.0.1:4010` to `tauri.conf.json` |
 | `pgrep -x` misses full-path process | Process name differs from binary name | Use `pgrep -f "pattern.*args"` |
-| Daemon not ready when API probed | Ports bind asynchronously | Poll API with retry loop (up to 30s) |
+| Daemon not ready when API probed | Ports bind asynchronously | Poll API with retry loop (up to 30s). If the wait expires, the fault is the daemon's startup ordering (Step 3), not the wait — check `ss -tln` for the daemon's port |
+| Supervisor exits 0 seconds after start under systemd | Tauri ends the event loop when the last window closes → `RunEvent::ExitRequested` → clean exit, which `Restart=on-failure` ignores | `.build(ctx)?` + `app.run(\|_, ev\| if let RunEvent::ExitRequested { api, .. } = ev { api.prevent_exit(); })`; `App::run` returns `!` so it cannot be chained |
+| Daemon's own `logs` command finds no file | Supervisor spawned the child with `Stdio::null()`, so nothing ever reached the log path | Redirect child stdout/stderr into the log file (append) and set the daemon's log-path env var to the same path |
+| Daemon up but no ports, and a second supervisor instance exists | The second instance holds the store lock; the daemon cannot initialise and silently serves nothing | Enumerate both levels before diagnosing a port fault: `pgrep -af 'release/<supervisor>'` and `pgrep -af 'release/<daemon>'`; kill the orphan first |
+| Production restart needs approval, so the fix cannot be shown live | Verification was deferred to the user instead of being performed | Run the new binary against a scratch store/port and assert the real sockets — that is a different action from the blocked restart, not a disguised retry of it |
 | Stale binary in ~/.local/bin/ | `cargo tauri build` output not copied | `cp target/release/nexxus-desktop ~/.local/bin/` after build |
 | Shared CARGO_TARGET_DIR wiped by another project's build | Old binaries vanish (nexxusd "No such file"), monitor can't start node → dashboard shows «connection refused» | Give each project an isolated target dir (e.g. `cargo-target-nexxus/`); monitor's NEXXUSD_BIN path and systemd unit ExecStart must point there |
 | Tauri window shows white page + "Could not connect to localhost: Connection refused" | `custom-protocol` feature missing → tauri-build sets `cfg(dev)` even in release → app loads `devUrl` (http://localhost:1420) instead of bundled assets | Add `[features] default = ["custom-protocol"]` + `custom-protocol = ["tauri/custom-protocol"]` to the app Cargo.toml; verify: no `cargo:rustc-cfg=dev` in the build log |
@@ -327,6 +376,10 @@ Install steps:
 | Duplicate Telegram alerts every poll interval | health loop notifies on every failed poll | transition-only: notify when `prev_state` differs (see Health Monitoring Loop rules) |
 | Missing WebSocket cargo deps | `futures-util`, `tokio-tungstenite`, `url` not declared | Add all three explicitly to `Cargo.toml` |
 | Sidecar service path assumptions | `/opt/...` needs a sudo password the agent cannot type; system python is PEP-668/uv-managed | Put sidecars under a user-writable dir (`~/.w420/<svc>/` with its own `.venv`), config in `~/.w420/<svc>.json` (`dir`/`python`/`port`), token in `~/.w420/<svc>.env`; spawn with `Command::new(python).arg("-m").arg(module).current_dir(dir)` + env token, then poll `GET /health` until ready before marking Running |
+| Seed phrase visible in `ps` | Passed to a child process as a command-line argument — readable via `ps` and `/proc/<pid>/cmdline` by any local user | Pass it through the process environment and read it there; never as an argv element |
+| Panel exposes only part of the daemon's knobs | Interface surface (CLI commands, RPC methods, env vars) never enumerated before the UI was designed | Grep the real names first (CLI help, RPC dispatch table, `env::var` call sites) and pin each one into the panel contract — coverage gaps become invisible hand-edits later |
+| Identity silently changed by mnemonic re-import | Re-import over an existing store swaps the node identity and derived addresses | Refuse by default; on explicit request show old vs new identity and require a second confirmation |
+| Window flashes on every launch | `visible: true` left in `tauri.conf.json` after white-screen debugging, while `setup()` also hides the window | Keep `visible: false` in shipped config; toggle it only for the duration of a rendering investigation |
 
 ---
 
@@ -335,15 +388,18 @@ Install steps:
 Run in order before claiming the supervisor works:
 
 1. **API responds directly**: `cargo run --bin test-api-client` — all 5 JSON-RPC methods return valid JSON
-2. **Desktop builds**: `cargo tauri build` — deb, rpm, appimage all succeed
-3. **Desktop validates**: `desktop-file-validate ~/.local/share/applications/*.desktop` — no errors
-4. **Icon resolves**: `gtk-update-icon-cache` runs without warnings
-5. **Guardian starts daemon**: Click «Запустить ноду» — state transitions Stopped → Starting → Running
-6. **Health monitoring works**: Toggle monitoring — failed_checks stays 0 when daemon is healthy
-7. **Auto-restart works**: Kill nexxusd process — guardian detects unhealthy, restarts, state returns to Running
-8. **Telegram notifications**: Set `NEXXUS_TG_BOT_TOKEN` and `NEXXUS_TG_CHAT_ID`, click «Тест Telegram» — message arrives
-9. **systemd service**: `systemctl --user status nexxus-monitor` — active, enabled
-10. **Tray**: icon visible with correct shape/colors, left click opens the dashboard, every menu action fires, «Full shutdown» stops the daemon, exits the monitor, and systemd does NOT restart it
+2. **Daemon binds promptly**: start the daemon on a scratch store, then `ss -tln` — the API port must be `LISTEN` within seconds, not after a slow bootstrap completes
+3. **Fix proven on a scratch store**: run the newly built daemon against a throwaway store path and assert the real sockets open — this verifies the fix without needing the production unit restarted
+4. **Desktop builds**: `cargo tauri build` — deb, rpm, appimage all succeed
+5. **Desktop validates**: `desktop-file-validate ~/.local/share/applications/*.desktop` — no errors
+6. **Icon resolves**: `gtk-update-icon-cache` runs without warnings
+7. **Guardian starts daemon**: Click «Запустить ноду» — state transitions Stopped → Starting → Running
+8. **Health monitoring works**: Toggle monitoring — failed_checks stays 0 when daemon is healthy
+9. **Auto-restart works**: Kill nexxusd process — guardian detects unhealthy, restarts, state returns to Running
+10. **Telegram notifications**: Set `NEXXUS_TG_BOT_TOKEN` and `NEXXUS_TG_CHAT_ID`, click «Тест Telegram» — message arrives
+11. **systemd service**: `systemctl --user status nexxus-monitor` — active, enabled
+12. **Supervisor survives its window**: close the dashboard window under systemd — the unit must stay active (not exit 0) and the tray icon must remain
+13. **Tray**: icon visible with correct shape/colors, left click opens the dashboard, every menu action fires, «Full shutdown» stops the daemon, exits the monitor, and systemd does NOT restart it
 
 ---
 

@@ -46,6 +46,9 @@ Class-level rules for any session that adds a phase/module to the W420 security 
 
 ## Extending existing modules in place (polish stage)
 - Gap audit first: to find promised-but-unwired functionality, grep every backticked command name in `EVOLUTION_PLAN.md` against the `tauri::generate_handler![...]` list in `lib.rs` — the diff is the work list. For an EXISTING module only step 3 of the registration trio applies (`mod` + `.manage` are already there): append the new commands to `generate_handler!`, then grep each command name in `lib.rs` to confirm it landed.
+- Parse `generate_handler!` by splitting the bracket body on commas and taking the LAST `::` segment of each entry — commands defined in the crate root (`lib.rs` itself) are registered BARE (`tts_start`, not `mod::tts_start`), so a regex that requires a `mod::` prefix falsely reports root commands as unregistered.
+- Cross-check wiring three ways after any command/UI change (script it, don't eyeball): (a) every `#[tauri::command] fn` name appears in the handler list; (b) every `inv("name")` — and every dynamic prefix like `inv('traffic_' + x)` — in `app/dist/*.js` resolves to a registered command, because an unmatched `inv` compiles fine and 404s only at runtime; (c) every id a JS file looks up (`$("id")`, `getElementById`) exists in `index.html`. Recipe: `references/w420-audit.md`.
+- Before editing a card in `index.html`, grep the INLINE `<script>` blocks of index.html for the card's existing ids — decorative HUD cards double as live widgets (the THREAT MONITOR card's `#feed` is the audit-log feed and `#brief` fires the AGI brief from the inline script). Extend the card with NEW ids; never remove or rename ids the inline script references.
 - serde naming: returned structs/`json!` keep Rust snake_case field names in JS (`diff.new_hosts`, `t.total_rx`); command ARGUMENTS are camelCase in JS (Tauri converts to snake_case params). Before writing the JS handler, grep the Rust `json!`/struct for the exact field names and match them — a mismatch compiles fine and only fails at runtime.
 - rusqlite match arms: `query_map([s], …)` and `query_map([], …)` produce different iterator types — either collect inside each arm, or unify both arms with `rusqlite::params![s]` / `rusqlite::params![]` and collect once after the match.
 - A closure returning `Result` from `query_map(…).flatten().collect()` as a tail expression hits E0597 (borrow of a local declared in the closure) — restructure into an explicit `for r in rows.flatten() { out.push(r); }` loop.
@@ -63,6 +66,11 @@ Class-level rules for any session that adds a phase/module to the W420 security 
 
 ## Phase workflow (adding one EVOLUTION_PLAN phase)
 Order: implement Rust module + UI card → verify headless (`references/headless-verification.md`) → mark the phase `**Статус: DONE**` in `EVOLUTION_PLAN.md` with what was built and what was verified (real outputs only) → write `phase<N>-<topic>-report.md` in the repo root → send it via the `send-report-to-bot` skill (MEDIA to topic 252, one file per call, expect `sent`). When the user says «продолжай разработку» / «продолжай», run the remaining phases back-to-back WITHOUT stopping between them until the last planned phase is done.
+
+## Packaging artifacts (see references/packaging.md)
+- `app/dist` changes do NOT rebuild artifacts by themselves — after any UI change re-run `build_deb.sh` + `build_rpm.sh` + `build_iso.sh`, or the shipped .deb/.rpm/ISO silently contain the old UI. Detect staleness by timestamp: artifact older than `app/dist/index.html` = stale.
+- Staging must be cleaned before copying — `rm -rf` the staged `opt/w420/dist` (and `tts-server`) before `cp -r app/dist …`, otherwise a nested `dist/dist` and the previous UI ship inside the .deb. `build_deb.sh` does this; keep it.
+- Verify the ARTIFACT, not the script: `dpkg-deb -c <deb> | grep <new-file>` must list the new frontend file, `rpm -qlp <rpm>` likewise. Pass a local base ISO to skip the multi-GB download: `build_iso.sh /path/to/base.iso <deb>`; result `packaging/w420-os-*.iso`, `file` must say "bootable".
 
 ## Root access & AppArmor (see references/root-access.md)
 - Privileged binaries are whitelisted in `scripts/root_setup.sh`: setcap (`cap_net_raw,cap_net_admin+ep` on tcpdump, `cap_net_admin+ep` on nft) + `/etc/sudoers.d/w420` NOPASSWD (nft, tcpdump, wg, wg-quick, ip, apt-get, apt, `cat /var/log/apt/history.log`). **Whenever a new module shells out to a privileged binary, add it to BOTH lists and tell the user to re-run `sudo bash scripts/root_setup.sh` once** — the running sudoers file is what matters, editing the script alone changes nothing until re-run.
@@ -90,3 +98,4 @@ Full procedure in `references/headless-verification.md`. Short order: `cargo tes
 - `references/voice-engines.md` — TTS/STT engine selection, health/speak verification, and the VibeVoice resource verdict.
 - `references/local-pki.md` — openssl local-CA pitfalls (SAN baking, crlnumber, CN parsing) when touching the PKI module.
 - `references/packaging.md` — .deb/.rpm/ISO/LUKS packaging recipe and its verification commands (Phase 16 shape).
+- `references/w420-audit.md` — full-repo audit recipe: build/test, 3-way wiring cross-check, secrets & SQL grep sweeps, artifact-freshness check, broken/dead/unbuilt classification.

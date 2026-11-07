@@ -22,6 +22,7 @@ Use when configuring Hermes Agent, managing skills, updating Kurilka, or perform
 - **UI**: Prefer vision-based UI mapping.
 - **Manual Intervention**: Value zero manual intervention; consult before major changes.
 - **Session focus**: a session belongs to ONE project; background notifications from other subsystems (cron runs, test sweeps of other projects) get a one-line acknowledgment and never a task switch — drifting into a side routine draws hard, repeated corrections. Establish which project the session is for before picking up work.
+- **Commit/push scope is per repo, not per session**: where the owner has authorized the assistant to commit and push, commit and push after a phase verifies green instead of stopping for an extra per-phase go-ahead; where they have not, stop at a verified working tree and report it. Check the repo's standing authorization before asking.
 
 ## Workflow Steps
 
@@ -38,6 +39,9 @@ Use when configuring Hermes Agent, managing skills, updating Kurilka, or perform
 11. **Media**: When sending audio or other media via Hermes, use the `MEDIA:` prefix with `hermes send` and verify the response contains `sent`. Generate audio via `tts_tool` before sending.
 
 ## Pitfalls
+
+- Do not hold a requested deliverable across many turns while re-reading source files. When the user asks for a plan or a document, gather the inventory once, then write the file in a single pass — a plan that exists only in the reasoning is a plan that does not exist.
+- When the transport cuts a response mid-stream, resume with the pending tool call and say nothing about the cut; never re-narrate the plan, the analysis, or the apology before the work.
 
 - Do not trust tags like "RC", "готово", "all phases complete" without verifying actual state (grep NotImplementedError, count tests, check docker-compose vs API).
 - Do not simulate completion; if a model claims "done", verify with real tool output.

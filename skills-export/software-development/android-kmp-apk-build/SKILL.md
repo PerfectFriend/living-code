@@ -88,7 +88,12 @@ Use when building a Kotlin Multiplatform Android APK from the simplex-chat fork 
    ./gradlew :android:compileFossDebugKotlin :android:assembleFossDebug --no-daemon --offline --max-workers=1
    ```
    - Gradle cache lives at `/home/thomas/build/gradle/caches/modules-2/files-2.1` (GRADLE_USER_HOME=/home/thomas/build/gradle); builds here run `--offline` — only cached artifacts resolve.
-   - Run Gradle via `terminal(background=true)`, then poll with SHORT foreground commands (`sleep 60..300`): a foreground call that hits the ~420 s cap SIGTERMs its whole process group and kills a background Gradle mid-compile. Incremental reruns resume from cache and finish in under a minute.
+   - Run Gradle via a DETACHED tmux session, then poll with SHORT foreground commands: a foreground call that hits the ~420 s cap SIGTERMs its whole process group, and a `terminal(background=true)` process is SIGTERM'd at ~300 s (`GRADLE_EXIT=143`) — the killed Kotlin compile writes no incremental state, so killed reruns never converge on big modules like `:common:compileDebugKotlinAndroid`.
+     ```bash
+     tmux new-session -d -s nexxbuild 'cd apps/multiplatform && ./gradlew :android:assembleFossDebug --offline --max-workers=8 -Dorg.gradle.jvmargs=-Xmx6g > /tmp/build.log 2>&1; echo "GRADLE_EXIT=$?" >> /tmp/build.log'
+     sleep 280; grep -E "GRADLE_EXIT|BUILD" /tmp/build.log | tail -2
+     ```
+     `background=true` + log polling is only enough for builds that fit inside ~5 min; use tmux for anything longer. Hermes cron one-shots are killed by the same window — not a substitute.
    - Verify `GRADLE_EXIT=0` in the log. Kotlin compilation succeeds independently of `assembleFossDebug`.
 
 10. **Application ID & app name** — set `applicationId = chat.nexx.app` in `android/build.gradle.kts` to avoid conflicts with installed SimpleX (`chat.simplex.app`). Set `app_name = NeXX` in `values/strings.xml` and `values-ru/strings.xml`.
@@ -117,6 +122,8 @@ Use when building a Kotlin Multiplatform Android APK from the simplex-chat fork 
 - Credentials/keys must not be stored — replace with `[REDACTED]` in logs and context.
 - Gradle builds time out with default workers — use `--max-workers=1 --offline --stacktrace` with `GRADLE_OPTS="-Xmx4g -XX:MaxMetaspaceSize=1g"` for stable completion.
 - **Offline cache when adding a NEW Gradle module to the fork:** never copy the source project's build.gradle.kts versions — take plugin versions from the fork's `settings.gradle.kts` pluginManagement (AGP 8.7.0, Kotlin 2.1.20; a source project on AGP 9.x will break the shared build). Pin every dependency to a version present in the cache: `ls /home/thomas/build/gradle/caches/modules-2/files-2.1/<group>/<artifact>/`. An uncached transitive fails the whole configuration — e.g. `androidx.compose.material3:material3:1.3.0` pulls `material-icons-core:1.6.0` (not cached): in a new module use `androidx.compose.foundation.text.BasicText` instead of material3 `Text`; compose 1.8.2 pulls `kotlinx-coroutines-core:1.7.3` (not cached): add explicit `implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")` and `-android` so resolution picks the cached higher version. A library-module manifest must NOT declare `package=` (AGP 8: `namespace` in gradle only). Plugins for a plain Android library module here: `com.android.library` + `org.jetbrains.kotlin.android` + `org.jetbrains.kotlin.plugin.compose` (all versioned in pluginManagement, apply without version).
+- **Native .so module pattern (e.g. `:rustcore`):** a module that ships a compiled native lib uses `sourceSets["main"].jniLibs.srcDir("src/main/jniLibs")` plus a `preBuild`-hooked Exec task that builds the .so into `src/main/jniLibs/<abi>/` with declared inputs/outputs so it stays incremental. Full recipe (NDK linkers, per-project CARGO_TARGET_DIR, hex-based JNI contract, fallback bridge): `rust-cargo-development` skill, `references/android-jni-ndk.md`.
+- **Never run a multi-minute build in a FOREGROUND terminal call or rely on `background=true` alone** — foreground is blocked/capped at ~420 s and background is SIGTERM'd at ~300 s (exit 143), killing Gradle mid-compile with no incremental progress saved. For any build that may exceed ~5 min, run it in a detached tmux session (`tmux new-session -d -s <name> '... > /tmp/build.log 2>&1; echo EXIT=$? >> /tmp/build.log'`) and poll the log with short foreground commands; `tmux kill-session -t <name>` when done. See `rust-cargo-development` `references/android-jni-ndk.md` «Long builds».
 
 ## User preferences
 

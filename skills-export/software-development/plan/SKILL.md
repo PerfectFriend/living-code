@@ -50,6 +50,12 @@ Treat that as relative to the active working directory / backend workspace. Herm
 If the runtime provides a specific target path, use that exact path.
 If not, create a sensible timestamped filename yourself under `.hermes/plans/`.
 
+**Check whether the plan is committable.** `.hermes/` is gitignored in many repos, so a plan saved there never reaches the repository. After writing, run `git check-ignore -v <plan-path>`; if it is ignored, say so plainly in the reply and offer a repo-visible location (`docs/plans/`) instead of silently leaving the plan unversioned.
+
+**When the plan must live in the repo, commit it there — do not leave the copy only in `.hermes/`.** `mkdir -p docs/plans && cp <plan-path> docs/plans/<name>.md`, then `git add` that copy alongside the code it plans. The working copy in `.hermes/plans/` stays as the scratch version; the copy under `docs/plans/` is the one that travels with the branch and reaches the next person.
+
+**Naming:** follow the existing convention of the repo's plan folder if one exists (e.g. `YYYY-MM-DD_HHMM-<slug>.md`), so successive plans sort chronologically.
+
 ## Interaction style
 
 - If the request is clear enough, write the plan directly.
@@ -206,6 +212,21 @@ search_files("*.py", target="files", path="tests/")
 # Read key files
 read_file("src/app.py")
 ```
+
+### Step 2b: Inventory the Interface You Are Extending
+
+When the plan grows an existing system (a daemon, an API, a CLI) rather than adding something isolated, enumerate the system's **real** surface before writing a single task — grep the source, don't infer from names:
+
+- every CLI subcommand and its flags,
+- every RPC/API method with params and response fields,
+- every environment variable, with default and effect,
+- every secret the new surface could touch and where it currently lives.
+
+Write that inventory into the plan's Global Constraints. A plan built on assumed names sends the implementer to wire methods that do not exist; a plan that omits knobs leaves them invisible in the UI and pushes users back to hand-editing config files.
+
+### Step 2c: Map the Dependency Order
+
+For plans above ~5 tasks, add an explicit dependency graph (which task unblocks which, and the critical path) plus a **Definition of Done** — the observable end state that makes the plan complete. Executors use the graph to parallelize safely; the DoD stops "all tasks ticked" from being mistaken for "feature works".
 
 ### Step 3: Design Approach
 

@@ -280,6 +280,11 @@ When work proceeds as a written plan with phases, gate EVERY phase — do not ba
 - **Before patching against a dependency's API in an offline environment, read the vendored source in the cargo registry cache** — e.g. `R=$(ls -d $CARGO_HOME/registry/src/*/arti-client-0.47.0); grep -rn "pub fn launch_onion_service" $R/src/`. Guessing signatures from memory costs a full crate rebuild per wrong guess.
   *Why:* the compiler only reports a signature mismatch after recompiling the dependency graph; the local source answers the same question in milliseconds.
 
+## Embedding a Rust crate into an Android Gradle build (JNI + NDK)
+
+- **See `references/android-jni-ndk.md`** for the full recipe: module layout (crate root next to AGP files), `build-rust.sh` with per-ABI NDK clang linkers via `CARGO_TARGET_<TRIPLE>_LINKER`, jniLibs + incremental preBuild Exec task, hex-string JNI contract (binary data crosses JNI as hex), `RustBridge`-with-Kotlin-fallback pattern, host `cargo test` vectors to run BEFORE cross-compiling, plus offline-Gradle pitfalls for a new module (lint-gradle cache, never disable extractDebugAnnotations, daemon OOM → `--no-daemon -Dorg.gradle.jvmargs=-Xmx4g`) and the crypto-migration compatibility rule (byte-identical container layout, KDF changes must be documented).
+  *Why:* this is the repeatable path for moving fork logic (parsers, crypto) into Rust inside the Android build without a codegen toolchain (JNI over UniFFI for phase 1).
+
 ## Disk free space without unsafe
 
 - **Use `fs2::available_space(path)` for free-disk reporting** when the workspace denies `unsafe` — hand-rolled `statvfs` FFI is out, `fs2` is the safe wrapper.
