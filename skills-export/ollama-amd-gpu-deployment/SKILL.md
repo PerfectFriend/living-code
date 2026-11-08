@@ -62,17 +62,19 @@ ls *.safetensors | wc -l   # Should be 52
 ```
 
 ### 4. Convert Model to GGUF Format
-Build llama.cpp with HIP support (for AMD GPU):
+Build llama.cpp for the backend that actually exists on the host. ROCm is NOT installed here (PyTorch is CPU-only), so `-DGGML_HIP=on` cannot build — use the Vulkan build, which is what `~/build/bin/llama-server` / `llama-cli` are (symlinks into the build-vk bin):
 ```bash
 # Clone llama.cpp if not present
 git clone https://github.com/ggerganov/llama.cpp
 cd llama.cpp
 
-# Build with HIP support
-mkdir -p build && cd build
-cmake .. -DGGML_HIP=on
+# Vulkan build for the AMD iGPU (HawkPoint1, gfx1103)
+mkdir -p build-vk && cd build-vk
+cmake .. -DGGML_VULKAN=on
 make -j$(nproc)
+# binaries land in build-vk/bin (llama-server, llama-cli)
 ```
+Attempt `-DGGML_HIP=on` only after ROCm is installed and confirmed with `rocm-smi`.
 
 Convert the model to GGUF (example uses q8_0 quantization):
 ```bash
@@ -137,13 +139,13 @@ Replace the Telegram chat ID and topic ID with your own.
 
 
 
-## 🛡️ Hardware Verification — Lesson from Session 2026-08-17
+## 🛡️ Hardware Verification — never assume, always measure
 
 **Critical**: Never assume GPU/VRAM capacity from user claims or high-level summaries. Always verify actual hardware:
 
 | Claim | Verified Reality | Method |
 |-------|-----------------|--------|
-| "16GB VRAM, AMD 780M GPU" | **HawkPoint1 iGPU, 256MB VRAM** | `lspci -nn -s c4:00.0` |
+| AMD 780M VRAM size | **HawkPoint1 iGPU, 8 GiB VRAM carved from system RAM in BIOS (UMA)** — VRAM and free RAM are ONE budget, never add them; read the live value from `/sys/devices/pci0000:00/0000:00:08.1/0000:c4:00.0/mem_info_vram_total` | `lspci -nn -s c4:00.0` + that sysfs file |
 | "ROCm, Vulcan active" | **No ROCm, PyTorch CPU-only** | `python -c "import torch; torch.cuda.is_available()"` |
 | "AirLLM needs NVIDIA GPU" | **Works on CPU** (v2.10.1+) | `pip install airllm; from airllm import AirLLM` |
 

@@ -12,10 +12,12 @@ Exit 1, если есть хоть одна МЁРТВ- роль среди enab
 """
 import datetime as dt
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
 JOBS = Path.home() / ".hermes" / "cron" / "jobs.json"
+EXEC_DB = Path.home() / ".hermes" / "cron" / "executions.db"
 ROLE_PREFIXES = ("LV", "Профессор", "Искатель", "Topic")
 
 
@@ -45,6 +47,31 @@ def parse_ts(s) -> dt.datetime | None:
         return None
 
 
+def last_exec_from_db(job_id: str) -> dt.datetime | None:
+    """Последний запуск из executions.db.
+
+    jobs.json.last_run_at обновляется не при каждом успешном прогоне,
+    из-за чего частые роли (*/1 мин) получали ложный МЁРТВ. База exécutions —
+    источник правды; jobs.json остаётся фолбэком.
+    """
+    if not job_id or not EXEC_DB.is_file():
+        return None
+    try:
+        con = sqlite3.connect(f"file:{EXEC_DB}?mode=ro", uri=True)
+        try:
+            row = con.execute(
+                "SELECT MAX(COALESCE(finished_at, started_at)) FROM executions "
+                "WHERE job_id = ? AND status IN "
+                "('completed','failed','error','unknown','interrupted')",
+                (job_id,),
+            ).fetchone()
+        finally:
+            con.close()
+        return parse_ts(row[0]) if row and row[0] else None
+    except (sqlite3.Error, OSError):
+        return None
+
+
 def main() -> int:
     as_json = "--json" in sys.argv
     jobs = json.loads(JOBS.read_text(encoding="utf-8"))["jobs"]
@@ -57,7 +84,10 @@ def main() -> int:
         enabled = bool(j.get("enabled"))
         expr = (j.get("schedule") or {}).get("expr", "")
         interval = interval_seconds(expr) or 86400
-        last = parse_ts(j.get("last_run_at"))
+        last = max(
+            (c for c in (parse_ts(j.get("last_run_at")), last_exec_from_db(str(j.get("id", "")))) if c),
+            default=None,
+        )
         created = parse_ts(j.get("created_at"))
         age = (now - last).total_seconds() if last else None
         if not enabled:

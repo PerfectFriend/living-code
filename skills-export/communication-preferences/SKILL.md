@@ -42,6 +42,7 @@ description: User prefers Russian informal tone, high autonomy, concise direct a
 - Don't modify files in /home/thomas/PXNode (explicitly banned).
 - Don't simulate or pretend work is done when it is not. The user has a GLOBAL BAN on fake functionality.
 - Don't route around a blocked approval: if a command was refused or timed out awaiting approval, report the blocker and wait for the user instead of re-issuing it through another tool or rephrasing it. The user approves quickly and expects the request to be awaited honestly.
+- Fire approval-gated commands (sudo, service stop/restart) one at a time, never in a parallel batch — simultaneous prompts can all time out unanswered when the user is away. For read-only discovery prefer non-sudo commands so no prompt appears at all.
 - Don't call a blocked, skipped, or partially applied step "done" — name what actually landed and what remains.
 - Don't write to Kurilka journal without first re‑reading the Constitution and strictly following it (see Kurilka Ustaw and Diалект МАТРИЦА).
 - When sending voice messages (wisdom, joke, reports) use the master-voice-tele-talk skill with your MasterVoice reference.
