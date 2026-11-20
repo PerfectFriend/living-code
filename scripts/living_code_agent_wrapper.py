@@ -141,11 +141,7 @@ assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), "мёртвая модель п�
 # coding routes. Every successful run has an exact model/provider receipt.
 # ═══════════════════════════════════════════════════════════════════════
 FREE_POOL = (
-    ("poolside/laguna-xs-2.1", "nvidia"),   # первичная для крон самообучения (Искатель/Профессор/дайджесты), замер 17.11.2026: 0.4-0.5с
-    (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
-    ("qwen35-coder-vulkan", "custom"),
-    ("qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),
-    ("/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),      # 20.11.2026: локальный Qwen3.5-4B-super-coder Q4_0, llama.cpp+Vulkan :8082, ctx 262144 — локальная рабочая лошадка, нулевая квота облака
+    (PROTOCOL_MODEL, PROTOCOL_PROVIDER),   # 20.11.2026 (владелец): запасная модель ВЕЗДЕ — Mistral Large 4 1t A52B / nvidia
 )
 
 # Evidence Gate — путь к модулю валидации
