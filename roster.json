@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-20T06:16:02.626072+01:00",
+  "_generated": "2026-11-21T00:50:20.370836+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
@@ -20,26 +20,6 @@
       "provider": "custom",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
-    },
-    "LV-coder-superguard": {
-      "cron_id": "9773866ed22c",
-      "enabled": true,
-      "no_agent": true,
-      "script": "wrappers/wrapper_superguard.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
-      "pinned": false,
-      "workdir": "/home/thomas/LivingCode/Projects/superguard"
-    },
-    "LV-coder-cybertarot": {
-      "cron_id": "ecc3105fe44d",
-      "enabled": true,
-      "no_agent": true,
-      "script": "wrappers/wrapper_cybertarot.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
-      "pinned": false,
-      "workdir": "/home/thomas/LivingCode/Projects/cybertarot"
     },
     "LV-artist": {
       "cron_id": "004fdb156a82",
@@ -201,26 +181,6 @@
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Project4"
     },
-    "LV-coder-paranoidx": {
-      "cron_id": "94484e0e54e3",
-      "enabled": true,
-      "no_agent": true,
-      "script": "wrappers/wrapper_paranoidx.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
-      "pinned": false,
-      "workdir": "/home/thomas/LivingCode"
-    },
-    "LV-coder-cybertarot-full": {
-      "cron_id": "e66796ccbbb4",
-      "enabled": true,
-      "no_agent": true,
-      "script": "wrappers/wrapper_cybertarot_full.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
-      "pinned": false,
-      "workdir": "/home/thomas/LivingCode/Projects/cybertarot-full"
-    },
     "LV-super-supervisor": {
       "cron_id": "super-supervisor-001",
       "enabled": true,
@@ -266,26 +226,6 @@
       "enabled": true,
       "no_agent": true,
       "script": "intake_cron.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
-      "pinned": false,
-      "workdir": "/home/thomas/LivingCode"
-    },
-    "LV-coder-godmode-living-code": {
-      "cron_id": "fb3d8361df19",
-      "enabled": true,
-      "no_agent": false,
-      "script": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
-      "pinned": false,
-      "workdir": "/home/thomas/LivingCode"
-    },
-    "LV-coder-godmodemarketolog": {
-      "cron_id": "4e8b1e624d89",
-      "enabled": true,
-      "no_agent": false,
-      "script": null,
       "model": "qwen35-coder-vulkan",
       "provider": "custom",
       "pinned": false,
