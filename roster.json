@@ -1,9 +1,9 @@
 {
-  "_generated": "2026-11-20T05:39:58.974959+01:00",
+  "_generated": "2026-11-20T06:16:02.626072+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/living-code-extinction-check.sh",
       "model": "qwen35-coder-vulkan",
@@ -13,7 +13,7 @@
     },
     "LV-graph-pulse-export": {
       "cron_id": "d63b06c71b4b",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "run_graph_pulse.sh",
       "model": "qwen35-coder-vulkan",
@@ -23,7 +23,7 @@
     },
     "LV-coder-superguard": {
       "cron_id": "9773866ed22c",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_superguard.sh",
       "model": "qwen35-coder-vulkan",
@@ -33,7 +33,7 @@
     },
     "LV-coder-cybertarot": {
       "cron_id": "ecc3105fe44d",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_cybertarot.sh",
       "model": "qwen35-coder-vulkan",
@@ -43,7 +43,7 @@
     },
     "LV-artist": {
       "cron_id": "004fdb156a82",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "qwen35-coder-vulkan",
@@ -53,7 +53,7 @@
     },
     "LV-dj-musician": {
       "cron_id": "a1efc19ab826",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "qwen35-coder-vulkan",
@@ -83,7 +83,7 @@
     },
     "LV-inquisitor": {
       "cron_id": "e9cecea7874b",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "mistralai/mistral-large-4-1t-a52b",
@@ -93,7 +93,7 @@
     },
     "LV-harness-opt": {
       "cron_id": "e169a2b3db99",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "qwen35-coder-vulkan",
@@ -103,7 +103,7 @@
     },
     "LV-cycle-start": {
       "cron_id": "e8d24ce90705",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "cycle_start_cron.py",
       "model": "qwen35-coder-vulkan",
@@ -113,7 +113,7 @@
     },
     "LV-vault-sync": {
       "cron_id": "ad747df8b74b",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "run_vault_sync.sh",
       "model": "qwen35-coder-vulkan",
@@ -123,7 +123,7 @@
     },
     "LV-model-sync": {
       "cron_id": "9b02899a0169",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "sync_models.sh",
       "model": "qwen35-coder-vulkan",
@@ -133,7 +133,7 @@
     },
     "LV-node-health": {
       "cron_id": "e6738e2b9396",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "node_health.py",
       "model": "qwen35-coder-vulkan",
@@ -153,7 +153,7 @@
     },
     "LV-config-backup": {
       "cron_id": "be65a65d784e",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "backup-config.sh",
       "model": "qwen35-coder-vulkan",
@@ -163,7 +163,7 @@
     },
     "LV-coder-project1": {
       "cron_id": "98b0ab9c37ec",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project1.sh",
       "model": "qwen35-coder-vulkan",
@@ -173,7 +173,7 @@
     },
     "LV-coder-project2": {
       "cron_id": "b87ad1b5c770",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project2.sh",
       "model": "qwen35-coder-vulkan",
@@ -183,7 +183,7 @@
     },
     "LV-coder-project3": {
       "cron_id": "ec9bf2639910",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project3.sh",
       "model": "qwen35-coder-vulkan",
@@ -193,7 +193,7 @@
     },
     "LV-coder-project4": {
       "cron_id": "435fcd067442",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project4.sh",
       "model": "qwen35-coder-vulkan",
@@ -203,7 +203,7 @@
     },
     "LV-coder-paranoidx": {
       "cron_id": "94484e0e54e3",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_paranoidx.sh",
       "model": "qwen35-coder-vulkan",
@@ -213,7 +213,7 @@
     },
     "LV-coder-cybertarot-full": {
       "cron_id": "e66796ccbbb4",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_cybertarot_full.sh",
       "model": "qwen35-coder-vulkan",
@@ -233,7 +233,7 @@
     },
     "LV-critic": {
       "cron_id": "560a7ff96d7d",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_critic.sh",
       "model": "mistralai/mistral-large-4-1t-a52b",
@@ -243,7 +243,7 @@
     },
     "LV-proposer": {
       "cron_id": "74dbec7efa04",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_proposer.sh",
       "model": "qwen35-coder-vulkan",
@@ -253,7 +253,7 @@
     },
     "LV-role-pulse": {
       "cron_id": "65832fd38d11",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "role_pulse.py",
       "model": "qwen35-coder-vulkan",
@@ -263,7 +263,7 @@
     },
     "LV-intake": {
       "cron_id": "3559121cb5be",
-      "enabled": false,
+      "enabled": true,
       "no_agent": true,
       "script": "intake_cron.sh",
       "model": "qwen35-coder-vulkan",
@@ -273,7 +273,7 @@
     },
     "LV-coder-godmode-living-code": {
       "cron_id": "fb3d8361df19",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "qwen35-coder-vulkan",
@@ -283,7 +283,7 @@
     },
     "LV-coder-godmodemarketolog": {
       "cron_id": "4e8b1e624d89",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "qwen35-coder-vulkan",
