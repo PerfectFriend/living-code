@@ -95,6 +95,11 @@ sleep 280; grep -E "GRADLE_EXIT|BUILD" /tmp/build.log | tail -2
 - **Grep for every declaration of a class before patching it:** the fork duplicates some classes across `chat.simplex.app.domain...` and `chat.simplex.common.domain...` (e.g. two `PortAllocator` classes in the proxy backends packages). Patching only the copy one file imports leaves `unresolved reference` in files importing the other copy — `grep -rn "class PortAllocator" --include=*.kt common/src/androidMain` first, then patch all hits (or consolidate to one).
 - **Long Gradle builds must run in tmux, not `background=true`:** background processes are killed at ~300 s (exit 143) mid-compile and Kotlin writes no incremental state on kill, so killed reruns never converge; a detached tmux session survives and the build finishes.
 
+- **Screens added only under androidMain are unreachable until wired:** commonMain UI cannot import androidMain classes. Wire every new screen via an `expect` composable declared AND called in commonMain with androidMain/desktopMain `actual`s opening it through `ModalManager` (pattern in `android-kmp-apk-build`, section «Wiring androidMain-only screens»). A screen no menu/modal opens is dead code that still has to compile — keep `:common:compileDebugKotlinAndroid` green as the gate.
+- **Consolidate duplicate proxy stacks on `chat.simplex.app.domain.proxy` (the Rust-backed one) and prove it:** repoint all app-side imports, then grep the app source tree for `import chat.simplex.common.domain.proxy` and require 0 hits — one leftover import silently binds a screen to the non-Rust engine.
+- **Room access:** `AppDatabase.getDatabase` inside a `private companion object` is not callable outside that file. Remove `private` before building repositories/DAOs from screens or factories.
+- **When `actual interface` members error with "Declaration must be marked with 'actual'"** (Kotlin 2.1.20): add `actual` to each member — do NOT blanket `git checkout origin/stable` over `commonMain`/`androidMain` source dirs to fix it, checkout reverts ALL local changes in those dirs including fork work.
+
 ## Verification
 Success is `:common:compileDebugKotlinAndroid` compiling with 0 errors, then `:android:compileFossDebugKotlin` compiling, then a documented runtime attempt: `curl -x socks5h://127.0.0.1:<PORT> https://ifconfig.co` with full stdout/stderr captured.
 

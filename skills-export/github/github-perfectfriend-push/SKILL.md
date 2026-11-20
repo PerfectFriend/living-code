@@ -7,7 +7,9 @@ description: Push to PerfectFriend GitHub via browser (owner in Chrome).
 
 **Trigger**: Push to PerfectFriend GitHub repos (`github.com/PerfectFriend/...`)
 
-**Critical**: Owner logged into Chrome. **Only browser automation works** — SSH/git CLI fails or pushes as wrong user.
+**Critical**: Plain `git` CLI push works whenever `gh auth status` shows **PerfectFriend as the active account** and the OS keyring is unlocked — commit with `-c user.name="PerfectFriend" -c user.email="perfectfriend@users.noreply.github.com"`, then verify server-side with `git ls-remote origin` + `gh api repos/PerfectFriend/<REPO>/commits/<branch>`. Browser automation is the fallback when CLI fails or would push as the wrong user.
+
+**Exception — `PerfectFriend/Torquemada-AGI-OS-420` (w420-install)**: plain CLI works there. `unset GH_TOKEN` first (otherwise gh/git may act as another account; the active one is PerfectFriend), commit with `-c user.name="PerfectFriend" -c user.email="perfectfriend@users.noreply.github.com"`, then `git push origin main`. Visibility toggle: `gh api -X PATCH repos/PerfectFriend/<repo> -f private=false`.
 
 ---
 
@@ -16,9 +18,15 @@ description: Push to PerfectFriend GitHub via browser (owner in Chrome).
 ### 1. Local prep
 ```bash
 cd <repo-dir>
-git add .
-git commit -m "msg"
-git push origin <branch>  # local prep only
+# First push of a folder that is not a git repo yet (empty remote):
+git init -b main && git remote add origin https://github.com/PerfectFriend/<REPO>.git
+# Secrets gate BEFORE staging: .env / local.properties / keystores must be covered by .gitignore
+git check-ignore .env local.properties   # if NOT IGNORED — fix .gitignore first, never commit secrets
+git add -A
+# Sanity check: staged payload must be source-sized; build/ .gradle/ .kotlin/ must not be in
+git ls-files | xargs du -ch | tail -1
+git -c user.name="PerfectFriend" -c user.email="perfectfriend@users.noreply.github.com" commit -m "msg"
+git push -u origin main
 ```
 
 ### 2. Browser verify & merge
@@ -54,7 +62,7 @@ Compare → base: main, compare: master → Create PR → Merge
 ## Anti-Patterns (DON'T)
 
 ❌ `git push origin master` and assume it updates default branch  
-❌ SSH push without browser verification  
+❌ Push without server-side verification — `git ls-remote origin` must show your local HEAD SHA (browser / raw.githubusercontent.com check is the fallback)  
 ❌ Delete `assets/` or banner images  
 ❌ **Forget banners when rewriting README**  
 ❌ **Forget to update all 3 language READMEs**  

@@ -3,6 +3,7 @@
 ## 1. Замер живьём (перед любой раздачей)
 
 Бесплатные модели умирают быстро (HTTP 410 «end of life»); `GET /v1/models` — не гарантия.
+Список кандидатов брать с ЖИВОГО `GET {base}/models` провайдера, а не из локальных кэшей (`models_dev_cache.json` / `provider_models_cache.json` — мульти-провайдерные dev-кэши, протухают быстрее живого листинга): из листинга отбрасывать embedding/rerank/vision/safety-модели и модели с бан-подстрокой, chat-кандидатов мерить пробником по раундам.
 Пробник: `scripts/probe_provider_models.py MODEL... [--base URL] [--rounds 3] [--max-tokens 1024]`
 (ключ — `$PROVIDER_API_KEY` или из `~/.hermes/.env`).
 
@@ -82,3 +83,16 @@
 - клонировать обёртку одноимённого проекта и заменить в ней: путь плана проекта, `LIVING_CODE_ROLE`, префикс отчётов, тег `[TRIGGER_AUDITOR] <project>`, NEXT_JOB_ID; реальный id задания вписать в шапку обёртки;
 - `hermes cron create "<далёкий cron>" --name LV-coder-<project> --script wrappers/wrapper_<project>.sh --no-agent --model <m> --provider <p> --workdir <корень проекта> --deliver local --skill super-coder --skill test-driven-development --skill systematic-debugging --paused "<промпт роли>"`;
 - `hermes cron edit <id> --schedule "<ISO-дата-время>"` — голый ISO конвертирует задание в once (`"once <iso>"` отклоняется как невалидный isoformat); затем `hermes cron resume <id> --run-now` для первого запуска.
+
+## 7. Частичная смена модели для подмножества ролей (без миграции всего протокола)
+
+Когда приказ касается конкретных ролей (напр. только кроны самообучения), а не всего протокола:
+
+- `PROTOCOL_MODEL`/`DEFAULT_PAIR` НЕ трогаем — остальные роли ходят на прежней паре (их обёртки передают свою пару как want, и она остаётся первой в их цепочке).
+- Новую пару добавляем в `ALLOWED_PAIRS` движка (иначе `exit(2)` до запуска), в начало `FREE_POOL` (тогда `if want in FREE_POOL: chain = [want] + …` — want становится первой) и в `_NVIDIA_PREF`; ту же пару — в `ALLOWED_PAIRS` в `check_roster.py`.
+- Обёртки ТОЛЬКО целевых ролей: паттерн `"<старая>" "<провайдер>"` → `"<новая>" "<провайдер>"`, отчёт ok/not-found по каждому файлу + `bash -n`.
+- Реестр: `hermes cron edit <id> --model <m> --provider <p> --pin` только по целевым id (для no_agent-джобов поле model — housekeeping, реальный маршрут — аргументы обёртки).
+- Paused-джобы оживляем `hermes cron resume <id>` (recurring; для once-kind — `resume --run-now`, см. §6 п.11). После КАЖДОГО edit/resume читать поля с диска (`enabled`/`state`/`model`/`provider` в `~/.hermes/cron/jobs.json`) — echo команды и `next_run_at` в листинге могут быть stale.
+- Промпты ролей со строкой «Модель: <старая>»: вычитать prompt из jobs.json в scratch-файл, заменить токен, вернуть через `hermes cron edit <id> --prompt "$(cat <файл>)"`.
+- Зеркало `orchestration/jobs/jobs.json` синхронизировать по id (model/provider/prompt/workdir/…), затем `check_roster.py --update` → rc=0.
+- Гейты и доказательства: `rm -rf __pycache__`; `py_compile` движка и гейта; `bash -n` обёрток; смоук движка с новой парой (тривиальный вопрос → rc=0 и фактический ответ в логе, а не в pipe); контрольный `hermes cron run <id>` хотя бы на одном лёгком джобе — «Ran now: succeeded».

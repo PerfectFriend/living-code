@@ -29,7 +29,21 @@ Role/agent reports (coders, auditors, autonomous-loop roles) are NOT delivered a
 4. If the document send fails, fall back to a compact text message (≤3500 chars) via `hermes send` or plain sendMessage.
 5. Delivery failure must never crash the run — catch, log an honest label, continue.
 
-## Direct curl Bot API delivery (gateway bypass)
+### Файлы > 50 МБ: MTProto через Telethon (Bot API режет)
+
+Bot API `sendDocument` отвечает `413 Request Entity Too Large` на файлах >50 МБ. Клиентский протокол Telegram (MTProto) лимита не имеет — отправляй через Telethon:
+
+1. Venv с Telethon (изолированно, не в глобальный Python): `/home/thomas/build/bin/python3.12 -m venv ~/.hermes/installs/tg-mtproto/venv && ~/.hermes/installs/tg-mtproto/venv/bin/pip install telethon`.
+2. Credentials лежат в `~/.hermes/secrets/tg_mtproto.env` (600, вне git): `TG_API_ID`, `TG_API_HASH`, `TG_PHONE`. Session-файл — `~/.hermes/secrets/nexx_mtproto.session`. Значения не печатать в чат/логи.
+3. Скрипт отправки: `~/Projects/TGSend/tg_send_file.py <path> [caption] [chat_id] [topic_id]`. Первый запуск требует кода из Telegram: процесс запускать с `pty=true`, код вводить через `process_manage(action='submit')`. Код живёт ~2 минуты — если протух (`PhoneCodeExpiredError`), перезапускать процесс и запрашивать новый.
+4. В форуме-топике передавать `reply_to=<topic_id>` — это работает и для отправки файла, и для топика.
+5. В группе может быть включён slow mode: `SlowModeWaitError` сообщает, сколько секунд ждать. Отправщик должен сам ждать и повторять (в `tg_send_file.py` это реализовано: до 4 попыток, ожидание FloodWait и slow mode).
+6. Проверка доставки — чтением сообщения обратно: `~/Projects/TGSend/tg_verify.py <message_id>` печатает `chat`, `reply_to`, `topic_ok`, `file`, `size`. Успех = `ok:true`/`SENT id=` в выводе отправки И подтверждение чтением.
+7. **Аудио шлётся как voice note по умолчанию**: `tg_send_file.py` для `.ogg/.mp3/.wav/.m4a` ставит `voice_note=True` (играется прямо в чате); `TG_VOICE=0` возвращает старое поведение (файл документом).
+
+**Bot API token может быть отозван** (ответ `Unauthorized` на любой вызов) — тогда весь Bot API мёртв, и единственный путь доставки — MTProto-отправка выше (сеанс в `~/.hermes/secrets/tg_mtproto.env`). Не пытайся чинить отозванный токен перезапуском gateway.
+
+### Direct curl Bot API delivery (gateway bypass)
 
 When hermes send is unreachable (gateway cannot restart itself, cron profile missing token), use inline curl against the Telegram Bot API — no external deps, survives cron contexts:
 

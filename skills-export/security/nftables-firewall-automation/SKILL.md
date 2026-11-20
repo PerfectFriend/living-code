@@ -43,6 +43,8 @@ If no rights at all: apply fails with "Operation not permitted" — do NOT crash
 - tcpdump started with capabilities drops privileges to a dedicated user BEFORE opening the savefile — pass `-Z <runuser>` or the pcap write fails with Permission denied even in a user-writable directory.
 - AppArmor profile `usr.bin.tcpdump` permits pcap writes only under `/tmp` — have tcpdump write to a temp file there and copy it into the app data dir afterwards; for direct writes add a local override `/etc/apparmor.d/local/usr.bin.tcpdump` with `owner /home/<user>/.<app>/** rwk,` and reload the profile.
 - `nft list table inet <name>` errors when the table is absent — treat that as "absent", not as a failure, when doing drift checks between desired JSON state and the live ruleset.
+- Egress DNS rules must enumerate ONLY the resolver IPs parsed live from `/etc/resolv.conf` (e.g. `ip daddr { <servers> } udp dport 53 accept`) — a blanket `udp dport 53 accept` lets the kernel query ANY host and widens the attack surface; regenerate the rule when resolv.conf changes.
+- The sudoers file written by the setup script must use the runtime-derived user (`${SUDO_USER:-$(logname)}`), never a hardcoded login — a hardcoded name breaks installs on any other machine and can leave wrong privileges behind; always validate the file with `visudo -c` after writing.
 
 ## References
 - `references/lockdown-levels.md` — decision table for tiered lockdown (monitor / alert / emergency + egress_strict) with a ready C2-port list and ruleset skeleton per level.

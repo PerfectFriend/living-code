@@ -86,5 +86,19 @@ grep -rn -A5 "def login\|HandleFunc.*login" --include=*.py | head   # lockout/ba
 grep -rni "slowapi\|limiter\|lockout\|backoff" app/                 # zero hits = unlimited brute force
 ```
 Also check datetime hygiene: mixed `datetime.utcnow()` (naive) and `datetime.now(timezone.utc)` in the same auth code — expiry comparisons will eventually misfire. And confirm logout/revoke-all exists: refresh-rotation without user-revocable sessions leaves stolen refresh tokens valid until natural expiry.
+
+## 13. Crypto/KDF audit (any language) — Rust/crypto-heavy repos
+- **Unsalted fast hash of a secret** (SHA-256 of a seed phrase / password for at-rest storage): flag — must be a salted slow KDF (PBKDF2/argon2) with per-device salt stored next to the hash.
+  ```
+  grep -rn "sha256.*mnemonic\|sha256.*seed\|sha256.*phrase\|hash_seed" --include=*.rs --include=*.kt --include=*.py .
+  ```
+- **BIP-32/SLIP-10 path parsing overflow:** `n + 0x8000_0000` on a u32 wraps silently at n ≥ 2^31 and yields a wrong (attacker-chosen) child index — must be `checked_add` / bounds-checked, and path segments validated as digits only (`u32::from_str` accepts `"+5"`).
+  ```
+  grep -rn "0x8000_0000\|0x80000000\|2147483648" --include=*.rs .
+  ```
+- **Domain separation:** wallet/messaging/proxy subsystems deriving from the SAME master seed without domain separation (HMAC/HKDF domain string) are one compromise away from each other — flag missing `subseed(domain)`-style separation.
+- **Opaque key material over FFI:** secrets passed as plain strings across JNI/FFI on every call — flag; require handle-based API (import → handle, release zeroizes).
+- **Unbounded crypto parameters from untrusted callers** (PBKDF2 iterations, random byte count, ciphertext size accepted as function args): OOM/DoS — parameters must be fixed constants with clamp.
+- **Key fingerprints/pins must be computed from the actual artifact** (e.g. `openssl x509 -outform DER | sha256sum` of the CA cert), never transcribed from memory/notes — a plausible-looking wrong hash silently breaks or weakens pinning.
 ```
 

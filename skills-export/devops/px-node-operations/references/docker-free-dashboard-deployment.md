@@ -92,6 +92,13 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:3000/dashboard
 - **PostgreSQL connection**: API connects to `localhost:5432` (Docker publishes to host)
 - **Process persistence**: Use `nohup`, `pm2`, or systemd for background survival across terminal closes
 
+## SuperGuard Port 3000 Configuration (Post-Cleanup 2026)
+- **Frontend (Vite preview)**: `npx vite preview --host 0.0.0.0 --port 3000` — serves the SuperGuard dashboard in development; after AI model cleanup (removing `/home/thomas/models/`, `/home/thomas/.ollama/`, `/home/thomas/build/llama.cpp*`), no legacy processes occupy port 3000
+- **Backend API**: `PORT=4000` default (from `~/Projects/superguardGAIS/.env`); override with `PORT=3000` via `SG_PORT=3000` environment variable for integrated dashboard+API deployment
+- **Verification**: After removing AI models, confirm port 3000 is free: `cat /proc/net/tcp | awk '{print $2}' | while read addr; do port=$((16#${addr##*:})); [ "$port" = "3000"] && echo "Port 3000 in use: $addr"; done` returns nothing when clean
+- **CORS coordination**: Ensure FastAPI `CORSMiddleware` allows `http://localhost:3000` and `http://127.0.0.1:3000` origins when running dashboard + API together
+
+
 ## Script Template: `scripts/start-local.sh`
 ```bash
 #!/bin/bash

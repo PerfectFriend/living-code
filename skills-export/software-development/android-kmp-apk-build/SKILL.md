@@ -96,7 +96,10 @@ Use when building a Kotlin Multiplatform Android APK from the simplex-chat fork 
      `background=true` + log polling is only enough for builds that fit inside ~5 min; use tmux for anything longer. Hermes cron one-shots are killed by the same window — not a substitute.
    - Verify `GRADLE_EXIT=0` in the log. Kotlin compilation succeeds independently of `assembleFossDebug`.
 
-10. **Application ID & app name** — set `applicationId = chat.nexx.app` in `android/build.gradle.kts` to avoid conflicts with installed SimpleX (`chat.simplex.app`). Set `app_name = NeXX` in `values/strings.xml` and `values-ru/strings.xml`.
+10. **Application ID & app name** — set `applicationId = chat.nexx.app` in `android/build.gradle.kts` to avoid conflicts with installed SimpleX (`chat.simplex.app`). Set `app_name` in BOTH places: android res (`values/strings.xml`, `values-ru/strings.xml` — launcher label) AND every moko MR locale file `common/src/commonMain/resources/MR/*/strings.xml` (~39 locales — in-app strings come from MR and override android res). Patch all locales, then prove zero remain:
+    ```bash
+    grep -rl '<string name="app_name">SimpleX</string>' apps/multiplatform/common/src/commonMain/resources/MR/*/strings.xml | wc -l   # must print 0
+    ```
 
 11. **Copy APKs to `~/apkexport/`** (byte size varies with build-cache state — never hardcode it):
     ```bash
@@ -107,6 +110,22 @@ Use when building a Kotlin Multiplatform Android APK from the simplex-chat fork 
     ```bash
     for i in $(seq 1 20); do d="classes$([ $i -eq 1 ] && echo '' || echo $i).dex"; unzip -p ~/apkexport/android-foss-arm64-v8a-debug.apk "$d" 2>/dev/null | strings | grep -q "com/narde/keyboard" && echo "FOUND in $d"; done
     ```
+
+11b. **Ship APKs:** rename on copy to the standing convention `<Project>-<abi>-debug.apk` and send each to Telegram topic `-1004431090317:23616` via MTProto (Bot API caps files at 50 MB):
+    ```bash
+    cp android-foss-arm64-v8a-debug.apk ~/apkexport/NeXX-android-foss-arm64-v8a-debug.apk
+    ~/.hermes/installs/tg-mtproto/venv/bin/python3 ~/Projects/TGSend/tg_send_file.py ~/apkexport/NeXX-android-foss-arm64-v8a-debug.apk "<caption>" -1004431090317 23616
+    ~/.hermes/installs/tg-mtproto/venv/bin/python3 ~/Projects/TGSend/tg_verify.py <message_id>
+    ```
+    The telethon venv interpreter is `venv/bin/python3` — there is no `bin/python` directly under the install dir. On `SLOW_MODE` the sender sleeps and retries by itself; poll its log for `SENT id=`. Confirm delivery with `tg_verify.py <id>...` (prints `topic_ok=True`).
+
+## Wiring androidMain-only screens into reachable UI
+
+A screen placed only under `common/src/androidMain/` is invisible to the `commonMain` UI — commonMain cannot reference androidMain classes, so without a bridge the feature ships dead even when the module compiles. Bridge pattern (same shape as `AdvancedSettingsAppSection` in `SettingsView.kt`):
+1. Declare `expect @Composable fun NeXXSettingsSection()` in the commonMain file that hosts the menu and CALL it in the composable body — the declaration alone wires nothing.
+2. `actual` in the androidMain counterpart: render `SettingsActionItem`s whose click opens each screen via `ModalManager.start.showCustomModal { close -> Screen(viewModel) }`, constructing ViewModels with `remember { ... }` INSIDE the modal lambda from a singleton factory object (e.g. `NeXXServices`) — android-only deps (Room DB, repositories, engine) live only in this actual.
+3. `actual` in the desktopMain counterpart: empty body `{}`.
+4. Verify reachability in the built APK: `unzip -p <apk> classes*.dex | strings | grep -c <NewSectionName>` must be > 0.
 
 ## Pitfalls
 
@@ -124,6 +143,12 @@ Use when building a Kotlin Multiplatform Android APK from the simplex-chat fork 
 - **Offline cache when adding a NEW Gradle module to the fork:** never copy the source project's build.gradle.kts versions — take plugin versions from the fork's `settings.gradle.kts` pluginManagement (AGP 8.7.0, Kotlin 2.1.20; a source project on AGP 9.x will break the shared build). Pin every dependency to a version present in the cache: `ls /home/thomas/build/gradle/caches/modules-2/files-2.1/<group>/<artifact>/`. An uncached transitive fails the whole configuration — e.g. `androidx.compose.material3:material3:1.3.0` pulls `material-icons-core:1.6.0` (not cached): in a new module use `androidx.compose.foundation.text.BasicText` instead of material3 `Text`; compose 1.8.2 pulls `kotlinx-coroutines-core:1.7.3` (not cached): add explicit `implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")` and `-android` so resolution picks the cached higher version. A library-module manifest must NOT declare `package=` (AGP 8: `namespace` in gradle only). Plugins for a plain Android library module here: `com.android.library` + `org.jetbrains.kotlin.android` + `org.jetbrains.kotlin.plugin.compose` (all versioned in pluginManagement, apply without version).
 - **Native .so module pattern (e.g. `:rustcore`):** a module that ships a compiled native lib uses `sourceSets["main"].jniLibs.srcDir("src/main/jniLibs")` plus a `preBuild`-hooked Exec task that builds the .so into `src/main/jniLibs/<abi>/` with declared inputs/outputs so it stays incremental. Full recipe (NDK linkers, per-project CARGO_TARGET_DIR, hex-based JNI contract, fallback bridge): `rust-cargo-development` skill, `references/android-jni-ndk.md`.
 - **Never run a multi-minute build in a FOREGROUND terminal call or rely on `background=true` alone** — foreground is blocked/capped at ~420 s and background is SIGTERM'd at ~300 s (exit 143), killing Gradle mid-compile with no incremental progress saved. For any build that may exceed ~5 min, run it in a detached tmux session (`tmux new-session -d -s <name> '... > /tmp/build.log 2>&1; echo EXIT=$? >> /tmp/build.log'`) and poll the log with short foreground commands; `tmux kill-session -t <name>` when done. See `rust-cargo-development` `references/android-jni-ndk.md` «Long builds».
+- **`:common` library module has no `foss` flavor** — only the `:android` app module does. The compile gate is `./gradlew :common:compileDebugKotlinAndroid`; `:common:compileFossDebugKotlinAndroid` fails with "task not found". APKs come from `:android:assembleFossDebug`.
+- **Room `AppDatabase.getDatabase` inside a `private companion object` is invisible outside the file** — drop `private` from the companion before any screen or factory needs the DAOs, otherwise repositories cannot be constructed and the feature ships dead despite compiling.
+- **Duplicate domain stacks must be consolidated to one and proven:** when both `chat.simplex.app.domain.proxy.*` (Rust-backed) and `chat.simplex.common.domain.proxy.*` exist, repoint ALL app-side imports to the app package, then grep the app source tree for `import chat.simplex.common.domain.proxy` and require 0 hits — one leftover import silently binds a screen to the non-Rust engine.
+- **`setsid nohup ... &` is a verified alternative to tmux for long builds** when tmux is unavailable: detach fully (`setsid nohup ./gradlew ... > /tmp/x.log 2>&1 < /dev/null &`) and poll the log with short foreground sleeps. Gradle's on-disk cache persists across killed runs, so repeated detached attempts converge even if each one is SIGTERM'd.
+- **FQ extension calls need an explicit receiver:** `androidx.compose.foundation.clickable(this, onClick = ...)`; and a local `private fun Modifier.clickable(...)` helper shadows the real import inside its own body — if the helper has no call sites, delete it instead of fighting the shadow.
+- **A custom top-level `Flow.map` extension shadows `kotlinx.coroutines.flow.map`** and gets called without its receiver — delete the custom extension and `import kotlinx.coroutines.flow.map`.
 
 ## User preferences
 

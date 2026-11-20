@@ -30,7 +30,11 @@ metadata:
 1. **Поиск постов**: `web_search query="site:x.com <запрос>"` — находит посты
    с заголовками, описаниями и ссылками.
 2. **Чтение полного текста**: `curl -s "https://r.jina.ai/<URL>"` — прокси-Jina
-   возвращает markdown-версию страницы без необходимости входа.
+   возвращает markdown-версию страницы без необходимости входа. В Hermes проще
+   звать не curl, а `web_extract(["https://r.jina.ai/https://x.com/<user>/status/<id>"])` —
+   для прямой ссылки на твит возвращает текст поста + ответы треда (проверено:
+   твит читается целиком, включая discussion replies). Для поиска по автору/теме
+   сначала `web_search query="site:x.com <запрос>"`, затем читайте найденные status-ссылки через тот же jina-префикс.
 
 ## Рабочий процесс
 
@@ -74,7 +78,11 @@ curl -s "https://r.jina.ai/<URL>"
 web_search query="site:x.com recursive self-improvement AI agent"
 # Найти ссылку, например: https://x.com/code_hiyouga/status/2098021114685616637
 curl -s "https://r.jina.ai/https://x.com/code_hiyouga/status/2098021114685616637"
+# В Hermes-агенте то же самое: web_extract(["https://r.jina.ai/https://x.com/code_hiyouga/status/2098021114685616637"])
 ```
+
+## Применение прочитанного («изучи и примени»)
+Когда пользователь дал ссылку на внешний проект (GitHub/X) с просьбой изучить и применить: сначала прочитайте README репозитория (`web_extract` на `https://raw.githubusercontent.com/<owner>/<repo>/main/README.md` — он почти всегда есть и содержит таблицу фич), составьте карту «что уже есть в нашем проекте vs чего нет» (grep по командам/модулям), и реализуйте только пробелы — не копируйте чужую архитектуру целиком.
 
 ## Смежные навыки
 

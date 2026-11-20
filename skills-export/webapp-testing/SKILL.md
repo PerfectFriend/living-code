@@ -94,3 +94,10 @@ with sync_playwright() as p:
   - `element_discovery.py` - Discovering buttons, links, and inputs on a page
   - `static_html_automation.py` - Using file:// URLs for local HTML
   - `console_logging.py` - Capturing console logs during automation
+
+## Hermes browser_exec harness (headless cloud browser, not local Playwright)
+When verifying a static HTML artifact with `browser_exec` in this environment:
+- **file:// URLs do not render** in the harness browser (page stays about:blank). Serve the artifact instead: start `python3 -m http.server <port> --bind 127.0.0.1` from the project dir with `terminal(background=true)` — a foreground start is refused as a long-lived process — then `goto_url("http://127.0.0.1:<port>/path")`. Verify readiness with `curl` in a separate call, and kill the server afterwards with a self-excluding pattern: `pkill -f 'http[.]server'` — a plain `pkill -f 'http.server <port>'` matches the invoking shell's own command line and SIGTERMs your own command.
+- **Canvas needs explicit CSS size.** With only width/height attributes, `getBoundingClientRect()` can collapse to ~5×5 in the harness — every coordinate-based click then misses all hotspots while `page_info` looks fine. Set `canvas{width:960px;height:540px}` in CSS; verify with `js()` reading the rect before scripting clicks.
+- **Synthetic clicks**: dispatch `new MouseEvent('click', {clientX, clientY, bubbles:true})` on the canvas, converting canvas-space coords via the bounding rect: `clientX = b.left + x/960*b.width`.
+- **Guard `AudioContext` before constructing** (`const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return;`) — the headless browser has no WebAudio; an unguarded `new` throws inside the start-click handler and silently skips everything after it, so the game appears to not start.

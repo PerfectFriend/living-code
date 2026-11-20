@@ -54,9 +54,7 @@ text = " ".join(seg.text for seg in segments).strip()
   --language ru \\
   --output output.wav
 ```
-- Requires the TTS package installed in the isolated `venv-tts11` (Python 3.11, torch 2.1.2)
-- Reference audio should be the same as input (voice cloning uses speaker embedding from the input)
-- Output is WAV at 24000 Hz (XTTS default)
+- Requires the TTS package in the venv `/home/thomas/.venv-tts11` (Python 3.11) with **`transformers==4.40.2` pinned** — newer transformers breaks TTS 0.22 with `ImportError: BeamSearchScorer`. Invoke as `/home/thomas/.venv-tts11/bin/python`.
 - **Do NOT use system Python 3.14** - it breaks XTTS v2
 
 ### 5. Telegram Delivery
@@ -76,7 +74,7 @@ ffmpeg -y -i output.wav -c:a libopus -b:a 12k -vbr on output.ogg
 - **⚠️ Use isolated VENV**: XTTS v2 must be run from `/home/thomas/.venv-tts11/bin/python` to avoid conflicts with system Python
 - **⚠️ Message thread ID**: When replying in a forum topic, include `message_thread_id` in Telegram API calls
 - **⚠️ User skill is read-only**: `xtts-voice-cloning` skill cannot be patched (created_by=None)
-- **⚠️ Neural TTS memory gate**: any local neural TTS (XTTS, VibeVoice) needs ~8 GB free RAM or a GPU — check `free -m` BEFORE loading the model; if low, stay on espeak-ng (instant, zero model) and treat the neural engine as optional/auto-fallback
+- **⚠️ Neural TTS memory gate:** any local neural TTS (XTTS, VibeVoice) needs ~4–6 GB of *allocatable* RAM — check BOTH `MemAvailable` in `/proc/meminfo` AND the user-slice cgroup headroom (`memory.current` vs `memory.max` under `/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/`) before loading; on this box the kill comes from the cgroup ("Memory cgroup out of memory" in dmesg), so `free -m` alone lies. If short, stay on espeak-ng (instant, zero model) and treat the neural engine as optional/auto-fallback
 
 ## Alternatives (no GPU) — verified local engines
 
@@ -85,7 +83,7 @@ ffmpeg -y -i output.wav -c:a libopus -b:a 12k -vbr on output.ogg
 | **Kokoro-ru** | Best of the local set | Free, local | 3 voices; needs espeak-ng data merged with the model's `ru_dict` |
 | **Silero v3 ru** | Clean, neural | Free, local | 6 speakers; model file is a torch.package |
 | **Piper ru_RU** | Even but flatter | Free, local | 4 voices, 22.05 kHz mono; lightest and most robust |
-| **XTTS v2** | Best for cloning | Free, local | CPU-only; ~8 GB free RAM needed or the OOM killer takes it (exit 137) |
+| **XTTS v2** | Best for cloning | Free, local | CPU-only; load peaks ~4.2 GB anon-rss and the user-slice cgroup OOM-kills it when the slice is full — check cgroup headroom, not just `free -m` |
 | **VibeVoice-Realtime-0.5B** | EN-first; RU only via voice-sample clone | Free, local | Streaming TTS ~200–300 ms to first audio; model ~2 GB (`microsoft/VibeVoice-Realtime-0.5B` on HF). Voice is a cached prompt `.pt`, NOT a raw WAV — load presets with `torch.load(..., weights_only=False)` (trusted source only). On CPU load bf16 (fp32 OOMs under ~8 GB free); needs `transformers==4.51.x` (5.x breaks it) + `vibevoice` pip package from the GitHub repo. GGUF q4_k (699 MB) exists (`cstr/vibevoice-realtime-0.5b-GGUF`). No RU preset ships with it — clone RU via the fork's 1.5B long-form model (`voice_samples=[[wav]]` API) or build a custom `.pt` from a 24 kHz sample. Keep espeak-ng as instant prod fallback when RAM/GPU is insufficient |
 | **NeuTTS Air** | Cloning, GGUF | Free, local | Built into Hermes as provider `neutts` |
 | **Edge TTS** | Basic | Free | Cloud endpoint — needs working outbound access to Microsoft |

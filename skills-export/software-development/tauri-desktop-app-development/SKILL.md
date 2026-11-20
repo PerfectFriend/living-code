@@ -50,7 +50,7 @@ These are the exact settings that must be correct:
 - `frontendDist` → path to BUILT output (e.g. `"src-tauri/gen"`), NOT source dir
 - `devUrl` → dev server URL (e.g. `"http://localhost:1420"`)
 - `windows[].title`, `windows[].width`, `windows[].height`
-- `security.csp` if needed for inline scripts
+- `security.csp` — harden it: `script-src` must NOT contain `'unsafe-inline'` (write no inline scripts; the Tauri build fails on CSP violations); `'unsafe-inline'` is acceptable only in `style-src-attr` for style attributes
 
 **vite.config.js**:
 - `root: 'src'` — directory containing `index.html`
@@ -123,6 +123,7 @@ export WAYLAND_DISPLAY=wayland-0  # or detect: ls /run/user/$(id -u)/wayland-*
 | `KeyRotation::add_provider()` / `add_key()` called without `.await` | Both methods are `async` (they write to `Arc<RwLock<...>>`); calling without `.await` creates a Future that never runs — providers/keys never load into rotation | Always `.await` on `add_provider`, `add_key`, `chat_completion_with_rotation` |
 | `generate_handler![]` missing new commands | New Tauri `#[command]` functions must be listed in `tauri::generate_handler![...]` or they are unreachable from the frontend | Add every new command to the `invoke_handler` macro call in `main.rs`/`lib.rs` |
 | `.manage()` not called for new state struct | New state types registered via `.manage(Type::default())` must be added before `.invoke_handler()`; otherwise `State<'_, Type>` in command signatures fails | Add `.manage(NewType::default())` alongside existing `.manage()` calls in `run()` |
+| `'unsafe-inline'` left in CSP `script-src` | The Tauri build rejects inline scripts when CSP forbids them; a leftover `'unsafe-inline'` either breaks the build or silently disables the XSS mitigation | Remove `'unsafe-inline'` from `script-src` in `tauri.conf.json`; move any needed inline script into a bundled module file |
 
 ---
 

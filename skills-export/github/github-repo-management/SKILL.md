@@ -523,11 +523,20 @@ for g in json.load(sys.stdin):
 - Пуш всегда верифицировать чтением: `git ls-remote <remote> | grep refs/heads/main` == локальный `git rev-parse HEAD`.
 - **Репозитории разрабатываемых проектов пушить ТОЛЬКО на флешку** (remote `backup` → `/run/media/thomas/F2DB-14E5/git/LC-*.git`), на GitHub — нет (standing-правило владельца). Сам протокол (`living-code-protocol`, `living-code`) на GitHub пушить можно.
 
+## 12. Adding media assets (README banners) to a repo
+
+- **Find the local clone before cloning again** — `find ~ -maxdepth 4 -type d -iname '<repo-name>'`; if none exists, `gh repo clone OWNER/REPO ~/Projects/<Repo>` and work there. Never keep two trees of one repo.
+- **Locate the real assets dir before copying** — grep the README for `<img src=` or list `gh api repos/OWNER/REPO/contents`; assets often live under `docs/assets/`, not at the repo top level. Assuming the top level puts files where the README will never reference them.
+- **Map several source files to semantic names by README reference order** (topmost image = banner, the lower one = footer), cross-checked against the source filenames.
+- **Stage explicit paths only** (`git add <assets-dir>/banner.jpg <assets-dir>/footer.jpg`) — never `git add -A` (push-protection pitfall, §11).
+- **Commit → `git pull --rebase origin main` → `git push origin main`, then verify server-side twice**: `git ls-remote origin refs/heads/main` == `git rev-parse HEAD` (§11), plus read the assets dir back via `gh api repos/OWNER/REPO/contents/<assets-dir> --jq '.[] | [.name,.size] | @tsv'` — each remote size must equal local `stat -c %s <file>`. A push exit code 0 is not proof the blobs landed.
+
 ## Quick Reference Table
 
 | Action | gh | git + curl |
 |--------|-----|-----------|
 | Clone | `gh repo clone o/r` | `git clone https://github.com/o/r.git` |
+| Add README media assets | `gh repo clone` + `gh api contents` (see §12) | explicit `git add` paths; verify via `ls-remote` + contents API |
 | Create repo | `gh repo create name --public` | `curl POST /user/repos` |
 | Fork | `gh repo fork o/r --clone` | `curl POST /repos/o/r/forks` + `git clone` |
 | Repo info | `gh repo view o/r` | `curl GET /repos/o/r` |

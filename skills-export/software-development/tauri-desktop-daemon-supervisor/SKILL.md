@@ -27,6 +27,8 @@ metadata:
 
 Building or maintaining a Tauri 2.x desktop application that manages the lifecycle of a local Rust daemon process — starting it, checking its health, restarting on failure, and sending notifications about state changes. Use when the desktop app is the entry point that owns the daemon lifecycle, not a passive viewer.
 
+**Scope discipline**: plans and audit reports delivered via Telegram land in `~/Downloads/Telegram Desktop/` and may belong to a DIFFERENT project (other repos, other apps). Before implementing any attached plan, confirm the repository path it targets matches the project you are working in — read the plan's header/repo line first. Implementing a foreign plan wastes the whole phase.
+
 ---
 
 # Tauri Desktop Daemon Supervisor (Гардиан)
@@ -151,6 +153,28 @@ loop {
 - Report functional activation (e.g. onion address appears) by comparing the field to its previous value; ignore "unknown"/"disabled" placeholders
 - Heartbeat via tick counter (`ticks * interval >= HEARTBEAT_INTERVAL`, reset on send) — no extra timer task
 
+**Scheduled duties (auto-backup, scheduled PoR, any future cron-like task) — the one pattern:** keep a `last_<task>` timestamp field on the guardian state, add a `<task>_due(now)` predicate reading the interval from config (`0` disables), invoke the duty **inside the existing heartbeat loop** (never spawn a second timer), and **stamp `last_<task>` BEFORE the attempt, regardless of the outcome**. Report outcome through a dedicated Telegram notify fn (✅/❌ + the payload, e.g. backup name or PoR chunk count).
+*Why:* a second spawned loop stacks duplicate pollers (the same rule as the health loop above); stamping only on success makes a failing duty re-fire on EVERY tick — with a 10 s heartbeat the PoR reported «ПРОВАЛЕН» every 10 s and the daemon copied the whole store every 10 s. Stamp first, then attempt, then report the outcome; the interval, not the failure, decides when to retry.
+*Corollary:* the duty's own result must not be derived from a stale timestamp — read the due-check against the freshly stamped value, or the duty is due again on the very next tick.
+
+*Persistence:* an in-memory `last_<task>` resets when the MONITOR process restarts and the duty fires immediately on boot. Persist it in a small JSON file in the daemon data dir (e.g. `monitor-state.json`), created with mode 0600 via `OpenOptionsExt::mode` (plain `fs::write` is 0644), written atomically (tmp file + `rename`), loaded when the guardian state is constructed, and saved after every stamp in the heartbeat loop.
+
+**Never hold the state lock across an `.await`.** The guardian's state mutex must not stay locked while a notification is sent: `notify_*()` performs an HTTP call to Telegram, and with a 10 s heartbeat the lock is held for the whole call — every `guardian_status` reader blocks and the UI freezes. Commit the new state, **release the lock, then notify** (a helper like `set_state_and_notify()` that stores the state and returns before the notification keeps all call sites consistent). Test it: assert the lock is acquirable while a notification is in flight, and add a negative-control test that the OLD pattern (lock held across the await) would fail — a test that only exercises the new code passes for the wrong reason.
+*Why:* the lock protects a memory value, not a network call; holding it across an await converts a slow remote endpoint into a global stall.
+
+**Hand-rolled key=value config (`node_config.rs`) is NOT serde** — adding a field means touching parser, writer, the default, AND the save→load roundtrip test in the same commit. A missing parser branch silently drops the key on load, so the roundtrip test is what actually proves the field works.
+*Why:* there is no derive that keeps the two sides in sync; the test is the only invariant that catches a one-sided edit.
+
+### 3.1 Process control backend — the daemon behind a trait, so tests never touch the real host
+
+- Define ONE `trait ProcessBackend { fn start(&self, cfg, bin, store, log) -> Result<(), String>; fn stop(&self) -> Result<(), String>; fn is_running(&self) -> bool; fn main_pid(&self) -> Option<u32>; }`. Two impls:
+  - `SystemdBackend` (production): unit installed → `systemctl --user start/stop/restart <unit>`; otherwise spawn detached. `is_running` via `pgrep -f <pattern>`; `main_pid` via `systemctl --user show -p MainPID --value` (fallback: oldest pgrep match).
+  - `SpawnBackend` (tests): holds ONLY its own `std::process::Child` in a `Mutex<Option<Child>>` — `stop()` kills that exact PID, `Drop` is kill_on_drop. No pkill, no systemctl, no shared paths.
+- The guardian takes the backend from outside (`start_nexxusd_with(&dyn ProcessBackend)` etc.); production call sites pass `&SystemdBackend`.
+- Test recipe: tempdir for `HOME`/`NEXXUS_CONFIG_DIR`/`NEXXUS_STORE`/`NEXXUSD_BIN` under ONE crate-wide env lock (a per-module Mutex does NOT serialize across modules); free port via `TcpListener::bind("127.0.0.1:0")` written into the tempdir config; **fail-fast guard**: if the real API address accepts TCP before the test starts, panic immediately — touch nothing. Stub daemon = `#!/bin/sh` + `exec sleep 300` in the tempdir; assert start → `is_running()` + `main_pid().is_some()` → stop → not running → drop → `/proc/<pid>` gone.
+- Tests needing the REAL binary: `#[ignore]` + a dedicated CI step after building the daemon.
+- Recipe with the trait skeleton and the full isolated test: `references/process-backend-isolation.md`.
+
 ---
 
 ### 4. Tauri Commands for Guardian
@@ -205,6 +229,10 @@ pub struct TelegramBot {
 | heartbeat | "💓 NeXXus Heartbeat" | Periodic status report |
 | monitor_stopped | "🛑 NeXXus Guardian остановлен" | App exits |
 
+**Error hygiene — the token must never appear in an error string.** reqwest errors embed the request URL, and the Bot API URL embeds the token (`/bot<token>/...`). Map every bot-call error with `e.without_url()` (`format!("...: {}", e.without_url())`), never `{e}`. Test: keep the API base URL in a struct field (default `https://api.telegram.org`), point it at a closed port (`http://127.0.0.1:1`) with a sentinel token, and assert the returned error contains neither the token nor `bot<token>`.
+
+**Secret files: 0600 at creation, checked at load.** Never `File::create` + `chmod` afterwards — between the two calls the file is world-readable. Create with `OpenOptionsExt::mode(0o600)` on unix (config rewrites: tmp file with that mode + atomic `rename`). On load, check `metadata().permissions().mode() & 0o077` and `eprintln!` a warning naming the FILE (never the token) if wider than 0600. Reading an external tool's secrets file as a fallback is acceptable if the code comments why that path exists; the value is never logged or committed.
+
 **Pitfall**: Structure `TelegramBot` must derive `Clone` if stored behind `Arc<Mutex<Option<TelegramBot>>>` and cloned for `get_bot()`. Without `#[derive(Clone)]`, `Arc::new(bot.clone())` fails.
 
 ---
@@ -242,9 +270,10 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=thomas
+# User=<имя пользователя> — подставляется при установке; в трекаемых шаблонах
+# не должно быть домашнего каталога машины сборки (гейт: git grep <user> по коду пуст).
 Environment="WAYLAND_DISPLAY=wayland-0"
-ExecStart=/path/to/nexxus-desktop
+ExecStart=%h/.local/bin/nexxus-desktop
 # Token never in the unit: TelegramBot::new() reads env first, falls back to a 0600 secrets file
 Restart=on-failure
 RestartSec=5
@@ -267,6 +296,17 @@ cp deploy/systemd/nexxus-monitor.service ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now nexxus-monitor.service
 ```
+
+### 7.1 Generating the daemon's user unit from config (app-side unit writer)
+
+When the dashboard renders a unit file from editable config values (`node_unit.rs::render_unit`), those values are untrusted input to the unit parser — treat them as injection surface:
+
+- `render_unit` returns `Result`: a control char (incl. `\n`) in ANY config value → `Err`, the unit is not written. Never "sanitize by stripping" — reject.
+- Escape inside quotes: `\`→`\\`, `"`→`\"`, `%`→`%%` (systemd specifiers `%h`/`%i` expand), `$`→`$$` (ExecStart shell expansion). Quote every path in `ExecStart=`/`WorkingDirectory=`.
+- Env var names whitelisted: project prefix + `[A-Z0-9_]*` (`NEXXUS_...`) — anything else → `Err`.
+- Hardening directives always emitted: `NoNewPrivileges=yes`, `PrivateTmp=yes`, `TimeoutStopSec=30`, `StartLimitIntervalSec=300`, `StartLimitBurst=5`.
+- Never interpolate a build-host path (`/home/<user>/...`) into a generated unit — resolve binary/store through the single path resolver (pitfall table below) so the unit is machine-independent.
+- Tests, written RED first: (1) a config value containing a newline plus `ExecStartPre=/bin/sh ...` must make render fail or yield a unit with exactly one `ExecStart=` and no injected directive; (2) `%h`/`$HOME` must appear escaped (`%%h`, `$$HOME`); (3) property test over ~10k arbitrary strings: render either errors, or the unit has exactly one `ExecStart=` and every non-empty line's directive is in `ALLOWED_UNIT_DIRECTIVES`. Recipe: `references/unit-file-generation.md`.
 
 ---
 
@@ -337,6 +377,8 @@ A panel that covers "most" of the surface leaves the uncovered knobs invisible �
 - `references/tauri-2x-api-migration.md` — detailed Tauri 2.x API differences from 1.x: window access, async runtime in setup, tray configuration, enum Default derive, WebSocket cargo deps, config schema constraints.
 - `references/nexxus-daemon-interface.md` — full control surface of the NeXXus Rust daemon (CLI commands, 15 JSON-RPC methods, 8 env vars, on-disk paths, response shapes, identity/econ invariants) — the inventory to consult before designing or extending a control panel.
 - `references/daemon-startup-ordering.md` — the daemon-side startup contract: bind listeners before slow bootstrap, capture child stderr into the daemon's own log file, and the symptom→cause table for "process alive but no ports".
+- `references/unit-file-generation.md` — safe systemd unit rendering from untrusted config: escaping table, env-key whitelist, hardening defaults, injection + property tests, single path resolver, CSP rule, verify-before-done gate.
+- `references/process-backend-isolation.md` — `ProcessBackend` trait with Systemd/Spawn impls, the isolated start/stop test recipe (tempdir, free port, env lock, fail-fast port guard), and the `#[ignore]` policy for tests that need the real daemon binary.
 
 ---
 
@@ -374,12 +416,29 @@ A panel that covers "most" of the surface leaves the uncovered knobs invisible �
 | Guardian restarts after user-driven full shutdown | systemd `Restart=always` restarts on clean `exit(0)` | `Restart=on-failure` in the user unit |
 | Tray icon renders as outline only / wrong shape | `ImageDraw.polygon(..., width=..)` may skip the fill; a hand-computed vertex typo degenerates the polygon | Generate icons with a script: fill-only polygon + separate `d.line` outline (both angle terms must match), then assert inside/outside/center pixel colors before saving |
 | Duplicate Telegram alerts every poll interval | health loop notifies on every failed poll | transition-only: notify when `prev_state` differs (see Health Monitoring Loop rules) |
+| UI freezes while Telegram is unreachable | the guardian state mutex was held across the notification's `.await` — every state reader blocked for the duration of the HTTP call | commit state → release lock → notify (`set_state_and_notify()`); test that the lock is free during the notification |
+| Scheduled duty re-fires every heartbeat tick | `last_<task>` was stamped only on success, so a failing duty stayed due forever (10 s PoR spam, a full store copy every 10 s) | stamp `last_<task>` BEFORE the attempt, regardless of outcome |
 | Missing WebSocket cargo deps | `futures-util`, `tokio-tungstenite`, `url` not declared | Add all three explicitly to `Cargo.toml` |
 | Sidecar service path assumptions | `/opt/...` needs a sudo password the agent cannot type; system python is PEP-668/uv-managed | Put sidecars under a user-writable dir (`~/.w420/<svc>/` with its own `.venv`), config in `~/.w420/<svc>.json` (`dir`/`python`/`port`), token in `~/.w420/<svc>.env`; spawn with `Command::new(python).arg("-m").arg(module).current_dir(dir)` + env token, then poll `GET /health` until ready before marking Running |
 | Seed phrase visible in `ps` | Passed to a child process as a command-line argument — readable via `ps` and `/proc/<pid>/cmdline` by any local user | Pass it through the process environment and read it there; never as an argv element |
 | Panel exposes only part of the daemon's knobs | Interface surface (CLI commands, RPC methods, env vars) never enumerated before the UI was designed | Grep the real names first (CLI help, RPC dispatch table, `env::var` call sites) and pin each one into the panel contract — coverage gaps become invisible hand-edits later |
-| Identity silently changed by mnemonic re-import | Re-import over an existing store swaps the node identity and derived addresses | Refuse by default; on explicit request show old vs new identity and require a second confirmation |
+| Identity silently changed by mnemonic re-import | Re-import over an existing store would swap the node identity — and the store encryption key derives from the same BIP39 seed, so every chunk would become undecryptable | `import_mnemonic` REFUSES a different seed on an initialized store (compares derived seeds); identical seed returns `already` with the same node_id. Restore path is `nexxusd init --mnemonic` / `node_seed_restore` on a FRESH store only |
 | Window flashes on every launch | `visible: true` left in `tauri.conf.json` after white-screen debugging, while `setup()` also hides the window | Keep `visible: false` in shipped config; toggle it only for the duration of a rendering investigation |
+| UI buttons do nothing while the backend is alive | The release binary embeds `frontendDist` at `cargo build` time — running `npm run build` afterwards leaves the OLD JS inside the running binary, so no event handlers are attached | Build order for any UI change: `npm run build` → `cargo build --release` → restart the app. Verify freshness by mtime (binary ≥ `src-tauri/gen/assets/*`), NOT by `strings` — release assets are compressed, only Rust symbols like `*_cmd` names appear in strings |
+| `pkill -f` / `pgrep -f` kills the invoking shell | A pattern passed as a literal argv matches the shell's own cmdline | Bracket trick: `pkill -f "nexxus[d]"` — the regex cannot match its own literal text |
+| Generated unit interpolated raw config values | A config field containing a newline + `ExecStartPre=...` wrote attacker-chosen directives into the unit; `%h`/`$HOME` expanded at runtime | Unit renderer returns `Result`; control chars → `Err`; escape `\ " % $`; whitelist env names; quote all paths; property-test the renderer (`references/unit-file-generation.md`) |
+| Daemon paths computed independently in guardian, unit writer, and api client | Each module drifted: the unit pointed at a build-host `/home/<user>/...` path that does not exist on any other machine | ONE resolver module (`paths.rs`) with env overrides (`NEXXUSD_BIN`, `NEXXUS_STORE`, `NEXXUS_DATA_DIR`, `NEXXUS_CONFIG_DIR`, `NEXXUS_LOG_FILE`, `NEXXUS_API_TOKEN_FILE`); every consumer calls it; grep the crate for `.nexxus` / `/home/` before adding any path |
+| `validate()` only checked "non-empty" and "contains ':'" | `127.0.0.1:abc` passed as an address; `\n` in any field flowed into the unit file and JSON | `validate()`: parse listen/api as `SocketAddr`, fixed-shape list fields (64-hex keys), absolute log_path, charset whitelist for version fields, explicit numeric bounds, and reject control chars in EVERY string field; test that a config with `\n` in each field fails to save |
+| `'unsafe-inline'` crept into `script-src` | WRY then executes any injected inline script | Keep `script-src 'self'`; inline scripts move to files — verify zero `<script>` without `src=` in index.html before removing it; `style-src`/`style-src-attr 'unsafe-inline'` is acceptable only for `style=""` attributes, never for scripts |
+| "Pushed" reported from the push message alone | Local commit existed but the remote ref disagreed | After push: `git ls-remote origin <branch> | cut -f1` must equal `git rev-parse HEAD`; report both hashes |
+| Blocking sync calls (spawn/stop/systemctl, recursive dir copy) made directly inside an async command | They run on the runtime thread and stall every other command for seconds | Wrap them in `tokio::task::spawn_blocking(...)` at async call sites |
+| Restart/stop via `pkill -f <pattern>` while a systemd unit is installed | The pattern can match unrelated cmdlines and fights the unit's `Restart=on-failure` | Unit installed → `systemctl --user restart/stop`; no unit → kill the RECORDED pid (`MainPID` from `systemctl --user show -p MainPID --value`, or the child id); pkill only as last-resort fallback |
+| `last_<task>` kept only in guardian memory | Monitor restart wipes it → the duty fires immediately on every boot | Persist to a 0600 JSON in the data dir (atomic tmp+rename), load at state construction, save after each stamp |
+| Test suite calls real `systemctl`/`pkill`/the real data dir | A routine `cargo test` stops or restarts the production node | Process control behind `ProcessBackend`; tests use `SpawnBackend` + tempdir + free port + crate-wide env lock + fail-fast guard on the real API port; real-binary tests `#[ignore]`d (`references/process-backend-isolation.md`) |
+| reqwest error string embeds the request URL, and the bot URL embeds the token | Any network failure leaks the bot token into logs/UI | `e.without_url()` in every `map_err` on bot calls + sentinel-token leak test against a closed port |
+| Secrets/config file created with `File::create`, chmod applied after | World-readable window between create and chmod | `OpenOptionsExt::mode(0o600)` at creation; on load warn if `mode & 0o077 != 0` |
+| Tracked deploy templates / UI placeholders embed `/home/<build-user>/...` | Repo becomes machine-specific; paths rot on any other host | System units: `%h`; `.desktop` Exec: PATH-resolved binary names; HTML placeholders: `~`; gate: `git grep -n <user>` over tracked code must be empty |
+| Daemon silently falls back to the default address when `listen`/`api` fails to parse | Monitor then watches the wrong port and the failure is invisible | On parse fallback `eprintln!` a warn naming the KEY (never the value) |
 
 ---
 
@@ -390,7 +449,8 @@ Run in order before claiming the supervisor works:
 1. **API responds directly**: `cargo run --bin test-api-client` — all 5 JSON-RPC methods return valid JSON
 2. **Daemon binds promptly**: start the daemon on a scratch store, then `ss -tln` — the API port must be `LISTEN` within seconds, not after a slow bootstrap completes
 3. **Fix proven on a scratch store**: run the newly built daemon against a throwaway store path and assert the real sockets open — this verifies the fix without needing the production unit restarted
-4. **Desktop builds**: `cargo tauri build` — deb, rpm, appimage all succeed
+4. **Default desktop tests are isolated; real-binary tests are `#[ignore]`d**: plain `cargo test` runs against `SpawnBackend` (tempdir, free port, own child only) and never touches the host's systemd unit, processes, or `~/.nexxus`. Tests that need the real daemon binary are marked `#[ignore]` and run in a DEDICATED step after `cargo build --release --bin nexxusd`: `cargo test --bins -- --ignored`. *Why:* an un-ignored start-flow test once ran real `systemctl --user stop` + `pkill` during a routine test run and STOPPED the production node.
+5. **Desktop builds**: `cargo tauri build` — deb, rpm, appimage all succeed
 5. **Desktop validates**: `desktop-file-validate ~/.local/share/applications/*.desktop` — no errors
 6. **Icon resolves**: `gtk-update-icon-cache` runs without warnings
 7. **Guardian starts daemon**: Click «Запустить ноду» — state transitions Stopped → Starting → Running
@@ -400,6 +460,8 @@ Run in order before claiming the supervisor works:
 11. **systemd service**: `systemctl --user status nexxus-monitor` — active, enabled
 12. **Supervisor survives its window**: close the dashboard window under systemd — the unit must stay active (not exit 0) and the tray icon must remain
 13. **Tray**: icon visible with correct shape/colors, left click opens the dashboard, every menu action fires, «Full shutdown» stops the daemon, exits the monitor, and systemd does NOT restart it
+14. **Rust gate green before every push**: `cargo test --bins` all pass AND `cargo clippy --bins -- -D warnings` clean — run at each stage, not only at the end
+15. **Remote verified live after push**: `git ls-remote origin <branch> | cut -f1` == `git rev-parse HEAD` — a successful push message is not proof the ref moved
 
 ---
 

@@ -8,6 +8,16 @@ description: Debug Tauri 2.x desktop app window not showing content
 
 ## Чек-лист (выполнять по порядку)
 
+### 0. Какой бинарь реально запущен — проверяйте процесс, а не конфиги
+- Launch-пути расходятся: .desktop `Exec=`, `BIN=` в launch-скрипте, systemd `ExecStart=` и `~/.local/bin` могут указывать на РАЗНЫЕ копии бинаря в разных build-cache директориях. Узнать, что запущено: `readlink /proc/$(pgrep -x <app>)/exe`.
+- Перезапись бинаря, который выполняет живой процесс, падает с `Text file busy` — сначала `systemctl --user stop <units>` + `kill <pid>`, потом `cp`.
+- После переустановки: repoint ВСЕХ launch-путей на инсталлированный бинарь, `systemctl --user daemon-reload`, рестарт юнитов, и снова проверьте `/proc/<pid>/exe`.
+
+### 0a. Headless-визуализация под Xvfb (окно «чёрное» или «не создаётся»)
+- Tray-only приложение вызывает `window.hide()` в `setup` — под Xvfb трея нет, окно НЕ маппится даже с `visible:true`: `xwininfo -root -tree` покажет `0 children`, а «×» в центре кадра — курсор root-окна Xvfb, а не UI.
+- Скриншот: `Xvfb :99 -screen 0 1600x1000x24 &` затем `ffmpeg -y -f x11grab -video_size 1600x1000 -i :99 -frames:v 1 shot.png` (не `import`/`PIL ImageGrab` — они или сломаны, или падают с X error 8 на Xwayland); читать скриншот через vision_analyze.
+- На реальной Wayland-сессии X-grab корня :0 НЕ показывает native Wayland-окна — чёрный кадр там ни о чём не говорит.
+
 ### 1. Разделите бэкенд и фронтенд
 - Проверьте, что бэкенд (nexxusd, API сервер) работает и порт открыт: `ss -tlnp | grep 4010`
 - Проверьте API напрямую (curl/websockets), минуя Tauri: `cargo run --bin test-api-client`
@@ -36,10 +46,10 @@ description: Debug Tauri 2.x desktop app window not showing content
 - Верно: `"src-tauri/gen"` (если gen находится рядом с tauri.conf.json)
 - Проверьте, что файлы существуют: `ls -la src-tauri/gen/index.html`
 
-### 3. Собирайте через cargo tauri build, а не cargo build
-- `cargo build --release` компилирует только Rust, не обрабатывает tauri.conf.json и не встраивает веб-ассеты
-- `cargo tauri build` собирает правильно: обрабатывает конфиг, встраивает фронтенд в WebView
-- Установить tauri-cli: `cargo install tauri-cli --version ^2`
+### 3. В Tauri v2 ассеты встраиваются уже при plain `cargo build` — но `npm run build` надо запускать вручную
+- В Tauri v2 `frontendDist` встраивается в бинарь на этапе `build.rs` при обычном `cargo build --release` — отдельный `cargo tauri build` для самого встраивания НЕ нужен (он нужен только для инсталляторов/бандлов).
+- НО plain `cargo build` НЕ выполняет `beforeBuildCommand` — `npm run build` (генерация `src-tauri/gen`) запускается вручную ДО `cargo build --release`, иначе в бинарь уйдёт старый `gen/`.
+- Проверка, какой бандл вшит: имя ассета хэшированное — сравнить `ls src-tauri/gen/assets/index-*.js` с `strings <release-binary> | grep -o 'index-[A-Za-z0-9_-]*\.js'`, и `grep -c "<новый-ui-символ>" src-tauri/gen/assets/index-*.js` ≥ 1. `strings` показывает Rust-символы и имя ассета, но НЕ содержимое JS (в release ассеты сжаты) — по нему нельзя судить о свежести фронтенда.
 
 ### 4. Проверьте дисплей (Linux)
 - Wayland: `export WAYLAND_DISPLAY=wayland-0` (найти сокет: `ls /run/user/$(id -u)/wayland-*`)
@@ -62,6 +72,7 @@ description: Debug Tauri 2.x desktop app window not showing content
 - Клиент (Rust): `sender.close().await` после получения ответа.
 - Сервер (Rust): `ws_sender.close().await` после отправки ответа.
 - Без этого сервер пишет в лог: `WebSocket protocol error: Connection reset without closing handshake` — запросы проходят, но логи замусорены.
+- **Close-фрейм от клиента ОБЯЗАТЕЛЬНО маскировать** (RFC 6455: любой кадр client→server несёт 4-байтовую маску): кадр `0x88 0x80 m0 m1 m2 m3`. Немаскированный `0x88 0x00` заставляет сервер логировать `Received an unmasked frame from client` на каждый health-check — спам в логе демона.
 
 ### 8. Проверьте Tauri команды
 - Каждая async-функция-команда нуждается в атрибуте `#[command]`, иначе `generate_handler!` не найдёт её.
@@ -78,9 +89,12 @@ description: Debug Tauri 2.x desktop app window not showing content
 | Окно с `Connection refused` | frontendDist неверен или фронтенд не собран | Исправить путь в tauri.conf.json, `npm run build`, `cargo tauri build` |
 | Белый экран со страницей-ошибкой webview «Could not connect to localhost: Connection refused» | Сама страница не загрузилась (origin/ассеты), при этом API может отвечать | Проверить вшитые ассеты (`strings`), `build.frontendDist`, origin страницы; не искать причину в бэкенде |
 | Пустое окно, ошибок нет | WAYLAND_DISPLAY не установлен | `export WAYLAND_DISPLAY=wayland-0` |
+| Под Xvfb окно не маппится / чёрный кадр с «×» по центру | Tray-only app: `window.hide()` в `setup`, трея под Xvfb нет (`xwininfo -root -tree` → 0 children); «×» — курсор root-окна | Для визуальной проверки нужен show-путь (tray-событие или тест-сборка с `window.show()`); скриншот — `ffmpeg -f x11grab`, не `import` |
+| Пользователь видит старый UI после «пересборки» | Запущен другой бинарь: .desktop/launch/systemd указывают на старую копию в другом build-cache dir | `readlink /proc/$(pgrep -x <app>)/exe`; repoint всех путей на инсталлированный бинарь; перезапись запущенного файла — `Text file busy`, сначала kill |
 | Окно не создаётся | DISPLAY/XAUTHORITY не установлены (X11) | `export DISPLAY=:0; export XAUTHORITY=...` |
 | `invoke` не определен | `import { invoke } from '@tauri-apps/api/core'` отсутствует в main.js | Добавить импорт, сделать `<script type="module">` |
-| Окно показывает offline, поля пустые, хотя API отвечает | CSP не разрешает WebSocket подключение к локальному API | Добавить `connect-src 'self' ws://127.0.0.1:4010` в раздел `security.csp` файла `tauri.conf.json` |
+| Окно показывает offline, поля пустые, хотя API отвечает | CSP не разрешает WebSocket подключение к локальному API | Добавить `connect-src 'self' ws://127.0.0.1:*` в `security.csp` в `tauri.conf.json` |
+| UI рисуется полностью, но ВСЕ кнопки мёртвые, хотя бэкенд здоровый | CSP `connect-src` не разрешает схемы Tauri IPC — тогда CSP отклоняет каждый `invoke()` | `connect-src` обязан содержать И `ws://127.0.0.1:*`, И `tauri://localhost http://tauri.localhost ipc:`; проверить вшитую политику: `strings <бинарник> \| grep -c 'tauri://localhost'` ≥ 1 |
 | Лог разворачивается на весь экран | Пропущена `}` в CSS перед `.log-wrap` | Добавить закрывающую скобку в style.css |
 | `WebSocket ... Connection reset without closing handshake` | Нет `close()` после ответа WebSocket | Добавить `sender.close().await` / `ws_sender.close().after` |
 | `generate_handler!` не видит функцию | Отсутствует `#[command]` на async-функции | Добавить `#[command]` над каждой командой |

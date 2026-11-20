@@ -6,9 +6,10 @@ numbers (voice counts, sample rates) come from real synthesis runs.
 
 ## Decision table
 
-| Engine | Russian quality | Voices | Output | RAM | Notes |
+| Engine | Russian quality | Voices | Output | RAM/VRAM | Notes |
 |---|---|---|---|---|---|
-| **Kokoro-ru** (`zaakirio/kokoro-ru`) | best of the local set | dima, masha, sveta | 24 kHz | ~2 GB | natural intonation; needs espeak-ng data merged with the model's `ru_dict` + `ruaccent` |
+| **voicy** (`~/voicy`, Rust) + `sknyazev/qwen3-tts-12hz-1.7b-ru-stress-gguf` (q5_k) | **verified correct stress + cloned voice** — the production Russian TTS | any cloned ref (`voicy add-voice`) + built-ins | WAV/OPUS | Vulkan GPU (~2.3 GB VRAM) | auto stress via built-in RUAccent (`stress_marks:true`); recipe below |
+| **Kokoro-ru** (`zaakirio/kokoro-ru`) | ❌ REJECTED — reads Russian letter-by-letter | dima, masha, sveta | 24 kHz | ~2 GB | do not use or recommend, regardless of older notes calling it best |
 | **Silero v3 ru** (`imperialwool/silero-model-v3-ru`) | clean, neural | aidar, baya, kseniya, xenia, eugene, random | 48 kHz | ~1.5 GB | 62 MB model, instant; the `.pt` is a **torch.package**, not a JIT archive |
 | **Piper ru_RU** (`rhasspy/piper-voices`) | even, flatter | dmitri, irina, denis, ruslan | 22.05 kHz mono | <1 GB | lightest and most robust; ~63 MB per voice |
 | **XTTS v2** | best for cloning | 58 + custom ref WAV | 24 kHz | **~8 GB free** | below that the process is OOM-killed (exit 137) |
@@ -47,6 +48,42 @@ numbers (voice counts, sample rates) come from real synthesis runs.
    `hermes-agent/tools/tts_tool_providers.py`, so prefer them over bespoke scripts.
 
 ## Per-engine recipes
+
+### voicy — production Russian TTS (Vulkan GPU, auto-stress, cloning)
+
+voicy is a Rust server wrapping llama.cpp (Vulkan) + onnxruntime with a built-in RUAccent
+stress marker and whisper STT. Everything native runs in-process after one setup.
+
+```bash
+# 0. Clone at ~/voicy, build: cargo build --release (binary lands in the shared cargo
+#    target dir, e.g. ~/build/cache/cargo-target/release/voicy)
+# 1. One-time setup downloads native Vulkan libs + models (ru-stress GGUF, ruaccent,
+#    whisper, vad) into ~/.cache/voicy — WITHOUT this the server silently falls back to
+#    slow python engines:
+cd ~/voicy && voicy setup --yes
+# 2. Serve (persistent background process, persist_on_release):
+cd ~/voicy && voicy serve --port 8080 --url http://127.0.0.1:8080
+# 3. Clone a voice from an 8–27 s clean reference WAV:
+./voicy add-voice ~/.hermes/voice-memos/MasterVoice/master_voice.wav master
+# 4. Synthesize — feed RAW text, voicy applies stress marks itself:
+./voicy say --voice master --speed 1.08 --format wav "Радио Армагеддон ЭФ ЭМ! ..." out.wav
+# Telegram: ffmpeg -i out.wav -c:a libopus out.ogg
+```
+
+Pitfalls:
+- The python-engine fallback needs `~/voicy/.venv` with `av`, `faster-whisper`, `qwen-tts`,
+  CPU `torch`/`torchaudio` and `transformers==4.57.6` — but `qwen-tts` and `transformers==4.57.6`
+  conflict in one uv resolution, so install torch first from the pytorch cpu index, then the
+  rest, then transformers last. Prefer the native path (`voicy setup`) and avoid this entirely.
+- The server caches its engine/python path at startup — if you create `.venv` after starting it,
+  restart the server.
+- Do not point `VOICY_TTS_GGUF_DIR` at the wrong dir: without `voicy setup` the model it loads is
+  the base checkpoint (no stress LoRA → comic voice — the exact failure that rejected raw
+  llama-tts with speaker files).
+- `voicy say` on a cold Vulkan device can take ~2 min for a short phrase; pass `--timeout 600`.
+- Stress conventions differ by backend: ruaccent-python puts `+` BEFORE the stressed vowel, the
+  ru-stress GGUF expects U+0301 acute AFTER the vowel. voicy/stress.json handles this internally —
+  feed raw text; when driving the GGUF by hand, convert first.
 
 ### Piper (ru_RU)
 

@@ -63,6 +63,7 @@ agent-reach read <链接>                   # 按链接自动选渠道
 - 小红书 read 只返回文字描述，不要声称看懂了图片或视频。
 - Boss 直聘搜索结果 `salary_encoded=true` 时绝不猜薪资数字；read 职位链接拿详情里的可读薪资。
 - 各平台公开能做什么、Reach 补什么，见 [能力边界](references/capabilities.md)：用户问"能查什么/查得全吗"或要判断结果完整度时读它。
+- Telegram 不是 Reach 内置渠道：公开预览 `t.me/s/<channel>` 对小频道常只返回头部、无正文 — 读频道/чат走 Telethon user API，见 [references/telegram.md](references/telegram.md)。
 
 ## 渠道
 

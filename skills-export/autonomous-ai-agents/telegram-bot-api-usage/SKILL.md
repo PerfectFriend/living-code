@@ -98,6 +98,17 @@ curl -sS -F "chat_id=$USER" -F "caption=📄 My report" -F "document=@report.md;
 | `400: Bad Request` when using `message_thread_id` | Bot is not a member of the supergroup/topic, making the thread ID invalid | First try sending without `message_thread_id` to the base chat ID; if that works, the bot lacks permission to post in the topic |
 | `--help`/`-h` probe on an ad-hoc send script posts the flag text to the live chat | Ad-hoc senders often treat argv as the message payload and implement no flag parsing, so the probe IS a send | Learn the interface by reading the script source (`head`/`tail`), never by probing flags on a live sender |
 
+## MTProto / Telethon (files > 50 MB, Bot API cuts there)
+
+- Use a telethon script with a **dedicated session file per concurrent job**: one `.session` = one SQLite lock. If another long-lived process (another topic's deliverer, a cron) holds the session, a second telethon run fails with `OperationalError: database is locked` — waiting does NOT release it.
+- **Fix (verified):** clone the session next to the original in the secrets dir and run a copy of the script with the session name substituted:
+  ```bash
+  cp ~/.hermes/secrets/nexx_mtproto.session ~/.hermes/secrets/nexx_mtproto_apk.session && chmod 600 ~/.hermes/secrets/nexx_mtproto_apk.session
+  sed 's|nexx_mtproto\.session|nexx_mtproto_apk.session|' /path/to/send_script.py > /tmp/send_apk.py
+  ```
+  The clone gets an independent lock and leaves the main deliverer untouched. Session files are secrets — keep clones in `~/.hermes/secrets/` (mode 600), never in /tmp or git. `api_id`/`api_hash`/phone live only in `~/.hermes/secrets/*.env` (600).
+- Slow mode in a topic: the script must wait-and-retry itself (`SLOW_MODE …s — ждём и повторяем`) and be run in background with a large timeout; do not restart it in a loop.
+
 ## Hermes Gateway Context
 
 - Gateway token lives in `%LOCALAPPDATA%\hermes\.env` as `TELEGRAM_BOT_TOKEN`

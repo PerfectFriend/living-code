@@ -55,6 +55,7 @@ Downloads sing-box sidecar, creates ~/.w420/tts.json + tts.env with token.
 hermes --profile cathedral send --to telegram:<chat_id>:<topic_id> "MEDIA:/path.md"
 
 ## Pitfalls
+- Window-level OS operations (set_fullscreen, set_decorations, minimize, set_size) belong in a Rust `#[tauri::command]` called via `invoke(...)`, not in JS via `window.__TAURI__.window.getCurrentWindow()` — the JS path compiles but behaves unreliably in the built binary; the command should return the new state (e.g. `{fullscreen: bool}`) so JS can sync its UI flags.
 - regex-lazy doesn't exist on crates.io → use regex with inline Regex::new
 - once_cell::Lazy poisons on test failure → compile Regex inline, avoid Lazy
 - W420Error with Serialize/Deserialize → std::io::Error doesn't implement those traits, remove derives

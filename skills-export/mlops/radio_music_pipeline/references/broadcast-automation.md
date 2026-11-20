@@ -42,8 +42,22 @@ radio_automation/
 
 ## TTS Pipeline
 
-**Primary:** Voicebox (qwen_custom_voice, Ryan preset, profile `e7013ccf-70c7-4f22-a277-e6b3e4ddc4ef`)
-**Fallback:** Edge TTS (ru-RU-DmitryNeural) — works reliably
+**Primary (Russian, 2026-11 verified):** **voicy** server on `127.0.0.1:8080` — Qwen3-TTS
+ru-stress GGUF on Vulkan, auto stress marks (RUAccent built-in), cloned voices via
+`voicy add-voice`. Recipe and pitfalls: skill `voice-processing` →
+`references/local-russian-tts-engines.md`. Voicebox `qwen_custom_voice` is rejected for
+Russian (garbled without stress LoRA).
+**Fallback:** Edge TTS (ru-RU-DmitryNeural) — works reliably.
+
+## Stream queue for 24/7 (wall-clock precision)
+
+Implementation: `~/RadioArmageddonFM/stream_queue.py`.
+
+Pipeline: **cache of prepared items → packet assembly per program schedule → queue with
+absolute start times**. Packets are pre-rendered (voice + music mixed) into the cache before
+air; the scheduler pops each packet at its absolute wall-clock timestamp, aligned to the
+system clock — measured max deviation **0.0002 s** over 5 checkpoints against a 0.1 s
+tolerance, so time signals land exactly on the hour.
 
 ```python
 def generate_tts(self, text: str, output_name: str) -> Path:

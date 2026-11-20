@@ -149,6 +149,13 @@ java -cp "out:$KLIB:$JUNIT:$HAM" org.junit.runner.JUnitCore com.pkg.LogicTest
 ```
 kotlin-stdlib MUST be on runtime classpath (else `ClassNotFoundException: Intrinsics`). UI stays untested until a real Android build.
 
+## A green suite is not evidence about the live system
+
+- **A test that mutates live state voids the suite as proof of that state.** If a test starts/stops the real service, touches the production database, or writes to the user's real config, then "the suite is green" says nothing about the running system — and worse, the run itself may have broken it. Before quoting a suite as verification, check what the tests TOUCH: grep for service-manager calls, production paths, real data dirs, and real ports. Report the suite result and the live-system result as two separate claims, and disclose when the suite disturbed the live system (including restarting what it killed).
+- **Truncated output undercounts, and the wrong number gets published.** `cmd | tail -N` shows only the last few result lines, so a per-target total looks far smaller than reality (a suite of 206 tests reads as 107 when only the tail is visible). Redirect to a file and SUM every result line; never publish a count read off a truncated stream. The same applies to grep counts: `grep -c` exits 1 on zero matches, so a "0 findings" count can silently break a chain or read as an error.
+- **"Disabled behind a flag" is not "fixed".** When a noisy or broken subsystem is muted (feature off by default, check skipped, warning suppressed), the symptom disappears while the defect survives. State both facts separately — the flag's name and default, and the still-open root cause — and hand the open cause to the auditor as a task. Reporting only the quiet symptom is the classic «работает» fabrication.
+- **An observed-alert fix needs the alert's own evidence, not the diff.** Count the offending events in the live source over a time window (journal/log counts) before claiming the noise stopped; re-reading the branch that now skips the check proves nothing about the running system.
+
 ## Process lesson (user-mandated)
 
 TDD + green tests + commit for every change; an agent's word is never accepted. When auditing, attribute quality to the true author if identifiable — miscrediting one model's work to another damages trust badly.

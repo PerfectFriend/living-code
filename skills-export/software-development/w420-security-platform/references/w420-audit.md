@@ -1,10 +1,10 @@
-# Full audit recipe for w420-install (headless host, no DISPLAY)
+# Full audit recipe for ~/TorquemadaAGI (headless host, no DISPLAY)
 
 Run top to bottom, keep real outputs, classify every finding as **broken** (regression/stale artifact) / **dead** (written, not wired) / **unbuilt** (planned, not implemented) — never report unbuilt as a defect. Report in Russian; send as MEDIA to topic 252.
 
 ## 1. Build & tests
 ```bash
-source ~/build/env.sh && cd /home/thomas/w420-install
+source ~/build/env.sh && cd /home/thomas/TorquemadaAGI
 cargo test --workspace                 # plain — `-- --count=1` is rejected by the tts-rust bin harness
 cargo build --release                   # must exit 0
 ```
@@ -41,17 +41,17 @@ Unreferenced commands (in handler, never `inv`'d, not even by prefix) are **dead
 - SQL injection: any `execute/prepare/query_row/query` call containing `format!` — must be zero; params only.
 - `\b(TODO|FIXME|XXX|HACK)\b` — expected zero in this repo.
 - `panic!`/`unwrap()` census — mostly `lock().unwrap()` and tests is acceptable; flag `unwrap()` on I/O in prod paths.
+- Security-review invariants: every destructive command (`rat_power`, `rat_log_clear`, `rat_service_control`, `fw_isolate_host`, `fw_profile_apply`, `emergency_*`, `vpn_peer_revoke`, `patch_deploy`) must be gated by BOTH a hardened flag AND an explicit confirm, and must write an audit row — grep each name and check the gates; `grep -rn "0.0.0.0" app/src-tauri/src/madre.rs` must be empty (honeypot bind = loopback from config); a bare `udp dport 53 accept` in generated rules is a finding (allow only `/etc/resolv.conf` resolvers); `app/src-tauri/binaries/SHA256SUMS` must exist and be checked by `SETUP.sh`; a hardcoded login name in `scripts/*.sh` is a finding — expect `$TARGET_USER`.
 
 ## 4. Artifact freshness (packaging goes stale silently)
 ```bash
 ls --time-style=+%F_%T -l packaging/*.deb packaging/*.iso app/dist/index.html app/dist/*.js
-# any artifact OLDER than the newest app/dist file = stale payload → rebuild deb/rpm/iso
+# any artifact OLDER than the newest app/dist file = stale payload → rebuild deb/rpm (no ISO in RC1)
 dpkg-deb -c packaging/w420_*.deb | grep -c 'dist/dist'     # must be 0 (nested staging copy)
 dpkg-deb -c packaging/w420_*.deb | grep <newest-js-file>   # fresh UI really inside
-file packaging/w420-os-*.iso                               # must say "bootable"
-bash -n scripts/*.sh
+bash -n scripts/SETUP.sh scripts/root_setup.sh
 ```
-Do NOT loop-mount or xorriso-extract a 2.8 GB ISO on this box just to peek — verify the .deb payload directly and trust `build_iso.sh` args + `file`.
+RC1 ships NO ISO (`build_iso.sh` is a stub by decision) — verify the install path instead: `SETUP.sh` must fail fast on missing mandatory deps, create autostart only with `--autostart`/`W420_AUTOSTART=1`, and run `sha256sum -c SHA256SUMS` over `app/src-tauri/binaries/`.
 
 ## 5. Runtime state
 `ls ~/.w420/` (expect per-domain `*.db`, configs, tts-server), `curl -s -m 5 http://127.0.0.1:8420/health` (empty answer = voice server down; the app spawns it via `tts_start`), stray test files in `~/.w420/` (e.g. `*.py`, `test_*.pcap`) = hygiene note.

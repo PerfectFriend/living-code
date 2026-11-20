@@ -274,6 +274,12 @@ Examples:
 - sport: "doping scandal at Olympics"
 - local: "chemical warehouse fire: smoke visible across city"
 
+## RadioArmageddonFM на Linux-хосте (музыка удалённо, голос локально)
+
+Рабочая схема: `~/RadioArmageddonFM` + ACE-Step на соседнем Windows-ноуте через Tailscale (`:8001`) + локальный w420_tts/Qwen3-TTS на GPU для голоса. Рецепт, env, питфолы удалённого хоста (закрытые порты, ручной старт ACE-Step): `references/radioarmageddon-remote-acestep.md`.
+
+**Голос для радио (актуально):** локальный TTS — **voicy** (`127.0.0.1:8080`, ru-stress GGUF на Vulkan, автоударения RUAccent, клон голоса через `voicy add-voice`, очередь 24/7 с точностью 0.1 с — `~/RadioArmageddonFM/stream_queue.py`). Детали: скилл `voice-processing`, файл `references/local-russian-tts-engines.md` в нём.
+
 ## Pitfalls
 
 1. **DJ doesn't see breaking news** - verify `day_breaking_news.py` runs via cron and files appear in `cache/news/<cat>/breaking_*.wav`

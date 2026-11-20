@@ -7,7 +7,7 @@ tags: [capacitor, flutter, android, apk, signing, webview, release, biometric, q
 
 # Mobile App Development (Capacitor + Flutter)
 
-Class-level skill for producing **installable, testable Android APKs** from web (Capacitor) and Flutter codebases. Covers the full loop: sync → native config → debug build → release build → signing → device install → logcat debugging.
+Class-level skill for producing **installable, testable Android APKs** from web (Capacitor) and Flutter codebases — and, for small tools, as a plain native WebView app (see `references/minimal-webview-apk.md`). Covers the full loop: project init → native config → debug build → release build → signing → device install → logcat debugging.
 
 ## When to use
 - User says "build APK", "Capacitor sync failed", "Flutter build error", "app crashes on device", "biometric not working", "QR code not showing", "push notifications missing", "release signing config"
@@ -180,6 +180,7 @@ cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ~/ApkExport/project-n
 ```
 
 ## References
+- `references/minimal-webview-apk.md` — Minimal native WebView APK on this host (no Capacitor/Flutter): AGP/Gradle/JDK pins from the local cache, plain-Java MainActivity, tmux build pattern, aapt verification, export naming
 - `references/capacitor-android-setup.md` — Full Capacitor→Android setup checklist
 - `references/flutter-release-signing.md` — Keystore generation + Gradle signing config
 - `references/webview-quirks.md` — Canvas, QR, biometric, storage quirks in Android WebView

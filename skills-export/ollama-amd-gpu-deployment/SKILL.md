@@ -62,19 +62,16 @@ ls *.safetensors | wc -l   # Should be 52
 ```
 
 ### 4. Convert Model to GGUF Format
-Build llama.cpp for the backend that actually exists on the host. ROCm is NOT installed here (PyTorch is CPU-only), so `-DGGML_HIP=on` cannot build — use the Vulkan build, which is what `~/build/bin/llama-server` / `llama-cli` are (symlinks into the build-vk bin):
+Build llama.cpp from source for the backend that actually exists on the host. **The apt-installed llama-server has NO Vulkan backend** (`libggml0` ships only `libggml0-backend-hip`), so `/usr/bin/llama-server` can only do ROCm/CPU — if ROCm is broken, that binary is useless. Verified Vulkan build (AMD HawkPoint iGPU, gfx1103):
 ```bash
-# Clone llama.cpp if not present
-git clone https://github.com/ggerganov/llama.cpp
-cd llama.cpp
-
-# Vulkan build for the AMD iGPU (HawkPoint1, gfx1103)
-mkdir -p build-vk && cd build-vk
-cmake .. -DGGML_VULKAN=on
-make -j$(nproc)
-# binaries land in build-vk/bin (llama-server, llama-cli)
+git clone --depth 1 https://github.com/ggml-org/llama.cpp ~/build/src/llama.cpp
+cd ~/build/src/llama.cpp
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_VULKAN=ON -DGGML_HIP=OFF -DGGML_CUDA=OFF -DGGML_BACKEND_DL=OFF -DLLAMA_BUILD_SERVER=ON
+cmake --build build --target llama-server llama-cli -j"$(nproc)"
+# binaries + libggml-vulkan.so land in build/bin/ — run from that dir (backend libs are found next to the binary)
 ```
-Attempt `-DGGML_HIP=on` only after ROCm is installed and confirmed with `rocm-smi`.
+Attempt `-DGGML_HIP=on` only after ROCm is installed and confirmed working with `rocm-smi`.
+Serving flags, VRAM-fit math (UMA: VRAM carve-out and free RAM are ONE budget), and a ready launcher script: see `references/llamacpp-vulkan-serving.md`.
 
 Convert the model to GGUF (example uses q8_0 quantization):
 ```bash
@@ -168,6 +165,7 @@ Replace the Telegram chat ID and topic ID with your own.
   - Install: `pip install airllm`
   - CPU inference supported since v2.10.1
   - This skill now references AirLLM as an alternative deployment approach for AMD systems without NVIDIA GPU
+- `references/llamacpp-vulkan-serving.md` — verified recipe for serving a GGUF on the AMD iGPU via a from-source Vulkan build of llama.cpp (the apt build lacks the Vulkan backend): build flags, VRAM/KV fit math, server flags, launcher script.
 
 ## Author
 Created for PX Node project on Saint Mary Liberty Island (stmaria.org)

@@ -16,6 +16,8 @@ metadata:
 **Date:** 2026-08-15  
 **Environment:** PyTorch 2.9.1+rocm6.3, ROCm 6.3.2, Radeon 780M (gfx1103), Ubuntu 24.04
 
+> **Важно (проверено на текущей машине):** ROCm-сборка **torch** чип gfx1103 **не поддерживает** — на этой Linux-машине GPU видит только ggml HIP/Vulkan (llama.cpp: `ggml_cuda_init: found 1 ROCm devices ... gfx1103, VRAM: 7880 MiB`). Для TTS на GPU здесь используй llama.cpp, см. скилл `llamacpp-tts-amd`. Для XTTS остаётся только CPU-режим (ниже).
+
 ---
 
 ## Problem 1: CUDA assertion in TTS Synthesizer
@@ -125,11 +127,18 @@ tts.tts_to_file(
 
 ---
 
+## Pitfalls: venv и RAM (критично)
+
+- **transformers-пин:** coqui `TTS==0.22.0` падает на свежих transformers (`ImportError: cannot import name 'BeamSearchScorer'`) — нужен `transformers==4.40.2`. При этом `qwen-tts 0.1.1` требует `transformers==4.57.3`. **Никогда не держи XTTS и qwen-tts в одном venv** — под XTTS выделяй отдельный venv с пином 4.40.2.
+- **CPU-режим жрёт ~4 ГБ anon-RSS** при загрузке модели. Если user-cgroup заполнен (сравнивай `memory.current` с `memory.max` в `/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/`), ядро убьёт процесс OOM-kill (SIGKILL, без traceback в логе). Перед загрузкой проверяй `MemAvailable` из `/proc/meminfo` — гейт на пороге ~6 ГБ, иначе честная ошибка в /health. В приложении держи фолбэк на `espeak-ng` (офлайн, всегда работает), когда TTS-сервер недоступен.
+
+---
+
 ## GPU Status
 
 **GPU mode blocked:** `torch.AcceleratorError: HIP error: invalid device function` at `F.pad()` in `TTS/tts/layers/xtts/gpt.py:566` (GPT.generate). Root cause: ROCm kernel incompatibility with GPT transformer. No fix without upstream PyTorch/ROCm updates.
 
-**Recommendation:** Use CPU mode (~2.1x real-time, production-ready) until ROCm kernel support improves.
+**Recommendation:** на этой машине GPU-TTS делай через llama.cpp (скилл `llamacpp-tts-amd`); XTTS — только CPU (~2.1x real-time) при свободной RAM.
 
 ---
 

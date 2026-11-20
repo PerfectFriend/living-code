@@ -19,3 +19,13 @@ Dex are split — scan every classesN.dex:
 ```bash
 for i in $(seq 1 20); do d="classes$([ $i -eq 1 ] && echo '' || echo $i).dex"; unzip -p app.apk "$d" 2>/dev/null | strings | grep -q "com/example/keyboard" && echo "FOUND in $d"; done
 ```
+
+## Verifying the built APK declares NO IME/Accessibility service
+
+After replacing all text fields, the merged manifest must contain no input-method or accessibility service — otherwise Android can still route input through one:
+```bash
+AAPT=$(ls ~/build/android-sdk/build-tools/*/aapt2 | tail -1)
+$AAPT dump xmltree --file AndroidManifest.xml app/build/outputs/apk/debug/app-debug.apk | grep -iE "BIND_INPUT_METHOD|ACCESSIBILITY_SERVICE|BIND_ACCESSIBILITY"
+# must print NOTHING
+```
+List all declared services and eyeball them (`E: service` entries): VPN/push/camera/mlkit/room/datatransport are fine; anything input-related is not. Combine with a source-level check that no system text field remains: `grep -rnE "OutlinedTextField\(|BasicTextField\(|[^a-zA-Z]TextField\(" app/src/main --include="*.kt"` (exclude the SecureTextField wrapper itself).

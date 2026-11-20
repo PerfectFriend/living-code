@@ -10,6 +10,13 @@ author: Hermes Agent
 ## When to use
 When disk usage is high and space must be freed by removing temporary files, caches, and trash — including periodic disk audits ("find accumulated junk and free space").
 
+**User-specific pattern awareness** (this user's common dirs): watch for and never delete wholesale:
+- `/home/thomas/models/` and `/home/thomas/.cache/huggingface/` — model weights and HF hub data; see `references/cache-safety.md` for correct orphan-probe before any blobs removal
+- `/home/thomas/.venv-tts11/`, `/home/thomas/.cache/venvs/*/` — venv directories; never delete the venv folder itself, only use `uv cache clean` (venvs hardlink from cache, deleting cache entries unlinks only the cache name)
+- `/home/thomas/snap/` — snap application data (telegram-desktop, firefox, etc.); these are user apps, not junk
+- `/home/thomas/build/` — build infrastructure (android-sdk, gradle, tools, etc.); project scaffolding
+- `/home/thomas/LivingCode/third_party/` — project dependencies; not system junk
+
 ## Procedure
 1. **Measure and record the baseline first**: `df -h /`, top-level `du` of `$HOME`, and large files:
    ```bash
@@ -32,6 +39,8 @@ When disk usage is high and space must be freed by removing temporary files, cac
 - **System-level cleanup needs interactive sudo** (`apt clean`, `journalctl --vacuum-size=…` for the system journal, removing disabled snap revisions). If `sudo -n true` fails, do only user-level cleanup (`gio trash empty`, user journal vacuum, caches) and state plainly what was skipped.
 - **Large ≠ junk**: never delete inside active project directories, running services' data dirs (`~/.var/app`, snap dirs), or model stores (`~/models`, ollama/lemonade model dirs) — VM images, ISOs, and datasets are intentional.
 - **Leftover whole-directory copies** (e.g. `~/.hermes-transfer`-style snapshots) are removable only after grepping configs/cron/scripts for the absolute path; log/state.db mentions that are historical text do not count as references.
+- **`find -delete` blocked on Python interpreter directories**: recursive delete of paths under the running Hermes Python installation is unconditionally blocked by the agent runtime. Use `find ... -print0 | xargs -0 rm -rf` only on paths outside the agent's own process tree, or remove files individually with `rm` on safe targets.
+- **User-specific protected dirs**: never delete `/home/thomas/models/`, `/home/thomas/.cache/huggingface/`, `/home/thomas/.venv-*`, `/home/thomas/snap/`, or `/home/thomas/LivingCode/third_party/` — these contain intentional data (models, venvs, snap apps, project deps) and are not system junk.
 
 ## references/
 - `references/cache-safety.md` — decision table: which cache/state locations are safe to remove, how to verify each before deleting, regeneration cost, and a correct HF orphan-blob probe.

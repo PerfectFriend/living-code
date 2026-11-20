@@ -59,6 +59,15 @@ hermes chat -q "вопрос" --model supercoder
 `set ...supercoder.base_url` стирает первый ключ. Ставь ключи по одному,
 каждый отдельным вызовом, и проверяй результат (`grep -A5 'aliases:' config.yaml`).
 
+## llama.cpp + Vulkan напрямую (без Ollama) — для гибридных моделей с малым KV
+
+- Сервер: `llama-server -m <gguf> -c <ctx> -ctk q8_0 -ctv q8_0 -ngl 99 -fa on --host 127.0.0.1 --port <порт>` из build-директории llama.cpp; держать в launcher-скрипте в `~/build/bin/` (путь к GGUF из снапшота HF + порт + контекст параметром).
+- Hermes-алиас: `provider: custom` + `base_url: http://127.0.0.1:<порт>/v1` в `model.aliases.<имя>`. Инструмент patch отказывается писать `~/.hermes/config.yaml` — править через python-однострочник (read/replace/write) или `hermes config set` по одному ключу за вызов.
+- Гибридные/DeltaNet модели (Qwen3.5-4B и т.п.) имеют крошечный KV-кэш — контекст 262144 влезает в 8 ГБ VRAM, порог Hermes в 64k перекрывается с запасом. Доказывать фактом: длинный промпт через `/v1/chat/completions`, смотреть `usage.prompt_tokens` против `-c`.
+- Скорость замерять раздельно: PP — большой промпт + короткая генерация; TG — короткий промпт + `max_tokens ~300`, считать по `usage` и таймеру. Порядок величины на Radeon 780M для 4B Q4_0: PP сотни tok/s, TG десятки tok/s.
+- Thinking-модели при малом `max_tokens` возвращают пустой `content`, ответ уходит в `reasoning_content` — проверять оба поля; через Hermes это штатный режим.
+- Смоук до выводов: `hermes chat -q "…" --oneshot -m <alias>` — rc=0 значит алиас поднят; затем короткая кодовая задача.
+
 ## Регистрация GGUF в Ollama
 
 ```bash

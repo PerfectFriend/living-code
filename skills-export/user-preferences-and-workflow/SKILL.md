@@ -18,6 +18,9 @@ Use when configuring Hermes Agent, managing skills, updating Kurilka, or perform
 - **Projects**: Own GodModePolyBot under dry_run invariant.
 - **Models**: Explicitly avoid Nemotron Ultra 550/lightning models (call them saboteurs/very weak coders).
 - **Integrity**: GLOBAL BAN on fake functionality; hate when models simulate completion without real code.
+- **Quantitative claims**: Any number given to the user (capacity, growth, revenue, probability) must be computed with a tool in-session, with assumptions labeled and pessimistic/base/optimistic scenarios — never asserted from memory or vibes.
+- **Crypto/finance boundary**: Never design, advise, or help build ways to evade AML/KYC, licensing, or securities law ("pirate variants"). If a regulated design is blocked, the sanctioned fallback is a pure-tech product (messaging/storage/marketplace) without token or payments. Regulatory questions get a sourced check against the regulator's own rulebook before any promise to investors — see skill `crypto-project-regulatory-check`.
+- **Rust-first migration**: When consolidating the user's projects, port crypto, transport, storage, and node logic to Rust; leave UI (Kotlin/Compose, Tauri/React frontends) and glue scripts in their current language.
 - **Philosophy**: "Code which not heard the kurilka — himself not knows. Code which heard — fears, but works."
 - **UI**: Prefer vision-based UI mapping.
 - **Manual Intervention**: Value zero manual intervention; consult before major changes.

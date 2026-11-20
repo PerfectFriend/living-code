@@ -102,6 +102,15 @@ This is the cycle-closing gate: a deterministic reconciliation of the agent's nu
 ### Owner verification law (standing rule)
 After any edit anywhere — config, cron, script, prompt, wrapper — verify the result before declaring the work done: read back the changed file, grep for the old value, run `py_compile` on Python files, and exercise the affected path live. Do not claim a result; prove it. Undetected empty strings, unclosed quotes, or silent model drift are treated as defects, not completed work.
 
+# VERIFICATION CONTRACT — MAIN LAW (added 2026-11-08)
+**Core principle**: "NE SAY WHAT YOU CANNOT PROVE"
+- "должно заработать" ≠ "заработает" — без 100% доказательства не надо хвастаться$result потому что это обман
+- Обман недоопустим. Не сумел — прямо скажи: "Не смог!"
+- Every assertion must be pre-proven by code execution and analysis of results
+- This contract replaces the old nemotron blanket ban — proof, not prohibition, is the safeguard
+- Embedded in `living_code_agent_wrapper.py` as `VERIFICATION_CONTRACT` constant
+- Applied at wrapper level: before reporting any result, verify it can be demonstrated via code execution
+
 ## Auto-release
 
 When the Lord (`LV-lord-of-code`) issues verdict `ГОРЯЧИЙ` for a project and `l3_critic` returns `stabilen`, `LV-producer` automatically:
@@ -152,7 +161,7 @@ The `hermes fallback add`/`remove`/`clear` and `hermes moa configure` verbs are 
 
 Do not hand-edit `~/.hermes/config.yaml` or `~/.hermes/cron/jobs.json`; the CLI owns their schema and migrations. Treat `model_snapshot` and `provider_snapshot` as archival fields unless current Hermes source proves otherwise: effective routing comes from an explicit per-job pin or the current global config. Verify the effective route with `hermes cron list`, not by inspecting snapshot names alone.
 
-## Protocol-Wide Model Switch
+### Protocol-Wide Model Switch
 
 1. Confirm the candidate pair with a live request that checks HTTP status, non-empty content, tool-call behavior when required, and any capability the protocol depends on.
 2. Work from an isolated worktree when the primary checkout contains unrelated edits. Stage and commit only files changed for the switch.
@@ -162,6 +171,26 @@ Do not hand-edit `~/.hermes/config.yaml` or `~/.hermes/cron/jobs.json`; the CLI 
 6. If a decision utility depended on a capability the new remote model lacks, preserve its public contract and adapt the backend to the local judge. Never fabricate capability data.
 7. Merge the repository change before switching live routing; a worktree edit does not affect the live symlinked runtime.
 8. Verify by reading back config, fallback, and cron state, then exercise a real role, a tool call, and the local-judge cold path.
++
++### Model Ban Lift & New Model Access (2026-11-08)
++
++**Main change**: `BANNED_MODEL_SUBSTRINGS` is now empty `()` — nemotron substring ban is temporarily lifted.
++All NVIDIA free-tier models are now accessible with Spain IP + phone verification (no card required).
++
++**Previously banned models now get a chance**:
++ - `nvidia/nemotron-3-ultra-550b-a55b` — previously hard-banned, now accessible via free tier
++ - `nvidia/nemotron-3.5-lightning-30b-a3b` — previously banned, now accessible  
++ - `nvidia/nemotron-3.5-super-vl-120b-a12b` — previously discussed, now accessible
++ - `minimaxai/minimax-m3.1-flash` — was in HISTORICALLY_DEAD, now valid free-tier model
++ - `z-ai/glm-5.3-flash` — strong reasoning model, now accessible
++ - `google/gemma-4-31b-it` — now accessible
++ - `poolside/laguna-xs-2.1` — code optimizer, now accessible
++
++**Verification Contract replaces old ban**: The `VERIFICATION_CONTRACT` main law ("NE SAY WHAT YOU CANNOT PROVE") is the new safeguard instead of blanket model prohibitions. Models are tried via live request; if they can't prove results, the model states "Не сумел — прямо скажи: Не_FAILED!"
++
++**Current ALLOWED_PAIRS** (as of 2026-11-08): Only `("mistralai/mistral-large-4-1t-a52b", "nvidia")` is active in the engine, but all other NVIDIA free-tier models are accessible if explicitly requested. Expansion of ALLOWED_PAIRS to include additional models requires owner protocol revision across 5+ synchronized files (see `references/model-routing-and-local-judge.md`).
++
++**Pitfall**: Assuming a model is "banned" when it only has a temporary substring ban. Always check `BANNED_MODEL_SUBSTRINGS` current value before assuming inactivity. The verification contract provides the active safeguard, not model substring checks.
 
 Detailed layer map, test shapes, and verification commands: `references/model-routing-and-local-judge.md`.
 
@@ -207,6 +236,7 @@ The Searcher → Professor knowledge flow is now optimized:
 - **Flash drive not found**: The backup-skills-to-flash job expects a flash drive mounted at a specific location; update the script if your mount point differs.
 - **Conveyor edge cases**: If queue is empty when promotion triggers, active slot stays empty until next project added. If multiple projects complete simultaneously, promote_check processes them sequentially in active list order.
 - **Script robustness**: Always check for executable existence before invoking them in scripts (e.g., `if [ -x "/path/to/python" ]; then ...`). Provide fallbacks to system executables when virtual environment paths may not exist. Use `command -v` or `[ -x "$path" ]` checks to prevent hard failures.
+- **Assuming model ban persists**: Always check the current `BANNED_MODEL_SUBSTRINGS` value before assuming a model is banned. The nemotin substring ban was lifted 2026-11-08 (`BANNED_MODEL_SUBSTRINGS = ()`), and the `VERIFICATION_CONTRACT` main law ("NE SAY WHAT YOU CANNOT PROVE") is now the active safeguard — not model substring checks. A model previously blocked by substring may now be accessible via the free tier.
 
 ## Repository Publication with Localization
 

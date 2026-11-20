@@ -1,11 +1,11 @@
 # Root access & AppArmor on the W420 host
 
 ## The one script
-All root provisioning goes through `/home/thomas/w420-install/scripts/root_setup.sh`, run BY THE USER (`sudo bash …`) — the agent never asks for or types a sudo password in chat/logs, and never `sudo -v` in a background PTY (it blocks on a password that never arrives).
+All root provisioning goes through `/home/thomas/TorquemadaAGI/scripts/root_setup.sh`, run BY THE USER (`sudo bash …`) — the agent never asks for or types a sudo password in chat/logs, and never `sudo -v` in a background PTY (it blocks on a password that never arrives). The script derives the target account itself (`TARGET_USER` from `SUDO_USER`/`logname`, refusing root/empty) and validates the generated sudoers with `visudo -c` — never hardcode a username in the templates or `chown`.
 
 The script sets up:
 - setcap: `cap_net_raw,cap_net_admin+ep` on `/usr/bin/tcpdump`; `cap_net_admin+ep` on `/usr/sbin/nft`.
-- `/etc/sudoers.d/w420` NOPASSWD for the agent user: `/usr/sbin/nft`, `/usr/bin/tcpdump`, `/usr/bin/wg`, `/usr/bin/wg-quick` (both live in **/usr/bin**, not /usr/sbin), `/usr/sbin/ip`, `/usr/bin/apt-get`, `/usr/bin/apt`, `/usr/bin/cat /var/log/apt/history.log`, plus the exact-arg entries for WireGuard config push: `/usr/bin/tee /etc/wireguard/w420wg.conf`, `/usr/bin/mkdir /etc/wireguard`.
+- `/etc/sudoers.d/w420` NOPASSWD stays MINIMAL — exact path + exact args, wildcards in arguments are rejected by sudoers outright. Passwordless package installs go ONLY through the root helper `/usr/local/sbin/w420-apt-install` (validates package names) — never grant NOPASSWD to a bare `apt-get`/`apt`; `ip` is limited to a fixed subcommand list; WireGuard config push is exactly `/usr/bin/tee /etc/wireguard/w420wg.conf` + `/usr/bin/mkdir /etc/wireguard` (both `wg`/`wg-quick` live in **/usr/bin**, not /usr/sbin). `scripts/root_setup.sh` is the source of truth for the current entry list — read it before assuming an entry exists; the unprivileged path for nft/tcpdump is setcap (above), not sudo.
 - Installs `nmap`, `suricata` if missing.
 - AppArmor local override `/etc/apparmor.d/local/usr.bin.tcpdump` (permits `owner /home/<user>/.w420/** rwk,`) + `apparmor_parser -r`.
 

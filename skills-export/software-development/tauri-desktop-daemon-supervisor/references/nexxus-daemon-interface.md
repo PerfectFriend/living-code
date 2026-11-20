@@ -20,7 +20,7 @@ Complete map of the daemon's controllable surface, for building or extending a c
 | `logs [-n <count>]` | Tail the daemon log |
 | `benchmark` | Write/read/merkle throughput benchmark (JSON output) |
 
-## JSON-RPC methods (local WebSocket API, `ws://127.0.0.1:4010`)
+## JSON-RPC methods (local WebSocket API; actual bind address = `api=` in `~/.nexxus/node.conf`, default `127.0.0.1:4010`)
 
 | Method | Response fields |
 |---|---|
@@ -30,14 +30,23 @@ Complete map of the daemon's controllable surface, for building or extending a c
 | `node_epoch` | `epoch_number`, `merkle_root`, `total_bytes`, `signature_count`, `threshold`, `quorum_met` |
 | `node_tor` | `enabled`, `onion_address`, `connected` |
 | `node_smp` | array of `SmpMessageInfo { id, direction, sender_node_id, recipient_node_id, payload_size, status, timestamp }` |
-| `node_id` | node identity string |
-| `node_pause` / `node_resume` | pause/resume the node |
+| `send_smp_envelope` | send an SMP envelope to a peer |
+| `node_pause` / `node_resume` | pause/resume the node → `{paused}` |
 | `node_connect` | connect to a peer by address |
 | `node_dial_onion` | dial a peer over Tor |
 | `node_upload` | upload a file, returns merkle root |
 | `node_download` | download by merkle root |
 | `node_por` | proof-of-retrievability check |
 | `node_test_interhost` | cross-host retrieval test |
+| `panic_status` | `{armed, fail_count, cooldown_remaining_secs}` |
+| `panic_arm` | params `{pin}`; arms the panic PIN |
+| `panic_enter` | params `{pin}`; duress-PIN → fake OK, then store+panic.state wiped post-response, daemon exits |
+| `node_identity_status` | `{initialized, word_count, node_id}` |
+| `node_identity_export` | params `{confirm:true}` (refused without it); returns `{mnemonic, word_count}` — response-only, never logged |
+| `node_identity_import` | params `{mnemonic}`; `{status: imported|already, node_id}`; REFUSES a different seed on an initialized store (store key derives from the seed) |
+| `node_seed_vault_status` | `{exists, path, created_at, has_duress_pin, kdf_rounds}` — metadata only |
+| `node_seed_backup` | params `{pin (>=4), duress_pin?}`; writes `<store>.seed.vault` (0600, AES-256-GCM PBKDF2-600k, SDK-compatible JSON) |
+| `node_seed_restore` | params `{pin}`; `{status: imported|already|wrong_pin|duress, node_id?}` — duress never imports the real seed |
 
 The daemon's local API is the monitor's only supported control channel — prefer it over shelling out to the CLI for anything the API covers.
 
@@ -56,12 +65,17 @@ The daemon's local API is the monitor's only supported control channel — prefe
 
 ## On-disk paths
 
-- Store (redb): `~/.nexxus/store.redb`
+- Store (redb): `~/.nexxus/store.redb` (mode 0600)
+- Encrypted seed backup: `~/.nexxus/store.seed.vault` (mode 0600, AES-256-GCM; written by `node_seed_backup`)
+- API token: `~/.nexxus/api.token` (mode 0600; env override `NEXXUS_API_TOKEN_FILE`)
+- Panic-PIN state: `~/.nexxus/panic.state` (mode 0600)
 - Log: `~/.nexxus/nexxusd.log`
 - Tor state: `~/.nexxus/tor`
 - Node config the monitor owns: `~/.nexxus/node.conf`
 - Onboarding progress: `~/.nexxus/onboarding.json`
-- Backups: `~/.nexxus/backups/<timestamp>-<label>/` with a `manifest.json` holding sha256 of each file
+- Telegram config from the UI: `~/.nexxus/telegram.json` (mode 0600; priority env → this file → secrets)
+- Monitor single-instance lock: `~/.nexxus/monitor.lock`
+- Store backups: `~/.nexxus/backups/<timestamp>-<label>/` with a `manifest.json` holding sha256 of each file (planned, RC1 R3)
 
 ## Identity
 
@@ -69,7 +83,7 @@ The daemon's local API is the monitor's only supported control channel — prefe
 - Ed25519 key via SLIP-0010 path `m/44'/999'/0'/0/0`.
 - X25519 key derived from the seed with a domain-separated SHA-256.
 - `node_id = SHA-256(ed25519 public key)`.
-- Re-importing a mnemonic over an existing store replaces the identity and every address derived from it — treat as an explicit, confirmed action.
+- Importing a mnemonic over an initialized store is REFUSED unless the derived seed is identical — the store encryption key is derived from the same BIP39 seed, so a swap would make every chunk undecryptable.
 
 ## Economy invariants
 

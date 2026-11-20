@@ -37,6 +37,7 @@ author: Hermes Agent
 - `find / -xdev` skips other mounts — scan each mount from `df -h` separately.
 - Desktop icons and autostart are separate mechanisms: disabling a unit never removes ~/Desktop icons; a .desktop in ~/.config/autostart is the XDG autostart and survives `systemctl disable`.
 - Rust binaries live under per-project cargo-target dirs (`~/build/cache/cargo-target-<project>/release`); an Exec pointing at the shared `cargo-target/release` is stale — fix to the per-project path and verify the file exists.
+- Programmatically generated units must escape every interpolated value: control chars (incl. `\n`) → reject with an error, never write the unit; `\`/`"` escaped, `%`→`%%`, `$`→`$$`; all paths quoted; env var names whitelisted. Otherwise a config value containing a newline writes its own directives (e.g. `ExecStartPre=`) into the unit. Emit `NoNewPrivileges=yes`, `PrivateTmp=yes`, `TimeoutStopSec`, `StartLimitIntervalSec/Burst` by default, and never hardcode a build-host `/home/<user>/...` path — resolve binary/store via env overrides (`NEXXUSD_BIN`, `NEXXUS_STORE`, ...) so the generated unit is machine-independent. Code-level recipe: skill `tauri-desktop-daemon-supervisor`, `references/unit-file-generation.md`.
 
 ## Host map
 

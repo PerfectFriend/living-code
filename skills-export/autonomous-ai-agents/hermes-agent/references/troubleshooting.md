@@ -64,6 +64,15 @@ Common gateway problems:
 - **Gateway dies on WSL2 close**: WSL2 requires `systemd=true` in `/etc/wsl.conf` for systemd services to work. Without it, gateway falls back to `nohup` (dies when session closes).
 - **Gateway crash loop**: Reset the failed state: `systemctl --user reset-failed hermes-gateway`
 
+### Cron job fails with `GatewayRPCError: invalid_params`
+Agent-kind cron (no_agent=false, без script), у которого `workdir` указывает на несуществующий каталог, падает на `hermes cron run` с `GatewayRPCError: invalid_params` ДО любого вызова модели — gateway валидирует параметры (включая workdir) при диспетче. Script-джобы (no_agent=true) на missing workdir не реагируют.
+Чинить: направить джоб на существующий каталог и перепроверить запуском:
+```bash
+hermes cron edit <job_id> --workdir <существующий каталог>
+hermes cron run <job_id>   # ожидается «Ran now: succeeded»
+```
+При ошибке такого вида первым делом смотри поле `workdir` джоба в `~/.hermes/cron/jobs.json` и что каталог существует — классический разлом после переустановки ОС, когда каталог, существовавший при создании джоба, пропал.
+
 ### Platform-specific issues
 - **Discord bot silent**: Must enable **Message Content Intent** in Bot → Privileged Gateway Intents.
 - **Slack bot only works in DMs**: Must subscribe to `message.channels` event. Without it, the bot ignores public channels.
