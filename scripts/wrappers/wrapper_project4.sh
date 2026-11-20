@@ -14,4 +14,4 @@ export LIVING_CODE_ROLE="Кодер Project4"
 PROMPT=$(cat "$DIR/wrappers/prompts/project4.txt")
 NEXT_JOB_ID="f683abe80fb5"  # LV-auditor
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "mistralai/mistral-large-4-1t-a52b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "qwen35-coder-vulkan" "custom"

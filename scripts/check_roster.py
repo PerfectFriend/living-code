@@ -32,6 +32,10 @@ PROTOCOL_PROVIDER = "nvidia"
 BANNED_MODEL_SUBSTRINGS = ("nemotron",)
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
+    ("poolside/laguna-xs-2.1", "nvidia"),  # замер 17.11.2026: медиана 0.51с — самая быстрая non-Nemotron nvidia
+    ("qwen35-coder-vulkan", "custom"),
+    ("qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),
+    ("/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),  # 20.11.2026: локальный llama.cpp :8082 (Qwen3.5-4B-super-coder Q4_0, ~24 tok/s) — все рабочие задачи; аудит остаётся на PROTOCOL_MODEL
 })
 
 

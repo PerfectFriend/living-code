@@ -56,4 +56,4 @@ NEXT_JOB_ID="pt5a7c9e1d2f3"
 
 cd /home/thomas/LivingCode || exit 1
 /usr/bin/python3 /home/thomas/.hermes/scripts/living_code_agent_wrapper.py \
-  "$PROMPT" "$NEXT_JOB_ID" "mistralai/mistral-large-4-1t-a52b" "nvidia"
+  "$PROMPT" "$NEXT_JOB_ID" "qwen35-coder-vulkan" "custom"
