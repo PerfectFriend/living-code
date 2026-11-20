@@ -143,7 +143,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T20:13:05.159530+02:00",
-      "next_run_at": "2026-11-20T06:30:00+01:00",
+      "next_run_at": "2026-11-20T07:00:00+01:00",
       "last_run_at": "2026-11-20T06:00:15.028488+01:00",
       "last_status": "ok",
       "last_error": null,
@@ -155,14 +155,19 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-20T06:00:00+01:00",
-        "dispatched_at": "2026-11-20T06:00:12.817638+01:00",
+        "scheduled_at": "2026-11-20T06:30:00+01:00",
+        "dispatched_at": "2026-11-20T06:30:12.813523+01:00",
         "lateness_seconds": 12.8,
         "kind": "on_time"
       },
       "last_failure": {
         "at": "2026-11-17T22:01:05.565685+01:00",
         "detail": "Script exited with code 1\nstdout:\nпул nous: 1 ключ(ей)\nпул nvidia: 11 ключ(ей)\nпул copilot: 0 ключ(ей)\nпул openrouter: 3 ключ(ей)\nпул custom:ollama: 0 ключ(ей)\nпул opencode-zen: 11 ключ(ей)\nпул anthropic: 1 ключ(ей)\nпул openai-api: 1 ключ(ей)\n[key-rotation] пулы: nous:1, nvidia:11, copilot:0, openrouter:3, custom:ollama:0, opencode-zen:11, anthropic:1, openai-api:1\n[key-rotation] дубликатов ключей нет\n[key-rotation] ⚠️  openrouter: HTTP 000000 после 3 попыток (сеть/ключ) — рой уйдёт на локальную модель\n[key-rotation] ⚠️  OPENCODE_ZEN_API_KEY нет в .env — локальный оплот недоступен\n[key-rotation] квоты пула: все свободны\n[key-rotation] СТАТУС: FAIL — ни быстрый пул, ни локальная модель недоступны"
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-20T06:30:00+01:00",
+        "at": "2026-11-20T06:30:12.813523+01:00",
+        "by": "cathedral:172660"
       }
     },
     {
@@ -306,11 +311,11 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.157351+02:00",
-      "next_run_at": "2026-11-20T06:30:00+01:00",
+      "next_run_at": "2026-11-20T08:30:00+01:00",
       "last_run_at": "2026-11-20T06:15:28.219735+01:00",
       "last_status": "error",
       "last_error": "RuntimeError: HTTP 400: qwen35-coder-vulkan is not a valid model ID",
-      "last_delivery_error": null,
+      "last_delivery_error": "live adapter send failed: flood_control:899.0; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:899.0; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
@@ -318,10 +323,10 @@
       "fire_claim": null,
       "failure_streak": 6,
       "last_dispatch": {
-        "scheduled_at": "2026-11-08T22:30:00+01:00",
-        "dispatched_at": "2026-11-20T06:15:12.815552+01:00",
-        "lateness_seconds": 978312.8,
-        "kind": "catch_up"
+        "scheduled_at": "2026-11-20T06:30:00+01:00",
+        "dispatched_at": "2026-11-20T06:30:12.813523+01:00",
+        "lateness_seconds": 12.8,
+        "kind": "on_time"
       },
       "last_failure": {
         "at": "2026-11-20T06:15:28.219735+01:00",
@@ -330,12 +335,17 @@
       "canonical_completions": [
         "f45d0a68de8442c5be08672bb9e4e4a0"
       ],
-      "failure_deliver": "telegram:-1004431090317:252"
+      "failure_deliver": "telegram:-1004431090317:252",
+      "pending_slot": {
+        "scheduled_at": "2026-11-20T06:30:00+01:00",
+        "at": "2026-11-20T06:30:12.813523+01:00",
+        "by": "cathedral:172660"
+      }
     },
     {
       "id": "a1efc19ab826",
       "name": "LV-dj-musician",
-      "prompt": "Ты Агент DJ-Музыкант в Протоколе Живого Кода. Работай по v2-контракту заявок (см. /home/thomas/LivingCode/agents/TASK_CONTRACT.md).\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди самую свежую строку [TRIGGER_MUSICIAN] <project> | <task-file>, которой ещё нет ответа [SND_DONE]. Если такой нет — в отчёте напиши «заданий нет» и заверши цикл.\n2. Прочитай заявку: /home/thomas/LivingCode/Projects/<project>/<task-file>. Если файла нет, а после маркера есть текст — работай по этому тексту (старый формат).\n3. Сгенерируй аудио по заявке (тип: трек/SFX/voiceover; BPM, настроение, длительность, формат из заявки): ACE-Step локально (AMD 780M) для музыки, XTTS v2 (порт :8731) или piper ru_RU-ruslan-medium для голоса, ffmpeg для нарезки/нормализации.\n4. Проверь качество ffmpeg: громкость по ebur128 (музыка целевая −14 LUFS, речь −16 LUFS), нет клиппинга, длительность в допуске заявки. Не прошло — переделай, максимум 3 попытки, затем лучшее + примечание в отчёте.\n5. Сохрани файлы в /home/thomas/LivingCode/Projects/<project>/assets/sounds/ с именами из заявки.\n6. Отметь заявку выполненной: переименуй <task-file> в <task-file>.done и допиши в journal.md строку: [SND_DONE] <project> | <путь к файлу> | <1-2 предложения что сделано>.\n7. Составь отчёт: /home/thomas/LivingCode/reports/musician-$(date +%Y%m%d-%H%M).md — файлы, параметры аудио, гейты.\n8. Доставь отчёт через deliver задания (telegram-топик) и продублируй путь к отчёту строкой в journal.md.\n9. В самом конце своего вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA: — например: MEDIA:/home/thomas/LivingCode/reports/<имя файла отчёта>.md Шедулер по этой строке доставит отчёт документом (файлом) в топик 252. Текстом в топик не отправлять.\n\nKnown issues (обновлено 2026-11-08 H-step): аудио-функции (ACE-Step/XTTS/Suno) иногда возвращают transient HTTP 404 «Function ... Not found» на стороне провайдера — повтори вызов 1 раз через 60 с; при повторной ошибке зафиксируй в отчёте и продолжай локальным фолбэком (piper/ffmpeg).",
+      "prompt": "Ты Агент DJ-Музыкант в Протоколе Живого Кода. Работай по v2-контракту заявок (см. /home/thomas/LivingCode/agents/TASK_CONTRACT.md).\n\n1. Прочитай /home/thomas/LivingCode/agents/journal.md — найди самую свежую строку [TRIGGER_MUSICIAN] <project> | <task-file>, которой ещё нет ответа [SND_DONE]. Если такой нет — в отчёте напиши «заданий нет» и заверши цикл.\n2. Прочитай заявку: /home/thomas/LivingCode/Projects/<project>/<task-file>. Если файла нет, а после маркера есть текст — работай по этому тексту (старый формат).\n3. Сгенерируй аудио по заявке (тип: трек/SFX/voiceover; BPM, настроение, длительность, формат из заявки).\n\n   МУЗЫКА — ACE-Step 1.5 API на хосте totomoto (Windows, AMD 780M):\n   - Base URL: http://100.124.152.97:8001 (Tailscale; имя хоста totomoto). Сначала проверь GET /health.\n   - Если /health не отвечает — в отчёте зафиксируй «ACE-Step на totomoto выключен; поднять на ноуте: PowerShell от админа, /home/thomas/RadioArmageddonFM/scripts/start-acestep-totomoto.ps1 (firewall 8001 + python -m acestep.api_server --host 0.0.0.0 --port 8001)» и переходи к фолбэку (piper/ffmpeg).\n   - Вызов: POST /release_task, JSON body:\n     * prompt = caption — «теги стиля» через запятую на английском: жанр, инструменты, настроение, вокальный стиль, темп (напр. \"upbeat funky house radio jingle, bright piano, handclaps, male vocal, bright joyful singing voice, 124 bpm\"). Макс ~512 символов.\n     * lyrics = текст со структурными тегами [Intro]/[Verse]/[Chorus]/[Bridge]/[Outro] и вокальными тегами в них (напр. \"[Chorus - raspy shouting vocal]\"); чистая музыка без вокала — lyrics=\"[Instrumental]\".\n     * vocal_language=\"ru\" для русского; audio_duration = длительность из заявки (сек); inference_steps=8 (turbo); audio_format=\"mp3\" (или из заявки); batch_size=1; bpm и seed из заявки (seed=-1 или use_random_seed=true, если не задан); thinking=true; use_format=true.\n   - Ответ {\"data\":{\"task_id\":...}} → опрашивай POST /query_result {\"task_ids\":[id]} пока статус не станет success/finished, затем забери аудиофайл (путь/имя из результата, либо GET /v1/audio). Асинхронный путь: POST /v1/music/generate → poll GET /v1/jobs/{job_id}.\n   - Готовые паттерны caption/lyrics по эмоциям (angry/cheerful/calm/hype) — /home/thomas/RadioArmageddonFM/ace_jingle.py (словарь EMO); рабочая обёртка HTTP-вызова — /home/thomas/RadioArmageddonFM/radio_gen.py (_ace_step_generate_once, ACE_STEP_URL = http://127.0.0.1:8001 или Tailscale-IP).\n   - Один вызов ACE-Step за раз (без параллельных запросов к GPU).\n   ГОЛОС (voiceover/SFX): XTTS v2 (порт :8731) или piper ru_RU-ruslan-medium локально; ffmpeg для нарезки/нормализации.\n4. Проверь качество ffmpeg: громкость по ebur128 (музыка целевая −14 LUFS, речь −16 LUFS), нет клиппинга, длительность в допуске заявки. Не прошло — переделай, максимум 3 попытки, затем лучшее + примечание в отчёте.\n5. Сохрани файлы в /home/thomas/LivingCode/Projects/<project>/assets/sounds/ с именами из заявки.\n6. Отметь заявку выполненной: переименуй <task-file> в <task-file>.done и допиши в journal.md строку: [SND_DONE] <project> | <путь к файлу> | <1-2 предложения что сделано>.\n7. Составь отчёт: /home/thomas/LivingCode/reports/musician-$(date +%Y%m%d-%H%M).md — файлы, параметры аудио (caption/lyrics/bpm/seed/duration, какая модель генерила), гейты.\n8. Доставь отчёт через deliver задания (telegram-топик) и продублируй путь к отчёту строкой в journal.md.\n9. В самом конце своего вывода отдельной строкой выведи путь к файлу отчёта с префиксом MEDIA: — например: MEDIA:/home/thomas/LivingCode/reports/<имя файла отчёта>.md Шедулер по этой строке доставит отчёт документом (файлом) в топик 252. Текстом в топик не отправлять. Сам отчёт в Telegram НЕ отправляй — доставку делает движок в топик 252.\n\nKnown issues (обновлено 2026-11-20): ACE-Step API на totomoto (100.124.152.97:8001) может быть выключен — тогда отметь это в отчёте и используй локальный фолбэк (piper/ffmpeg). Аудио-функции иногда возвращают transient HTTP 404 на стороне провайдера — повтори вызов 1 раз через 60 с; при повторной ошибке зафиксируй в отчёте и продолжай фолбэком.\n",
       "skills": [
         "songwriting-and-ai-music",
         "comfyui",
@@ -423,36 +433,38 @@
       "schedule_display": "cron 50 * * * *",
       "repeat": {
         "times": null,
-        "completed": 386
+        "completed": 387
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.215661+02:00",
-      "last_run_at": "2026-11-20T04:58:11.939894+01:00",
+      "last_run_at": "2026-11-20T06:23:26.593312+01:00",
       "last_status": "error",
-      "last_error": "Script exited with code 78\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/3: model=qwen35-coder-vulkan, provider=custom, timeout=600s\nRunning (timeout 600s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\n## 1. Дайджест\n\n**Найдено:** 400+ записей (2026-11-16 — 2026-11-20, по 300+ записей в день).\n\n**Структура:**\n```\n/home/thomas/LivingCode/agents/journal.md\n- Header: [DATE CET] Агент-Профессор — слот ~45 мин, [TRIGGER_PROFESSOR]\n- Триггер: [TRIGGER_PROCESSOR]\n- Задач на установке софта: 0 (agents/tasks/ отсутствует)\n- Тем изучено: N\n- Laya-скоры: все ≥1.2 = HIGH PRIORITY\n- Конспекты в knowledge-base: M файлов\n- Инсайты для роя: 1-4\n- Остаток на следующий слот: K тем с 🔴 (laya 1.25–1.68)\n- artifacts_checked: N (web_search ×X, web_extract ×Y, write_file ×Z, patch ×W)\n- Отчёт: /reports/professor-$(YYYYMMDD)-$(HHMM).md\n- [TRIGGER_PROFESSOR]\n```\n\n**Система:**\n- `TRIGGER_PROFESSOR` — флаг завершения слота\n- `TRIGGER_PROCESSOR` — флаг активной работы\n- `agents/tasks/` — пустая папка, софт не установлен\n- `knowledge-base/` — 400+ конспектов по AI Agent Engineering\n- `reports/` — по одному отчёту в день\n\n## 2. Скиллы\n\n**obsidian:** `OBSIDIAN_VAULT_PATH` или `~/Documents/ObsidianVault` — читаем, ищем по содержимому, создаём.\n\n**x-browse:** `web_search site:<domain> + curl r.jina.ai/<URL>` — чтение X.com без логина.\n\n**reddit-browse:** `web_search site:reddit.com + web_extract <URL>` — чтение Reddit.\n\n**agent-reach:** 15 платформ (YouTube, B站, V2EX, GitHub, x.com, Reddit и др.), 50+ действий (search, read, subtitle, transcribe, read\\_job, read\\_stock).\n\n---\n\nПерехожу к шагу 3.\n\nModel substitution: requested qwen35-coder-vulkan, got qwen3.5-4B-super-coder.Q4_0.gguf\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 2700s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "failure_streak": 1,
-      "next_run_at": "2026-11-20T06:50:00+01:00",
-      "fire_claim": {
-        "at": "2026-11-20T06:15:16.133893+01:00",
-        "by": "cathedral:172660:0bb16b80f45e4a03917c38af21ee046d"
-      },
+      "failure_streak": 2,
+      "next_run_at": "2026-11-20T07:50:00+01:00",
+      "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-20T05:50:00+01:00",
-        "dispatched_at": "2026-11-20T05:50:12.809549+01:00",
+        "scheduled_at": "2026-11-20T06:50:00+01:00",
+        "dispatched_at": "2026-11-20T06:50:12.844729+01:00",
         "lateness_seconds": 12.8,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-20T04:58:11.939894+01:00",
-        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b'] | бюджет 2700s\nAttempt 1/3: model=qwen35-coder-vulkan, provider=custom, timeout=600s\nRunning (timeout 600s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\n## 1. Дайджест\n\n**Найдено:** 400+ записей (2026-11-16 — 2026-11-20, по 300+ записей в день).\n\n**Структура:**\n```\n/home/thomas/LivingCode/agents/journal.md\n- Header: [DATE CET] Агент-Профессор — слот ~45 мин, [TRIGGER_PROFESSOR]\n- Триггер: [TRIGGER_PROCESSOR]\n- Задач на установке софта: 0 (agents/tasks/ отсутствует)\n- Тем изучено: N\n- Laya-скоры: все ≥1.2 = HIGH PRIORITY\n- Конспекты в knowledge-base: M файлов\n- Инсайты для роя: 1-4\n- Остаток на следующий слот: K тем с 🔴 (laya 1.25–1.68)\n- artifacts_checked: N (web_search ×X, web_extract ×Y, write_file ×Z, patch ×W)\n- Отчёт: /reports/professor-$(YYYYMMDD)-$(HHMM).md\n- [TRIGGER_PROFESSOR]\n```\n\n**Система:**\n- `TRIGGER_PROFESSOR` — флаг завершения слота\n- `TRIGGER_PROCESSOR` — флаг активной работы\n- `agents/tasks/` — пустая папка, софт не установлен\n- `knowledge-base/` — 400+ конспектов по AI Agent Engineering\n- `reports/` — по одному отчёту в день\n\n## 2. Скиллы\n\n**obsidian:** `OBSIDIAN_VAULT_PATH` или `~/Documents/ObsidianVault` — читаем, ищем по содержимому, создаём.\n\n**x-browse:** `web_search site:<domain> + curl r.jina.ai/<URL>` — чтение X.com без логина.\n\n**reddit-browse:** `web_search site:reddit.com + web_extract <URL>` — чтение Reddit.\n\n**agent-reach:** 15 платформ (YouTube, B站, V2EX, GitHub, x.com, Reddit и др.), 50+ действий (search, read, subtitle, transcribe, read\\_job, read\\_stock).\n\n---\n\nПерехожу к шагу 3.\n\nModel substitution: requested qwen35-coder-vulkan, got qwen3.5-4B-super-coder.Q4_0.gguf\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-20T06:23:26.593312+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 2700s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 2639s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-20T06:50:00+01:00",
+        "at": "2026-11-20T06:50:12.844729+01:00",
+        "by": "cathedral:172660"
       }
     },
     {
@@ -548,7 +560,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.553895+02:00",
-      "next_run_at": "2026-11-20T06:35:00+01:00",
+      "next_run_at": "2026-11-20T07:35:00+01:00",
       "last_run_at": "2026-11-08T21:52:42.251671+01:00",
       "last_status": "error",
       "last_error": "RuntimeError: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.",
@@ -558,15 +570,15 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": {
-        "at": "2026-11-20T06:15:27.561712+01:00",
+        "at": "2026-11-20T06:51:28.129424+01:00",
         "by": "cathedral:172660:99a7561ee19c4ed2be79a879167b86f6"
       },
       "failure_streak": 12,
       "last_dispatch": {
-        "scheduled_at": "2026-11-08T22:35:00+01:00",
-        "dispatched_at": "2026-11-20T06:15:12.815552+01:00",
-        "lateness_seconds": 978012.8,
-        "kind": "catch_up"
+        "scheduled_at": "2026-11-20T06:35:00+01:00",
+        "dispatched_at": "2026-11-20T06:35:12.818773+01:00",
+        "lateness_seconds": 12.8,
+        "kind": "on_time"
       },
       "last_failure": {
         "at": "2026-11-08T21:52:42.251671+01:00",
@@ -575,7 +587,12 @@
       "canonical_completions": [
         "7ae255a6a66f4c0fa521b3e0368091dc"
       ],
-      "failure_deliver": "telegram:-1004431090317:252"
+      "failure_deliver": "telegram:-1004431090317:252",
+      "pending_slot": {
+        "scheduled_at": "2026-11-20T06:35:00+01:00",
+        "at": "2026-11-20T06:35:12.818773+01:00",
+        "by": "cathedral:172660"
+      }
     },
     {
       "id": "e169a2b3db99",
@@ -615,7 +632,7 @@
       "last_run_at": "2026-11-20T06:15:31.211654+01:00",
       "last_status": "error",
       "last_error": "RuntimeError: HTTP 400: qwen35-coder-vulkan is not a valid model ID",
-      "last_delivery_error": null,
+      "last_delivery_error": "live adapter send failed: flood_control:239.9107181149884; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:239.9107181149884; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
@@ -719,7 +736,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T00:47:18.098461+02:00",
-      "next_run_at": "2026-11-20T06:30:00+01:00",
+      "next_run_at": "2026-11-20T07:00:00+01:00",
       "last_run_at": "2026-11-20T06:15:34.355364+01:00",
       "last_status": "ok",
       "last_error": null,
@@ -731,14 +748,19 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-08T22:00:00+01:00",
-        "dispatched_at": "2026-11-20T06:15:12.815552+01:00",
-        "lateness_seconds": 980112.8,
-        "kind": "catch_up"
+        "scheduled_at": "2026-11-20T06:30:00+01:00",
+        "dispatched_at": "2026-11-20T06:30:12.813523+01:00",
+        "lateness_seconds": 12.8,
+        "kind": "on_time"
       },
       "last_failure": {
         "at": "2026-11-04T01:30:47.381299+01:00",
         "detail": "Script exited with code 126\nstderr:\n/home/thomas/LivingCode/orchestration/scripts/run_vault_sync.sh: line 4: /home/thomas/LivingCode/scripts/vault_sync.sh: Permission denied"
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-20T06:30:00+01:00",
+        "at": "2026-11-20T06:30:12.813523+01:00",
+        "by": "cathedral:172660"
       }
     },
     {
@@ -827,7 +849,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T12:57:02.051323+02:00",
-      "next_run_at": "2026-11-20T06:16:00+01:00",
+      "next_run_at": "2026-11-20T06:52:00+01:00",
       "last_run_at": "2026-11-20T06:15:37.935208+01:00",
       "last_status": "ok",
       "last_error": null,
@@ -839,14 +861,19 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-08T21:51:00+01:00",
-        "dispatched_at": "2026-11-20T06:15:12.815552+01:00",
-        "lateness_seconds": 980652.8,
-        "kind": "catch_up"
+        "scheduled_at": "2026-11-20T06:51:00+01:00",
+        "dispatched_at": "2026-11-20T06:51:12.815438+01:00",
+        "lateness_seconds": 12.8,
+        "kind": "on_time"
       },
       "last_failure": {
         "at": "2026-11-05T02:49:11.791058+01:00",
         "detail": "Restart-safe cron worker dispatch failed: cron external worker exited before ownership acknowledgement (exit 1); worker stderr: Failed to start transient scope unit: Transaction for hermes-worker-cron-e6738e2b9396-exec-ef34244fae07441ab55431c5b868ad70.scope/start is destructive (shutdown.target has 'start' job queued, but 'stop' is included in transaction)."
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-20T06:51:00+01:00",
+        "at": "2026-11-20T06:51:12.815438+01:00",
+        "by": "cathedral:172660"
       }
     },
     {
@@ -883,7 +910,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-27T04:45:17+02:00",
-      "next_run_at": "2026-11-20T06:30:00+01:00",
+      "next_run_at": "2026-11-20T07:00:00+01:00",
       "last_run_at": "2026-11-20T06:15:39.309206+01:00",
       "last_status": "ok",
       "last_error": null,
@@ -896,10 +923,15 @@
       "failure_streak": 0,
       "drift_alerted": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-20T06:15:00+01:00",
-        "dispatched_at": "2026-11-20T06:15:12.815552+01:00",
+        "scheduled_at": "2026-11-20T06:45:00+01:00",
+        "dispatched_at": "2026-11-20T06:45:12.819331+01:00",
         "lateness_seconds": 12.8,
         "kind": "on_time"
+      },
+      "pending_slot": {
+        "scheduled_at": "2026-11-20T06:45:00+01:00",
+        "at": "2026-11-20T06:45:12.819331+01:00",
+        "by": "cathedral:172660"
       }
     },
     {
@@ -986,7 +1018,7 @@
       "schedule_display": "cron 0 3,7,11,15,19,23 * * *",
       "repeat": {
         "times": null,
-        "completed": 138
+        "completed": 139
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -995,27 +1027,24 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project1",
       "next_run_at": "2026-11-20T07:00:00+01:00",
-      "fire_claim": {
-        "at": "2026-11-20T06:15:42.831403+01:00",
-        "by": "cathedral:172660:61057a71dc9446ba8b665b4c7f853a44"
-      },
+      "fire_claim": null,
       "last_dispatch": {
         "scheduled_at": "2026-11-08T23:00:00+01:00",
         "dispatched_at": "2026-11-20T06:15:12.815552+01:00",
         "lateness_seconds": 976512.8,
         "kind": "catch_up"
       },
-      "last_run_at": "2026-11-08T19:53:43.736363+01:00",
-      "last_status": "ok",
-      "last_error": null,
-      "failure_streak": 0,
+      "last_run_at": "2026-11-20T06:27:07.783193+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 3480s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=3300s\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
+      "failure_streak": 1,
       "last_delivery_error": null,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-11-08T12:04:01.351260+01:00",
-        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_105367_8951342392873.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-20T06:27:07.783193+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 3480s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=3300s\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
       },
       "failure_deliver": "local"
     },
@@ -1047,7 +1076,7 @@
       "schedule_display": "cron 0 4,8,12,16,20 * * *",
       "repeat": {
         "times": null,
-        "completed": 119
+        "completed": 120
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1063,24 +1092,19 @@
         "kind": "catch_up"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-08T20:56:59.360693+01:00",
+      "last_run_at": "2026-11-20T06:31:47.568597+01:00",
       "last_status": "error",
-      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
-      "failure_streak": 1,
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 3480s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=3300s\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
+      "failure_streak": 2,
       "last_delivery_error": null,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-11-08T20:56:59.360693+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
+        "at": "2026-11-20T06:31:47.568597+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 3480s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=3300s\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
       },
-      "failure_deliver": "local",
-      "pending_slot": {
-        "scheduled_at": "2026-11-09T04:00:00+01:00",
-        "at": "2026-11-20T06:15:12.815552+01:00",
-        "by": "cathedral:172660"
-      }
+      "failure_deliver": "local"
     },
     {
       "id": "ec9bf2639910",
@@ -1110,7 +1134,7 @@
       "schedule_display": "cron 0 5,9,13,17,21 * * *",
       "repeat": {
         "times": null,
-        "completed": 116
+        "completed": 117
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1126,24 +1150,19 @@
         "kind": "catch_up"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-08T21:44:39.593116+01:00",
-      "last_status": "ok",
-      "last_error": null,
-      "failure_streak": 0,
+      "last_run_at": "2026-11-20T06:36:27.699178+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 3480s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=3300s\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
+      "failure_streak": 1,
       "last_delivery_error": null,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-11-08T17:25:01.828231+01:00",
-        "detail": "Script exited with code 78\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_155773_8416906390954.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-20T06:36:27.699178+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 3480s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=3300s\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
       },
-      "failure_deliver": "local",
-      "pending_slot": {
-        "scheduled_at": "2026-11-09T05:00:00+01:00",
-        "at": "2026-11-20T06:15:12.815552+01:00",
-        "by": "cathedral:172660"
-      }
+      "failure_deliver": "local"
     },
     {
       "id": "435fcd067442",
@@ -1173,7 +1192,7 @@
       "schedule_display": "cron 0 6,10,14,18,22 * * *",
       "repeat": {
         "times": null,
-        "completed": 118
+        "completed": 119
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1189,24 +1208,19 @@
         "kind": "catch_up"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-08T18:44:45.872117+01:00",
+      "last_run_at": "2026-11-20T06:41:11.119337+01:00",
       "last_status": "error",
-      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
-      "failure_streak": 2,
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 3480s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=3300s\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
+      "failure_streak": 3,
       "last_delivery_error": null,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-11-08T18:44:45.872117+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 3480s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
+        "at": "2026-11-20T06:41:11.119337+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 3480s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=3300s\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\nThis conversation has grown too long for qwen3.5-4B-super-coder.Q4_0.gguf to read, and Hermes couldn't shrink it enough automatically. Start a new session with /new (your history is kept), or try /compress once more. Switching to a model with a bigger context window also works.\n\n🔄 Session auto-reset — the conversation exceeded the maximum context size and could not be compressed further. Your next message will start a fresh session.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
       },
-      "failure_deliver": "local",
-      "pending_slot": {
-        "scheduled_at": "2026-11-08T22:00:00+01:00",
-        "at": "2026-11-20T06:15:12.815552+01:00",
-        "by": "cathedral:172660"
-      }
+      "failure_deliver": "local"
     },
     {
       "id": "94484e0e54e3",
@@ -1252,7 +1266,10 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-20T06:51:29.119478+01:00",
+        "by": "cathedral:172660:40b182e311e744fba6339d27e914edd3"
+      },
       "last_dispatch": {
         "scheduled_at": "2026-11-08T22:07:00+01:00",
         "dispatched_at": "2026-11-20T06:15:12.815552+01:00",
@@ -1264,11 +1281,6 @@
       "last_failure": {
         "at": "2026-11-08T21:53:24.000326+01:00",
         "detail": "Script exited with code 75\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b'] | бюджет 13800s\nAttempt 1/1: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3900s\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nNVIDIA NIM rejected the request and retrying won't help. Pick another model with /model, or check the details in `~/.hermes/logs/agent.log`.\n\nProvider said: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3900s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
-      },
-      "pending_slot": {
-        "scheduled_at": "2026-11-08T22:07:00+01:00",
-        "at": "2026-11-20T06:15:12.815552+01:00",
-        "by": "cathedral:172660"
       }
     },
     {
@@ -1444,11 +1456,9 @@
         "lateness_seconds": 972912.8,
         "kind": "catch_up"
       },
-      "fire_claim": null,
-      "pending_slot": {
-        "scheduled_at": "2026-11-09T00:00:00+01:00",
-        "at": "2026-11-20T06:15:12.815552+01:00",
-        "by": "cathedral:172660"
+      "fire_claim": {
+        "at": "2026-11-20T06:51:13.126213+01:00",
+        "by": "cathedral:172660:ce4afa1466924998a95b9181f7217444"
       }
     },
     {
@@ -1862,7 +1872,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-05T03:44:14.884663+01:00",
-      "next_run_at": "2026-11-20T06:40:00+01:00",
+      "next_run_at": "2026-11-20T08:40:00+01:00",
       "last_run_at": "2026-11-08T21:28:10.456635+01:00",
       "last_status": "error",
       "last_error": "RuntimeError: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.",
@@ -1885,18 +1895,18 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "last_dispatch": {
-        "scheduled_at": "2026-11-08T22:40:00+01:00",
-        "dispatched_at": "2026-11-20T06:15:12.815552+01:00",
-        "lateness_seconds": 977712.8,
-        "kind": "catch_up"
+        "scheduled_at": "2026-11-20T06:40:00+01:00",
+        "dispatched_at": "2026-11-20T06:40:12.865038+01:00",
+        "lateness_seconds": 12.9,
+        "kind": "on_time"
       },
       "fire_claim": null,
       "canonical_completions": [
         "18cafbfb33ef414a95e1f26f29fce800"
       ],
       "pending_slot": {
-        "scheduled_at": "2026-11-08T22:40:00+01:00",
-        "at": "2026-11-20T06:15:12.815552+01:00",
+        "scheduled_at": "2026-11-20T06:40:00+01:00",
+        "at": "2026-11-20T06:40:12.865038+01:00",
         "by": "cathedral:172660"
       }
     },
@@ -1930,7 +1940,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-05T07:21:47.479822+01:00",
-      "next_run_at": "2026-11-20T06:47:00+01:00",
+      "next_run_at": "2026-11-20T08:47:00+01:00",
       "last_run_at": "2026-11-08T21:29:16.181298+01:00",
       "last_status": "error",
       "last_error": "RuntimeError: Provider has been unresponsive (no response received) for 5 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.",
@@ -1946,18 +1956,18 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "last_dispatch": {
-        "scheduled_at": "2026-11-08T22:47:00+01:00",
-        "dispatched_at": "2026-11-20T06:15:12.815552+01:00",
-        "lateness_seconds": 977292.8,
-        "kind": "catch_up"
+        "scheduled_at": "2026-11-20T06:47:00+01:00",
+        "dispatched_at": "2026-11-20T06:47:12.819834+01:00",
+        "lateness_seconds": 12.8,
+        "kind": "on_time"
       },
       "fire_claim": null,
       "canonical_completions": [
         "36631519236c43069e536185457e4776"
       ],
       "pending_slot": {
-        "scheduled_at": "2026-11-08T22:47:00+01:00",
-        "at": "2026-11-20T06:15:12.815552+01:00",
+        "scheduled_at": "2026-11-20T06:47:00+01:00",
+        "at": "2026-11-20T06:47:12.819834+01:00",
         "by": "cathedral:172660"
       }
     },
@@ -2019,5 +2029,5 @@
       "fire_claim": null
     }
   ],
-  "updated_at": "2026-11-20T06:15:42.832111+01:00"
+  "updated_at": "2026-11-20T06:52:07.955968+01:00"
 }
