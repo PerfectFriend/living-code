@@ -195,7 +195,13 @@ def check_git_clean() -> list[str]:
             # 05.11.2026: проект архивирован в CompleteProjects/ — директории
             # в Projects/ нет по штату, «не найдена» — не проблема.
             continue
-        proj_dir = PROJECTS_DIR / proj
+        # 21.11.2026: projectN живут как LivingCode/ProjectN (заглавная), фолбэк — Projects/
+        if proj.startswith("project"):
+            proj_dir = LIVING_CODE_ROOT / proj.capitalize()
+            if not proj_dir.exists():
+                proj_dir = PROJECTS_DIR / proj
+        else:
+            proj_dir = PROJECTS_DIR / proj
         if not proj_dir.exists():
             problems.append(f"{proj}: директория проекта не найдена {proj_dir}")
             continue
@@ -484,6 +490,10 @@ def main() -> int:
 
     # 4. Вердикты Владыки из journal.md
     journal_text = read_text(JOURNAL)
+    # 21.11.2026: учитываем только записи ПОСЛЕ последнего прогона супервизора —
+    # иначе старые [TRIGGER_*]/ВЕРДИКТЫ из всей истории вечно держат шумный режим.
+    if "[SUPER-SUPERVISOR" in journal_text:
+        journal_text = "[SUPER-SUPERVISOR" + journal_text.rsplit("[SUPER-SUPERVISOR", 1)[-1]
     verdicts = get_lord_verdicts(journal_text)
     lord_triggers = get_lord_triggers(journal_text)
     producer_triggers = get_producer_triggers(journal_text)
