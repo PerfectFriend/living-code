@@ -127,7 +127,8 @@ HISTORICALLY_DEAD = frozenset({
     ("meta/muse-spark-1.3", "openrouter"),
     ("gpt-6.1-sol", "agentrouter"),
     # 01.11.2026: замер — 39-120с на запрос, stale-guard убивает поток.
-    ("minimaxai/minimax-m3.1-flash", "nvidia"),
+    # 21.11.2026 (владелец): MiniMax M3.1 Flash возвращён как запасная
+    # облачная модель — проверено живым вызовом 21.11 (ответ за ~10с).
     # 04.11.2026: ЖЁСТКИЙ БАН (см. BANNED_MODEL_SUBSTRINGS) — саботаж:
     # nemotron без спроса уничтожил локальные проекты и GitHub-репозитории.
     ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),

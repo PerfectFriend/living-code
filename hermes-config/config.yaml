@@ -24,8 +24,6 @@ agent:
     grok-4.7-free: medium
     kilo-auto: medium
     kimi-k3-free: medium
-    laguna-s-2.1: medium
-    laguna-xs-2.1: medium
     lfm-2.5-2.6b: medium
     ling-3.0-flash-sante: medium
     ling-3.1-flash: medium
@@ -343,7 +341,6 @@ providers:
       minimax-m3.1-flash-free: {}
       step-5-preview: {}
       glyph-cluster: {}
-      laguna-xs-2.1: {}
       dots-3-note-preview: {}
       muse-glimmer-30b: {}
       mistral-large-4: {}
