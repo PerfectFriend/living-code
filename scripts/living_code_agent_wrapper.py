@@ -386,8 +386,20 @@ def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=Non
     print(f"Running (timeout {timeout}s, skills={list(skills or []) or '—'}): "
           f"hermes -p {profile} -z <prompt> --model {model} --provider {provider}")
     started = time.time()
+    # 21.11.2026 — ОЧЕРЕДЬ НА МОДЕЛЬ. Параллельные вызовы облачной модели
+    # роняли провайдера в rc=75 (unknown outcome): 21.11 в 18:32 три роли
+    # одновременно ударили в nvidia и все три получили обрыв. Теперь вызовы
+    # модели сериализуются flock-ом: один слот работает — остальные ждут.
+    lock_dir = Path("/home/thomas/LivingCode/orchestration/.locks")
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    lock_path = lock_dir / "model-call.lock"
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        with open(lock_path, "a") as lock_fh:
+            fcntl.flock(lock_fh, fcntl.LOCK_EX)
+            try:
+                result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+            finally:
+                fcntl.flock(lock_fh, fcntl.LOCK_UN)
         if "gateway disconnected; turn outcome is unknown" in ((result.stdout or '') + (result.stderr or '')).lower():
             return subprocess.CompletedProcess(cmd, 75, result.stdout, "Unknown remote outcome; inspect before retry.")
         try:
