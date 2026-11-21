@@ -1019,6 +1019,12 @@ def main():
         # A timed-out writer cannot be replayed safely; do not cut its slot
         # by 15 minutes to reserve time for a forbidden timeout fallback.
         agent_timeout = min(agent_timeout_for(p), int(remaining - 60))
+        # 21.11.2026: если в цепочке ещё есть модели — резервируем им часть
+        # бюджета. Иначе зависшая первая модель съедает весь слот (аудитор
+        # 21.11: mistral висел 1139s из 1200s, до laguna дошло 0 секунд).
+        models_left = len(fallback_chain) - attempt
+        if models_left > 0:
+            agent_timeout = min(agent_timeout, max(300, int((remaining - 60) * 0.6)))
         print(f"Attempt {attempt}/{len(fallback_chain)}: model={m}, provider={p}, timeout={agent_timeout}s")
         # Снимок «до»: по нему после таймаута поймём, что роль успела отдать
         # результат (отчёт/вердикт) и цепочку надо продолжить.
@@ -1062,6 +1068,18 @@ def main():
                     sys.exit(result.returncode)
                 # иначе проваливаемся в обычные проверки ниже (429 / rc==0)
             else:
+                # 21.11.2026: таймаут (rc=124) БЕЗ результата на диске — не повод
+                # сжечь слот: зависшая модель ничего не записала, значит побочных
+                # эффектов нет и следующую модель можно звать безопасно. Раньше
+                # любой rc=124 глушил всю цепочку (аудитор 21.11 19:25: mistral
+                # висел 1139s → слот умер, вторая модель не пошла).
+                if result.returncode == 124 and (len(fallback_chain) - attempt) > 0:
+                    left = CRON_BUDGET - (time.time() - started_all)
+                    if left > 180:
+                        print(f"⏭ Таймаут без результата — переключаюсь на следующую модель "
+                              f"(осталось {left:.0f}s бюджета).")
+                        last_error = "timeout without deliverables; switched model"
+                        continue
                 print("⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.")
                 sys.exit(result.returncode)
 
