@@ -54,12 +54,12 @@ CYCLE_CLOSE = ORCHESTRATION / "scripts" / "cycle_close.py"
 APKEXPORT = HOME / "apkexport"
 HERMES_CRON_JOBS = HOME / ".hermes/cron/jobs.json"
 
-# Четыре активных проекта Протокола Живого Кода
+# Четыре активных проекта Протокола Живого Кода (21.11.2026: часовые слоты project1-4)
 PROJECTS = [
-    "superguard",
-    "elemental-life",
-    "cybertarot",
-    "elemental-life-2",
+    "project1",
+    "project2",
+    "project3",
+    "project4",
 ]
 
 # Проекты с полной версией (cybertarot-full, elemental-life-2 already in list)
@@ -547,6 +547,20 @@ def main() -> int:
         for proj in set(producer_triggers):
             report_lines.append(f"- **{proj}**: [TRIGGER_PRODUCER] найден")
         report_lines.append("")
+
+    # 21.11.2026 — ТИХИЙ РЕЖИМ: если за час ничего не произошло (нет проблем
+    # кронов/git, нет гейт-действий, нет вердиктов Владыки и триггеров), не
+    # спамим hourly-отчётом в топик 252 — одна строка в journal.md и выход.
+    quiet = (
+        not cron_problems and not git_problems and not closed_actions
+        and not verdicts and not producer_triggers
+    )
+    if quiet:
+        stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+        with open(JOURNAL, "a", encoding="utf-8") as jf:
+            jf.write(f"\n[SUPER-SUPERVISOR {stamp}] Штатно: кодеры project1-4 на своих часовых слотах, git чист, вердиктов нет. Отчёт не требуется.\n")
+        log("Тихий режим: всё штатно, отчёт в топик 252 не отправляю")
+        return 0
 
     report_lines.append("---")
     report_lines.append("Super-Supervisor завершён. Следующая проверка через 1 час.")
