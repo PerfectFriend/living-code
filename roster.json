@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-21T00:50:20.370836+01:00",
+  "_generated": "2026-11-21T01:02:28.284587+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
@@ -63,7 +63,7 @@
     },
     "LV-inquisitor": {
       "cron_id": "e9cecea7874b",
-      "enabled": true,
+      "enabled": false,
       "no_agent": false,
       "script": null,
       "model": "mistralai/mistral-large-4-1t-a52b",
