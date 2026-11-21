@@ -37,7 +37,7 @@ Use when you need to manage, fix, or understand the Living Code Ecosystem superv
   3. Выбери 10 пунктов из плана аудита.
   4. Выполни 10 циклов аудита проектов: проверь код, тесты, документацию. Не делай ошибок.
   5. Составь отчёт: /home/thomas/LivingCode/reports/auditor-$(date +%Y%m%d-%H%M).md
-  6. Отправь Инквизитору: /usr/bin/python3 /home/thomas/LivingCode/orchestration/scripts/tg_send.py "MEDIA:/home/thomas/LivingCode/reports/auditor-$(date +%Y%m%d-%H%M).md"
+  6. Отчёт НЕ отправляй сам — движок доставляет его документом в топик 252; в конце вывода выведи строкой MEDIA:/home/thomas/LivingCode/reports/auditor-$(date +%Y%m%d-%H%M).md
   7. Оставь заметку в журнале переписке о проделанной работе, обратившись по имени к Владыке.
   8. Триггер Владыки: запиши в журнал \"[TRIGGER_LORD] lord-of-code\"."
   NEXT_JOB_ID="12aa48017088"
@@ -188,6 +188,16 @@ frontmatter. Проверка: `hermes chat -s note-taking/obsidian -q "пинг
    Коммит прохода — в репозиторий `orchestration` (remote origin).
 
 Актуальный runbook миграции (11 шагов: бэкапы → движок incl. HISTORICALLY_DEAD-инвариант → check_roster → обёртки → шаблон `orchestration/hermes-config/config.yaml` → реестр кронов → py_compile → roster → grep-sweep → смоук → re-arm `resume --run-now`, incl. ручной перевзвод умерших с rc 75/unknown outcome, + live-правка промптов/skills/deliver через `hermes cron edit` с синхронизацией зеркала jobs.json) — в скилле `hermes-living-code-pipeline`, `references/model-assignment.md` §6. Там же §1: замер латентности по раундам — модель медленнее stale-guard (~60с) мертва для протокола независимо от HTTP 200.
+
+## Локальная модель через custom-провайдер (llama.cpp) — привязка ролей протокола
+
+- Локальный провайдер заводится как **alias** в `model.aliases` (`model` + `provider: custom` + `base_url`); вызывать — ТОЛЬКО парой `--model <alias> --provider custom`. Голый `-m <alias>` без `--provider` зависает: base_url живёт внутри alias, а явный `--provider custom` без него резолвится в общий custom без адреса.
+- llama-server поднимай с флагом `--alias <имя-модели>`: без него `/v1/models` отдаёт полный путь к .gguf, hermes сверяет запрошенное имя с этим списком и отвечает HTTP 400 «not a valid model ID».
+- Движок сравнивает имя модели в usage-ресипте с запрошенным (model-substitution guard) — alias, резолвящийся в имя файла, роняет эту проверку; держи рядом с guard карту alias → резолвнутое имя и принимай оба варианта.
+- `hermes cron edit <id> --prompt file:<path>` сохраняет строку «file:...» буквально — содержимое промпта передавай инлайн аргументом.
+- Смоук движка с `LIVING_CODE_CRON_BUDGET` ниже порога ~150 с движок честно отрезает сразу («Бюджет исчерпан») — для смоука ставь бюджет 600+.
+- Массовый re-pin ролей на локалку, полный проход по порядку: (1) agent-джобы — `hermes cron edit <id> --model <alias> --provider custom --pin`; (2) script-джобы — модель зашита аргументами вызова движка внутри `wrapper_*.sh` (правь обе формы: `"M" "P"` в аргументах и `MODEL=`/`PROVIDER=`), затем `bash -n` по всем врапперам; (3) `ALLOWED_PAIRS` и в движке, и в `check_roster.py` должны содержать новую пару, иначе гейт краснеет «вне белого списка»; (4) `check_roster.py --update`, синхронизируй зеркало `orchestration/jobs/jobs.json`, коммить и пушь в оба remote. Аудит-цепочку (supervisor, inquisitor, critic, auditor, lord, ui-gate, producer) держи на облачной PROTOCOL_MODEL — локальная 4B не выносит глубокий аудит.
+- Один инференс на локалку за раз: один процесс llama-server и одна GPU, parallel запросы встают в его in-memory очередь — роли на локалке не должны дёргать её одновременно.
 
 ### HTTP 429 — экспоненциальный backoff перед фолбэком
 

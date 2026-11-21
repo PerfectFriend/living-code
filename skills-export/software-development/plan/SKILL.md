@@ -222,7 +222,27 @@ When the plan grows an existing system (a daemon, an API, a CLI) rather than add
 - every environment variable, with default and effect,
 - every secret the new surface could touch and where it currently lives.
 
-Write that inventory into the plan's Global Constraints. A plan built on assumed names sends the implementer to wire methods that do not exist; a plan that omits knobs leaves them invisible in the UI and pushes users back to hand-editing config files.
+Write this inventory into the plan's Global Constraints. A plan built on assumed names sends the implementer to wire methods that do not exist; a plan that omits knobs leaves them invisible in the UI and pushes users back to hand-editing config files.
+
+### Step 2b-bis: Verify every code example against the real signature before shipping it
+
+A plan's code examples are the part an implementer copies verbatim, so an invented signature is worse than no example — it sends them to a function that does not exist, and they spend the first minutes of the task rediscovering the API the plan was supposed to hand them.
+
+Before writing any example that calls an existing API, read the actual declaration — including the parameter types, not just the name and arity:
+
+```bash
+grep -n "pub fn connect" -A8 src/<module>.rs       # real params and return type
+grep -n "pub struct Endpoint" -A8 src/<module>.rs  # is the argument a struct to build field-by-field?
+grep -n "pub enum .*Command" -A25 src/<module>.rs   # which variants already exist?
+```
+
+Three shapes of wrongness this catches, each of which silently misleads:
+
+- **Wrong parameter shape.** A plan that says `Client::new(addr)` when the real constructor takes a five-field struct is not a typo — the implementer hits it at step 1 of the task and has to re-derive the API.
+- **A capability that already exists.** If the enum already has the variants the task claims to add, the task is scoped wrong: rewrite it as "the transport already carries these tags; what is missing is the payload and the high-level method", not "add the commands".
+- **A wrapper that does not do what its name says.** Check the body of anything named `async`, `reconnect`, `stream` or `ffi` before planning work on it — a wrapper around a synchronous implementation is a different feature from its name.
+
+When a signature genuinely cannot be confirmed, mark the example `// verify the signature before use` rather than guessing.
 
 ### Step 2c: Map the Dependency Order
 
@@ -244,6 +264,18 @@ Create tasks in order:
 3. Edge cases
 4. Integration
 5. Cleanup/documentation
+
+### Step 4b: Source the requirements from the repo's own intent files, and map them to scored components
+
+When the plan is derived from an audit or a readiness table, the requirements are already written down in the repository — and a plan that invents its own goal list drifts from what the owner committed to. Before drafting tasks, read the intent files in this order: the roadmap, the maintainer's memo or letter to the coder, the auditor's letter, then the README's declared scope.
+
+Turn each stated goal into a row — goal, its source file, the component it belongs to, that component's current score — and make that table the plan's first section. Two things fall out of it that a task list alone cannot show: which goals are *already* satisfied (do not re-plan them), and which goal each remaining task serves (so a task that serves none can be dropped).
+
+**Put a wave for correcting false claims before the waves that implement.** If the README promises a feature the audit found dead, every task built on that promise is aimed at the wrong target. The first wave makes the documentation match the code; only then does implementation work mean anything.
+
+**Correct the audit's own errors before propagating them into tasks.** A plan inherits its input's mistakes at a multiplier: a component scored on the wrong criterion becomes a wave of work against something that already worked. When a re-read of the source contradicts a score, fix the score in the audit *and* the task that descends from it — and say so in the plan, because the correction is a finding the next reader needs.
+
+**Give the implementer the decisions you did not make.** Where a task has a fork (delete a module vs. rewrite it, one binding generator vs. another), recommend one, say why, and list it under open questions — a plan that silently picks for the owner hides a decision they may want to make.
 
 ### Step 5: Add Complete Details
 

@@ -45,9 +45,39 @@ Reporting deliberate incompleteness as a bug list is a misread of the brief.
 
 When the owner states that stubs must become live code, a lint suppression (`#[allow(dead_code)]`, `#![allow(...)]`, `#[allow(unused)]`) is not a resolution — it is the finding still open. Resolve every dead item one of three ways: wire it into a real call path, gate it under `#[cfg(test)]` if only tests reach it, or delete it. In a Rust workspace, clippy analyzes the bin and test targets as separate compilation units, so an item used only from the binary's entry point fires `dead_code` in the test target even with a module-level allow — the real call site beats the attribute. Before declaring a stub sweep done, grep the tree for `allow(dead_code)` / `allow(unused` and account for every remaining hit; zero unexplained hits is the gate.
 
-### Stub elimination is wiring, not suppression
+**A `pub` module that no caller reaches is dead, and a green inline test does not rescue it.** A module-level
+`#[cfg(test)] mod` proves the module's own unit works; it does not prove anything reaches the module. Sweep
+the whole repo for each public symbol's reference sites, excluding its own file:
 
-When the owner states that stubs must become live code, a lint suppression (`#[allow(dead_code)]`, `#![allow(...)]`, `#[allow(unused)]`) is not a resolution — it is the finding still open. Resolve every dead item one of three ways: wire it into a real call path, gate it under `#[cfg(test)]` if only tests reach it, or delete it. In a Rust workspace, clippy analyzes the bin and test targets as separate compilation units, so an item used only from the binary's entry point fires `dead_code` in the test target even with a module-level allow — the real call site beats the attribute. Before declaring a stub sweep done, grep the tree for `allow(dead_code)` / `allow(unused` and account for every remaining hit; zero unexplained hits is the gate.
+```bash
+grep -rn "SymbolName" --include='*.rs' . | grep -v '^./vendor/' | grep -v 'own_file.rs'
+```
+
+A symbol appearing only in its own definition and its own inline test is dead code that a library user can
+call and get a path nothing has ever exercised. Report it as **dead**, never as broken, and recommend either
+wiring it into a real call path with integration tests or deleting it — a `pub` dead module is a promise the
+public surface does not keep.
+*Why:* a per-file check cannot see this shape — the module looks complete from inside, and the audit's own
+"the module has N passing tests" line becomes evidence of health when it is evidence of isolation.
+
+**Before calling a public module dead, check whether its shape makes it an entry point.** "No internal
+caller" is evidence of deadness for an *internal helper* and evidence of nothing for an *entry-point-shaped*
+API. A free function like `onion_request(hops, dest, cmd)` or a constructor like `NtfClient::connect(...)`
+is meant to be called by the library's consumer, not by the crate's own modules — the absence of an internal
+caller is its normal shape, not a symptom. The test that separates the two: does the signature accept
+everything a consumer needs to call it, and is it exercised at that boundary by a test that lives outside
+the module? If yes, it is a public entry point that no internal caller needs; score it on ergonomics and
+external reach, and report the internal-caller count as an observation rather than a verdict.
+*Why:* the reference-count rule reads the crate's own topology as the product's topology. Scoring a finished
+public API down for not being called from inside the crate invents a defect, and a plan built on that defect
+sends an implementer to rewrite something that already worked.
+
+**A wrapper's name is a claim about the calling model, and the implementation decides whether it is honest.**
+An "async" facade that wraps a synchronous client in `spawn_blocking` is a thread-offload: it satisfies the
+type signature while violating the promise the name makes. Score it on what it actually does and say so in the
+report row — the difference between a facade and a feature is exactly what a readiness table is for.
+*Why:* the facade compiles, the tests pass, and every signature check says "async"; only reading the
+implementation shows there is no async I/O anywhere in it.
 
 **Report shape for an honesty audit, in this order:** (1) *works for real* — every claim carrying its proof (the command run, `file:line`); (2) *sloppy work / simulation / deception* findings, each classified broken/dead/unbuilt; (3) *not verified* — naming the unperformed method (live probe, real network call, mutation) instead of folding silence into the green results. When the owner re-asks the same audit, widen coverage (every module, the test suite, packaging, the docs' claims) rather than rewording the first pass — the expanded proof set is what they are buying.
 
@@ -75,9 +105,18 @@ An `if/elif` router over strings parses three different ways: `==`,
 confident false positives. On a real bot a first pass reported 21 dead
 buttons; the true number was 3.
 
-**Rule:** re-derive any dead-code count with a second method, hand-check two
-or three entries by reading the source, and only then report the number. If
-you cannot verify it, say so instead of publishing a figure.
+**Rule:** re-derive any dead-code count with a second method, hand-check two or
+three entries by reading the source, and only then report the number. If you
+cannot verify it, say so instead of publishing a figure.
+
+**Count enum coverage with a variant-level diff, never with a grep over `Enum::Variant` strings.** A grep for
+`Command::` across the source also matches the constructors of *other* enums sharing the name space and plain
+method names, so it overcounts; a grep over the enum definition's own text undercounts when variants carry
+attributes or multi-line syntax. Parse the enum body for its variant names, parse the dispatch site's match
+arms, and diff the two sets. The diff is the finding — the grep only produces candidates for the diff.
+*Why:* a grep count published as "19 commands handled" against an enum that actually has 17 variants puts a
+number in the report that the reader's own grep contradicts, and the two false positives read as missing
+coverage when they are really two other enums' constructors.
 
 **Counting files cannot see use-within-the-file.** A per-symbol grep over the file list flags a class, enum or root widget that is defined and used in the same file — and nowhere else — as dead, though that shape is legitimate: the app's root class is instantiated in `main`, a public enum is referenced by its own module's screens, a test seam is injected by the screen under test. Ten candidates on one Dart audit were all ten this shape. Confirm every candidate with reference-site counts (occurrences per file, then read the caller) before publishing a number; the first pass is a hypothesis, not a finding.
 

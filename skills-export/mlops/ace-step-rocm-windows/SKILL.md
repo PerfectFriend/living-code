@@ -102,6 +102,7 @@ The `acestep.gpu_config.get_gpu_memory_gb()` detects 16GB UMA via:
 ## References
 - `references/rocm-plan.md` — Complete step-by-step plan with troubleshooting
 - `references/control-application.md` — CLI + Desktop GUI control application (acectl/acectl_gui)
+- `references/remote-api-control.md` — удалённое управление API с Linux-хоста по Tailscale: запуск сервера, эндпоинты, теги стиля в prompt и структурные теги в lyrics
 - `templates/.env.rocm` — Ready-to-use .env template
 - `scripts/verify_rocm.py` — GPU verification script
 

@@ -87,6 +87,59 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 - **Integration tests of a binary-only crate cannot see its internals** — `crate::...` is unavailable in `tests/`. Put list-vs-dispatcher consistency checks in a `#[cfg(test)] mod` inside the crate source, and keep process-level assertions in `tests/`.
 - **Put the `#[cfg(test)] mod` at the END of the source file** — clippy's `items_after_test_module` fires otherwise, and `-D warnings` turns it into a build failure.
 
+### Stale cargo fingerprint after an out-of-band source edit
+
+- **Symptom: an integration test in `tests/` cannot see a public item that the crate's own unit tests DO see.** The lib compiles clean, `cargo build` reports "Fresh", but `tests/foo.rs` fails with `unresolved import` / `cannot find type X in this scope`.
+  **Why:** cargo keys freshness on the fingerprint of the *dependency graph + mtimes*. An edit made through a path that did not bump the tracked mtime (or an editor/tool that rewrote the file in place while the fingerprint stayed valid) leaves cargo convinced the rlib is current, so it links a **stale rlib** that predates the new item — while the in-crate unit test recompiles the source directly and sees it.
+  **Fix:** do not chase the code. Clear the fingerprints and the artifacts for that crate and rebuild:
+  ```bash
+  rm -rf "$CARGO_TARGET_DIR/debug/.fingerprint/<crate>-"* \
+         "$CARGO_TARGET_DIR/debug/deps/lib<crate>"* \
+         "$CARGO_TARGET_DIR/debug/lib<crate>"*
+  cargo build --offline
+  ```
+  - **Diagnose before you fix:** compare the mtime of the source file with the rlib's (`stat -c '%y %n' src/lib.rs "$CARGO_TARGET_DIR/debug/deps/lib<crate>"-*.rlib`) and confirm `cargo build -v` prints `Fresh <crate>` — a source newer than the rlib plus "Fresh" is the fingerprint trap, not a missing export.
+
+  - **A stale artifact also makes a CORRECT fix look like a no-op — the build reports "Finished" and links the previous rlib, so the behavior is byte-identical to before the edit.** This is the most expensive form of the trap: it sends you back to debug code that was already right, because the edit demonstrably "did nothing".
+    *Why:* cargo's fingerprint can stay valid while the artifact on disk predates your edit, so the new code is never compiled into the rlib that gets linked.
+    **Fix:** when a fix has no observable effect, re-verify in a throwaway target dir BEFORE re-diagnosing the source: `CARGO_TARGET_DIR=$(mktemp -d) cargo test --offline`. If the behavior changes there, the code was always right and the build was lying. Same guard applies to the next commit — a "green" suite run against a stale target dir proves nothing.
+    **Corollary:** a shared `CARGO_TARGET_DIR` across projects is not only a cleanup hazard (see Build directory isolation) — it is a correctness hazard for every verification claim made in the session.
+
+  - **The same staleness produces phantom-different per-config test counts — measure each config in its own clean target dir.** Running `cargo test` for several feature configs back-to-back against one shared `CARGO_TARGET_DIR` can yield a spread of counts (e.g. 53 / 90 / 50) where every config actually has the same suite. The stale artifact from one config gets linked into the next.
+    **Fix:** give each config a fresh target directory, run the suite, then remove it:
+    ```bash
+    for cfg in default no-default v71 ffi; do
+      td="$HOME/build/cache/cargo-target/clean-$cfg"; rm -rf "$td"
+      CARGO_TARGET_DIR="$td" cargo test --offline $(case $cfg in
+        default) echo "";; no-default) echo "--no-default-features";;
+        v71) echo "--features v71-probes";; ffi) echo "--features ffi";; esac) 2>&1 \
+        | grep -E '^test result:' | sed -E 's/.*ok\. ([0-9]+) passed; ([0-9]+) failed.*/\1 \2/' \
+        | awk '{p+=$1; f+=$2} END {printf "'"$cfg"': %d passed, %d failed\n", p, f}'
+      rm -rf "$td"
+    done
+    ```
+    *Why:* a reported per-config difference that is a build artifact sends the next session hunting a nonexistent
+    feature-gate bug. If the counts differ only between configs, suspect the target dir before the code.
+
+### Clippy `unused_mut` on a binding that a thread needs mutably
+
+- **Clippy can suggest removing `mut` from a binding that is moved into a thread and then mutably borrowed there** — the lint fires on the outer binding, but the `&mut` happens after the move into the closure.
+  *Why:* the lint only sees the binding's own use site; `&mut x` inside a `move` closure is a distinct use that the lint does not model.
+  **Fix:** keep `mut` on whichever binding is actually borrowed mutably (the one passed as `&mut` into the thread), and drop it from the one that is only moved. When clippy and rustc disagree, **rustc wins** — re-read the borrow error and place `mut` accordingly instead of following the lint.
+
+### Packaging a crate for crates.io
+
+- **Full recipe: `references/crates-io-publishing.md`** — required `[package]` metadata, the 5-keyword /
+  5-category limits, deriving the real MSRV, the `cargo package --list` + `cargo package` verification pair,
+  and the CI matrix (feature linting, `no-default-features`, strict suite, blocking audit, fuzz, package job).
+- **`rust-version` belongs in `[package]`, not `[lib]`.** Cargo warns `unused manifest key: lib.rust-version` and ignores it.
+  *Why:* MSRV is a package-level property; a lib-only placement is silently dropped and crates.io records no MSRV.
+- **Set the real MSRV, do not guess one.** `is_multiple_of` (which clippy's `manual_is_multiple_of` lint rewrites you to) stabilized in **1.87** — a crate pinned to 1.75 fails to build on the stated MSRV.
+  *Why:* the lint rewrite silently raises the toolchain floor; the manifest must follow the code, not the other way round.
+- **`cargo package` is the real gate, not `cargo metadata`.** Run `cargo package --allow-dirty` (which compiles the packaged crate) and `cargo package --allow-dirty --no-verify --list` to inspect the file list; assert the vendored reference trees are absent from it.
+  *Why:* `exclude` in `[package]` silently drops paths from the tarball — only the `--list` output proves the exclusion actually took effect, and only the verify build proves the packaged crate still compiles on its own.
+- **CI matrix must lint the feature-gated configs too**, not just the default build — a `required-features` probe bin is skipped in the default build and its warnings only surface under its own feature.
+
 ### Module editing
 
 - **`write_file` overwrites an existing file completely.** Before editing a file you did not just create, `read_file` it first so `mod` declarations and existing imports are not lost.
@@ -110,6 +163,12 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
   *Why:* `hex_encode` takes `AsRef<[u8]>`, and `[u8; 32]` implements it directly; `&[u8; 32]` is redundant.
 
 ### Network / P2P specifics
+
+- **A shutdown flag checked only AFTER a blocking `accept()` never fires — the loop parks in the kernel until a client connects.** The flag check after `incoming()` is unreachable while the server is idle, so `shutdown.store(true)` then `join()` hangs forever; under test load (a client always connects first) the bug hides completely.
+  **Fix:** keep the listener blocking and use a **wake-up connection** — a watcher thread polls the flag and, once set, opens a throwaway connection to the listener's own bound address so `accept()` returns and the loop observes the flag. Read the real port back from `listener.local_addr()`; you cannot connect to the literal `:0`.
+  **Do NOT fix it by putting the listener in `O_NONBLOCK`:** on Linux the accepted socket inherits the listener's `O_NONBLOCK`, so every per-connection read path returns EAGAIN instead of blocking — the shutdown symptom disappears and an unrelated e2e test starts dying on a read timeout.
+  *Why:* `O_NONBLOCK` lives in the socket's open file description, and `accept()` copies that description to the new connection; the accept-loop change is one layer away from where the failure surfaces, so it reads as a protocol bug rather than a socket-mode regression.
+  **Full recipe, the bounded-exit shutdown probe, and the symptom→cause table: `references/server-accept-loop-shutdown.md`.**
 
 - **Kademlia bucket index max is 255, not 256.** XOR distance over 256-bit IDs has MSB at bit 255; clamp to 255.
   *Why:* Bucket index = bit position of most significant differing bit; valid range is `0..=255`.
@@ -140,7 +199,24 @@ Always-on rules for any network-facing Rust node:
 ### Async runtime and test invocation
 
 - **Flaky-test attribution rule**: when a test fails intermittently, sample it in a loop (10–20 runs) on HEAD AND on the previous commit (a second worktree of the same repo) — old commit 10/10 + HEAD failing often proves the regression lives in your diff, and `git diff <prev> HEAD --stat` then names the suspect files. Before theorizing, instrument the suspected exit paths (env-gated `eprintln!` on EVERY `break`/`?` in a server pump loop) and run until failure — connection-death bugs usually hide in one unlogged `?` on an encode call, and the client only sees a bare EOF. Rebuilds shift timing: a suite that "suddenly passes" right after an unrelated rebuild may just be re-rolled dice, not a fix.
+- **A socket-mode or timing regression is intermittent by nature — close it with REPEATED full-suite runs, not one green run.** Require the same passed/failed counts on 3 consecutive clean-target runs before calling a flake fixed.
+  *Why:* an inherited-`O_NONBLOCK` read path only bites when a read lands at the wrong moment, so a single green run is exactly the outcome the flake is designed to produce.
+- **When an intermittent failure appears in ONE target, re-run the whole suite before debugging that target.** An intermittent failure isolated to one test is usually a symptom of a shared-resource or timing regression (inherited socket flags, a shared port, a stale artifact), not necessarily a bug in that target — and running the target alone often makes it pass, hiding the real cause.
 - **A grep-for-'FAILED' loop counts a build failure as a pass**: when compilation fails, no `test result: FAILED` line is printed, so a loop that greps for failures reports 0/N on a broken build. Before trusting a 0-failures loop, assert the build itself succeeded (cargo exit code / grep for `^error`) and count `test result: ok` lines instead.
+
+- **A process-global env var used as a key is a shared test resource — give the library an explicit-key API instead of serialising the suite.** Two tests that each `set_var("SOME_KEY", <different value>)` corrupt each other under the default parallel scheduler, and the failure reads as a crypto bug (`decrypt+load with key`) rather than a race.
+  **Fix shape:** keep the env-driven function for the binary, and add explicit variants that take the key as an argument:
+  ```rust
+  pub fn save_with_key(path: &Path, st: &State, key: Option<[u8; 32]>) -> Result<()> { /* … */ }
+  pub fn load_with_key(path: &Path, key: Option<[u8; 32]>) -> Result<State> { /* … */ }
+  ```
+  The tests call the explicit variants; the server binary keeps using the env-driven `save`/`load`.
+  **Verify by repetition, not by one green run:** run the affected test file 10–12 consecutive times in parallel
+  (`for i in $(seq 12); do cargo test --test <name>; done`) and require zero failures. One green run proves nothing
+  about a race.
+  *Why:* `--test-threads=1` hides the race instead of fixing it, and it taxes every future test run in the
+  suite. An explicit-key API also makes the crate usable from a library consumer, where process-global env is
+  not available or is shared with the host application.
 - **Use `Mutex::try_lock()` in async code, never `blocking_lock()`** — the latter panics inside a tokio runtime. Pattern-match `Ok(guard)` and read the inner value via `*guard`.
   *Why:* tokio's `Mutex` forbids blocking the runtime thread; `try_lock` returns `TryLockError` on contention instead of parking.
 
@@ -154,42 +230,8 @@ Always-on rules for any network-facing Rust node:
 
 ### Tor / arti-client integration (feature-gated)
 
-- **`tor_rtcompat::PreferredRuntime` is an enum, not `TokioRuntime`.** Declaring `type TorClientType = tor_rtcompat::TokioRuntime` under `#[cfg(feature = "tor")]` fails — `PreferredRuntime` is the abstracted type this workspace uses.
-  *Why:* `arti-client` (0.48 as of the current pin; same abstraction since 0.47) exposes `PreferredRuntime` as its runtime abstraction; concrete `TokioRuntime` is a different type and does not unify.
-
-- **`TorClient` is generic over its runtime.** `Arc<TorClient<PreferredRuntime>>` mismatches the return of `create_bootstrapped` when the concrete type is inferred differently; alias the whole `TorClient<...>` behind the `#[cfg(feature = "tor")]` gate.
-  *Why:* `create_bootstrapped` returns `TorClient<PreferredRuntime>`; `Arc` over a differently-parametrized `TorClient` is a distinct type.
-
-- **`connect_onion` returns `arti_client::DataStream`, not `tor_proto::client::stream::DataStream`.** Do not import the `tor_proto` stream type for the onion-connect return.
-  *Why:* The crate re-exports its own stream type; mixing crates' stream types fails type equality.
-
-- **Gate every Tor-only item under `#[cfg(feature = "tor")]`, including `use std::sync::Arc`, type aliases, and `impl` blocks.** The non-Tor build must compile without them.
-  *Why:* Clippy's dead-code and unused-import analysis runs on all targets; ungated Tor-only imports fire `unused_imports` and `dead_code` under `-D warnings`.
-
-- **arti-client 0.48 needs `features = ["experimental-api", "keymgr"]`**, and `tor-cell` + `safelog` must be enabled as direct optional deps (`dep:tor-cell`, `dep:tor-safelog`). When bumping arti, bump ALL `tor-*`/`arti-*` version lines in the same commit — mixed versions fail dependency resolution (`derive-deftly` conflicts).
-  *Why:* the onion-service API and key management live behind those cargo features, and `tor_cell`/`safelog` types appear in public signatures across crate boundaries — undeclared transitive crates fail the build with unresolved-crate errors.
-
-- **`TorClientConfig` in arti 0.48 has no `state_dir`/`cache_dir` setters — build it with `TorClientConfigBuilder::from_directories(state_dir, cache_dir).build()?`** and pass to `TorClient::create_bootstrapped(config)`. (API notes below were written against 0.47 and the workspace now builds clean on 0.48 — re-verify against vendored source after any arti bump.)
-  *Why:* directory configuration moved into the builder; the old setter pair no longer exists.
-
-- **Publish an onion v3 with `client.launch_onion_service(cfg).await?`, not `create_onion_service(...)`.** `launch_` returns the running handle; drive rendezvous servicing in a spawned task via the service's `hs_circ_pool.handle_rend_requests(...)`, and answer incoming `StreamRequest`s with `req.accept(Connected::new_empty()).await?`. The service config builder is `tor_hsservice::config::OnionServiceConfigBuilder::default().nickname(HsNickname::from_str(...)?).build()?`.
-  *Why:* without `handle_rend_requests` the HS circuit is built (logs show `IPT ... success`) but no rendezvous is ever serviced, so remote dials connect the intro circuit and then hang forever on the application stream.
-
-- **Render the v3 address unredacted: `safelog::DisplayRedacted::display_unredacted(&hs_id).to_string()` + `".onion"`.** `HsId`'s own `Display` is deliberately redacted.
-  *Why:* printing `HsId` directly yields a masked placeholder, not the dialable address.
-
-- **Dial an onion with `client.connect("<addr>.onion:<port>").await?` returning `arti_client::DataStream`**, which implements tokio `AsyncRead + AsyncWrite + Unpin + Send` — unify frame IO over a generic `S: AsyncRead + AsyncWrite + Unpin + Send` so the same P2P handshake code runs over TCP and onion streams.
-  *Why:* per-stream-type copies of the frame code drift; one generic bound covers both transports.
-
-- **Verify onion bring-up layer by layer with `RUST_LOG=warn,arti_client=info,tor_hsservice=debug,tor_hsclient=debug`** (init via `tracing_subscriber::fmt` with `EnvFilter`): bootstrap → descriptor upload (HSDir) → HS circuit/IPT → rendezvous → BEGIN/CONNECTED.
-  *Why:* each layer logs under its own target, so the last log line localizes which stage is stuck; "IPT success then silence" always means the service side is not servicing rendezvous.
-
-- See `references/arti-0.47-api.md` for the call sequence and layer log map written against 0.47; the workspace now pins 0.48 and builds clean — diff the vendored `arti-client-0.48.0` source before relying on any 0.47-era signature.
-
-- **Optional dependencies and `dep:` feature refs live only in the consuming crate's `Cargo.toml`, never the workspace root.** Workspace `[dependencies]` cannot mark a crate `optional = true`. Declare `dep:arti-client` and `dep:tor-rtcompat` in the crate's own `[features]`, then reference `{ workspace = true }` in `[dependencies]`.
-  *Why:* Cargo forbids optional workspace dependencies; they must be crate-local.
-- **Probe/diagnostic binaries that need an optional native dep must declare `required-features` on their `[[bin]]` entry.** Without it the bin compiles in the default build and drags the sys-crate (e.g. `openssl-sys`) into every downstream build, including Android NDK. Verify BOTH configs after the change: `cargo check --no-default-features` (lib only, no sys-crate) and `cargo check --features <probe-feature>` (probes build) — cargo silently skips bins whose `required-features` are unmet, so a default-only check can look green while the probes are actually excluded.
-  *Why:* `required-features` exclusion is invisible in a default build; only the two-config check proves the split works.
+- **See `references/tor-arti-integration.md`** for the arti-client 0.48 API facts that bite (`PreferredRuntime` is an enum, `TorClient` is generic over its runtime, `connect_onion` returns `arti_client::DataStream`, `TorClientConfigBuilder` replaces the removed setters), onion-service v3 publish/dial/rendezvous flow, and dependency placement (optional deps and `dep:` refs are crate-local; probe bins need `required-features` plus a two-config check).
+  *Why:* arti renamed and re-shaped these APIs between 0.47 and 0.48 — read the vendored source before relying on either version's signatures.
 
 ### Curve25519 / X25519
 

@@ -181,3 +181,26 @@ git add <fixed_files> && git commit -m "fix: resolve CI failure" && git push
 gh pr checks --watch 2>/dev/null || \
   echo "Poll with: curl -s -H 'Authorization: token ...' https://api.github.com/repos/.../commits/$(git rev-parse HEAD)/status"
 ```
+
+---
+
+## Rust workspace + GitHub Actions pitfalls
+
+Diagnose a failed run job-by-job, not by reading the whole log:
+
+```bash
+gh run list --limit 3 --json databaseId,status,conclusion,name,headSha -q '.[] | [.databaseId, .name, .status, .conclusion, .headSha[0:7]] | @tsv'
+gh api repos/:owner/:repo/actions/runs/<RUN_ID>/jobs \
+  -q '.jobs[] | select(.conclusion=="failure") | [.name, (.steps[]? | select(.conclusion=="failure") | .name)] | @tsv'
+gh run view <RUN_ID> --log-failed   # only the failed steps' logs
+```
+
+- **Pinned toolchain vs toolchain action clash.** If the repo pins `rust-toolchain.toml` but a step uses `dtolnay/rust-toolchain@stable` (or vice versa), the action's toolchain wins and cross-targets break with `E0463 can't find crate core`. Fix: pass the pinned version to the action (`dtolnay/rust-toolchain@1.99.1`) and add targets explicitly: `rustup target add --toolchain <ver> <target>`.
+- **Missing rust target** (`E0463 ... target may not be installed`, e.g. wasm32-unknown-unknown) — always `rustup target add <target>` as an explicit CI step before building for it.
+- **Cross-compile to windows-gnu lacks system C libs** (`cannot find -lsqlite3` from rusqlite/arti). Fix in the crate, not the runner: add `[target.'cfg(target_os = "windows")'.dependencies] rusqlite = { version = "...", features = ["bundled"] }` so the amalgamation builds from source.
+- **Tauri `generate_context!` panics when `src-tauri/gen` is gitignored and absent** in a fresh CI checkout. Create a placeholder before `cargo build`: `mkdir -p <app>/src-tauri/gen && cp <app>/src/index.html <app>/src-tauri/gen/index.html`.
+- **Shell globs match tool binaries too.** A smoke step doing `./dist/*.AppImage --appimage-extract` also runs `appimagetool` if it was downloaded into the same dir — use the precise artifact pattern (`dist/<Product>-*.AppImage`) and add `set -x` + `ls` so the failing command is visible in the log.
+- **Secret scanning.** `gitleaks/gitleaks-action@v2` now requires a license secret — use the docker image instead: `docker run --rm -v $PWD:/repo -v $PWD/.leaks:/out zricethezav/gitleaks:latest detect --source /repo --config /repo/.gitleaks.toml --exit-code 1 --report-path /out/leaks.json` (container /tmp is NOT visible outside — mount a dir for the report). Broad "N lowercase words in a row" rules false-positive on prose and BIP39 test vectors; use targeted rules (telegram bot token pattern `\d{8,10}:[A-Za-z0-9_-]{35}`, PEM `-----BEGIN ... PRIVATE KEY-----`) plus path allowlist for `node_modules/`, `target/`, lockfiles, test fixtures.
+- **Known-broken milestone job** (e.g. an SDK action that no longer resolves) — mark it `continue-on-error: true` with a comment naming the milestone, so it reports but never fails the release run.
+- **Never claim "pushed/LIVE" without comparing SHAs**: `L=$(git rev-parse HEAD); R=$(git ls-remote origin <branch> | cut -f1); [ "$L" = "$R" ] && echo LIVE` — a timed-out foreground command can commit locally while the push silently never ran.
+- **Run the gates locally before pushing a CI fix** (`cargo test`, `cargo clippy -- -D warnings`, `yaml.safe_load` on the workflow) — a YAML typo costs a full runner cycle.

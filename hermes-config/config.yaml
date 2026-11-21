@@ -102,7 +102,7 @@ compression:
   threshold_tokens: 200000
 cron:
   catch_up_missed: true
-  script_timeout_seconds: 14400
+  script_timeout_seconds: 3600
   max_parallel_jobs: 3
   model: mistralai/mistral-large-4-1t-a52b
   model_provider: nvidia

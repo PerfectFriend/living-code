@@ -283,3 +283,4 @@ tests exist, tests pass, no regressions.
 - **No test framework found** — skip regression check, reviewer verdict still runs
 - **Lint tools not installed** — skip that check silently, don't fail
 - **Auto-fix introduces new issues** — counts as a new failure, cycle continues
+- **Diff-only secret grep misses committed history** — pair the Step 2 grep with a repo-wide scan in CI (gitleaks docker image, see `github-pr-workflow` → `references/ci-troubleshooting.md`); broad "N words in a row" mnemonic rules false-positive on prose and public BIP39 test vectors, so allowlist fixtures/test vectors by path and keep only targeted rules (token formats, PEM headers)
