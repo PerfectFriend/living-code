@@ -12,6 +12,6 @@ export LIVING_CODE_CRON_BUDGET=3480
 export LIVING_CODE_TELEGRAM="telegram:-1004431090317:252"
 export LIVING_CODE_ROLE="Кодер Project1"
 PROMPT=$(cat "$DIR/wrappers/prompts/project1.txt")
-NEXT_JOB_ID="f683abe80fb5"  # LV-auditor
+NEXT_JOB_ID="7924c46d8dbf"  # LV-auditor
 
 /usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "qwen35-coder-vulkan" "custom"
