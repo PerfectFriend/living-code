@@ -6,7 +6,7 @@
 set -o pipefail
 export LIVING_CODE_ROLE="Аудитор"
 DIR=/home/thomas/LivingCode/orchestration/scripts
-export LIVING_CODE_CRON_BUDGET=1200
+export LIVING_CODE_CRON_BUDGET=900
 PROMPT=$(cat "$DIR/wrappers/prompts/auditor.txt")
 NEXT_JOB_ID="80487bc08a9c"  # LV-lord-of-code
 

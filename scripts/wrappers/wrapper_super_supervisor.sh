@@ -5,7 +5,7 @@
 # l3_critic и, при ГОРЯЧИЙ + stabilen, триггерит Продюсера на релиз.
 set -o pipefail
 export LIVING_CODE_ROLE="Super-Supervisor"
-export LIVING_CODE_CRON_BUDGET=3600   # слот 60 мин (пост-верификация + релиз)
+export LIVING_CODE_CRON_BUDGET=600   # слот 60 мин (пост-верификация + релиз)
 DIR=/home/thomas/LivingCode/orchestration/scripts
 
 # Запуск Python-скрипта Super-Supervisora

@@ -14,6 +14,8 @@ import subprocess
 import time
 import json
 import fcntl
+import signal
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -348,6 +350,53 @@ def is_quota_error(text: str) -> bool:
     return "free-models-per-day" in t
 
 
+def _run_group_timeout(cmd, child_timeout):
+    """Запустить команду с ЖЁСТКИМ таймаутом по группе процессов.
+
+    21.11.2026 — корень массовых «Script timed out after 3600s».
+    subprocess.run(capture_output=True) убивает только прямого потомка, но
+    пайпы stdout/stderr наследуют его внуки (шелл-инструменты агента).
+    После kill communicate() ждёт EOF от пайпа и виснет до бесконечности:
+    слот с бюджетом 900s живыл все 3600s, пока крон не прибивал его сам.
+    Теперь: отдельная сессия (start_new_session) + SIGKILL по всей группе
+    + вывод в файлы (наследование пайпа не блокирует чтение).
+
+    Возвращает subprocess.CompletedProcess; при таймауте rc=124.
+    """
+    out_f = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
+    err_f = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
+    try:
+        proc = subprocess.Popen(cmd, stdout=out_f, stderr=err_f, text=True,
+                                start_new_session=True)
+        try:
+            proc.wait(timeout=child_timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, OSError):
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+            try:
+                proc.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                pass
+            out_f.seek(0); err_f.seek(0)
+            return subprocess.CompletedProcess(
+                cmd, 124, out_f.read(),
+                f"TIMEOUT после {child_timeout}s — группа процессов убита (SIGKILL)")
+        out_f.seek(0); err_f.seek(0)
+        err = err_f.read()
+        return subprocess.CompletedProcess(cmd, proc.returncode, out_f.read(), err)
+    finally:
+        for fh in (out_f, err_f):
+            try:
+                fh.close()
+            except Exception:
+                pass
+
+
 def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=None, deadline=None):
     """Run hermes agent with given prompt and optional model/provider.
 
@@ -423,7 +472,7 @@ def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=Non
                 if deadline:
                     # дочерний вызов не должен выходить за wall-deadline слота
                     child_timeout = min(timeout, max(1, deadline - time.time() - 5))
-                result = subprocess.run(cmd, capture_output=True, text=True, timeout=child_timeout)
+                result = _run_group_timeout(cmd, child_timeout)
             finally:
                 fcntl.flock(lock_fh, fcntl.LOCK_UN)
         if "gateway disconnected; turn outcome is unknown" in ((result.stdout or '') + (result.stderr or '')).lower():

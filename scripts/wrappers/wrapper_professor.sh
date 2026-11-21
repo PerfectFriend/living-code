@@ -5,7 +5,7 @@
 # который сам обходит исчерпанные квоты (см. FREE_POOL в движке).
 set -o pipefail
 export LIVING_CODE_ROLE="Профессор"
-export LIVING_CODE_CRON_BUDGET=2700   # слот Профессора 45 мин (промпт, шаг 0)
+export LIVING_CODE_CRON_BUDGET=900   # слот Профессора 45 мин (промпт, шаг 0)
 DIR=/home/thomas/LivingCode/orchestration/scripts
 PROMPT=$(cat "$DIR/wrappers/prompts/professor.txt")
 

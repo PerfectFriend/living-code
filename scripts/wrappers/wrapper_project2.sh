@@ -7,7 +7,7 @@
 # Пуш делает cycle_close.py в конце цепочки.
 set -o pipefail
 DIR=/home/thomas/LivingCode/orchestration/scripts
-export LIVING_CODE_CRON_BUDGET=3480
+export LIVING_CODE_CRON_BUDGET=1200
 # Отчёт слота → Telegram-топик 252 (приказ владельца: кодеры должны быть видимы).
 export LIVING_CODE_TELEGRAM="telegram:-1004431090317:252"
 export LIVING_CODE_ROLE="Кодер Project2"

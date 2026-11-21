@@ -6,7 +6,7 @@
 set -o pipefail
 export LIVING_CODE_ROLE="Владыка Кода"
 DIR=/home/thomas/LivingCode/orchestration/scripts
-export LIVING_CODE_CRON_BUDGET=900  # Ψ-FIX 19.10.2026: слот 15 минут, дальше Продюсер
+export LIVING_CODE_CRON_BUDGET=600  # Ψ-FIX 19.10.2026: слот 15 минут, дальше Продюсер
 PROMPT=$(cat "$DIR/wrappers/prompts/lord_of_code.txt")
 
 NEXT_JOB_ID="90f76ccbbdab"  # LV-producer — конец цепочки аудитор→владыка→продюсер
