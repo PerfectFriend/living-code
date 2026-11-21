@@ -20,7 +20,6 @@ Test NVIDIA model availability and performance from Spanish IP with phone-verifi
 
 ### Working Models (response time):
 1. `nvidia/nemotron-3.5-lightning-30b-a3b` — 0.7s — fast text model (user's current)
-2. `poolside/laguna-xs-2.1` — 0.3s — coding optimized, fastest response
 3. `nvidia/nemotron-3.5-bolt-e4b` — 0.3s — small Gemma 4-based vision
 4. `nvidia/nemotron-3-ultra-550b-a55b` — 1.2s — flagman, 262K context
 5. `nvidia/nemotron-3.5-super-vl-120b-a12b` — 2.4s — multimodal 1M context
@@ -38,7 +37,6 @@ Spain IP + phone verification = unrestricted free tier access.
 
 **Broader test data (84 models, 15s timeout):** 12/84 models (14.3%) responded reliably within 15s. NVIDIA-owned models have best availability — 11 of 12 working models are `nvidia/...`. Other providers (Google, Meta, Mistral, Deepseek, OpenAI, StepFun) largely unavailable via free tier (HTTP 404 or 15s timeout).
 
-**Prior test (6 models, 120s timeout):** All 6 confirmed working: nemotron-3.5-lightning-30b-a3b (0.7s), poolside/laguna-xs-2.1 (0.3s), nemotron-3.5-bolt-e4b (0.3s), nemotron-3-ultra-550b-a55b (1.4s), nemotron-3.5-super-vl-120b-a12b (0.5s), meta/muse-glimmer-30b (2.4s).
 
 **15s timeout filter rationale:** Models timing out at exactly 15s suggests rate-limit enforcement at 15s boundaries. Working models all responded in under 7 seconds.
 

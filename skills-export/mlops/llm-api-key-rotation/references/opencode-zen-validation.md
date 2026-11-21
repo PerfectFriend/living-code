@@ -21,7 +21,6 @@
 | `deepseek-v4-flash-free` | opencode | Free but rate-limited (429) |
 | `ling-3.0-flash-free` | opencode | Free |
 | `north-mini-code-free` | opencode | Free |
-| `laguna-s-2.1-free` | opencode | Free |
 
 ### Paid Models (require payment method)
 | Model | Owner | Error |
@@ -72,7 +71,6 @@ hermes auth add opencode-zen --type api-key --api-key "sk-..." --label "zen-new-
 | `big-pickle` | (untested) | — | Listed as free |
 | `longcat-2.0-free` | (untested) | — | Listed as free |
 | `north-mini-code-free` | (untested) | — | Listed as free |
-| `laguna-s-2.1-free` | (untested) | — | Listed as free |
 | `kimi-k3` | 401 | ❌ Paid | "No payment method" despite name |
 
 ## Recommended Free Models for Production Fallback
@@ -81,7 +79,6 @@ hermes auth add opencode-zen --type api-key --api-key "sk-..." --label "zen-new-
 2. `mimo-v2.5-free` — listed free
 3. `longcat-2.0-free` — listed free
 4. `north-mini-code-free` — listed free
-5. `laguna-s-2.1-free` — listed free
 6. `ling-3.0-flash-free` — listed free
 
 Avoid: `deepseek-v4-flash-free` (429 rate limited), `kimi-k3` (paid despite name)

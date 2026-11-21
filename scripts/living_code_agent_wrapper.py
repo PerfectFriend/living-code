@@ -94,7 +94,7 @@ DEFAULT_PAIR = (PROTOCOL_MODEL, PROTOCOL_PROVIDER)
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
     ("mistralai/mistral-large-4-1t-a52b", "nvidia"),
-    ("poolside/laguna-xs-2.1", "nvidia"),  # замер 17.11.2026: медиана 0.51с, 3/3 непустых — самая быстрая non-Nemotron у nvidia
+    ("minimaxai/minimax-m3.1-flash", "nvidia"),  # 21.11.2026 (владелец): запасная облачная модель — MiniMax M3.1 Flash / nvidia
     ("qwen35-coder-vulkan", "custom"),
     ("qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),
     ("/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),  # 20.11.2026: локальный Qwen3.5-4B-super-coder Q4_0 на llama.cpp+Vulkan :8082, ctx 262144, TG ~25 tok/s — рабочая лошадка кодового конвейера
@@ -347,7 +347,7 @@ def is_quota_error(text: str) -> bool:
     return "free-models-per-day" in t
 
 
-def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=None):
+def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=None, deadline=None):
     """Run hermes agent with given prompt and optional model/provider.
 
     ВАЖНО: любой сбой возвращается как CompletedProcess с ненулевым
@@ -395,9 +395,34 @@ def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=Non
     lock_path = lock_dir / "model-call.lock"
     try:
         with open(lock_path, "a") as lock_fh:
-            fcntl.flock(lock_fh, fcntl.LOCK_EX)
+            # 21.11.2026 22:30 Инквизитор: ожидание lock теперь ограничено
+            # wall-deadline. Раньше flock ждал бесконечно: при одновременном
+            # старте 4 кодеров (20:00-20:03) проигравшие простояли в очереди
+            # весь час и были убиты кроном по script_timeout_seconds=3600
+            # ДО записи отчёта — «Script timed out after 3600s» у
+            # LV-coder-project2/3/4, диагностика в output терялась.
+            if deadline:
+                give_up_at = deadline - 6  # остаток < 6s — ребёнка не запустить
+            else:
+                give_up_at = time.time() + timeout  # без deadline ждём не дольше timeout
+            while True:
+                try:
+                    fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break  # lock получен (flock при успехе возвращает None, не truthy)
+                except BlockingIOError:
+                    pass  # lock занят другим слотом — ждём до give_up_at
+                if time.time() >= give_up_at:
+                    msg = (f"LOCK WAIT deadline: model-call.lock занят, бюджет слота "
+                           f"исчерпан (прошло {time.time()-started:.0f}s) — модель не вызывалась.")
+                    print(msg)
+                    return subprocess.CompletedProcess(cmd, 124, "", msg)
+                time.sleep(5)
             try:
-                result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+                child_timeout = timeout
+                if deadline:
+                    # дочерний вызов не должен выходить за wall-deadline слота
+                    child_timeout = min(timeout, max(1, deadline - time.time() - 5))
+                result = subprocess.run(cmd, capture_output=True, text=True, timeout=child_timeout)
             finally:
                 fcntl.flock(lock_fh, fcntl.LOCK_UN)
         if "gateway disconnected; turn outcome is unknown" in ((result.stdout or '') + (result.stderr or '')).lower():
@@ -979,7 +1004,7 @@ def main():
     state = load_budget_state()
     # Предпочтение внутри NVIDIA-хвоста: единственная разрешённая пара — первая.
     _NVIDIA_PREF = {
-        "poolside/laguna-xs-2.1": 0,
+        "minimaxai/minimax-m3.1-flash": 0,
         "mistralai/mistral-large-4-1t-a52b": 1,
     }
     nvidia_pairs = sorted(
@@ -1005,6 +1030,10 @@ def main():
     last_error = None
     retried_75 = False  # один авто-ретрай на rc=75 (план v3, фаза 6)
     started_all = time.time()
+    # 21.11.2026 22:30 Инквизитор: жёсткий wall-deadline слота — обёртка обязана
+    # завершиться САМА до script_timeout_seconds крона (3600s у часовых ролей),
+    # иначе крон убивает её «Script timed out after 3600s» без отчёта-диагностики.
+    wall_deadline = started_all + CRON_BUDGET - 30
     print(f"Цепочка: {[m for m, _ in fallback_chain]} | бюджет {CRON_BUDGET}s")
     for attempt, (m, p) in enumerate(fallback_chain, 1):
         elapsed = time.time() - started_all
@@ -1021,7 +1050,7 @@ def main():
         agent_timeout = min(agent_timeout_for(p), int(remaining - 60))
         # 21.11.2026: если в цепочке ещё есть модели — резервируем им часть
         # бюджета. Иначе зависшая первая модель съедает весь слот (аудитор
-        # 21.11: mistral висел 1139s из 1200s, до laguna дошло 0 секунд).
+        # 21.11: mistral висел 1139s из 1200s, до запасной модели дошло 0 секунд).
         models_left = len(fallback_chain) - attempt
         if models_left > 0:
             agent_timeout = min(agent_timeout, max(300, int((remaining - 60) * 0.6)))
@@ -1031,7 +1060,7 @@ def main():
         report_prefix = _report_prefix_from_prompt(prompt)
         snap_before = _snapshot_deliverables(report_prefix)
         result = run_hermes_agent(prompt, model=m, provider=p, timeout=agent_timeout,
-                                  skills=skills)
+                                  skills=skills, deadline=wall_deadline)
         combined = f"{result.stdout or ''}\n{result.stderr or ''}"
         if result.returncode in (75, 78, 124, 127):
             print(combined[-1800:])
@@ -1060,7 +1089,8 @@ def main():
                 _journal_append(f"[RC75_RETRY] {datetime.now().strftime('%Y-%m-%d %H:%M:%S %Z')} "
                                 f"role={os.environ.get('LIVING_CODE_ROLE', '?')} model={m} — авто-ретрай rc=75")
                 time.sleep(60)
-                result = run_hermes_agent(prompt, model=m, provider=p, timeout=agent_timeout, skills=skills)
+                result = run_hermes_agent(prompt, model=m, provider=p, timeout=agent_timeout, skills=skills,
+                                          deadline=wall_deadline)
                 combined = f"{result.stdout or ''}\n{result.stderr or ''}"
                 if result.returncode in (75, 78, 124, 127):
                     print(combined[-1800:])

@@ -120,7 +120,6 @@ Each cycle creates `manifest.json` with cycle number, timestamp, file list, and 
 fallback_providers:
   '0': { provider: opencode-zen, model: nemotron-3-ultra-free }
   '1': { provider: opencode-zen, model: deepseek-v4-flash-free }
-  '2': { provider: opencode-zen, model: laguna-s-2.1-free }
   '3': { provider: gemini, model: gemini-2.0-flash }
   '4': { provider: kilocode, model: deepseek-v4-flash-free }
   '5': { provider: openai-api, model: gpt-4o-mini }

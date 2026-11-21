@@ -184,7 +184,6 @@ Do not hand-edit `~/.hermes/config.yaml` or `~/.hermes/cron/jobs.json`; the CLI 
 + - `minimaxai/minimax-m3.1-flash` — was in HISTORICALLY_DEAD, now valid free-tier model
 + - `z-ai/glm-5.3-flash` — strong reasoning model, now accessible
 + - `google/gemma-4-31b-it` — now accessible
-+ - `poolside/laguna-xs-2.1` — code optimizer, now accessible
 +
 +**Verification Contract replaces old ban**: The `VERIFICATION_CONTRACT` main law ("NE SAY WHAT YOU CANNOT PROVE") is the new safeguard instead of blanket model prohibitions. Models are tried via live request; if they can't prove results, the model states "Не сумел — прямо скажи: Не_FAILED!"
 +

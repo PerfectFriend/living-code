@@ -4,7 +4,6 @@
 
 1. **OpenCode Zen** (11+1 free keys) — daily limit resets ~02:00. Primary coder.
 2. **kimi-k3** via NVIDIA Cloud (`moonshotai/kimi-k3`, integrate.api.nvidia.com) — best coder of the pool; watch 429 rate limits.
-3. **OpenRouter free pool** (20 keys): poolside/laguna-s-2.1:free, cohere/north-mini-code:free (~50 req/day/key each).
 
 ## HARD BAN: nemotron models for coding
 

@@ -83,7 +83,6 @@ hermes auth status openai-api
 | `mimo-v2.5-free` | Listed free | ✅ Candidate |
 | `longcat-2.0-free` | Listed free | ✅ Candidate |
 | `north-mini-code-free` | Listed free | ✅ Candidate |
-| `laguna-s-2.1-free` | Listed free | ✅ Candidate |
 | `ling-3.0-flash-free` | Listed free | ✅ Candidate |
 | `deepseek-v4-flash-free` | 429 rate limited | ⚠️ Backup only |
 | `kimi-k3` | 401 Paid | ❌ Avoid |

@@ -48,7 +48,6 @@ curl -s -w "\nHTTP:%{http_code}" --max-time 30 "$BASE/v1/chat/completions" \
 ```
 
 **OpenCode Zen specific validation** (tested 2026-08):
-- **Free models that work**: `nemotron-3-ultra-free` (200, cost: 0), `mimo-v2.5-free`, `kimi-k2.7-code`, `big-pickle`, `longcat-2.0-free`, `north-mini-code-free`, `laguna-s-2.1-free`
 - **Paid models**: `gpt-5.6-*`, `claude-*`, `grok-*` → 401 without payment method
 - **Rate limited free**: `deepseek-v4-flash-free` (429), `kimi-k3` (paid: 401)
 - **Validation pattern**: Always test a free model (`nemotron-3-ultra-free` recommended) with `max_tokens:5-10`

@@ -67,7 +67,6 @@ Valid key → 200 + a completion (check `"cost":"0"` for free tier). Invalid →
 | groq | https://api.groq.com/openai/v1 | GROQ_API_KEY |
 | apmix (custom `providers.apmix`) | https://api.apmix.ai/v1 | APMIX_API_KEY |
 
-Free models on opencode-zen (verified): deepseek-v4-flash-free, mimo-v2.5-free, ling-3.0-flash-free, nemotron-3-ultra-free, north-mini-code-free, laguna-s-2.1-free.
 
 KiloCode (JWT key, starts `eyJ…`): 344 models, 11 free — incl `nvidia/nemotron-3-ultra-550b-a55b:free` (our main model for free), `openrouter/free` (aggregator over all free models), `kilo-auto/free`. Validated 10/10 with zero refusals. Note the base URL is `api.kilo.ai/api/gateway`, NOT api.kilocode.ai (404).
 

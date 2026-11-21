@@ -24,5 +24,4 @@ Free tier: MiMo 2.5 (`mimo/mimo-v2.5`), Ox Alpha (`stealth/ox-alpha`, 1M ctx, "a
 
 - OpenCode Zen free keys (daily limit resets ~02:00) — primary.
 - NVIDIA Cloud kimi-k3 — best coder of pool (watch 429s).
-- OpenRouter free pool: poolside/laguna-s-2.1:free, cohere/north-mini-code:free (~50 req/day/key).
 - BANNED for coding per owner: ALL nemotron models ("переломали половину кода" — treated as sabotage; do not route coding tasks to them).

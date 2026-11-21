@@ -41,7 +41,6 @@ All base URLs are OpenAI-compatible (`/v1/chat/completions`) unless noted.
 ## kilocode
 - Base: `https://api.kilo.ai/api/gateway` (NOT api.kilocode.ai — that 404s)
 - Key: JWT (`eyJhbGci...`)
-- 344 models, 11 free: `nvidia/nemotron-3-ultra-550b-a55b:free`, `openrouter/free` (aggregator), `kilo-auto/free`, stepfun/ling/laguna/cohere free variants.
 - Also exposes paid frontier models (claude-opus-5, gpt-5.6-sol) at low rates — useful escape hatch.
 
 ## apmix (custom provider, plan-gated aggregator)

@@ -13,7 +13,6 @@
 | nemotron-3-ultra-free | ✅ WORKS | Primary fallback |
 | ling-3.0-flash-free | ✅ WORKS |  |
 | north-mini-code-free | ✅ WORKS |  |
-| laguna-s-2.1-free | ✅ WORKS |  |
 | mimo-v2.5-free | ✅ WORKS |  |
 | longcat-2.0-free | ✅ WORKS |  |
 | big-pickle | ✅ WORKS |  |
@@ -33,7 +32,6 @@
 ## Key Findings
 1. **nemotron-3-ultra-free** is the best primary fallback (consistently works, cost=0)
 2. **deepseek-v4-flash-free** is rate limited (429) - NOT suitable for primary fallback
-3. **laguna-s-2.1-free** works well as secondary fallback
 4. **mimo-v2.5-free**, **north-mini-code-free**, **longcat-2.0-free**, **big-pickle** all work
 4. **kimi-k3**, **grok-build-0.1**, **gpt-5.6-***, **claude-*** all require payment (401)
 5. Cloudflare UA-block: Must send `User-Agent: Mozilla/5.0...Chrome/126.0` or get 403 (error code 1010)
@@ -95,7 +93,6 @@ hermes auth remove opencode-zen "zen-master-5"
 fallback_providers:
   '0': {provider: opencode-zen, model: nemotron-3-ultra-free}      # ✅ primary (works)
   '1': {provider: opencode-zen, model: deepseek-v4-flash-free}     # ⚠️ 429 → next
-  '2': {provider: opencode-zen, model: laguna-s-2.1-free}          # ✅ fallback
   '3': {provider: gemini, model: gemini-2.0-flash}                 # ✅
   '4': {provider: kilocode, model: deepseek-v4-flash-free}         # —
   '5': {provider: openai-api, model: gpt-4o-mini}                  # ✅
