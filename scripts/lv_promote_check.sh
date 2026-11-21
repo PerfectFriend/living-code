@@ -1,6 +1,7 @@
 #!/bin/bash
-# LV-promote-check — ежечасная проверка конвейера: готово → CompleteProjects + следующий из очереди.
-# 21.11.2026: раньше стадия промоушена отсутствовала — проекты не выпускались никогда.
+# LV-promote-check — ежечасный прогон конвейера Живого Кода.
+# Схема владельца: Projects/ = очередь, Project1..4 = рабочие слоты,
+# CompleteProjects/ = выпущенные проекты (100% холодный код + финальное досье).
 set -o pipefail
 cd /home/thomas/LivingCode
-/usr/bin/python3 /home/thomas/LivingCode/orchestration/scripts/promote_check.py --apply
+/usr/bin/python3 /home/thomas/LivingCode/orchestration/scripts/conveyor.py run --apply
