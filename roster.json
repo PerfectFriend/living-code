@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-21T01:46:48.360852+01:00",
+  "_generated": "2026-11-21T19:05:52.135389+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
@@ -33,7 +33,7 @@
     },
     "LV-dj-musician": {
       "cron_id": "a1efc19ab826",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "mistralai/mistral-large-4-1t-a52b",
@@ -63,7 +63,7 @@
     },
     "LV-inquisitor": {
       "cron_id": "e9cecea7874b",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "mistralai/mistral-large-4-1t-a52b",

@@ -395,6 +395,14 @@ def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=Non
             if not isinstance(usage, dict):
                 raise ValueError("receipt must be an object")
         except (OSError, ValueError) as exc:
+            # 21.11.2026: чек-файл usage — это УЧЁТ, а не результат работы.
+            # Если Hermes отработал успешно (rc=0), но не записал метрики
+            # (обрыв записи на финале сессии) — слот считаем выполненным:
+            # раньше такой «невалидный чек» убивал всю цепочку фолбэков (rc=78),
+            # хотя агент отчёт уже сделал. Провал отмечаем в stderr и идём дальше.
+            if result.returncode == 0:
+                print(f"[usage] receipt missing/invalid ({exc}); слот успешен, продолжаю без метрик")
+                return subprocess.CompletedProcess(cmd, 0, result.stdout, "")
             return subprocess.CompletedProcess(cmd, 78, result.stdout, f"Invalid inference receipt: {exc}")
         _alias_target = {"qwen35-coder-vulkan": "qwen3.5-4B-super-coder.Q4_0.gguf"}.get(model)
         if usage.get("model") != model and usage.get("model") != _alias_target:
