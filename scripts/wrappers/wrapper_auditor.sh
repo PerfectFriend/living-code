@@ -8,6 +8,6 @@ export LIVING_CODE_ROLE="Аудитор"
 DIR=/home/thomas/LivingCode/orchestration/scripts
 export LIVING_CODE_CRON_BUDGET=1200
 PROMPT=$(cat "$DIR/wrappers/prompts/auditor.txt")
-NEXT_JOB_ID="12aa48017088"  # LV-lord-of-code
+NEXT_JOB_ID="80487bc08a9c"  # LV-lord-of-code
 
 /usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "mistralai/mistral-large-4-1t-a52b" "nvidia"

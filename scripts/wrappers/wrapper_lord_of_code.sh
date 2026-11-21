@@ -9,6 +9,6 @@ DIR=/home/thomas/LivingCode/orchestration/scripts
 export LIVING_CODE_CRON_BUDGET=900  # Ψ-FIX 19.10.2026: слот 15 минут, дальше Продюсер
 PROMPT=$(cat "$DIR/wrappers/prompts/lord_of_code.txt")
 
-NEXT_JOB_ID="3afe931bdf6c"  # LV-producer — конец цепочки аудитор→владыка→продюсер
+NEXT_JOB_ID="90f76ccbbdab"  # LV-producer — конец цепочки аудитор→владыка→продюсер
 
 /usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "mistralai/mistral-large-4-1t-a52b" "nvidia"
