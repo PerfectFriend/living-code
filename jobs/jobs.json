@@ -10,8 +10,8 @@
         "obsidian-graph-engineering"
       ],
       "skill": "godmode-coder",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -63,8 +63,8 @@
         "obsidian"
       ],
       "skill": "obsidian-graph-engineering",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -117,8 +117,8 @@
       "prompt": "",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -178,8 +178,8 @@
         "popular-web-designs"
       ],
       "skill": "claude-design",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -241,8 +241,8 @@
         "ffmpeg-audio-enhance"
       ],
       "skill": "songwriting-and-ai-music",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -303,8 +303,8 @@
         "blogwatcher"
       ],
       "skill": "web-research",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -360,8 +360,8 @@
         "obsidian"
       ],
       "skill": "web-research",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -379,22 +379,22 @@
       "schedule_display": "0 * * * *",
       "repeat": {
         "times": null,
-        "completed": 455
+        "completed": 456
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.251514+02:00",
-      "last_run_at": "2026-11-21T00:44:27.356053+01:00",
-      "last_status": "ok",
-      "last_error": null,
+      "last_run_at": "2026-11-21T01:12:40.556119+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'poolside/laguna-xs-2.1'] | бюджет 2700s\nAttempt 1/2: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "failure_streak": 0,
+      "failure_streak": 1,
       "next_run_at": "2026-11-21T02:00:00+01:00",
       "last_dispatch": {
         "scheduled_at": "2026-11-21T01:00:00+01:00",
@@ -402,13 +402,10 @@
         "lateness_seconds": 24.0,
         "kind": "on_time"
       },
-      "fire_claim": {
-        "at": "2026-11-21T01:01:27.936944+01:00",
-        "by": "cathedral:3017:d28f397bc9f44255acb25a8f0d1f139b"
-      },
+      "fire_claim": null,
       "last_failure": {
-        "at": "2026-11-20T18:23:54.750826+01:00",
-        "detail": "Script exited with code 124\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'poolside/laguna-xs-2.1'] | бюджет 2700s\nAttempt 1/2: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\nTIMEOUT after 2639s: model=mistralai/mistral-large-4-1t-a52b provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n\nTIMEOUT after 2639s: model=mistralai/mistral-large-4-1t-a52b provider=nvidia. Работа могла быть частичной; автоматическое повторение запрещено.\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-21T01:12:40.556119+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'poolside/laguna-xs-2.1'] | бюджет 2700s\nAttempt 1/2: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=2639s\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 2639s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
       }
     },
     {
@@ -480,8 +477,8 @@
         "godmode-coder"
       ],
       "skill": "godmode-coder",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -538,8 +535,8 @@
       "prompt": "Living Code Cycle Start — runs every 4 hours at :00. Git sync, health checks, promotion check, chronicle, briefing.",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -588,8 +585,8 @@
       "prompt": "Bidirectional Vault sync across Tailscale nodes every 30 minutes",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -642,8 +639,8 @@
       "prompt": "Sync Ollama models across Tailscale nodes weekly",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -696,8 +693,8 @@
       "prompt": "Node Health Monitor — publish metrics every 30 seconds",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -715,15 +712,15 @@
       "schedule_display": "*/1 * * * *",
       "repeat": {
         "times": null,
-        "completed": 10398
+        "completed": 10409
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T12:57:02.051323+02:00",
-      "next_run_at": "2026-11-21T01:03:00+01:00",
-      "last_run_at": "2026-11-21T01:02:06.200080+01:00",
+      "next_run_at": "2026-11-21T01:19:00+01:00",
+      "last_run_at": "2026-11-21T01:16:00.742313+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -732,11 +729,14 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-21T01:18:45.790231+01:00",
+        "by": "cathedral:3017:bdbbc0022591409683915dbd9a7920aa"
+      },
       "last_dispatch": {
-        "scheduled_at": "2026-11-21T01:01:00+01:00",
-        "dispatched_at": "2026-11-21T01:01:59.951002+01:00",
-        "lateness_seconds": 60.0,
+        "scheduled_at": "2026-11-21T01:17:00+01:00",
+        "dispatched_at": "2026-11-21T01:18:45.321207+01:00",
+        "lateness_seconds": 105.3,
         "kind": "on_time"
       },
       "last_failure": {
@@ -752,8 +752,8 @@
         "textbook-learning-pipeline"
       ],
       "skill": "textbook-learning-pipeline",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "provider_snapshot": "nvidia",
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "base_url": null,
@@ -771,15 +771,15 @@
       "schedule_display": "*/15 * * * *",
       "repeat": {
         "times": null,
-        "completed": 3370
+        "completed": 3371
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-27T04:45:17+02:00",
-      "next_run_at": "2026-11-21T01:15:00+01:00",
-      "last_run_at": "2026-11-21T01:00:31.636588+01:00",
+      "next_run_at": "2026-11-21T01:30:00+01:00",
+      "last_run_at": "2026-11-21T01:15:59.735253+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -791,9 +791,9 @@
       "failure_streak": 0,
       "drift_alerted": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-21T01:00:00+01:00",
-        "dispatched_at": "2026-11-21T01:00:24.048877+01:00",
-        "lateness_seconds": 24.0,
+        "scheduled_at": "2026-11-21T01:15:00+01:00",
+        "dispatched_at": "2026-11-21T01:15:56.179150+01:00",
+        "lateness_seconds": 56.2,
         "kind": "on_time"
       }
     },
@@ -803,8 +803,8 @@
       "prompt": "Ежедневный экспорт конфига Hermes в репозиторий living-code и на внешний диск",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "base_url": null,
       "script": "backup-config.sh",
       "no_agent": true,
@@ -882,7 +882,7 @@
       "schedule_display": "0 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 143
+        "completed": 144
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -891,27 +891,24 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project1",
       "next_run_at": "2026-11-21T04:00:00+01:00",
-      "fire_claim": {
-        "at": "2026-11-21T01:01:33.751387+01:00",
-        "by": "cathedral:3017:b46aa17de4924a10b662b9df9255418d"
-      },
+      "fire_claim": null,
       "last_dispatch": {
         "scheduled_at": "2026-11-21T01:00:00+01:00",
         "dispatched_at": "2026-11-21T01:00:24.048877+01:00",
         "lateness_seconds": 24.0,
         "kind": "on_time"
       },
-      "last_run_at": "2026-11-21T00:00:33.163852+01:00",
-      "last_status": "ok",
-      "last_error": null,
-      "failure_streak": 0,
+      "last_run_at": "2026-11-21T01:12:48.465283+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 75\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'poolside/laguna-xs-2.1'] | бюджет 3480s\nAttempt 1/2: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.",
+      "failure_streak": 1,
       "last_delivery_error": null,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "last_failure": {
-        "at": "2026-11-20T13:37:15.451102+01:00",
-        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['qwen35-coder-vulkan', 'poolside/laguna-xs-2.1', 'mistralai/mistral-large-4-1t-a52b', 'qwen3.5-4B-super-coder.Q4_0.gguf', '/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf'] | бюджет 3480s\nAttempt 1/5: model=qwen35-coder-vulkan, provider=custom, timeout=3300s\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\ncustom didn't respond in time on any of 3 attempts — it looks temporarily unavailable. Wait a minute and send /retry, or switch models with /model. To avoid this in future, add a backup provider with `hermes fallback add`.\n\nProvider said: Connection error.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3300s, skills=—): hermes -p default -z <prompt> --model qwen35-coder-vulkan --provider custom\ncustom didn't respond in time on any of 3 attempts — it looks temporarily unavailable. Wait a minute and send /retry, or switch models with /model. To avoid this in future, add a backup provider with `hermes fallback add`.\n\nProvider said: Connection error.\n\nYour request was not processed. Send it again if you still want me to carry it out.\n\nFailed after possible agent work; automatic writer replay forbidden.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
+        "at": "2026-11-21T01:12:48.465283+01:00",
+        "detail": "Script exited with code 75\nstdout:\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'poolside/laguna-xs-2.1'] | бюджет 3480s\nAttempt 1/2: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=3419s\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 3419s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
       },
       "failure_deliver": "local"
     },
@@ -1215,8 +1212,8 @@
       "prompt": "Proposer: ≥2 кандидата правок самого протокола по PPC; [PROPOSER_CANDIDATES] в журнал. Промпт — в обёртке.",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "base_url": null,
       "script": "wrappers/wrapper_proposer.sh",
       "no_agent": true,
@@ -1272,8 +1269,8 @@
       "prompt": "Deadman-пульс всех ролей протокола: ЖИВ/БОЛЕН/МЁРТВ (role_pulse.py, exit 1 при МЁРТВ).",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "base_url": null,
       "script": "role_pulse.py",
       "no_agent": true,
@@ -1332,8 +1329,8 @@
       "prompt": "W420 ежечасный обзор киберновостей (интервал 120м). Собери через web_search за последние 2 часа: critical CVE, крупные утечки данных, атаки на инфраструктуру, обновления безопасности. Сформируй краткий дайджест на русском (3-5 пунктов с источниками) и верни его — он уйдёт в топик 252 автоматически.\n\nОТЧЁТ: сам НЕ отправляй ничего (ни hermes send, ни curl) — движок доставит отчёт документом в топик 252.",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "base_url": null,
       "script": null,
       "no_agent": false,
@@ -1397,8 +1394,8 @@
       "prompt": "W420 ежедневный дайджест новостей кибербезопасности (09:00). Собери через web_search за последние 24 часа: critical CVE, major breaches, атаки на инфраструктуру, обновления безопасности Linux/Windows. Сформируй дайджест на русском (5-8 пунктов, каждый с источником) и верни его — он уйдёт в топик 252 автоматически.",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "base_url": null,
       "script": null,
       "no_agent": false,
@@ -1460,8 +1457,8 @@
       "prompt": "W420 проверка голосового движка (каждые 15 мин, автономно). Задача: curl -s -m 5 http://127.0.0.1:8420/health. Если не отвечает — подними: cd ~/.w420/tts-server && W420_TTS_TOKEN=$(grep W420_TTS_TOKEN ~/.w420/tts.env | cut -d= -f2) nohup ./.venv/bin/python -m w420_tts --port 8420 >> ~/.w420/tts.log 2>&1 & затем подожди 5 с и проверь /health снова. Ответь: движок up/down, voices count, были ли рестарт.",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "base_url": null,
       "script": null,
       "no_agent": false,
@@ -1525,8 +1522,8 @@
       "prompt": "",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "base_url": null,
       "script": "intake_cron.sh",
       "no_agent": true,
@@ -1582,8 +1579,8 @@
       "prompt": "",
       "skills": [],
       "skill": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "base_url": null,
       "script": "self_health.sh",
       "no_agent": true,
@@ -1634,5 +1631,5 @@
       "fire_claim": null
     }
   ],
-  "updated_at": "2026-11-21T01:02:06.222139+01:00"
+  "updated_at": "2026-11-21T01:18:45.857484+01:00"
 }

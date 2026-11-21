@@ -1,13 +1,13 @@
 {
-  "_generated": "2026-11-21T01:02:28.284587+01:00",
+  "_generated": "2026-11-21T01:18:47.628788+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/living-code-extinction-check.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
     },
@@ -16,8 +16,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "run_graph_pulse.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
     },
@@ -26,8 +26,8 @@
       "enabled": true,
       "no_agent": false,
       "script": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
     },
@@ -36,8 +36,8 @@
       "enabled": true,
       "no_agent": false,
       "script": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
     },
@@ -46,8 +46,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_searcher.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
     },
@@ -56,8 +56,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_professor.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
     },
@@ -76,8 +76,8 @@
       "enabled": true,
       "no_agent": false,
       "script": null,
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
     },
@@ -86,8 +86,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "cycle_start_cron.py",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
     },
@@ -96,8 +96,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "run_vault_sync.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
     },
@@ -106,8 +106,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "sync_models.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
     },
@@ -116,8 +116,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "node_health.py",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
     },
@@ -126,8 +126,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "topic252_to_textbook.py",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/.hermes/scripts"
     },
@@ -136,8 +136,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "backup-config.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": null
     },
@@ -206,8 +206,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_proposer.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/orchestration"
     },
@@ -216,8 +216,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "role_pulse.py",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/orchestration"
     },
@@ -226,8 +226,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "intake_cron.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
     }
