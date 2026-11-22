@@ -45,12 +45,22 @@ def score(rows):
         ok = [x for x in rs if x.get("rc") == 0]
         durs = [x.get("duration_s") or 0 for x in ok]
         sizes = [x.get("report_bytes") or 0 for x in ok]
+        acs = [int((x.get("quality") or {}).get("artifacts_checked") or 0) for x in ok]
+        verdicts = sum(1 for x in ok if (x.get("quality") or {}).get("has_verdict"))
+        receipts = sum(1 for x in ok if (x.get("quality") or {}).get("has_receipts"))
+        finds = [int((x.get("quality") or {}).get("findings") or 0) for x in ok]
+        n = max(len(ok), 1)
         table[(role, model)] = {
             "runs": len(rs),
             "ok": len(ok),
             "ok_rate": round(len(ok) / len(rs), 3) if rs else 0.0,
             "med_duration_s": round(statistics.median(durs), 1) if durs else None,
             "med_report_bytes": int(statistics.median(sizes)) if sizes else 0,
+            "med_artifacts_checked": int(statistics.median(acs)) if acs else 0,
+            "verdict_rate": round(verdicts / n, 3),
+            "receipt_rate": round(receipts / n, 3),
+            "med_findings": int(statistics.median(finds)) if finds else 0,
+            "pilot_runs": sum(1 for x in rs if x.get("pilot")),
         }
     return table
 
@@ -64,10 +74,18 @@ def recommend(table):
         # успешность 60%, отчёт 25%, скорость 15% (нормируем по лучшей в роли)
         best_dur = min((s["med_duration_s"] or 1e9) for _, s in items) or 1
         best_size = max((s["med_report_bytes"] or 0) for _, s in items) or 1
+        best_ac = max((s.get("med_artifacts_checked") or 0) for _, s in items) or 1
+        best_fnd = max((s.get("med_findings") or 0) for _, s in items) or 1
+
         def val(model, s):
             speed = 1 - min(1.0, ((s["med_duration_s"] or best_dur) - best_dur) / max(best_dur, 1))
-            quality = min(1.0, (s["med_report_bytes"] or 0) / best_size) if best_size else 0
-            return 0.60 * s["ok_rate"] + 0.25 * quality + 0.15 * speed
+            size_q = min(1.0, (s["med_report_bytes"] or 0) / best_size) if best_size else 0
+            evidence = min(1.0, (s.get("med_artifacts_checked") or 0) / best_ac) if best_ac else 0
+            verdict_q = s.get("verdict_rate") or 0.0
+            receipt_q = s.get("receipt_rate") or 0.0
+            depth = min(1.0, (s.get("med_findings") or 0) / best_fnd) if best_fnd else 0
+            return (0.35 * s["ok_rate"] + 0.15 * verdict_q + 0.10 * receipt_q
+                    + 0.15 * evidence + 0.10 * depth + 0.10 * size_q + 0.05 * speed)
         scored = sorted(((val(m, s), m, s) for m, s in items), reverse=True)
         rec[role] = {"best_model": scored[0][1], "score": round(scored[0][0], 3),
                      "candidates": [{"model": m, "score": round(v, 3), **s} for v, m, s in scored]}
@@ -77,6 +95,10 @@ def recommend(table):
 def main():
     args = sys.argv[1:]
     rows = load_rows()
+    if "--pilot-only" in args:
+        rows = [r for r in rows if r.get("pilot")]
+    elif "--live-only" in args:
+        rows = [r for r in rows if not r.get("pilot")]
     table = score(rows)
     rec = recommend(table)
     if "--json" in args:
@@ -88,11 +110,14 @@ def main():
     if not rows:
         print("замеров пока нет — прогоны ещё не измерились")
         return 0
-    print(f"\n{'роль':26} {'модель':38} {'прогонов':>8} {'ok':>4} {'ok%':>6} {'сек':>7} {'отчёт':>7}")
-    print("-" * 104)
+    print(f"\n{'роль':22} {'модель':30} {'прог':>4} {'ok':>3} {'ok%':>5} {'сек':>6} "
+          f"{'арт':>4} {'верд':>5} {'receipt':>7} {'отчёт':>6}")
+    print("-" * 108)
     for (role, model), s in sorted(table.items(), key=lambda kv: (kv[0][0], -kv[1]["ok_rate"])):
-        print(f"{role[:25]:26} {model[:37]:38} {s['runs']:>8} {s['ok']:>4} "
-              f"{s['ok_rate']*100:>5.0f}% {str(s['med_duration_s'] or '-'):>7} {s['med_report_bytes']:>7}")
+        print(f"{role[:21]:22} {model.split('/')[-1][:29]:30} {s['runs']:>4} {s['ok']:>3} "
+              f"{s['ok_rate']*100:>4.0f}% {str(s['med_duration_s'] or '-'):>6} "
+              f"{s.get('med_artifacts_checked', 0):>4} {s.get('verdict_rate', 0):>5.2f} "
+              f"{s.get('receipt_rate', 0):>7.2f} {s['med_report_bytes']:>6}")
     print("\n=== рекомендация (схема) ===")
     for role, r in sorted(rec.items()):
         cands = " | ".join(f"{c['model'].split('/')[-1]}:{c['score']}" for c in r["candidates"])

@@ -6,6 +6,7 @@ PROMPT=$(cat "$DIR/wrappers/prompts/pilot_auditor.txt")
 unset LIVING_CODE_TELEGRAM
 export LIVING_CODE_ROLE="Аудитор"
 export LIVING_CODE_PILOT=1
+export LIVING_CODE_PILOT_REPORT=/home/thomas/LivingCode/reports/pilot-auditor.md
 export LIVING_CODE_CRON_BUDGET=1500
 for M in poolside/laguna-xs-2.1 mistralai/mistral-large-4-1t-a52b stepfun-ai/step-5-preview minimaxai/minimax-m3.1-flash; do
   echo "===== ПИЛОТ: $M ====="

@@ -1036,7 +1036,8 @@ def resolve_rotated_model(role: str, requested, provider):
 
 
 def record_role_run(role: str, model: str, provider: str, rc: int, started,
-                    mode: str = "fixed", note: str = "") -> None:
+                    mode: str = "fixed", note: str = "",
+                    report_prefix: str = "") -> None:
     """Замер прогона роли: пишем строку в state/role_runs.jsonl для подбора схемы."""
     try:
         ROLE_RUNS_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -1045,8 +1046,21 @@ def record_role_run(role: str, model: str, provider: str, rc: int, started,
         report_bytes = 0
         quality: dict = {}
         if REPORTS_PATH.is_dir():
-            cands = [f for f in REPORTS_PATH.glob("*.md")
-                     if f.stat().st_mtime >= (started or 0) - 5]
+            exact = None
+            pilot_report = os.environ.get("LIVING_CODE_PILOT_REPORT", "").strip()
+            if pilot_report and os.path.isfile(pilot_report):
+                exact = pilot_report
+            if not exact and report_prefix:
+                try:
+                    exact = _pick_agent_report(report_prefix, started)
+                except Exception:
+                    exact = None
+            cands = []
+            if exact:
+                cands = [Path(exact)]
+            else:
+                cands = [f for f in REPORTS_PATH.glob("*.md")
+                         if f.stat().st_mtime >= (started or 0) - 5]
             if cands:
                 newest = max(cands, key=lambda f: f.stat().st_mtime)
                 report = newest.name
@@ -1178,6 +1192,7 @@ def main():
     # minimax 20.5 → muse 12.0). FREE_POOL сюда НЕ подмешивается: иначе
     # mistral вставал перед laguna и рейтинг нарушался. Запрошенная пара
     # (у кодеров — локальная лошадка) идёт первой.
+    report_prefix = ""
     chain = [want] + nvidia_pairs
     seen = set()
     fallback_chain = [p for p in chain if not (p in seen or seen.add(p))]
@@ -1299,7 +1314,7 @@ def main():
                 else:
                     pid = getattr(trigger_result, "pid", "?")
                     print(f"Triggered next job {next_job_id} (pid {pid}, detached)")
-            record_role_run(role_name, m, provider, 0, started_all, rot_mode, rot_note)
+            record_role_run(role_name, m, provider, 0, started_all, rot_mode, rot_note, report_prefix)
             sys.exit(0)
         else:
             # hermes chat пишет диагностику («Error: Unknown skill(s): …») в
@@ -1312,7 +1327,7 @@ def main():
             if "Unknown skill" in (result.stdout or ""):
                 # Конфигурационная ошибка: следующая модель её не исправит.
                 print("⛔ Скилл не резолвится — падаю сразу, а не перебираю пул.")
-                record_role_run(role_name, model or "", provider, 2, started_all, rot_mode, rot_note)
+                record_role_run(role_name, model or "", provider, 2, started_all, rot_mode, rot_note, report_prefix)
                 sys.exit(2)
             time.sleep(2)
 
@@ -1337,7 +1352,7 @@ def main():
                               f"❌ {_fail_label} — слот провален", _fail_label)
         else:
             print("[report] провал-отчёт не записан — доставлять нечего")
-    record_role_run(role_name, model or "", provider, 1, started_all, rot_mode, rot_note)
+    record_role_run(role_name, model or "", provider, 1, started_all, rot_mode, rot_note, report_prefix)
     sys.exit(1)
 
 
