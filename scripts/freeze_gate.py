@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Детерминированный гейт заморозки для слотов Живого Кода.
+
+Заменяет невыполнимое правило «число [СР в проекте = 0»: считаются только
+СВЕЖИЕ незакрытые замечания (появившиеся после последнего отчёта аудитора)
+и фактические незакрытые пункты плана.
+
+Использование:
+    python3 freeze_gate.py ~/LivingCode/Project1          # человекочитаемо
+    python3 freeze_gate.py ~/LivingCode/Project1 --json   # для автоматики
+
+Коды возврата:
+    0 — все гейты пройдены (заморозка разрешена)
+    1 — хотя бы один гейт не пройден
+    2 — ошибка окружения/аргументов
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+LIVING = Path(os.environ.get("LIVING_CODE_ROOT", "/home/thomas/LivingCode"))
+REPORTS = LIVING / "reports"
+
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".gradle",
+             ".idea", ".pytest_cache", "Pods", "dist", "build", ".next", ".cache"}
+
+# Метки «закрыто» — такая запись не считается находкой.
+CLOSED_MARKERS = ("закрыт", "closed", "resolved", "исправлено", "исправлен",
+                   "fixed", "решено", "решен", "[✓]", "[x]", "покрыт")
+# Явные отложенные пункты плана — не блокируют заморозку.
+DEFERRED_MARKERS = ("вне скоупа", "вне скопа", "не входит", "deferred",
+                    "отложено", "не в этом цикле", "не приоритет")
+
+AUDITOR_RE = re.compile(r"auditor", re.I)
+CHECKBOX_OPEN = re.compile(r"^\s*[-*]\s*\[ \]", re.M)
+FINDING = re.compile(r"\[СР[^\]]*\]")
+
+
+def newest_auditor_report(project: Path) -> Path | None:
+    """Самый свежий отчёт аудитора — граница «свежести» находок."""
+    candidates: list[Path] = []
+    for base in (project / "reports", REPORTS, project):
+        if not base.is_dir():
+            continue
+        for p in base.glob("*.md"):
+            if AUDITOR_RE.search(p.name):
+                candidates.append(p)
+        if base is project:  # не спускаться глубоко в дерево проекта
+            continue
+    return max(candidates, key=lambda p: p.stat().st_mtime) if candidates else None
+
+
+def iter_code_files(project: Path):
+    for dirpath, dirnames, filenames in os.walk(project):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".git")]
+        for fn in filenames:
+            if fn.endswith((".md", ".py", ".txt", ".json", ".yaml", ".yml", ".js",
+                            ".ts", ".tsx", ".jsx", ".kt", ".java", ".go", ".rs")):
+                yield Path(dirpath) / fn
+
+
+def fresh_findings(project: Path, cut_mtime: float | None) -> tuple[list[dict], int]:
+    """Незакрытые [СР-замечания, появившиеся после последнего аудита."""
+    fresh: list[dict] = []
+    total = 0
+    for f in iter_code_files(project):
+        try:
+            st = f.stat()
+            if cut_mtime is not None and st.st_mtime <= cut_mtime:
+                continue  # старше последнего аудита — историческая запись
+            text = f.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for i, line in enumerate(text.splitlines(), 1):
+            for m in FINDING.finditer(line):
+                total += 1
+                low = line.lower()
+                if any(mk in low for mk in CLOSED_MARKERS):
+                    continue  # помечено закрытым — не находка
+                fresh.append({
+                    "file": str(f.relative_to(project)),
+                    "line": i,
+                    "tag": m.group(0),
+                    "excerpt": line.strip()[:160],
+                })
+    return fresh, total
+
+
+def open_plan_items(project: Path) -> list[dict]:
+    plan = None
+    for cand in (project / "PLAN.md", project / "plan.md", project / "docs" / "PLAN.md"):
+        if cand.is_file():
+            plan = cand
+            break
+    if plan is None:
+        return []
+    out = []
+    for i, line in enumerate(plan.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        if not CHECKBOX_OPEN.match(line):
+            continue
+        low = line.lower()
+        if any(mk in low for mk in DEFERRED_MARKERS):
+            continue
+        out.append({"line": i, "text": line.strip()[:160]})
+    return out
+
+
+def pytest_runner(project: Path) -> str | None:
+    for cand in (project / ".venv" / "bin" / "pytest", project / "venv" / "bin" / "pytest"):
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    fallback = Path.home() / "build" / "bin" / "pytest"
+    return str(fallback) if fallback.is_file() else None
+
+
+def run_tests(project: Path) -> dict:
+    """Тесты. Никаких plugin-зависимых флагов (--timeout без pytest-timeout → rc=4)."""
+    runner = pytest_runner(project)
+    if not runner:
+        return {"rc": None, "ok": False, "note": "pytest не найден (ни venv проекта, ни ~/build/bin/pytest)"}
+    try:
+        cp = subprocess.run([runner, "-q"], cwd=str(project), capture_output=True,
+                            text=True, timeout=900)
+    except subprocess.TimeoutExpired:
+        return {"rc": 124, "ok": False, "note": "тесты не уложились в 900 с"}
+    except OSError as e:
+        return {"rc": None, "ok": False, "note": f"не удалось запустить pytest: {e}"}
+    tail = (cp.stdout or cp.stderr or "").strip().splitlines()
+    tail_txt = " | ".join(tail[-3:])[:300]
+    rc = cp.returncode
+    if rc == 0:
+        return {"rc": 0, "ok": True, "note": tail_txt}
+    if rc == 5:
+        # тестов не собрано — это не провал
+        return {"rc": 5, "ok": True, "note": "тестов не собрано (rc=5) — не провал"}
+    if rc == 4:
+        return {"rc": 4, "ok": False,
+                "note": "ошибка запуска pytest (rc=4) — это поломка команды, а не провал тестов"}
+    return {"rc": rc, "ok": False, "note": tail_txt}
+
+
+def laya_triage(project: Path) -> str:
+    """Совет Laya (быстрый триаж) — информационный, не блокирует формальный гейт."""
+    for cand in (project / "reports" / "laya*.md", REPORTS / "laya*.md"):
+        if not cand.parent.is_dir():
+            continue
+        files = sorted(cand.parent.glob(cand.name), key=lambda p: p.stat().st_mtime)
+        if files:
+            txt = files[-1].read_text(encoding="utf-8", errors="replace")
+            m = re.search(r"(ПЕРЕДЕЛАТЬ|ЗАМОРОЗИТЬ|ПРОДОЛЖИТЬ)", txt, re.I)
+            return m.group(0).upper() if m else "—"
+    return "—"
+
+
+def evaluate(project: Path) -> dict:
+    report = newest_auditor_report(project)
+    cut = report.stat().st_mtime if report else None
+    findings, historical = fresh_findings(project, cut)
+    plan_items = open_plan_items(project)
+    tests = run_tests(project)
+    laya = laya_triage(project)
+    gates = {
+        "a_fresh_findings": {
+            "ok": not findings,
+            "count": len(findings),
+            "historical_ignored": historical,
+            "cut_report": str(report) if report else None,
+            "items": findings[:20],
+        },
+        "b_open_plan_items": {
+            "ok": not plan_items,
+            "count": len(plan_items),
+            "items": plan_items[:20],
+        },
+        "c_tests": tests,
+    }
+    passed = all(g["ok"] for g in gates.values())
+    return {
+        "project": project.name,
+        "path": str(project),
+        "generated": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "gates": gates,
+        "laya": laya,
+        "passed": passed,
+    }
+
+
+def render(res: dict) -> str:
+    g = res["gates"]
+    lines = []
+    lines.append(f"=== ГЕЙТ ЗАМОРОЗКИ: {res['project']} ===")
+    a = g["a_fresh_findings"]
+    src = os.path.basename(a["cut_report"]) if a["cut_report"] else "нет отчёта аудитора"
+    lines.append(f"(а) свежие незакрытые [СР]: {a['count']} (граница: {src}; "
+                 f"исторических проигнорировано: {a['historical_ignored']}) "
+                 f"{'✅' if a['ok'] else '❌'}")
+    for it in a["items"][:10]:
+        lines.append(f"      - {it['file']}:{it['line']} {it['excerpt']}")
+    b = g["b_open_plan_items"]
+    lines.append(f"(б) незакрытые пункты плана: {b['count']} {'✅' if b['ok'] else '❌'}")
+    for it in b["items"][:10]:
+        lines.append(f"      - строка {it['line']}: {it['text']}")
+    c = g["c_tests"]
+    lines.append(f"(в) тесты: rc={c['rc']} {'✅' if c['ok'] else '❌'} — {c['note']}")
+    lines.append(f"(г) триаж Laya: {res['laya']} (информационный)")
+    lines.append(f"ИТОГ: {'ЗАМОРОЗКА РАЗРЕШЕНА' if res['passed'] else 'ЗАМОРОЗКА НЕ РАЗРЕШЕНА'}")
+    return "\n".join(lines)
+
+
+def resolve_project(arg: str) -> Path:
+    p = Path(arg).expanduser()
+    if p.is_dir():
+        return p
+    for cand in (LIVING / p.name, LIVING / "Project1", LIVING / "Project2",
+                 LIVING / "Project3", LIVING / "Project4"):
+        if cand.is_dir():
+            return cand
+    raise SystemExit(f"каталог проекта не найден: {arg}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("project", help="путь к рабочему слоту или имя проекта")
+    ap.add_argument("--json", action="store_true", help="вывод в JSON")
+    args = ap.parse_args()
+    try:
+        project = resolve_project(args.project)
+    except SystemExit as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    res = evaluate(project)
+    if args.json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(render(res))
+    return 0 if res["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
