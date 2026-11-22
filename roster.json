@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-21T19:05:52.135389+01:00",
+  "_generated": "2026-11-22T03:48:53.918856+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
@@ -63,7 +63,7 @@
     },
     "LV-inquisitor": {
       "cron_id": "e9cecea7874b",
-      "enabled": true,
+      "enabled": false,
       "no_agent": false,
       "script": null,
       "model": "mistralai/mistral-large-4-1t-a52b",
@@ -73,7 +73,7 @@
     },
     "LV-harness-opt": {
       "cron_id": "e169a2b3db99",
-      "enabled": true,
+      "enabled": false,
       "no_agent": false,
       "script": null,
       "model": "mistralai/mistral-large-4-1t-a52b",
@@ -146,8 +146,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project1.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "poolside/laguna-xs-2.1",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Project1"
     },
@@ -156,8 +156,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project2.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "poolside/laguna-xs-2.1",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Project2"
     },
@@ -166,8 +166,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project3.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "poolside/laguna-xs-2.1",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Project3"
     },
@@ -176,8 +176,8 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_project4.sh",
-      "model": "qwen35-coder-vulkan",
-      "provider": "custom",
+      "model": "poolside/laguna-xs-2.1",
+      "provider": "nvidia",
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/Project4"
     },
@@ -258,6 +258,16 @@
       "script": "wrappers/wrapper_auditor.sh",
       "model": "mistralai/mistral-large-4-1t-a52b",
       "provider": "nvidia",
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-promote-check": {
+      "cron_id": "aea540c37722",
+      "enabled": true,
+      "no_agent": true,
+      "script": "lv_promote_check.sh",
+      "model": null,
+      "provider": null,
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
     }

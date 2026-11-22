@@ -36,9 +36,6 @@ ALLOWED_PAIRS = frozenset({
     ("poolside/laguna-xs-2.1", "nvidia"),  # 22.11.2026 (владелец): вернули в пул запасных лошадок
     ("stepfun-ai/step-5-preview", "nvidia"),  # 22.11.2026: очередь кодеров по рейтингу NVIDIA
     ("meta/muse-glimmer-30b", "nvidia"),  # 22.11.2026: очередь кодеров по рейтингу NVIDIA
-    ("qwen35-coder-vulkan", "custom"),
-    ("clef-flash-Q4_K_M", "custom-clef"),  # 22.11.2026: вторая локальная лошадка (:8083)
-    ("qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),
 })
 
 

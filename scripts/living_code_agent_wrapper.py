@@ -102,11 +102,7 @@ ALLOWED_PAIRS = frozenset({
     ("poolside/laguna-xs-2.1", "nvidia"),  # 22.11.2026 (владелец): вернули в пул — рейтинг 74.7, самая быстрая среди кодовых
     ("stepfun-ai/step-5-preview", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
     ("meta/muse-glimmer-30b", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
-    ("qwen35-coder-vulkan", "custom"),
-    # 22.11.2026: вторая локальная лошадка — Cloudflare clef-flash Q4_K_M (5.8 ГБ)
     # на том же Vulkan-сервере :8083; подхватывается, если основная упала.
-    ("clef-flash-Q4_K_M", "custom-clef"),
-    ("qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),
 })
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -226,7 +222,6 @@ PROVIDER_TIMEOUTS = {
                           # и его убивают на последней минуте, ДО отчёта и
                           # ДО триггера следующей роли. Хвост ~600 с — на отчёт,
                           # доставку и запуск следующего агента.
-    "custom": 3300,       # 20.11.2026: локальные модели (qwen35-coder-vulkan на Vulkan)
                           # медленные (~25 tok/s) — дефолтные 600с убивали кодера
                           # до записи отчёта. 55 мин под слот кодера 2700с + хвост.
 }
@@ -498,7 +493,7 @@ def run_hermes_agent(prompt, model=None, provider=None, timeout=None, skills=Non
                 print(f"[usage] receipt missing/invalid ({exc}); слот успешен, продолжаю без метрик")
                 return subprocess.CompletedProcess(cmd, 0, result.stdout, "")
             return subprocess.CompletedProcess(cmd, 78, result.stdout, f"Invalid inference receipt: {exc}")
-        _alias_target = {"qwen35-coder-vulkan": "qwen3.5-4B-super-coder.Q4_0.gguf"}.get(model)
+        _alias_target = None
         if usage.get("model") != model and usage.get("model") != _alias_target:
             return subprocess.CompletedProcess(cmd, 78, result.stdout, f"Model substitution: requested {model}, got {usage.get('model')}")
         # Hermes normalizes a named Responses route to provider=custom.
@@ -1079,22 +1074,14 @@ def main():
     pool = [p for p in FREE_POOL if not quota_exhausted(state, p[0])]
     dead = [p[0] for p in FREE_POOL if quota_exhausted(state, p[0])]
     want = (model, provider)
-    # 22.11.2026 (владелец): ЗАПРОШЕННАЯ ПАРА ВСЕГДА ПЕРВАЯ. Раньше она
-    # добавлялась в цепочку только если была в FREE_POOL — из-за этого
-    # локальная лошадка кодеров (qwen35-coder-vulkan / custom) молча
-    # выпадала, и кодеры уходили на облачный Mistral. Теперь:
-    #   кодер:  [локальная лошадка] → [NVIDIA-очередь по рейтингу]
-    #   стек QA:[mistral] → [step-5] → [minimax] → [muse]
+    # 22.11.2026 (владелец): запрошенная пара всегда первая в цепочке.
+    # Локальных моделей в протоколе нет (22.11: llama выедал компьютер —
+    # удалены локальные маршруты, только облачный стек NVIDIA по скорости).
     # Хвост — строго по рейтингу (laguna 74.7 → mistral 62.8 → step-5 60.8 →
     # minimax 20.5 → muse 12.0). FREE_POOL сюда НЕ подмешивается: иначе
     # mistral вставал перед laguna и рейтинг нарушался. Запрошенная пара
     # (у кодеров — локальная лошадка) идёт первой.
-    # Локальные запасные идут сразу после запрошенной пары и ДО облачного
-    # хвоста: по правилу владельца кодеры работают на локальной модели,
-    # облако — только если локальная цепочка не справилась.
-    local_fallbacks = [mp for mp in ALLOWED_PAIRS
-                       if mp[1] in ("custom", "custom-clef") and mp != want]
-    chain = [want] + local_fallbacks + nvidia_pairs
+    chain = [want] + nvidia_pairs
     seen = set()
     fallback_chain = [p for p in chain if not (p in seen or seen.add(p))]
 
