@@ -1270,6 +1270,8 @@ def main():
                 if result.returncode in (75, 78, 124, 127):
                     print(combined[-1800:])
                     print("⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена.")
+                    record_role_run(role_name, m, provider, result.returncode, started_all,
+                                    rot_mode, rot_note, report_prefix)
                     sys.exit(result.returncode)
                 # иначе проваливаемся в обычные проверки ниже (429 / rc==0)
             else:
@@ -1286,6 +1288,8 @@ def main():
                         last_error = "timeout without deliverables; switched model"
                         continue
                 print("⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.")
+                record_role_run(role_name, m, provider, result.returncode, started_all,
+                                rot_mode, rot_note, report_prefix)
                 sys.exit(result.returncode)
 
         # 429 → квота ЭТОЙ модели выжжена: помечаем и идём к следующей с backoff
