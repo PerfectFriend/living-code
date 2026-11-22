@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-23T00:01:39.353652+01:00",
+  "_generated": "2026-11-23T00:54:00.535709+01:00",
   "rotation": {
     "models": [
       "poolside/laguna-xs-2.1",
@@ -309,6 +309,17 @@
       "rotation": false,
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-role-score-report": {
+      "cron_id": "a6b8e645b7dc",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/role_score_report.sh",
+      "model": null,
+      "provider": null,
+      "rotation": false,
+      "pinned": false,
+      "workdir": null
     }
   }
 }
