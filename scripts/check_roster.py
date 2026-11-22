@@ -33,6 +33,9 @@ BANNED_MODEL_SUBSTRINGS = ("nemotron",)
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
     ("minimaxai/minimax-m3.1-flash", "nvidia"),  # 21.11.2026 (владелец): запасная облачная модель — MiniMax M3.1 Flash / nvidia
+    ("poolside/laguna-xs-2.1", "nvidia"),  # 22.11.2026 (владелец): вернули в пул запасных лошадок
+    ("stepfun-ai/step-5-preview", "nvidia"),  # 22.11.2026: очередь кодеров по рейтингу NVIDIA
+    ("meta/muse-glimmer-30b", "nvidia"),  # 22.11.2026: очередь кодеров по рейтингу NVIDIA
     ("qwen35-coder-vulkan", "custom"),
     ("qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),
     ("/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),  # 20.11.2026: локальный llama.cpp :8082 (Qwen3.5-4B-super-coder Q4_0, ~24 tok/s) — все рабочие задачи; аудит остаётся на PROTOCOL_MODEL

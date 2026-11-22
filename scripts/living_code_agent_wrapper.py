@@ -97,6 +97,11 @@ ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
     ("mistralai/mistral-large-4-1t-a52b", "nvidia"),
     ("minimaxai/minimax-m3.1-flash", "nvidia"),  # 21.11.2026 (владелец): запасная облачная модель — MiniMax M3.1 Flash / nvidia
+    # 22.11.2026 (владелец): очередь кодеров по рейтингу NVIDIA (перевод/физика исключены):
+    #   mistral-large-4 62.8 → step-5-preview 60.8 → minimax-m3.1-flash 20.5 → muse-glimmer 12.0
+    ("poolside/laguna-xs-2.1", "nvidia"),  # 22.11.2026 (владелец): вернули в пул — рейтинг 74.7, самая быстрая среди кодовых
+    ("stepfun-ai/step-5-preview", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
+    ("meta/muse-glimmer-30b", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
     ("qwen35-coder-vulkan", "custom"),
     ("qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),
     ("/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),  # 20.11.2026: локальный Qwen3.5-4B-super-coder Q4_0 на llama.cpp+Vulkan :8082, ctx 262144, TG ~25 tok/s — рабочая лошадка кодового конвейера
@@ -1054,21 +1059,35 @@ def main():
     state = load_budget_state()
     # Предпочтение внутри NVIDIA-хвоста: единственная разрешённая пара — первая.
     _NVIDIA_PREF = {
-        "minimaxai/minimax-m3.1-flash": 0,
-        "mistralai/mistral-large-4-1t-a52b": 1,
+        # 22.11.2026 (владелец): очередь запасных лошадок строго по рейтингу
+        # NVIDIA среди моделей, пригодных для кода (riva-translate и
+        # ising-calibration исключены — не для кода):
+        "poolside/laguna-xs-2.1": 0,             # 74.7, 0.233 с — лучшая по рейтингу
+        "mistralai/mistral-large-4-1t-a52b": 1,  # 62.8, 0.606 с
+        "stepfun-ai/step-5-preview": 2,          # 60.8, 0.705 с
+        "minimaxai/minimax-m3.1-flash": 3,       # 20.5, 19.2 с
+        "meta/muse-glimmer-30b": 4,              # 12.0, 38.1 с
     }
     nvidia_pairs = sorted(
-        (mp for mp in ALLOWED_PAIRS if mp[1] == "nvidia"),
+        (mp for mp in ALLOWED_PAIRS
+         if mp[1] == "nvidia" and not quota_exhausted(state, mp[0])),
         key=lambda mp: _NVIDIA_PREF.get(mp[0], 9),
     )
 
     pool = [p for p in FREE_POOL if not quota_exhausted(state, p[0])]
     dead = [p[0] for p in FREE_POOL if quota_exhausted(state, p[0])]
     want = (model, provider)
-    if want in FREE_POOL:
-        chain = ([want] if want in pool else []) + [p for p in pool if p != want] + nvidia_pairs
-    else:
-        chain = pool + nvidia_pairs
+    # 22.11.2026 (владелец): ЗАПРОШЕННАЯ ПАРА ВСЕГДА ПЕРВАЯ. Раньше она
+    # добавлялась в цепочку только если была в FREE_POOL — из-за этого
+    # локальная лошадка кодеров (qwen35-coder-vulkan / custom) молча
+    # выпадала, и кодеры уходили на облачный Mistral. Теперь:
+    #   кодер:  [локальная лошадка] → [NVIDIA-очередь по рейтингу]
+    #   стек QA:[mistral] → [step-5] → [minimax] → [muse]
+    # Хвост — строго по рейтингу (laguna 74.7 → mistral 62.8 → step-5 60.8 →
+    # minimax 20.5 → muse 12.0). FREE_POOL сюда НЕ подмешивается: иначе
+    # mistral вставал перед laguna и рейтинг нарушался. Запрошенная пара
+    # (у кодеров — локальная лошадка) идёт первой.
+    chain = [want] + nvidia_pairs
     seen = set()
     fallback_chain = [p for p in chain if not (p in seen or seen.add(p))]
 

@@ -69,6 +69,12 @@ def git_sync() -> list[str]:
         if not (path / ".git").exists():
             notes.append(f"{name}: не git")
             continue
+        # 22.11.2026 Инквизитор: у локальных проектов без remote нет tracking branch,
+        # pull бессмысленен — не засорять отчёт ложным ⚠️.
+        rc_r, remotes = sh("git remote", cwd=path, timeout=30)
+        if rc_r == 0 and not remotes.strip():
+            notes.append(f"{name}: локальный (без remote) — pull не требуется")
+            continue
         rc, out = sh("git pull --rebase --autostash", cwd=path, timeout=90)
         if rc == 0:
             behind = "актуально" if "up to date" in out or "актуально" in out else out.splitlines()[0][:60]
