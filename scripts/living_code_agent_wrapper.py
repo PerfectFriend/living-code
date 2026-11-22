@@ -103,8 +103,10 @@ ALLOWED_PAIRS = frozenset({
     ("stepfun-ai/step-5-preview", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
     ("meta/muse-glimmer-30b", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
     ("qwen35-coder-vulkan", "custom"),
+    # 22.11.2026: вторая локальная лошадка — Cloudflare clef-flash Q4_K_M (5.8 ГБ)
+    # на том же Vulkan-сервере :8083; подхватывается, если основная упала.
+    ("clef-flash-Q4_K_M", "custom-clef"),
     ("qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),
-    ("/home/thomas/.cache/huggingface/hub/models--jica98--qwen3.5-4B-super-coder/snapshots/1f2362bff662708edca4836deda762da0c046dd0/qwen3.5-4B-super-coder.Q4_0.gguf", "custom"),  # 20.11.2026: локальный Qwen3.5-4B-super-coder Q4_0 на llama.cpp+Vulkan :8082, ctx 262144, TG ~25 tok/s — рабочая лошадка кодового конвейера
 })
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1087,7 +1089,12 @@ def main():
     # minimax 20.5 → muse 12.0). FREE_POOL сюда НЕ подмешивается: иначе
     # mistral вставал перед laguna и рейтинг нарушался. Запрошенная пара
     # (у кодеров — локальная лошадка) идёт первой.
-    chain = [want] + nvidia_pairs
+    # Локальные запасные идут сразу после запрошенной пары и ДО облачного
+    # хвоста: по правилу владельца кодеры работают на локальной модели,
+    # облако — только если локальная цепочка не справилась.
+    local_fallbacks = [mp for mp in ALLOWED_PAIRS
+                       if mp[1] in ("custom", "custom-clef") and mp != want]
+    chain = [want] + local_fallbacks + nvidia_pairs
     seen = set()
     fallback_chain = [p for p in chain if not (p in seen or seen.add(p))]
 
