@@ -110,11 +110,10 @@ ALLOWED_PAIRS = frozenset({
 # Original ban on nemotron (04.11.2026) is suspended due to protocol revision.
 # New constraints (VERIFICATION_CONTRACT) replace the old ban — see below.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# BANNED_MODEL_SUBSTRINGS temporarily EMPTY — all models get a chance.
-# Original reason: nemotron без спроса уничтожил локальные проекты и GitHub.
-# New approach: VERIFICATION_CONTRACT enforces proof before assertion, not blanket ban.
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-BANNED_MODEL_SUBSTRINGS = ()
+# Бан 04.11.2026 (решение владельца — саботаж, уничтожены проекты и GitHub):
+# все nemotron отклоняются ДО вызова API (exit 3). Синхронно с check_roster.py.
+# Пары вне ALLOWED_PAIRS отклоняются ниже (exit 2).
+BANNED_MODEL_SUBSTRINGS = ("nemotron",)
 
 # Удалённые по решению владельца 03.10.2026 — проверены запросом, не по списку.
 # Держим списком, чтобы никто не вернул их в пул:

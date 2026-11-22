@@ -273,7 +273,7 @@ def render(res: dict) -> str:
     a = g["a_open_defects"]
     src = os.path.basename(a["cut_report"]) if a["cut_report"] else "нет отчёта аудитора"
     lines.append(f"(а) открытых дефектов в реестре проекта: {a['count']} "
-                 f"(всего записей в реестрах: {a['historical_ignored']}; "
+                 f"(всего записей в реестрах: {a['registry_entries']}; "
                  f"последний аудит: {src}) {'✅' if a['ok'] else '❌'}")
     for it in a["items"][:10]:
         lines.append(f"      - {it['file']}:{it['line']} {it['excerpt']}")
