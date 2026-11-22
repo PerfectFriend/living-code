@@ -247,6 +247,12 @@ problems that do not exist and erodes trust in the rest of the report.
   work is committed" from a measurement taken minutes ago tells the user
   something that is no longer true.
 
+- **Never `git add -A` when the sprint contains several logical commits.** A blanket add stages every unrelated change in the tree and lets ONE commit carry work that has nothing to do with its message — the history then misstates what changed and nobody can split it afterwards. Stage explicit paths per task and read `git status --short` before every commit.
+
+- **A commit pushed under the wrong message is repairable — rewrite it instead of leaving it.** `git reset --soft <base>` keeps the tree intact, re-commit the same content as several correct commits with explicit paths, then `git push --force-with-lease origin HEAD:<branch>`; `--force-with-lease` refuses the push when the remote moved since your last fetch, so a concurrent upload is not silently overwritten. Before rewriting, confirm the mis-attributed commit contains ONLY your files (`git show --stat <sha> --name-only`) — if it also swept up earlier work, split it by path so that work keeps its own message.
+
+- **The script you ran may not be the script you wrote.** A file write that is REFUSED (target exists and you have not read it) leaves the OLD file in place, so running that path executes stale commands — a leftover commit helper can commit the current work under an old message and push it. When a write is refused, do NOT run the path: write to a new unique name, or read the existing file first and decide deliberately. Give every per-task helper a unique name (e.g. `w3_rewrite_33.sh`) instead of a generic `commit.sh`.
+
 - **Do not launder the user's uncommitted work into your own commit silently.**
   Separate them by mtime, say what you found, and let the user decide what gets
   committed under whose message.

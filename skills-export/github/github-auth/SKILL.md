@@ -254,6 +254,17 @@ fi
 | Push to a non-active account fails with "invalid token" even though `gh auth token --user OWNER` prints a token | The credential helper sent the literal string `$TOKEN` instead of its value: a shell variable reaches a helper's subshell only when it is exported (`export TOKEN=$(gh auth token --user OWNER)`), otherwise the helper expands nothing. Prefer the helper fetching the token itself (`password=$(gh auth token --user OWNER)`) — no export, no literal-token window. Keep `-c credential.helper=` first in both variants |
 | `gh: command not found` + no sudo | Use git-only Method 1 above — no installation needed |
 
+## Публикация приватного репо как публичного зеркала
+
+GitHub Push Protection отклоняет пуш, когда секреты есть в ИСТОРИИ: `remote: error: GH013 … Push cannot contain secrets`. Форс-пуш не помогает — правило проверяет все коммиты. Публичный слепок публикуют ОДНИМ коммитом без истории, из временного каталога, не трогая основной приватный репозиторий:
+
+1. Просканировать текущее дерево на секреты (tracked-файлы: bot-токены `NNNNNNN:[A-Za-z0-9_-]{35}`, `ghp_`/`gho_`, `sk-…`) и исключить каталоги с живыми ключами (например `skills-export/`, где лежат реальные токены скиллов).
+2. Собрать слепок: `git archive HEAD | tar -x -C $tmp`, удалить секретные каталоги, `git init`, один коммит, `git remote add <name> <url>`, `git push -f <name> HEAD:main`.
+3. Добавить в слепок README-файл: что это слепок, из какого коммита, и ПОЧЕМУ исключён каталог.
+4. Проверка: `git ls-remote <name> main` — должен вернуть новый SHA.
+
+Полный рецепт с командами и проверками — `references/public-mirror-publication.md`.
+
 Keyring deep-dive (Linux): `references/gh-token-keyring.md` — where gh stores tokens (Secret Service, not hosts.yml), the locked-keyring symptom signature, the D-Bus isolation procedure, and KDE Wallet specifics including the SDDM-autologin lockout.
 
 Token hunt while the keyring stays locked: `scripts/find-tokens.py [--repo OWNER/REPO]... [--root DIR]... [--deep]` — scans on-disk sources (credentialed remote URLs, Klipper clipboard history, env/credential files, process environments, optionally git blob history) and validates every candidate against the API with masked output (prefix, length, login, scopes, push permission). Never print token values.

@@ -10,6 +10,7 @@ Use when configuring Hermes Agent, managing skills, updating Kurilka, or perform
 
 - **Tone**: Russian informal ("братик"), high autonomy, concise direct answers, zero fluff.
 - **Progress**: Require visible progress every cycle; hate fake "RC" marks or simulated completion.
+- **Sprint reports**: When work is executed as a sequence of sprints against a written plan, EVERY sprint closes with a report — not just the final one. The report must contain: (1) a progress bar with a readiness percentage, (2) a wave/sprint table showing each item's status and readiness %, (3) the concrete evidence for the claims (test counts, commit SHAs, exact command output), (4) what was fixed beyond the plan, and (5) what remains for the next sprint. Percentages must be recomputed from the actual plan items, not carried over — and the report must flag explicitly anything uncommitted or unpushed, since a sprint can be "verified green" while the work still sits only in the working tree.
 - **Working Directory**: Before starting, clarify canonical working directory; keep all code in ONE folder.
 - **Safety**: Require explicit confirmation before any file/directory deletion.
 - **Reporting**: Use Telegram topic 252 for reports.
@@ -56,6 +57,7 @@ Use when configuring Hermes Agent, managing skills, updating Kurilka, or perform
 - Do not compose probe-style scans (especially ones reading credential, env or config files) as inline terminal heredocs or chained one-liners — that shape waits in the approval queue and dies on silent 5-minute timeouts. Write the probe to a scratch script first (write_file) and run `python3 <script>.py`, or use execute_code; this is prevention on a NEW probe, never a retry of an already-blocked outcome.
 - Do not wrap long jobs in shell-level `nohup … &` inside a foreground terminal call — the wrapper rejects it. Resend as terminal(command=…, background=true, notify_on_complete=true) and poll with process_manage.
 - Do not report blocked, skipped, or partially applied steps as done. Name the files that actually landed and the exact step that remains.
+- **Do not leave a finished sprint half-committed.** Before writing the sprint report, check `git status --short` and `git log`; if the sprint's work is still only in the working tree, say so explicitly in the report rather than implying it is committed and pushed. A green test suite proves the code compiles and passes — it says nothing about whether the change left the machine.
 - Do not cite a truncated or demoted tool result as evidence. Re-run the command, capture it to a file, and quote the lines you rely on along with the exit code.
 
 ## Verification

@@ -24,6 +24,8 @@ memory so the desktop survives, and deciding honestly whether a GPU port is wort
 - Someone asks "can we run this model on the GPU instead?" and a defensible answer is needed.
 - A local model must be installed automatically by the project's installer while its warm service stays
   opt-in.
+- A GGUF model must be served locally (llama.cpp on an iGPU) and exposed to the agent framework as a
+  model alias, with room for a second local model beside it.
 
 ## 0. Installer contract (automatic setup, opt-in warmth)
 
@@ -141,3 +143,33 @@ someone's working files costs more than the memory it frees.
   installer is cheap to re-run.
 - **Service duplicating bridge logic.** Keep one source of truth for the bridge CLI and let the service
   import it, otherwise the two implementations drift the first time the response format changes.
+
+## 6. llama.cpp on an iGPU: VRAM budget and agent-framework wiring
+
+A local OpenAI-compatible server (`llama-server`) is the normal way to host a GGUF model for an agent
+loop. Two budgets decide whether a second model can coexist, and both are easy to get wrong.
+
+- **The KV cache is part of the VRAM bill.** KV size scales with context x cache type x layers: a
+  256k context with q8 KV filled an entire 8 GB Radeon 780M, so no second local model could load.
+  Size the context so weights + KV fit, then re-read
+  `/sys/class/drm/card*/device/mem_info_vram_used` after every start — host RAM headroom alone is not
+  enough on a shared-memory iGPU.
+- **Hermes refuses local models below 64K context.** Agent init raises
+  `ValueError: Model <id> has a context window of <n> tokens, which is below the minimum 64,000
+  required by Hermes Agent`. Start the server with at least `-c 65536` (llama.cpp) or set
+  `model.ollama_num_ctx`; a smaller window means the route never initializes.
+- **Hermes local routes are model aliases.** Register them under `model.aliases.<alias>` with `model`,
+  `provider` and `base_url` pointing at the local server; a `providers.<name>` entry describes a
+  remote endpoint. `~/.hermes/config.yaml` is guarded against direct file writes — use
+  `hermes config set` for every key, and remember it rewrites `api_key` values into env references
+  that must exist in the profile `.env`.
+- **Long context also costs host RAM.** A 64k q8 KV cache added several GB of resident memory and
+  pushed the host into critical memory pressure, where agent calls then fail for reasons unrelated to
+  the model. Measure the KV cost before choosing a context size; q4 KV or fewer offloaded layers are
+  the levers.
+- **Long-lived model servers belong in a user unit.** `systemd-run --user` or a
+  `~/.config/systemd/user/<name>.service` unit survives the agent's shell, while a plain background
+  job dies with it. The Hermes terminal tool tracks long jobs only through its own background mode —
+  shell-level `nohup ... &` wrappers are rejected.
+
+Recipe with exact commands and verification probes: `references/llamacpp-igpu-vram-and-hermes-wiring.md`.

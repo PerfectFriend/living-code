@@ -110,6 +110,49 @@ Model ids are endpoint-specific, not universal: on NVIDIA NIM, nemotron ids need
 
 Terminal commands can each gate on the owner's approval — run N per-job `hermes cron edit` switches as one shell-loop script so the owner approves once, not N times, and treat an approval-timeout block as a hard stop for that step: ask, do not re-run the command or reach the same outcome by another path.
 
+## Fallback chain construction
+
+The chain is built by the engine, not by prose. Two invariants decide its shape:
+
+1. **Requested pair first, always.** Build it as `[requested] + local_fallbacks + cloud_tail`. A
+   membership test such as `want in FREE_POOL` silently removes the local coder model from the
+   chain — the run then continues on the cloud pair and reports success, so the drift is invisible
+   unless the chain itself is printed.
+2. **Cloud tail ordered by the owner's rating.** Sort the tail by the rating table the owner
+   supplies, highest first, and exclude models that are not for the role class (translation,
+   calibration, physics) regardless of their rating. Do not merge `FREE_POOL` back into the sorted
+   tail: insertion order then places a lower-rated model ahead of a higher-rated one.
+
+Local fallbacks come before the cloud tail, because the owner's policy is that coders run on local
+models and the cloud is only a fallback when the local chain fails.
+
+Pool membership is **reversible**. When the owner re-admits a model he previously removed, restore
+it in the same change in: the engine allowlist, the dead-model list (if present), the roster gate
+allowlist, the Hermes provider catalog (`providers.<p>.models.<id>`) and the reasoning overrides.
+A removal in one layer only leaves the model half-available.
+
+Verify the effective chain instead of trusting the code: run one wrapper with `PYTHONUNBUFFERED=1`
+and grep its chain line. Python block-buffers stdout when piped, so without that variable the chain
+line never reaches captured output.
+
+A route that answers over raw HTTP but is not yet wired into the agent framework is a partially
+wired route — report it as such, never as an integrated local model.
+
+## Release-gate determinism
+
+The release gate is a deterministic reconciliation, so its inputs must be deterministic too:
+
+- **Count only open findings.** Counting every historical entry of a project's own defect registry
+  as a fresh finding makes the gate unsatisfiable — every project stays blocked forever and the
+  conveyor never ships. Scope the count to the current audit or to entries added since the previous
+  audit.
+- **Read pytest exit codes correctly.** `1` = tests failed, `5` = no tests collected, `4` = usage
+  error (for example an unknown option like `--timeout` when `pytest-timeout` is not installed).
+  Report a usage error as a broken gate script, not as a failing suite, and do not add a
+  plugin-dependent flag to a gate script without checking that the plugin is present.
+- **Absence of data is a failure, but stale data is not a finding.** A missing report fails the gate;
+  a report from an earlier cycle must not be counted as a new defect.
+
 ## Local-judge adapter contract
 
 A decision utility may depend on `logprobs` while the approved remote model returns only text. Probe the candidate pair raw first — one POST — and check whether the response carries `logprobs` at all; that answer decides whether the utility must move its verdict to the local judge. Keep the utility's command-line interface and output keys, but source the verdict from the local bridge:

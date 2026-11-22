@@ -53,6 +53,7 @@ The winning combination above (beforenm key, nonce as-is, tail tag) was found ex
 - Request URI must be absolute (`https://host/`) so h2 sends `:scheme`/`:authority`; a relative `/` is rejected by the server as an illegal header.
 - Send the request body via `send_request(req.map(|_| ()), false)` + `stream.send_data(body, true)`; read the RESPONSE from `resp.into_body().data()` — the request stream has no `recv_data`.
 - **Flow control**: for response bodies larger than the initial 65535-byte stream window (any FGET of a 64KB packet), call `rbody.flow_control().release_capacity(chunk.len())` after EVERY consumed chunk — otherwise the server stalls mid-body and the read hangs (symptom: body read stops at ~65526 bytes and never ends).
+- **The same window applies to the REQUEST body**: a request body larger than 65535 bytes (a 1MiB FPUT) must be sent in slices, waiting for the granted capacity between DATA frames (`poll_capacity`) — a single `send_data(whole_body, true)` never completes. Extract the file cycle into one function so the 64KiB and the 1MiB transfer share the path, and verify the download by sha256 rather than by length. Live-verified against xftp1.simplex.im: FPUT 1MiB → OK, FGET → 1048576 bytes decrypted, sha256 match.
 - `tokio::time::timeout` needs the tokio `time` feature — add `"time"` to Cargo.toml or the build fails with "could not find `time` in `tokio`".
 - Wrap response waits in `tokio::time::timeout` and add `eprintln!` checkpoints around send/await/read — a hung POST otherwise just looks like a silent timeout.
 

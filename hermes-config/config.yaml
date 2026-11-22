@@ -38,6 +38,8 @@ agent:
     sensenova-6.8-flash-lite: medium
     step-3.7-flash: medium
     space-bunny-alpha: medium
+    poolside/laguna-xs-2:
+      '1': medium
   service_tier: ""
   verbose: false
   run_budget_seconds: 2600
@@ -101,7 +103,7 @@ compression:
 cron:
   catch_up_missed: true
   script_timeout_seconds: 3600
-  max_parallel_jobs: 3
+  max_parallel_jobs: 8
   model: mistralai/mistral-large-4-1t-a52b
   model_provider: nvidia
 database:
@@ -185,6 +187,10 @@ model:
       model: qwen3.5-4B-super-coder.Q4_0.gguf
       provider: custom
       base_url: http://127.0.0.1:8082/v1
+    clef-flash-vulkan:
+      model: clef-flash-Q4_K_M
+      provider: custom
+      base_url: http://127.0.0.1:8083/v1
   base_url: https://integrate.api.nvidia.com/v1
   default: mistralai/mistral-large-4-1t-a52b
   provider: nvidia
@@ -346,6 +352,8 @@ providers:
       mistral-large-4: {}
       qwen3.8-flash-free:
         context_length: 65536
+      poolside/laguna-xs-2:
+        '1': {}
     discover_models: true
   codecraft:
     name: Codecraft
@@ -456,6 +464,15 @@ providers:
     discover_models: true
     model: orcarouter/auto
 
+  nvidia:
+    models:
+      minimax-m3:
+        1-flash: {}
+  custom-clef:
+    base_url: http://127.0.0.1:8083/v1
+    api_key: ${HERMES_PROVIDER_CUSTOM_CLEF_5398BA98_API_KEY}
+    models:
+      clef-flash-Q4_K_M: {}
 tts:
   provider: disabled
 local_runtime:

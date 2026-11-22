@@ -1,112 +1,78 @@
-# Living Code Conveyor/Queue System Reference
+# Living Code Conveyor — owner's folder semantics
 
-## Overview
-The conveyor system implements a project queue with automatic promotion from active development to "CompleteProjects" when a project reaches 100% completion (all plan items done, no hot files).
+Authoritative description of the project conveyor. The three folders have fixed roles:
 
-## Key Files
+| Folder | Role |
+|--------|------|
+| `LivingCode/Projects/` | **Queue** of projects waiting to be developed. The next project is taken from here. |
+| `LivingCode/Project1..Project4` | **Working slots** of the current development (4 concurrent slots). |
+| `LivingCode/CompleteProjects/` | **Released** projects: 100% cold code + final accompanying documentation. |
 
-| File | Purpose |
-|------|---------|
-| `QUEUE.json` | Master queue state: `queue[]`, `active[]`, `completed[]` |
-| `STATE.json` (per project) | Machine-readable status: `completion_pct`, `hot_files`, `cold_files`, `plan_total`, `plan_done`, `ready_for_publish` |
-| `agents/journal.md` | Structured event log with `[PROMOTION EVENT]` markers |
+## Release criteria (all three must hold)
 
-## QUEUE.json Schema
+1. `STATE.json.completion_pct == 100` — derived from the `- [x]` / `- [ ]` checkboxes of `PLAN.md`
+   by `scripts/generate_state.py` (plan without checkboxes yields `completion_pct = 0`, not a guess).
+2. **100% cold code** — no source file may be hot. A file is hot if its first line is the marker
+   `# HOT` or (no marker and) its mtime is younger than the cold window (48h by default).
+   `scripts/lord_of_code.py` owns the `# HOT` / `# COLD` stamping.
+3. **Lord's verdict `ГОРЯЧИЙ`** — a line `ВЕРДИКТ: <project> — ГОРЯЧИЙ` in `reports/lord*.md`.
+   Absence of a verdict is a blocker, never an implicit pass (VERIFICATION CONTRACT).
 
-```json
-{
-  "queue": [
-    {"name": "project-name", "source": "/path/to/source", "priority": 1, "added_at": "ISO8601"}
-  ],
-  "active": ["project1", "project2", "project3", "project4"],
-  "completed": [
-    "boss_fight_system",
-    {"name": "superguard", "promoted_at": "20260816_232832"}
-  ]
-}
-```
-
-- `queue[]`: Ordered by priority (lower = higher priority). Source can be local path or git repo.
-- `active[]`: Currently in `LivingCode/Projects/` - max 4-5 slots
-- `completed[]`: String for old entries, object with timestamp for new promotions
-
-## STATE.json Schema (per project)
-
-```json
-{
-  "project": "superguard",
-  "plan_total": 10,
-  "plan_done": 10,
-  "completion_pct": 100,
-  "hot_files": 0,
-  "cold_files": 71,
-  "last_coder_cycle": "cycle_12315",
-  "last_auditor_status": null,
-  "ready_for_publish": true,
-  "updated_at": "2026-08-16T23:28:32.751693"
-}
-```
-
-- `plan_total/done`: From PLAN.md checkboxes (`- [x]` / `- [ ]`)
-- `hot_files`: Modified in last 24h (Python files)
-- `cold_files`: Older than 24h
-- `ready_for_publish`: Derived: `completion_pct >= 100 AND hot_files == 0`
-
-## Promotion Flow
+## Release flow
 
 ```
-1. Coder finishes work → calls generate_state.py → STATE.json updated
-2. LV-promote-check (cron 10 * * * *) or LV-cycle-start (cron 0 */4 * * *) runs
-3. Checks all active projects: if ready_for_publish == true → promote()
-4. promote.py:
-   a. mv LivingCode/Projects/X → CompleteProjects/X_YYYYMMDD_HHMMSS
-   b. Remove X from active[], add to completed[] with timestamp
-   c. Pop next from queue[] (highest priority)
-   d. Copy from source (Backup/Projects/ or git clone)
-   e. Create STATE.json (0% complete) + empty PLAN.md
-   f. Add to active[]
-   g. Log [PROMOTION EVENT] to journal.md
+1. Slot passes all three criteria
+2. Working folder moves → CompleteProjects/<project>_<YYYYmmdd_HHMMSS>/
+3. Final accompanying dossier written inside the release (ФИНАЛЬНОЕ_ДОСЬЕ.md):
+   composition, code/doc line counts, structure, tests, verdict, git history, release path
+4. The released project is DELETED from Projects/ — the same work is never repeated
+5. The freed working slot receives the next queue project:
+   the LARGEST by amount of code and documentation (score = code lines + doc lines),
+   copied with `cp -a --reflink=auto` (CoW keeps disk usage down)
+6. `.queue_source` marker written into the slot; manifest CONVEYOR.json updated
+7. `[PROMOTION EVENT]` appended to agents/journal.md
+8. If the queue cannot cover the slots, it is refilled from the QUEUE.json catalog by priority
 ```
 
-## Cron Jobs
+Slot→project identity resolution order (a slot may hold a queue project or its own native
+project): `.queue_source` marker → `CONVEYOR.json` → `STATE.json["project"]` → folder name.
+A slot that holds a native project still releases into `CompleteProjects/`, and simply has no
+queue copy to delete.
 
-| Job ID | Name | Schedule | Script | Purpose |
-|--------|------|----------|--------|---------|
-| e14084e3c818 | LV-promote-check | 10 * * * * | promote_check.py | Hourly safety net for promotion |
-| e8d24ce90705 | LV-cycle-start | 0 */4 * * * | cycle_start_cron.py | 4-hour cycle start with Phase 0 promotion |
-
-Both deliver to Telegram (`deliver: telegram`) for visibility.
-
-## Scripts in this skill
-
-| Script | Purpose |
-|--------|---------|
-| `promote.py` | Core promotion logic - can be called manually: `python promote.py project-name` |
-| `promote_check.py` | Cron wrapper - exit 0 if promoted, 1 if none, 2 on error |
-| `generate_state.py` | Generates STATE.json from PLAN.md + evolution summaries + file mtimes |
-| `cycle_start.py` | Full cycle start with Phase 0 promotion check |
-
-## Testing Promotion Manually
+## Commands
 
 ```bash
-# Set project to 100% complete
-cd /home/thomas/LivingCode
-python3 -c "
-import json
-with open('Projects/superguard/STATE.json') as f: s=json.load(f)
-s['completion_pct']=100; s['plan_total']=10; s['plan_done']=10; s['ready_for_publish']=True
-with open('Projects/superguard/STATE.json','w') as f: json.dump(s,f,indent=2)
-"
-
-# Run promotion check
-cd /home/thomas/LivingCode/scripts
-python3 promote_check.py
+python3 scripts/conveyor.py scan              # queue ranking, slots, blockers, released history
+python3 scripts/conveyor.py run [--apply]     # conveyor run (dry-run by default)
+python3 scripts/conveyor.py claim Project1 superguard --apply   # manually put a queue project into a slot
+python3 scripts/conveyor.py status            # manifest dump
 ```
 
-## Edge Cases
+The hourly `LV-promote-check` cron runs `run --apply` through a small runner script in the
+profile's scripts directory. Keep `run` idempotent: a second run must not release the same slot twice.
 
-1. **Empty queue**: Promotion succeeds but no new project pulled → active slot count decreases
-2. **Multiple ready**: Processes sequentially in active[] order
-3. **Missing STATE.json**: Skipped with warning
-4. **Source not found**: Creates empty project directory with basic STATE.json + PLAN.md
-5. **Already in active**: Skip (idempotent)
+## Disk safety
+
+Queue projects can be multi-gigabyte. Copy with `cp -a --reflink=auto`, skip projects above the
+copy limit, and require free space above a safety floor before filling a slot. Report what was
+skipped instead of silently truncating the queue.
+
+## Verification
+
+`scripts/test_conveyor.py` runs the whole scheme on a temporary tree (root overridable through
+`LIVING_CODE_ROOT`) and asserts: release creates the release folder with source and dossier,
+the released project leaves the queue, other queue entries survive, the freed slot is refilled
+with the largest remaining project, a second run does not duplicate the release, the manifest and
+the journal marker exist.
+
+## Pitfalls
+
+- **Do not infer slot↔queue mapping from file names or git roots.** Working folders are separate
+  repositories; a Jaccard match over file names scores near zero and picking the "best" match
+  binds the wrong project. Use the explicit marker/manifest, and let the owner claim mappings.
+- **Do not release on `completion_pct` alone.** Half-finished projects with 100% checkboxes still
+  carry hot files and an unpassed gate; the three criteria are conjunctive.
+- **Do not delete a queue entry before the release exists.** Move first, then delete the queue
+  copy, then refill the slot — otherwise a crash between steps loses the project entirely.
+- **Never fabricate readiness.** A missing report, verdict or STATE.json is a blocker to report,
+  not a value to assume.

@@ -14,7 +14,7 @@ When disk usage is high and space must be freed by removing temporary files, cac
 - `/home/thomas/models/` and `/home/thomas/.cache/huggingface/` — model weights and HF hub data; see `references/cache-safety.md` for correct orphan-probe before any blobs removal
 - `/home/thomas/.venv-tts11/`, `/home/thomas/.cache/venvs/*/` — venv directories; never delete the venv folder itself, only use `uv cache clean` (venvs hardlink from cache, deleting cache entries unlinks only the cache name)
 - `/home/thomas/snap/` — snap application data (telegram-desktop, firefox, etc.); these are user apps, not junk
-- `/home/thomas/build/` — build infrastructure (android-sdk, gradle, tools, etc.); project scaffolding
+- `/home/thomas/build/` — build infrastructure (android-sdk, gradle, tools, rustup); the toolchains themselves are protected, but `/home/thomas/build/cache/` (cargo-target, go-build, uv/pip/npm caches) is regenerable build output and is the largest safe win on this host (see Pitfalls)
 - `/home/thomas/LivingCode/third_party/` — project dependencies; not system junk
 
 ## Procedure
@@ -41,6 +41,12 @@ When disk usage is high and space must be freed by removing temporary files, cac
 - **Leftover whole-directory copies** (e.g. `~/.hermes-transfer`-style snapshots) are removable only after grepping configs/cron/scripts for the absolute path; log/state.db mentions that are historical text do not count as references.
 - **`find -delete` blocked on Python interpreter directories**: recursive delete of paths under the running Hermes Python installation is unconditionally blocked by the agent runtime. Use `find ... -print0 | xargs -0 rm -rf` only on paths outside the agent's own process tree, or remove files individually with `rm` on safe targets.
 - **User-specific protected dirs**: never delete `/home/thomas/models/`, `/home/thomas/.cache/huggingface/`, `/home/thomas/.venv-*`, `/home/thomas/snap/`, or `/home/thomas/LivingCode/third_party/` — these contain intentional data (models, venvs, snap apps, project deps) and are not system junk.
+- **Rust build output is the fattest junk on this host**: `~/build/cache/cargo-target*` (tens of GB) is compiler output, not a toolchain — delete it wholesale and let the next build recompile. Keep `~/build/rust/rustup` and `~/build/rust/cargo` (crate registry). Before deleting, check `pgrep -x cargo`/`pgrep -x rustc`: removing a target dir under a running build breaks that build.
+- **Check occupancy before deleting any directory**: `lsof | grep -c "<path>"` — many open handles mean the dir is in use. `fuser -m <dir>` on a directory reports the WHOLE filesystem and is a false positive; use `lsof`, not `fuser`, for per-directory checks.
+- **A cache-path venv may be removed wholesale when nothing depends on it**: grep cron/systemd/scripts/skills for the path, then check `lsof` handles; with no references and no handles it is safe to delete — record that it must be rebuilt. (The uv-cache hardlink rule still applies to the cache itself: never delete the cache expecting a venv to survive by hardlink, and never delete a venv that references are found in.)
+- **HF: removing a whole unused model dir beats orphan-blob surgery**: if the model is not referenced anywhere (cron, skills, config, scripts), delete `models--<org>--<name>` entirely; the elaborate blob-orphan probe (see `references/cache-safety.md`) is only needed for partially used models.
+- **Flatpak: cache is disposable, config is not**: `~/.var/app/<app>/cache/*` is application cache and safe to purge; `~/.var/app/<app>/config` holds the profile/data — leave it alone.
+- **Protocol scratch dirs**: `~/.hermes/cache/scratch/tgt-*` are temporary agent build dirs — purge them when no CODER slot is running (`pgrep -af wrapper_project`); other roles (searcher, professor, media) эти worktree не используют, поэтому их слот можно чистить, не дожидаясь его конца. На этом хосте `tgt-*` вместе с `pytest-of-thomas` — десятки гигабайт.
 
 ## references/
 - `references/cache-safety.md` — decision table: which cache/state locations are safe to remove, how to verify each before deleting, regeneration cost, and a correct HF orphan-blob probe.

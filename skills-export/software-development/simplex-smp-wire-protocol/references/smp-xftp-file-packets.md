@@ -41,3 +41,13 @@ FNEW/FPUT/FDEL must carry a valid Ed25519 transmission signature (`verify_sign`)
 ## e2e test
 
 `tests/xftp.rs::xftp_file_roundtrip`: 40KB payload → 3 chunks → upload, description encode/decode round-trip, download on a fresh connection → byte-exact prefix + zero padding + digest match, impostor FDEL rejected, FDEL by sender → subsequent FGET `ERR NO_FILE`.
+
+## Streaming upload consistency rule
+
+The digest pre-scan and the upload MUST agree on the chunk boundaries, and the last chunk MUST be zero-padded before encryption:
+
+- chunk count = `ceil(padded_size / chunk_size)` — counting a partial last chunk twice advertises one chunk too many and a padded size larger than the bytes actually sent;
+- the digest covers the PADDED plaintext, so the last chunk on the wire must be padded to the length the digest and the description describe; encrypting it unpadded makes every non-multiple file fail the download's size/digest check;
+- a server answering `NO_FILE` for a chunk the client never sent is a chunk-boundary mismatch, not a missing file.
+
+Covered by `tests/xftp_stream.rs`: round-trip, byte-equality against the buffered API, and the exact-multiple case.

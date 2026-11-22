@@ -48,6 +48,23 @@ Detailed procedure for publishing the Living Code Protocol repository on GitHub.
 - Corrupted ref: delete broken ref file from `.git/refs/remotes/origin/` and retry.
 - `git push -u origin main` (or `--force` only with owner approval for intentionally superseded state).
 
+## Public mirror when GitHub Push Protection blocks the push
+
+Push Protection (`GH013: Push cannot contain secrets`) rejects any push whose *history* contains a secret, so a mirror repo cloned from a long-lived private repo can be unpushable — force-push included. Publish a squashed snapshot instead:
+
+```bash
+tmp=~/.hermes/cache/scratch/<mirror>-public && rm -rf "$tmp" && mkdir -p "$tmp"
+git archive HEAD | tar -x -C "$tmp"          # current tree only, no history
+rm -rf "$tmp/<secret-bearing-dir>"            # e.g. a skills export carrying live tokens
+cd "$tmp" && git init -q && git remote add protocol <remote-url>
+printf '# Public mirror\n\nSquashed snapshot; <secret-bearing-dir> excluded.\n' > PUBLIC_MIRROR.md
+git add -A && git -c user.name=... -c user.email=... commit -q -m "snapshot"
+git push -f protocol HEAD:main
+git ls-remote protocol main                   # proof: remote head moved
+```
+
+Rules: scan the *current* tree for token patterns before publishing (`git grep -lIE "bot-token|ghp_|gho_|sk-"`), exclude anything that matches, and state in the mirror README what was excluded and why. Re-run the same snapshot procedure on each protocol release; the mirror is a publication artifact, not a second repository with history.
+
 ## Pitfalls
 - **README mismatch**: repo contents don't match README.md → user treats it as sabotage.
 - **Force-push to wrong remote**: verify `git remote -v` and `git log --oneline origin/main -1` after fetch.

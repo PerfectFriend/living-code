@@ -181,3 +181,32 @@ git add <fixed_files> && git commit -m "fix: resolve CI failure" && git push
 gh pr checks --watch 2>/dev/null || \
   echo "Poll with: curl -s -H 'Authorization: token ...' https://api.github.com/repos/.../commits/$(git rev-parse HEAD)/status"
 ```
+
+---
+
+## GitHub Actions on a Rust + desktop-app monorepo
+
+### Inspecting runs and jobs
+
+- **`gh ... -q/--jq` REQUIRES `--json` in the same call** — without it the query is rejected ("cannot use `--jq` without specifying `--json`"), and `gh api .../jobs -q '...'` without `--json` returns a misleading 404 instead of data. Always pair them: `gh run list --json databaseId,status,conclusion,name,headSha -q '.[] | [.databaseId,.status,.conclusion,.name,.headSha[0:7]] | @tsv'`.
+- **`--workflow` matches the exact workflow NAME** — if the name drifts the filter silently matches nothing; list unfiltered (`gh run list --limit 5 --json ...`) and read `name` from the output instead.
+- **Job-level conclusions:** `gh api repos/:owner/:repo/actions/runs/<id>/jobs --json jobs -q '.jobs[] | [.name, (.conclusion // "running")] | @tsv'` — a run can be `completed/failure` while individual jobs show exactly which stage broke.
+- **Watch one run with `gh run watch <id>`**; for status checks spread across turns, ONE background poll loop beats N one-shot sleep jobs — each one-shot costs a round-trip and its output is stale on arrival.
+
+### Rust targets and cross-compiles
+- **`cargo build --target wasm32-unknown-unknown` failing with "could not compile `cfg-if`/`subtle`/`typenum`" means the TARGET is not installed, not that the code is broken** — the error names leaf crates. Fix: `rustup target add wasm32-unknown-unknown` as a workflow step BEFORE the build, then assert the artifact exists (`ls target/wasm32-unknown-unknown/release/*.wasm`).
+- **rusqlite cross-compiled to Windows needs `bundled` for that target only** — `[target.'cfg(windows)'.dependencies] rusqlite = { workspace = true, features = ["bundled"] }`; without it the linker hunts for a system sqlite3 the runner does not have.
+- **Protect a manually-verified target with its own CI job** (tests + release build under that target) — otherwise the next refactor silently breaks it.
+
+### Desktop (Tauri) frontend job in CI
+- **Tauri v2 on `ubuntu-latest` needs the webkit/gtk dev packages via apt BEFORE the frontend build** — `libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev` (adjust to the Tauri version's requirements); the failure otherwise surfaces as a missing `webkit2gtk` pkg-config deep inside the build.
+- **If the release builder runs `npm ci --omit=dev`, everything the build path touches must be in `dependencies`, not `devDependencies`** — `@types/*` needed by `tsc` and runtime libs both; otherwise the release typecheck fails on missing types while local dev passes.
+
+### Secret scanning in CI
+- **Block on a WORKTREE scan only**: `gitleaks detect --source . --config .gitleaks.toml --no-git`. History scans false-positive on fixtures and golden test vectors (BIP39 seeds, wire hex) — keep history scans out of the blocking gate and allowlist fixture/test-vector paths in `.gitleaks.toml`.
+- **Prefer targeted rules (token formats, PEM headers) over broad entropy/N-words rules** — entropy rules fire on prose and public test vectors, producing hundreds of noise hits that desensitize the gate.
+- **Validate workflow YAML locally before pushing** (`python3 -c "import yaml; yaml.safe_load(open('.github/workflows/x.yml'))"`) — a syntax error burns a full CI cycle to discover.
+
+### E2E smoke of a daemon (local or CI)
+- Run the release binary against a scratch config via env overrides — `NEXXUS_CONFIG_DIR=$SCRATCH NEXXUS_STORE=$SCRATCH/store.redb NEXXUS_API_ADDR=127.0.0.1:4010 NEXXUS_P2P_ADDR=127.0.0.1:4001` plus rate-limit caps — start it backgrounded with a pid file, `sleep` for bind, run the smoke script, assert the `N/N passed` line, then `kill $(cat pidfile)`.
+- **Verify the push itself before claiming anything about remote state**: `test "$(git rev-parse HEAD)" = "$(git ls-remote origin main | cut -f1)"` — a silently failed push leaves local and remote diverged with no error in the commit output, and every "it's live" claim then rests on nothing.

@@ -23,6 +23,17 @@ Spawn a subagent with an isolated context + terminal session.
 
 Config: `delegation.*` in `config.yaml`.
 
+#### Parallel children in one shared worktree
+
+Batch children share the parent's filesystem, so parallel dispatch is safe only when their file sets are disjoint. The four rules that make it safe:
+
+- **Give each child its own build directory** (`CARGO_TARGET_DIR` per child). A shared target dir serializes the children on cargo's build lock, so their suites appear to hang with no output.
+- **Forbid every git write command in the child.** The controller owns the commits, so no child can commit a sibling's half-written file; the controller stages by explicit path, never `git add -A`.
+- **Tell the children that a full-suite compile failure in a file they do not own means "blocked by a concurrent agent", never "fix it".** Otherwise a child "repairs" a sibling's in-progress file and the two children overwrite each other.
+- **A child's report is a self-report.** Verify any side effect yourself (read the file, run the test, check the remote) before reporting it as done.
+
+Results re-enter the conversation as new messages between turns, so keep doing independent work rather than polling transcripts; the runtime reports a child's live transcript path if you need to watch one.
+
 ### Cron (scheduled jobs)
 
 Durable scheduler — `cron/jobs.py` + `cron/scheduler.py`. Drive it via

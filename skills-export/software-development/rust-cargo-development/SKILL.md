@@ -56,10 +56,14 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
      - `put_chunk` is synchronous — do not `.await` it.
      - Use `hex_encode(&array)` → pass the array directly (`hex_encode(array)`); `&[u8; 32]` triggers `needless_borrows_for_generic_args`.
 
-5. **Commit and push.**
-   - `git add -A && git commit -q -m "feat(phaseN): <description>"`
-   - `git pull --rebase origin main && git push origin main`
-   - Rebase conflicts on non-Rust files (`.gitignore`, `package.json`, `bun.lock`, `.deb`): take the remote version, `rm` any deleted files still in the tree, then `GIT_EDITOR=true git rebase --continue`
+- **Commit and push.**
+  - `git add -A && git commit -q -m "feat(phaseN): <description>"`
+  - `git pull --rebase origin main && git push origin HEAD:main` — push `HEAD:<remote-branch>`, never the bare branch name: when the LOCAL branch has another name (e.g. `master` with a remote `main`), `git push origin main` dies with "src refspec main does not match any" and the stage silently stays unpushed.
+  - Rebase conflicts on non-Rust files (`.gitignore`, `package.json`, `bun.lock`, `.deb`): take the remote version, `rm` any deleted files still in the tree, then `GIT_EDITOR=true git rebase --continue`
+
+- **Push after every verified stage, not once at the end.** This owner's standing expectation is one GitHub push per finished stage whose tests and clippy are green, so a failed push, a rejected commit, or a dead session never costs a whole wave of work.
+  *Why:* the owner reviews and continues from GitHub — an unpushed stage is invisible to them and is lost entirely if the session dies mid-wave.
+  *Corollary:** a stage is "finished" only after its own gates pass; pushing an unverified stage moves the breakage to the remote instead of containing it.
 
 ## Pitfalls
 
@@ -145,11 +149,46 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 - **`write_file` overwrites an existing file completely.** Before editing a file you did not just create, `read_file` it first so `mod` declarations and existing imports are not lost.
   *Why:* `write_file` replaces the entire file body; `mod net; mod storage; mod tor;` disappears if not re-added.
 
+- **A scripted text replacement hits EVERY identical block unless the anchor is unique — count before replacing.** `s.replace(old, new, 1)` replaces the first OCCURRENCE, not the first INTENDED one; when two struct literals or two constructors are textually identical, the edit lands in the wrong function and the other one gets fields it has no variables for (the compiler then blames an unrelated line).
+  *Why:* `str.replace` has no notion of intent, and the diff is easy to misread as correct because the change is real — just in the wrong place.
+  *Fix:* before editing, assert the anchor is unique (`assert src.count(anchor) == 1`); if the count is higher, extend the anchor with the enclosing unique lines (the `fn` signature) instead of relying on the occurrence index. When a replacement must hit N identical sites, use `replace_all` deliberately and then verify EVERY site afterwards.
+  *Corollary:* after any multi-site scripted edit, re-read the edited regions (or grep for the inserted identifier) before building — the build error usually surfaces far from the wrong edit.
+
+- **Two constructors that delegate to each other are an infinite recursion that compiles cleanly.** Adding an explicit-settings constructor (`bind_plain_with_strict`) next to an existing one (`bind_plain_store`) and then making each call the other creates `A → B → A`: both calls are type-correct, so the compiler accepts it and the stack overflow appears only at runtime on the first call.
+  *Fix:* pick ONE primitive constructor that does the actual `TcpListener::bind` + struct construction, and make every other constructor delegate to it exactly one level deep (the env-driven one reads the env and calls the primitive; the explicit one calls the primitive directly). Never let two constructors call each other.
+
+- **`write_file` overwrites an existing file completely.** Before editing a file you did not just create, `read_file` it first so `mod` declarations and existing imports are not lost.
+
 - **`#[allow(unused_imports)]` must be on the same line as the import in clippy 1.99.** A separate `#[allow(unused_imports)]` line above a `use` statement does not suppress the lint.
   *Why:* Clippy 1.99 matches `#[allow]` attributes to the immediately following item only when they share a line.
 
 - **`clippy::unused_imports` is not a valid lint in rustc 1.99.** `#![allow(clippy::unused_imports)]` produces an `unknown lint` error.
   *Why:* The lint is `unused_imports`, not namespaced under `clippy::` in this toolchain version.
+
+### Import paths, small helpers, and signed payloads
+
+- **Resolve import paths from the defining module, not from guessed re-exports.** `use nexxus_core::keys::Identity` fails with E0432 when the item is defined in `keys::identity` and `keys/mod.rs` re-exports nothing — grep the dependency crate for `pub struct/fn <Item>` and import the full path; add a re-export at the parent module only when several consumers need the short path.
+  *Why:* E0432 names the module that was tried, not the one that exists; guessing re-export chains costs one full recompile per wrong guess.
+
+- **Reuse an existing workspace dependency before hand-rolling a helper.** If `hex`, `base64`, or `sha2` is already in the workspace root `[dependencies]`, reference it as `{ workspace = true }` in the consuming crate instead of writing `to_hex`/`from_hex` by hand; hand-rolled helpers are acceptable only when no dep exists — and either way they need roundtrip unit tests (encode→decode identity, odd-length rejection).
+
+- **Verify signatures against raw pubkey bytes via the dalek type directly** — `ed25519_dalek::VerifyingKey::from_bytes(&[u8; 32])` — not through wrapper modules that may not re-export the type.
+
+- **Canonical signed payloads: serialize integer money as a JSON STRING** (`"amount_micro":"1500000"`) so no consumer ever parses a float; build the canonical bytes as compact JSON with keys in sorted order and the `sig` field EXCLUDED; sign exactly those bytes and verify against the same reconstruction.
+  *Why:* key order and number-vs-string are the two classic cross-implementation verify breakers; fixing the canonical form once (sorted keys, string amounts, sig excluded) makes sign/verify deterministic across languages. Always add a tamper test: flip one field, assert verify fails.
+
+### Append-only journals (settlement/IOU-style ledgers)
+
+- **Recipe: O_APPEND + write + `sync_all()` per record, one JSON line per record, file created with mode 0600 (set at creation AND re-asserted on every append).** On load, parse line by line and SKIP malformed lines (count them, log via the event macro) — never fail the whole journal because one line is corrupt.
+  *Why:* a crash mid-append leaves a torn final line; failing startup on it turns one torn write into permanent data unavailability, while skipping it loses at most one record.
+- **Anti-replay: return the dedup set FROM `load()`** (`HashSet<(debtor, nonce)>` alongside the entries) so `append()` can reject a replayed nonce in O(1) without re-reading the file.
+- **Factor complex tuple returns into type aliases** (`pub type Seen = HashSet<([u8;32],[u8;32])>`) — clippy's `type_complexity` fires under `-D warnings` on raw multi-tuple signatures.
+- **Make an interim module LIVE instead of suppressing it:** wire `open()` + `load()` into the daemon's startup path (log the loaded count) so `dead_code` disappears for the whole struct; only the methods that await a named follow-up (transport ADR) keep an item-level `#[allow(dead_code)]` with a comment naming that follow-up. Per the dead-code rule below, the suppression must not be the resting state of a phase.
+
+### This workspace's binary crate has no `log` crate
+
+- **In `nexxus-node` use `crate::log_ev!("warn", "event.name", "key" => value, ...)` — `log::warn!` fails with E0433 because `log` is not in its Cargo.toml.** Grep the crate for the logging macro before reaching for an external logger.
+  *Why:* the daemon owns its structured event log; adding the `log` facade crate would split events across two backends, and the facade would have no logger installed anyway.
 
 ### Dead code across bin and test targets
 
@@ -178,7 +217,7 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 
 ### Post-audit hardening pass (P2P node)
 
-Full finding-class → fix map with proofs and pitfalls: `references/p2p-hardening-checklist.md`. Live WS probe: `scripts/ws_smoke.py`. Beyond the network rows there, the same pass covers: wire-parser property fuzz (proptest; variable-length fields u16+ — a u8 length wraps and is caught only by a decode→encode idempotence property), saturating money arithmetic (no `as i64` casts on u64 inputs), flock-based single-instance lock (create_new+remove is a TOCTOU race), random suffixes in test temp-file names (parallel tests otherwise collide on redb's file lock), `cargo audit` with `.cargo/audit.toml` `[advisories] ignore` for transitive advisories, and git-history secret scans + squash copy for external auditors.
+Full finding-class → fix map with proofs and pitfalls: `references/p2p-hardening-checklist.md`. Live WS probe: `scripts/ws_smoke.py`. Beyond the network rows there, the same pass covers: wire-parser property fuzz (proptest; variable-length fields u16+ — a u8 length wraps and is caught only by a decode→encode idempotence property), saturating money arithmetic (no `as i64` casts on u64 inputs), flock-based single-instance lock (create_new+remove is a TOCTOU race; lock the sidecar `.lock` file, never the data file — rename swaps the inode), atomic read-modify-write for whole-file snapshot stores (`update_store` holds the lock across load→mutate→save), versioned store envelopes with checksum + migration rollback (build+validate → backup → atomic replace), deterministic multi-process tests via test-binary re-exec with a ready/go barrier, random suffixes in test temp-file names (parallel tests otherwise collide on redb's file lock), `cargo audit` with `.cargo/audit.toml` `[advisories] ignore` for transitive advisories, and git-history secret scans + squash copy for external auditors.
 
 Always-on rules for any network-facing Rust node:
 
@@ -203,6 +242,7 @@ Always-on rules for any network-facing Rust node:
   *Why:* an inherited-`O_NONBLOCK` read path only bites when a read lands at the wrong moment, so a single green run is exactly the outcome the flake is designed to produce.
 - **When an intermittent failure appears in ONE target, re-run the whole suite before debugging that target.** An intermittent failure isolated to one test is usually a symptom of a shared-resource or timing regression (inherited socket flags, a shared port, a stale artifact), not necessarily a bug in that target — and running the target alone often makes it pass, hiding the real cause.
 - **A grep-for-'FAILED' loop counts a build failure as a pass**: when compilation fails, no `test result: FAILED` line is printed, so a loop that greps for failures reports 0/N on a broken build. Before trusting a 0-failures loop, assert the build itself succeeded (cargo exit code / grep for `^error`) and count `test result: ok` lines instead.
+- **`grep -c` exits 1 when the count is 0, so `cmd && grep -c … && next_step` silently SKIPS the rest of the chain exactly when the gate is clean.** Separate gate steps with `;` (or put `|| true` after the counting grep) and print the count yourself — otherwise a clean clippy run looks like a truncated script and the commit never happens. The same applies to `cargo test … | grep -E '^test result:'`: the pipeline's status is grep's, so a build error yields no match and short-circuits everything after it.
 
 - **A process-global env var used as a key is a shared test resource — give the library an explicit-key API instead of serialising the suite.** Two tests that each `set_var("SOME_KEY", <different value>)` corrupt each other under the default parallel scheduler, and the failure reads as a crypto bug (`decrypt+load with key`) rather than a race.
   **Fix shape:** keep the env-driven function for the binary, and add explicit variants that take the key as an argument:
@@ -217,6 +257,11 @@ Always-on rules for any network-facing Rust node:
   *Why:* `--test-threads=1` hides the race instead of fixing it, and it taxes every future test run in the
   suite. An explicit-key API also makes the crate usable from a library consumer, where process-global env is
   not available or is shared with the host application.
+- **An env var read in a hot path (per connection, per request) is process-global mutable state — freeze it into a scoped field at construction.** A server that reads `SMP_STRICT` per accepted connection means a test that flips the variable mid-run silently changes the behaviour of an unrelated connection, and two engines in one process cannot have different settings.
+  *Fix shape:* read the env ONCE in the constructor and store it on the object (`Engine.strict`, `Engine.allow_local_proxy`); add explicit constructors for tests (`bind_plain_with_strict`, `bind_plain_with_proxy_and_strict`) so the library never needs the env at all; keep the env-driven constructor as the thin wrapper the binary calls; pass the flag down as a function parameter (`handle_conn(..., strict, allow_local_proxy)`) and carry it in the per-connection context struct for handlers, so the per-request SSRF guard reads the frozen flag and never the process env.
+  *Why:* the environment is global mutable state shared by every thread in the process, so a per-connection read makes a connection's behaviour depend on when it happened to accept — the race passes in a serial run and fails under the parallel test scheduler, which is the opposite of what a one-shot green run proves.
+  *Verify:* a test that starts TWO engines with DIFFERENT settings in the SAME process and asserts the settings do not bleed — a test that exercises only one engine proves nothing.
+
 - **Use `Mutex::try_lock()` in async code, never `blocking_lock()`** — the latter panics inside a tokio runtime. Pattern-match `Ok(guard)` and read the inner value via `*guard`.
   *Why:* tokio's `Mutex` forbids blocking the runtime thread; `try_lock` returns `TryLockError` on contention instead of parking.
 
@@ -227,6 +272,10 @@ Always-on rules for any network-facing Rust node:
 
 - **`cargo test` accepts exactly one test-name filter.** `cargo test -p crate name_a name_b` is a CLI usage error, not a run; pass a single substring that matches the target tests (e.g. `cargo test -p nexxus-node is_rejected`).
   *Why:* libtest takes one FILTER positional after `--`; extra positionals are rejected before any test runs.
+- **A filtered run reporting `0 passed; N filtered out` matched NOTHING — it is not a green run.** The filter substring hit no test name, so zero tests executed while the exit code still says ok. Verify the filter selects something (`cargo test -p <crate> -- --list | grep <name>`) or run the crate unfiltered and sum every `test result:` line; never call a filtered run "passing" from its exit code alone.
+  *Why:* libtest exits 0 when the filter matches zero tests, so the run looks successful while proving nothing about the code.
+- **`cargo test` green does not imply clippy clean** — under `-D warnings` clippy fails on patterns rustc accepts and especially on `--all-targets` test code, so the same tree can give test exit 0 and clippy exit 101. Gate on both separately (`cargo test -p <crate>` AND `cargo clippy -p <crate> --all-targets -- -D warnings`), each redirected to a log whose `^error` line count is the gate, not the exit code alone.
+  *Why:* the two tools lint different surfaces; only the error count in the full log says how bad the clippy failure is.
 
 ### Tor / arti-client integration (feature-gated)
 
@@ -249,6 +298,10 @@ Always-on rules for any network-facing Rust node:
 ### Git rebase push workflow
 
 - **Always `git pull --rebase origin main` before pushing.** The remote may have diverged; rebasing keeps a linear history on `origin/main`.
+- **Stage by explicit path whenever another process may be editing the same worktree — `git add -A` sweeps half-written files into the commit.** After staging, run `git status --short` and confirm only the intended paths are staged before committing.
+  *Why:* a parallel agent, a background job, or an editor can leave unrelated modifications in the tree, and `git add -A` cannot tell them apart from yours — the commit then lands work you never read.
+- **A pushed commit with the wrong message is recoverable without a rebase: `git reset --soft <base>`, recommit the same content by path, then `git push --force-with-lease`.** Use `--force-with-lease`, never a bare `--force` — it aborts if the remote moved.
+  *Why:* the content is already correct, so rewriting history preserves the work instead of redoing it; the lease refuses to clobber a commit you have not seen.
   *Why:* Direct push on a diverged branch is rejected; rebase reapplies local commits on top of remote `main`.
 
 - **On conflict with non-Rust files (`.gitignore`, `package.json`, `bun.lock`, `.deb`), take `theirs`, delete leftover files, and continue.** `git checkout --theirs <file>` then `rm` deleted-still-present paths, then `GIT_EDITOR=true git rebase --continue`.
@@ -309,7 +362,7 @@ Always-on rules for any network-facing Rust node:
    - `AUDIT_REPORT_<YYYY-MM-DD>.md` — findings table (module, problem, status, fix), verification results, remaining risks.
    - `USER_GUIDE_<YYYY-MM-DD>.md` — CLI interface, wire protocol format, opcodes table, payload structures, API signatures, architecture overview, limitations.
 
-5. **Commit and push.** `git add -A && git commit -m "...", then `git pull --rebase origin main && git push origin main`.
+5. **Commit and push.** `git add -A && git commit -m "..."`, then `git pull --rebase origin main && git push origin HEAD:main` (push `HEAD:<remote-branch>` — `origin main` fails when the local branch carries a different name).
 
 **Responding to an external audit report** (report arrives as an attached file, re-audit of a previous one):
 1. Read the report fully; list every finding with its ID and severity.
@@ -356,6 +409,8 @@ Always-on rules for any network-facing Rust node:
 - `manual_range_contains` — `x >= a && x <= b` → `(a..=b).contains(&x)`.
 - `unnecessary_min_or_max` — `end.min(65535)` on a `u16` is a no-op; write `end`.
 - `unused_must_use` — `pbkdf2::pbkdf2(...)` returns `Result`; bind it (`let _ = ...`) instead of dropping it.
+- `assertions_on_constants` — `assert!(DEFAULT_ROTATE_EVERY > 0)` on a `const` is a compile-time-known truth: clippy reports "this assertion has a constant value" and `-D warnings` turns it into a build failure. Write `const { assert!(DEFAULT_ROTATE_EVERY > 0) }` when the point IS the constant, or compare through a runtime value (`assert!(cfg_value > 0)` where `cfg_value` comes from a config) when the test means to assert a runtime property. Dropping the assertion is also fine when another test already pins the constant's value.
+  *Why:* the lint fires on any assertion whose operands are const-evaluable, and it fires in TEST targets too — so a test that merely documents an invariant can break the clippy gate of an otherwise clean crate.
 
 **Prefer `pub mod` over `#[allow(dead_code)]` for public API.** A `pub fn` inside a private `mod` is still dead code under `-D warnings`; making the module `pub` makes the item reachable and the lint disappear — the same outcome without a suppression.
 *Why:* suppressions hide genuinely unreachable code; `pub mod` makes the API intentionally public.
@@ -406,6 +461,9 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 Exit only when all three report clean.
 
+- **Library-hygiene gates belong in a script, not an ad-hoc grep.** `scripts/check_no_unwrap.sh` (in this skill) asserts zero `.unwrap()`/`.expect()` in library code: it splits each `src/*.rs` at the first `#[cfg(test)]` marker and scans only the production prefix, so test-module unwraps cannot mask a production panic path. A naive `grep -cE '\.unwrap\(\)|\.expect\(' src/*.rs` counts test code too and yields a number you cannot act on.
+  *Why:* the panic-free-library rule is only enforceable if the gate is mechanical — a manual grep count drifts as the file grows and silently starts counting the wrong lines.
+
 - **execute_code caps at 300 s — a full `cargo test -p nexxus-node` after touching shared modules exceeds it and kills the kernel mid-run.** Run long cargo commands via `terminal(timeout=600)` or `terminal(background=true, notify=true)` + `process_manage`; a foreground `terminal` also caps at 600 s, above which the command auto-becomes a tracked background process. When backgrounding a chain that ends in `git add -A && git commit`, do not edit repo files until the job's completion notification arrives — the add would sweep half-written edits into the commit.
 
 ## Phase-gated verification for multi-phase plans
@@ -419,6 +477,13 @@ When work proceeds as a written plan with phases, gate EVERY phase — do not ba
 - **`pkill -f`/`pgrep -f` do not see environment variables** — a daemon started as `NEXXUS_DATA_DIR=... exec nexxusd` has the env only in its environ, not its cmdline, so a `-f` pattern on the data dir never matches. Use `pkill -x nexxusd` (exact process name) or match on the binary path.
   *Why:* proc cmdline contains argv only; env lives in `/proc/<pid>/environ`, so arg-pattern matching silently misses processes launched with env prefixes.
 - **Write probe/smoke scripts with `write_file`, not heredocs or `python3 -c` in the terminal** — inline script execution in a compound command waits for approval and can be blocked wholesale; a script file on disk runs immediately. Reusable WS smoke template: `scripts/ws_rpc_smoke.py` (fresh connection + auth per call, see the WS rule above).
+- **Give every scratch script a unique name — the scratch dir survives across sessions, and a refused overwrite means the OLD script still runs.** `write_file` refuses to overwrite a file it has not read in the current task; the refusal is reported, but a later `bash <same path>` executes the previous session's script anyway. A stale `commit.sh` will happily commit the current work under an old message.
+  *Why:* the scratch directory is shared long-lived state while the tool's read-before-write guard is per-task; the mismatch turns "my script" into "someone else's script" with no error at the moment of execution.
+  - **The same trap applies to a repo file you were rewriting**: after a refused write the file on disk still holds the PREVIOUS content, so the next build/test compiles the OLD file. A compile error naming a symbol you just deleted (e.g. a temporary debug accessor you removed in the same edit) is the symptom of the stale file, not of the new code. Re-read the file, write it again, and only then build — never treat the refused write as "the edit landed but the compiler is confused".
+  *Fix:* prefix scratch scripts with the task or branch (`w4_rewrite_33.sh`), or read the file and assert its content before reusing a path. After ANY refused write, treat that path as UNKNOWN content — never execute it, and write the new script under a fresh name.
+- **Run multi-step shell through a script file, not an `&&` chain in a command string.** A compound command passed to the terminal tool can be re-parsed so that a later segment becomes part of an earlier `export` (`export: --offline: not a valid identifier`); the shell then runs a truncated command and the failure points at the wrong thing.
+  *Why:* the command string travels through a wrapper that treats `&&` as an argument separator for the preceding assignment, so the chain's tail silently changes meaning.
+  *Fix:* write the whole sequence into a `.sh` file and run `bash file.sh` — one command, one failure message, and the script is re-runnable and auditable.
 - **Foreground terminal commands reject `&` backgrounding** — start daemons with `terminal(background=true, notify=...)`, then run probes in follow-up calls.
 
 ## Offline cargo registry

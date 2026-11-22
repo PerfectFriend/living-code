@@ -1,6 +1,6 @@
 ---
 name: living-code-pipeline
-description: Use for Living Code routing, cron stages, model switches, and repository publication with three-language localization.
+description: Use for Living Code cron stages, model routing, conveyor.
 version: 1.3.0
 author: Hermes Agent
 license: MIT
@@ -26,7 +26,9 @@ Use when you need to:
 - Add or remove a stage in the pipeline
 - Review the monitoring and telemetry provided by the living-code-supervisor
 
-## Pipeline Overview (4-hour cycle)
+## Pipeline Overview (target stage map)
+
+This is the intended stage map, not a snapshot of the live registry — several stages may not be registered yet. Verify what actually runs with `hermes cron list` before planning work on a stage, and treat a missing stage as unbuilt rather than broken.
 
 The pipeline executes in a strict sequence with only one heavy reasoning agent active at a time. Lightweight tasks (no_agent or short-prompt roles) can run in parallel. Model routing is system-wide: every remote role uses the approved protocol pair, so the distinction between stages is scheduling and prompt depth, not a second hidden model.
 
@@ -52,30 +54,82 @@ The pipeline executes in a strict sequence with only one heavy reasoning agent a
 - backup-skills-to-flash (daily 03:00)
 - LLM Keys Monitor (every 30min)
 
-### NEW: Queue/Conveyor System (promotion flow)
+### Conveyor System (owner's folder semantics — authoritative)
+| Folder | Role |
+|--------|------|
+| `LivingCode/Projects/` | **Queue** of projects. The next project is taken from here. |
+| `LivingCode/Project1..Project4` | **Working slots** of the current development (4 concurrent slots). |
+| `LivingCode/CompleteProjects/` | **Released** projects: 100% cold code + final accompanying documentation. |
+
 | Schedule | Job | Description |
 |----------|-----|-------------|
-| **10 * * * *** | **LV-promote-check** | Hourly check: if any active project has `completion_pct >= 100` and `hot_files == 0` in STATE.json → promote to CompleteProjects, pull next from QUEUE.json | no_agent |
+| **10 * * * *** | **LV-promote-check** | Hourly conveyor run: release ready slots, refill freed slots from the queue | no_agent |
 | **0 */4 * * *** | **LV-cycle-start** | 4-hour cycle start: promotion check (Phase 0), git pull all repos, Tailscale mesh, model registry, chronicle, encrypted_comm briefing | no_agent |
 
-**Conveyor Logic:**
-1. Coder completes project → updates STATE.json (`completion_pct=100`, `hot_files=0`, `ready_for_publish=true`)
-2. LV-promote-check (hourly :10) or LV-cycle-start (4-hour :00) detects readiness
-3. Project moved: `LivingCode/Projects/X` → `CompleteProjects/X_YYYYMMDD_HHMMSS`
-4. Next project pulled from `QUEUE.json` (priority order) → copied from `Backup/Projects/` or git cloned
-5. New project gets `STATE.json` (0% complete) + empty `PLAN.md` → added to `active` list
-6. Event logged to `agents/journal.md` with structured `[PROMOTION EVENT]` marker
+**Conveyor logic:**
+1. A slot is releasable only when all three hold: `completion_pct == 100`, **100% cold code**
+   (no source file marked `# HOT` and none modified inside the cold window), and the Lord's
+   verdict `ГОРЯЧИЙ` in `reports/lord*.md`. Missing data = not releasable, never "assumed ready".
+2. Release: the working folder moves to `CompleteProjects/<project>_<timestamp>/` together with
+   a final accompanying dossier (composition, code/doc line counts, structure, tests, verdict,
+   git history, how it reached release).
+3. The released project is **deleted from `Projects/`** so the same work is never repeated.
+4. The freed working slot receives the next queue project — the **largest by amount of code and
+   documentation** (score = code lines + documentation lines) — copied into the working folder.
+5. The queue is refilled from the `QUEUE.json` catalog (by priority) when it cannot cover the slots.
+6. Slot→project identity lives in the manifest `LivingCode/CONVEYOR.json` plus a `.queue_source`
+   marker written into the working folder; the event is logged to `agents/journal.md` as
+   `[PROMOTION EVENT]`.
+
+Full procedure, commands, release criteria and the end-to-end test: `references/conveyor-system.md`.
 
 ## Model and Judge Assignment
 
 Treat model routing as a system-wide invariant, not a per-file edit.
 
-- **Remote protocol policy**: one approved `(model, provider)` pair for all remote roles. Current repository policy is `nvidia/nemotron-3.5-super-vl-120b-a12b` via `nvidia`. The retired model `nvidia/nemotron-3.5-lightning-30b-a3b` is banned by owner mandate: it destroys code (empty strings, brackets, hallucinated comments instead of real ones). Any role or wrapper passing lightning is a defect — destroy it everywhere before committing.
+- **Remote protocol policy**: one approved `(model, provider)` pair for all remote roles (quality-check stack: auditor → lord → producer → inquisitor → critic → super-supervisor). Read the live pair from the engine (`PROTOCOL_MODEL` / `PROVIDER` in `scripts/living_code_agent_wrapper.py`) — prose in this skill goes stale. The retired model `nvidia/nemotron-3.5-lightning-30b-a3b` is banned by owner mandate: it destroys code (empty strings, brackets, hallucinated comments instead of real ones). Any role or wrapper passing lightning is a defect — destroy it everywhere before committing.
+- **Role split**: coders run on the local alias (`provider: custom`), the whole quality-check stack runs on the cloud pair. Local model calls must never overlap — one request at a time, one slot at a time. The fallback chain (primary cloud pair → backup cloud model) is declared in the engine (`FREE_POOL` plus the nvidia tail of `ALLOWED_PAIRS` / preference map) — read it there, never restate it in prose.
+- **The requested pair is always first in the chain.** Build the chain as `[requested] + local_fallbacks + cloud_tail`; never gate inclusion on membership in `FREE_POOL` — a test like `want in FREE_POOL` silently drops the local coder model, the run continues on the cloud pair and still reports success, so the drift is invisible unless the chain itself is printed.
+- **The cloud tail is ordered by the owner's rating and nothing else.** Sort it by the rating table the owner supplies, highest first, and exclude models that are not for the role class (translation, calibration, physics) even when their rating is high. Do not merge `FREE_POOL` back into the sorted tail — insertion order then places a lower-rated model ahead of a higher-rated one.
+- **Local fallbacks precede the cloud tail**, because the owner's policy is that coders run on local models and the cloud is only the fallback when the local chain fails.
+- **Pool membership is reversible.** The owner curates the pool after reading about models, so re-admitting one means restoring it in the same change across the engine allowlist, the dead-model list, the roster gate allowlist, the Hermes provider catalog and the reasoning overrides. Only the owner-mandated bans are permanent.
 - **Role differentiation**: distinguish roles with prompts, skills, tools, timeout, and budget. Do not hide alternate remote models in wrapper arguments, fallback pools, roster checkers, or live cron pins.
 - **Local judge**: Laya is a local decision component, not a remote fallback. Keep the bridge cold-path-capable; a warm service may be installed but must remain disabled unless the owner explicitly enables it.
 - **Single source of truth**: keep the repository registry, wrappers, allowlists, roster snapshot, live Hermes config, live cron pins, the session compressor (`compression.compressor_model`), and MoA presets on the same pair.
 
 Before changing policy or adding the local judge, follow `references/model-routing-and-local-judge.md`.
+
+## Slot scheduling, budgets and timeouts (always-on)
+
+These rules decide whether the pipeline runs at all. Apply them to every slot you add or retune.
+
+- **Budget must fit the window with headroom.** Keep a slot's budget at least ~300s below the
+  job's script timeout. After the model returns, the slot still owes report writing, commit and
+  delivery; a budget that reaches the timeout guarantees the scheduler kills the slot *after* the
+  work, leaving the changes uncommitted and the slot reporting nothing.
+- **Sum the budgets that share an hour.** All budgets scheduled inside one hour (coders + cloud
+  roles + triggered roles) must fit inside 3600s. The model lock turns an oversubscribed hour into
+  deadline failures for whoever waits — the role fails with no deliverable while the lock is busy.
+- **One heavy agent at a time: rotate, don't parallelize.** With four coder slots use
+  `M 0-23/4`, `M 1-23/4`, `M 2-23/4`, `M 3-23/4` so exactly one coder starts per hour and every
+  project comes back every 4 hours. Same pattern for cloud roles: give each its own minute window
+  (`:07`, `:13`, `:37`, `:43`, `:49`) instead of stacking them.
+- **Enforce the model timeout yourself.** `subprocess.run(..., capture_output=True)` kills only the
+  direct child; the agent's grandchildren inherit the stdout pipe, so `communicate()` blocks until
+  they exit and the slot outlives its own budget. Run the child in a separate session, kill the
+  whole process group with SIGKILL on timeout, and write output to temp files instead of pipes.
+  Probe: `scripts/test_timeout_group.py`.
+- **A timeout without a deliverable is not a failed slot.** If the timed-out attempt wrote nothing
+  to disk, no side effects happened, so the next model in the chain may be tried safely. Split the
+  slot budget across the chain (first attempt ≈60%, remainder to the fallback) so a hanging primary
+  cannot starve the backup.
+- **Adding a model to the allowlist can take down every role.** The engine asserts at import that
+  the allowlist and its dead-model list are disjoint; adding a verified model while it is still
+  listed as dead fires that assert and kills all wrapper roles at once. Verify the model live,
+  then remove it from the dead list in the same change.
+- **Cron scripts are files, not commands.** `hermes cron create --script` accepts a filename
+  relative to the profile's scripts directory (not a command, not an absolute path). Put a small
+  shell runner there and point the job at it.
 
 ## Self-HPO cycle (H-step / P-step)
 
@@ -123,9 +177,9 @@ No human confirmation is needed. If verdict is not `ГОРЯЧИЙ` or `l3_criti
 
 ## Telegram delivery from role prompts
 
-All report delivery in role prompts and wrapper scripts goes via `curl` + Telegram Bot API (`sendDocument`), NOT through `hermes send` or `--profile cathedral`. The Hermes gateway may be blocked from self-restart; bypass it entirely.
+Report delivery is owned by the ENGINE, not by the role: the role writes an MD file and hands it over; `living_code_agent_wrapper.py` → `deliver_role_digest()` sends exactly ONE document via the Cathedral Bot API (`sendDocument`, `chat_id=-1004431090317`, `message_thread_id=252`, token read at runtime from `~/.hermes/secrets/cathedral_bot_token`). Role prompts must say «Отчёт НЕ отправляй сам» — a self-sending role produces two documents per run.
 
-Primary bot: **GodModeCoder** (owner preference, token at runtime from the profile's `.env`). Fallback bot: **Cathedral** (8883516682, stable under load) — use it when GodModeCoder returns HTTP 429 Too Many Requests.
+The direct `curl` + Bot API path remains valid only for scripts that do NOT go through the wrapper (e.g. `supervisor_cron.py`) and as a 429 fallback between bots: `curl -s -X POST "https://api.telegram.org/bot<TOKEN>/sendDocument" -F chat_id=-1004431090317 -F message_thread_id=252 -F caption="Отчёт <role>" -F document="@/home/thomas/LivingCode/reports/<file>.md"`. Never `hermes send`.
 
 Replace every `hermes send --to telegram ... MEDIA:<path>` with:
 
@@ -168,28 +222,25 @@ Do not hand-edit `~/.hermes/config.yaml` or `~/.hermes/cron/jobs.json`; the CLI 
 3. Write invariant tests first: every active routing layer must resolve to exactly the approved pair, and wrappers must not carry hidden model arguments.
 4. Update the engine allowlist/fallback pool, roster checker, repository cron registry, wrapper invocations, roster snapshot, Hermes config, fallback list, compressor model, MoA presets, and live cron pins as one change.
 5. **Retire the old model everywhere.** Grep the entire repo, `~/.hermes/`, and all wrapper/prompt/script files for the old model id. Zero matches must remain in active routing layers (historical entries in `detail`/`last_error` logs are archival, not active).
+   - Full purge (owner demand: "the model must not exist anywhere") additionally covers: `agent.reasoning_overrides.<id>` and `providers.<p>.models.<id>` in the Hermes config (CLI-only: `hermes -p default config unset "providers.<p>.models.<id>"` — direct file writes are refused by a guard, and the exact nested path must be discovered by walking the YAML, not guessed); role prompt text in the live registry (`hermes -p default cron edit <id> --prompt "<text>"` — the model name often lives in prose, not in routing fields); quota-state JSON; inference-receipt logs; skill prose in the active profile and its `skills-export/` copy; the repo's `hermes-config/config.yaml` copy; and the `orchestration/jobs/jobs.json` mirror, which must be re-copied from the live registry after any registry edit.
+   - Another profile's skills/cron/memories are out of scope without an explicit owner instruction: report them as leftovers instead of editing them.
 6. If a decision utility depended on a capability the new remote model lacks, preserve its public contract and adapt the backend to the local judge. Never fabricate capability data.
 7. Merge the repository change before switching live routing; a worktree edit does not affect the live symlinked runtime.
 8. Verify by reading back config, fallback, and cron state, then exercise a real role, a tool call, and the local-judge cold path.
-+
-+### Model Ban Lift & New Model Access (2026-11-08)
-+
-+**Main change**: `BANNED_MODEL_SUBSTRINGS` is now empty `()` — nemotron substring ban is temporarily lifted.
-+All NVIDIA free-tier models are now accessible with Spain IP + phone verification (no card required).
-+
-+**Previously banned models now get a chance**:
-+ - `nvidia/nemotron-3-ultra-550b-a55b` — previously hard-banned, now accessible via free tier
-+ - `nvidia/nemotron-3.5-lightning-30b-a3b` — previously banned, now accessible  
-+ - `nvidia/nemotron-3.5-super-vl-120b-a12b` — previously discussed, now accessible
-+ - `minimaxai/minimax-m3.1-flash` — was in HISTORICALLY_DEAD, now valid free-tier model
-+ - `z-ai/glm-5.3-flash` — strong reasoning model, now accessible
-+ - `google/gemma-4-31b-it` — now accessible
-+
-+**Verification Contract replaces old ban**: The `VERIFICATION_CONTRACT` main law ("NE SAY WHAT YOU CANNOT PROVE") is the new safeguard instead of blanket model prohibitions. Models are tried via live request; if they can't prove results, the model states "Не сумел — прямо скажи: Не_FAILED!"
-+
-+**Current ALLOWED_PAIRS** (as of 2026-11-08): Only `("mistralai/mistral-large-4-1t-a52b", "nvidia")` is active in the engine, but all other NVIDIA free-tier models are accessible if explicitly requested. Expansion of ALLOWED_PAIRS to include additional models requires owner protocol revision across 5+ synchronized files (see `references/model-routing-and-local-judge.md`).
-+
-+**Pitfall**: Assuming a model is "banned" when it only has a temporary substring ban. Always check `BANNED_MODEL_SUBSTRINGS` current value before assuming inactivity. The verification contract provides the active safeguard, not model substring checks.
+
+### Model access and bans — read the engine, not this prose
+
+- The engine owns `BANNED_MODEL_SUBSTRINGS` and a `HISTORICALLY_DEAD` list, and both are enforced
+  at import time. Read their current values from `scripts/living_code_agent_wrapper.py` before
+  assuming a model is reachable or forbidden — prose about access goes stale.
+- A model can be available at the provider and still be refused by the engine. Prove access with a
+  live request (non-empty answer, expected tool behaviour), then add it to the allowlist **and**
+  remove it from the dead list in the same change — otherwise the import-time assert kills every
+  wrapper role at once.
+- The owner's standing ban on the nemotron family is a mandate, not a temporary flag: any role,
+  wrapper, allowlist or registry entry passing nemotron is a defect to remove.
+- Under the VERIFICATION CONTRACT the safeguard is proof, not prohibition: a model that cannot
+  demonstrate its results must say so instead of producing plausible output.
 
 Detailed layer map, test shapes, and verification commands: `references/model-routing-and-local-judge.md`.
 
@@ -202,21 +253,22 @@ The `living-code-supervisor` job runs at T+95min and:
 - Sends the report as a media attachment to Telegram (to avoid spam filters)
 - Optionally exits with error code if any critical jobs failed, alerting the user
 
-## Professor/Searcher Knowledge Pipeline (Current State)
+## Professor/Searcher Knowledge Pipeline
 
-The Searcher → Professor knowledge flow is now optimized:
+Searcher → Professor flow is file-based: Vault Учебник.md → `knowledge-base/` → `journal.md`.
+No broadcast to running sessions.
 
-| Agent | Schedule | Current Behavior | Status |
-|-------|----------|------------------|--------|
-| **Searcher** (LV-searcher) | `50 * * * *` (every hour at :50) | Finds AI/Code trends, writes to Vault Учебник.md with 🔴 markers | ✅ Operational |
-| **Professor** (LV-professor) | `*/30 * * * *` (every 30 min) | Reads Vault Учебник.md, studies ALL 🔴 topics per run, changes to 🟢, writes to `knowledge-base/` | ✅ **Fixed** — batch processes, no backlog |
+| Agent | Behavior |
+|-------|----------|
+| **Searcher** (LV-searcher) | Finds AI/code trends, writes topics with 🔴 markers into the Vault textbook |
+| **Professor** (LV-professor) | Studies the 🔴 topics, flips them to 🟢, writes into `knowledge-base/` |
 
-**Knowledge exchange mechanism**: File-based via Vault Учебник.md → `knowledge-base/` → `journal.md`. No active broadcast to running sessions.
+Both are cloud roles: give each its own minute window and budget so they never collide (see
+"Slot scheduling, budgets and timeouts"). Read their live schedule from the registry
+(`hermes cron list`) — schedules get retuned, do not copy numbers into this skill.
 
-### Knowledge Source Consolidation
-- **Primary**: `/home/thomas/Documents/ObsidianVault/Учебник.md` — single source of truth (316 lines, all topics 🟢)
-- **Deprecated**: `/home/thomas/GodModeCoder/Учебник.md` — outdated
-- **Deprecated**: `/home/thomas/LivingCode/textbook/` — legacy directory format
+**Knowledge sources**: `/home/thomas/Documents/ObsidianVault/Учебник.md` is the single source of
+truth; `GodModeCoder/Учебник.md` and `LivingCode/textbook/` are deprecated.
 
 ## Pitfalls and Troubleshooting
 
@@ -225,6 +277,9 @@ The Searcher → Professor knowledge flow is now optimized:
 - **Read-only inspection**: Prefer `read_file`/`search_files` over terminal scripts for inspection — terminal commands can each gate on the owner's approval, and large output (cron lists, job transcripts, diffs) truncates; redirect anything big to a scratch file and read it back. Never start a search pattern with a dash: it is passed to ripgrep as a flag — escape it (`\-\-model`) or match the bare token.
 - **Approval batching**: Each terminal command can cost one owner approval — run multi-job live switches (N × `hermes cron edit`, config sets) as one shell-loop script. An approval-timeout block is a hard stop: ask, never retry and never reach the same outcome by another path.
 - **Duplicate fallback retry**: A one-model policy must not put the same pair into the engine twice; deduplicate the chain and let a failed attempt terminate cleanly.
+- **Chain order is not evidence of order.** Print the effective chain by running one wrapper with `PYTHONUNBUFFERED=1` and grepping its chain line: Python block-buffers stdout when it is piped, so without that variable the chain line never reaches captured output and you end up "verifying" a stale chain from a log file.
+- **pytest exit codes are not interchangeable.** `1` = tests failed, `5` = no tests collected, `4` = usage error (for example an unknown option such as `--timeout` when `pytest-timeout` is not installed). Report rc=4 as a broken gate script, not as a failing suite, and never add a plugin-dependent flag to a gate script without checking that the plugin exists.
+- **A gate that counts historical records can never pass.** If the release gate counts every entry of a project's own defect registry as a fresh finding, every project stays blocked forever and the conveyor never ships. Scope the count to the current audit or to entries added since the previous audit; absence of fresh data is a pass, stale data is not a finding.
 - **Capability regression**: `logprobs` and similar provider features are not interchangeable with a plain confidence value. Keep the decision utility's CLI stable and move the verdict to the local judge rather than silently changing its semantics.
 - **Optional warm service becomes mandatory**: Installation may provide a warm unit, but the bridge must still work when the service is stopped and the unit must not be enabled by default.
 - **Unrelated dirty worktree**: Never stash, reset, stage, or commit foreign edits. Use a dedicated worktree and explicit file paths. The live runtime is the primary checkout behind the `~/.hermes/scripts` symlink — deploy into it after committing, and when a dirty primary file overlaps your branch edit, three-way merge that file by hand (`git merge-file`: primary working copy as ours, merge-base blob as base, branch blob as theirs) instead of stashing.
@@ -233,9 +288,9 @@ The Searcher → Professor knowledge flow is now optimized:
 - **Path issues**: All paths should be resolved via the unified path resolver (`/home/thomas/.hermes/scripts/paths.py`). Avoid hardcoded Windows or absolute paths.
 - **Overlapping heavy agents**: Ensure only one long-running reasoning stage runs at a time; the sequence above guarantees this. If you adjust timings, verify no overlap.
 - **Flash drive not found**: The backup-skills-to-flash job expects a flash drive mounted at a specific location; update the script if your mount point differs.
-- **Conveyor edge cases**: If queue is empty when promotion triggers, active slot stays empty until next project added. If multiple projects complete simultaneously, promote_check processes them sequentially in active list order.
+- **Conveyor edge cases**: An empty queue leaves the freed slot empty until the queue is refilled; several ready slots are processed sequentially; a slot without STATE.json is skipped with a reason, never released on assumption. Release criteria are conjunctive — see `references/conveyor-system.md`.
 - **Script robustness**: Always check for executable existence before invoking them in scripts (e.g., `if [ -x "/path/to/python" ]; then ...`). Provide fallbacks to system executables when virtual environment paths may not exist. Use `command -v` or `[ -x "$path" ]` checks to prevent hard failures.
-- **Assuming model ban persists**: Always check the current `BANNED_MODEL_SUBSTRINGS` value before assuming a model is banned. The nemotin substring ban was lifted 2026-11-08 (`BANNED_MODEL_SUBSTRINGS = ()`), and the `VERIFICATION_CONTRACT` main law ("NE SAY WHAT YOU CANNOT PROVE") is now the active safeguard — not model substring checks. A model previously blocked by substring may now be accessible via the free tier.
+- **Assuming model ban persists**: Check the engine's current `BANNED_MODEL_SUBSTRINGS` and `HISTORICALLY_DEAD` values before deciding whether a model may run — both are enforced at import, and the allowlist/dead-list assert kills every wrapper role at once when they disagree.
 
 ## Repository Publication with Localization
 
@@ -253,12 +308,13 @@ Follow `references/repo-publication.md` for the full step-by-step procedure: cro
 - **Force-push to wrong remote**: always verify `git remote -v` and `git log --oneline origin/main -1` after fetch before pushing.
 - **Corrupted remote ref**: if `git fetch` fails with `bad object refs/remotes/origin/main.bak.bak.bak`, delete the broken ref file directly from `.git/refs/remotes/origin/`.
 - **Missing language variant**: publishing RU but not EN/ES breaks the localization contract. All three READMEs and all three docs files must exist together.
-- **gitignore blocks protocol files**: some protocol scripts may match `.gitignore` patterns. Use `git add -f` to force-add them when they belong in the protocol repo.
+- **gitignore blocks protocol files**: some protocol scripts may match `.gitignore` patterns. Use `git add -f` to force-add them when they belong to the protocol repo.
+- **GitHub Push Protection blocks a history that ever contained secrets** (`GH013`) — force-push won't help; publish a squashed snapshot of the current tree without the secret-bearing dirs and verify with `git ls-remote`. Recipe: `references/repo-publication.md`.
 
 ## References
 
-See `references/model-routing-and-local-judge.md` for the system-wide model-switch workflow, routing-layer map, invariant-test shapes, live switch procedure, and local-judge integration contract.
-See `references/conveyor-system.md` for the queue/conveyor promotion system (QUEUE.json, STATE.json, promotion flow, scripts).
+See `references/model-routing-and-local-judge.md` for the system-wide model-switch workflow, routing-layer map, invariant-test shapes, live switch procedure, fallback-chain construction rules, release-gate determinism rules, and local-judge integration contract.
+See `references/conveyor-system.md` for the conveyor scheme (queue = `Projects/`, working slots = `Project1..4`, releases = `CompleteProjects/`, release criteria, largest-project-first refill, commands, end-to-end test).
 See `references/repo-publication.md` for the full Living Code Protocol repository publication procedure.
 
 ## Scripts
@@ -269,6 +325,12 @@ See `references/repo-publication.md` for the full Living Code Protocol repositor
 | `scripts/promote_check.py` | Cron wrapper - exit 0 if promoted, 1 if none, 2 on error |
 | `scripts/generate_state.py` | Generates STATE.json from PLAN.md + evolution summaries + file mtimes |
 | `scripts/cycle_start.py` | Full cycle start with Phase 0 promotion check |
+| `scripts/model_purge_sweep.sh` | Purge-check: counts a model id across every routing/config/prompt/quota/log/skill layer and prints per-layer hits; exit 1 if any active layer still matches (`bash model_purge_sweep.sh <model-id>`) |
+| `scripts/test_timeout_group.py` | Probe: proves the model-call timeout really stops the call (SIGKILL to the process group) instead of blocking on inherited pipes |
+
+The live conveyor implementation lives in the protocol repo as `scripts/conveyor.py`
+(queue → working slots → releases, largest-project-first refill); its behaviour and commands are
+documented in `references/conveyor-system.md`.
 
 See `references/conveyor-system.md` for full script details and testing procedures.
 

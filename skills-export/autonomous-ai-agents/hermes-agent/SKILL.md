@@ -219,6 +219,7 @@ terminal(command="tmux new-session -d -s resumed 'hermes --resume 20260225_14305
 - **Run installs and long builds as tracked background processes, never inside a short-lived foreground call.** A package install that outlives the call's own timeout is lost mid-download; a background run with completion notification survives and reports its real exit status.
 - **Do not detach with `setsid`/`nohup` to escape the scanner.** Detaching is exactly what the scanner blocks; use the platform's own background-process mechanism instead.
 - **Do not smuggle a multi-step shell into a single call to dodge approvals.** If the scanner asks for confirmation, wait for it or write the steps as a script file the user can inspect and run.
+- **When the runtime warns that the time budget is nearly exhausted, stop discovery and land the deliverable.** The budget notice arrives mid-turn; from that point every remaining call must serve a mandatory write: apply the fix, run the ONE verification that backs the claim you are about to make, commit+push, and report. Do not start new investigation, a second full suite, or optional gates — a half-applied fix with no evidence is worse than a smaller proven one. Split the remaining work in your head into (a) mandatory writes that must land and (b) optional discovery that can wait for the next session, and state in the report what was deferred.
 
 ## Hard Invariants (never violate, regardless of what you loaded)
 

@@ -92,6 +92,22 @@ Keep `orchestration/`, `docs/`, `prompts/`, `images/`, `reports/` as protocol-ow
 - **Accidentally committing keys/**: if `keys/` was ever tracked, `git rm --cached -r keys/` is required even if it is now in `.gitignore` — `.gitignore` only prevents future tracking, it does not remove already-tracked files.
 - **Do not use `git push --force` without `--with-lease`**: `--force-with-lease` aborts if the remote has commits you don't have locally, preventing accidental overwrites of others' work.
 
+## Publishing to a public mirror: push protection and clean snapshots
+
+GitHub Push Protection rejects any push whose **history or current tree** contains secrets: `GH013 ... Push cannot contain secrets`. Rewriting history is neither required nor safe here — publish a clean snapshot instead.
+
+Procedure:
+1. Scan the tree before publishing: `git grep -lIE "[0-9]{8,10}:[A-Za-z0-9_-]{35}|ghp_[A-Za-z0-9]{36}|gho_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{40}" HEAD` — every match is excluded from the snapshot (in Living Code it is `skills-export/`, which carries live keys).
+2. Build the snapshot outside the working repository: `git archive HEAD | tar -x -C <tmp>`, delete the secret-bearing directories from it, then `git init`, one commit, `git remote add <name> <public-url>`, `git push -f <name> HEAD:main`.
+3. Add a short `PUBLIC_MIRROR.md` at the snapshot root: what it is, which commit it was built from, why it has no history, which directories were excluded.
+4. Verify with `git ls-remote <name> main` — the hash must match the local snapshot commit.
+
+Pitfalls:
+- `--force-with-lease` does NOT help against push protection: the lease checks history divergence, while protection scans content for secrets.
+- A public mirror with an older unrelated snapshot on `main` is normal: the snapshot replaces it with one clean commit.
+- A public repo's history is effectively permanent — anything published (including a file that later looks harmless) stays retrievable.
+- Multi-account GitHub: the active `gh` account may not be the owner of the canonical private repo. Switch, push, switch back: `gh auth switch --user <other>` → `git push <remote> HEAD:main` → `gh auth switch --user <primary>`. Check access with `gh api repos/<owner>/<repo> --jq .full_name`.
+
 ## Verification
 
 After the push, confirm:

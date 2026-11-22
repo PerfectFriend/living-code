@@ -55,9 +55,23 @@
 - Server `checkCredentials`: `PING` needs no auth and no entityId; `NEW` needs a signature authenticator and an EMPTY entityId; `SUB`/`ACK`/`DEL` need entityId (queue id) + signature; `SEND` needs entityId, signature optional.
 - Signed transmission: authenticator = raw 64-byte Ed25519 signature as shortString, followed by a `'0'` serviceSig byte, then corrId/entityId/command; signature is over `short(sessionId) | short(corrId) | short(entityId) | command` (sessionId read from the server hello).
 
+## Session id ↔ TLS 1.3 channel binding (modern relays, v0.26+)
+
+- The server hello's `sessionId` on a modern public relay is the **client's TLS 1.3 Finished verify_data**, carried VERBATIM: the live relay presents a **48-byte** id (SHA-384 suite), a SHA-256 suite presents **32 bytes**. The length is the negotiated suite's hash length — never assume 32 and never normalise it.
+- Upstream `tlsUnique` = those raw Finished bytes. The **RFC 8446 exporter cannot reproduce them** (no exporter label yields the Finished), so an exporter-derived id is transcript-bound but NOT byte-equal to upstream. rustls 0.23 does not expose the Finished at all (it lives only inside the handshake state machine); openssl's `SSL_get_finished` does.
+- Make the choice explicit instead of hiding it: a binding enum with an `Exporter` arm (rustls, always 32 bytes) and a `Finished` arm (upstream-compatible, only where the stack exposes it), and a derive function that **errors** on a missing or malformed Finished. A silent fallback to the exporter converts a protocol mismatch into a much later, opaque "channel binding mismatch".
+- The client's length check accepts 32 and 48 (empty = plain TCP), and the hello's id is compared against the live binding BEFORE the first command is sent.
+- Prove both halves in one test: with openssl on both ends, the client's own Finished == the server's `peer_finished` (the exact property upstream relies on); with rustls, assert the exporter id != the TLS Finished, so the remaining deviation stays visible instead of being assumed away.
+- Test-harness trap: in the openssl test the server thread must NOT block on a read while the client waits for its `join()` — return the peer Finished immediately and drop the client connection before joining, or the test deadlocks instead of failing.
+- Pin the cipher suite in that test (e.g. `TLS_AES_128_GCM_SHA256`) so the Finished is 32 bytes; comparing a 48-byte Finished against a 32-byte exporter id is decided by the length alone and proves nothing.
+
 ## Proxy commands and hello-parsing rule
 See `references/smp-proxy-and-hello-parsing.md` (PRXY/PKEY/PFWD/RFWD/PRES/RRES layout + two-layer nonces; zero-byte `authPubKey=Nothing` peek rule for v>=7).
 
 ## Version facts observed against smp-server v6.5.0
 - Server hello range was `min=6, max=18`. The hello may carry a sessionId, but the wire `sessionIdentifier` is `""` (spec, v≥7) and signatures with EMPTY sessionId were accepted live — do not require a 32-byte sessionId in `authorized`.
 - Negotiate a client version within `[min, max]` of the server hello.
+
+## Public relay live proofs
+- **Agent-level поверх публичного релея — ДОКАЗАНО (NeXX `agent_smoke` на smp6.simplex.im:5223, `AGENT INTEROP OK`)**: connect v20 → PING/PONG → NEW→IDS → SEND HELLO/A_MSG/QADD/QKEY/QUSE/QTEST/A_RCVD/EREADY (все 8 AMsgType, roundtrip) → recv MSG с дешифрованным E2E-телом → ACK всех → DEL→OK. Byte-level кодек AMsgType — в `references/smp-v20-agent-protocol.md` §AMsgType codec. E2E дешифровка — crypto_box слой (HSalsa20(DH,0^16), tag||ct), сходится с публичным релеем побитово.
+- **SMP wire v20 доказан end-to-end** против smp-ref v7.0.1.0: PING→PONG, signed NEW→IDS, SEND→OK, MSG дешифрован (payload совпал), ACK→OK, DEL→OK.

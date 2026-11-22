@@ -38,7 +38,12 @@ Spain IP + phone verification = unrestricted free tier access.
 **Broader test data (84 models, 15s timeout):** 12/84 models (14.3%) responded reliably within 15s. NVIDIA-owned models have best availability — 11 of 12 working models are `nvidia/...`. Other providers (Google, Meta, Mistral, Deepseek, OpenAI, StepFun) largely unavailable via free tier (HTTP 404 or 15s timeout).
 
 
-**15s timeout filter rationale:** Models timing out at exactly 15s suggests rate-limit enforcement at 15s boundaries. Working models all responded in under 7 seconds.
+- **15s timeout filter rationale:** Models timing out at exactly 15s suggests rate-limit enforcement at 15s boundaries. Working models all responded in under 7 seconds.
+
+**Full live-catalog benchmark (2026-11-21, no Nemotron):** `GET /v1/models` returned 33 models; after banning the 10 IDs containing `nemotron`, all 23 remaining IDs were probed against `/v1/chat/completions` (streaming, max_tokens=1024, timeout=75s, up to 3 rounds). Only 8 returned non-empty visible content. Median TTFC for the 8: Riva Translate 0.18s, Poolside Laguna 0.23s, Ising Calibration 0.26s, Mistral Large 0.61s, Step 5 0.70s, MiniMax M3.1 Flash 19.16s, Muse Glimmer 38.09s, Kimi K3.1 Pro 62.26s (also 50% timeout reliability). The other 15 were 404/not-found, non-chat API, HTTP 500/502, empty content, or timeout.
+- **Fairness pitfall:** a fully parallel sweep can distort latency through NVIDIA/account queueing and trigger HTTP 429. Re-run the responsive subset strictly sequentially (round-robin order) before publishing a speed ranking; preserve the parallel sweep as the broad availability screen.
+- **Metric rule:** for interactive speed use TTFC (first non-empty visible content delta), not merely HTTP 200. For reasoning models, separately record first reasoning token and visible-content latency; a low first-token time can hide a long delay before visible output.
+- **Catalogue pitfall:** the live `/models` list mixes chat, VLM, embedding, retrieval, classifier, and safety endpoints. Test every non-banned ID for the accounting, but classify non-chat/embedding IDs as endpoint-incompatible rather than treating their HTTP latency as a chat-speed result.
 
 ## Category
 ai-provider-testing

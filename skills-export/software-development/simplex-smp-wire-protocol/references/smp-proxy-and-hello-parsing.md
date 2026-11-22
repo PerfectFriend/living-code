@@ -15,6 +15,13 @@ Layering and nonces (self-consistent simplex-rs scheme; spec uses corrId+1 for t
 - dest: `rresEnc = crypto_box(sessSecret, reverse(cbNonce(rfwdCorr)), short(pfwdCorr) <> clientEncResp)` where `clientEncResp = crypto_box(clientSess, reverse(cbNonce(pfwdCorr)), pad(responseTransmissions, 16226))` and `clientSess = X25519(destServerEphPriv, clientEphPub)`.
 - Deviation from spec: plain-mode hello has empty sessionId, so the proxy generates a random 24-byte proxy session id and reports it as PKEY sessionId / PFWD entityId.
 
+## Single-forwarded-transmission rule (relay forwards)
+
+Upstream relays refuse a forward whose payload carries more than ONE transmission ("only allowing single forwarded transmissions"). A relay that executes every transmission inside a forwarded payload therefore lets a peer batch two commands (e.g. two PINGs) into one forward — a request upstream rejects, and a behaviour our own relay would silently allow.
+
+- Enforce it in the relay: the accepted forward payload is exactly one transmission, with ONE documented exception — the onion pair `[PRXY, PFWD]`.
+- The refusal must travel INSIDE the forwarded response (`either (Just . ERR) id`), not as a transport-level error: an error that never reaches the peer surfaces on the client as a bare EOF and hides the cause.
+
 ## Parsing rule for optional Maybe-in-hello fields
 For v>=7, `authPubKey = Nothing` encodes as ZERO bytes (`maybe "" smpEncode`). A decoder must peek: consume `'0'`/`'1'` as a Maybe tag only if the next byte is literally `'0'` or `'1'`; otherwise the field was absent and the next byte belongs to `proxyServer`.
 

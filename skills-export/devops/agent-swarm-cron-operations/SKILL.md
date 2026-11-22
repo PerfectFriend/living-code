@@ -108,6 +108,10 @@ Reports go as files (`MEDIA:<path>`), never as raw text.
     schedule a real run. State table, CLI paths and a throwaway-link probe recipe:
     `references/once-job-trigger-lifecycle.md`.
 
+## Watchdog vs slow providers (agent jobs, no --script)
+
+Agent jobs are bounded by the cron watchdog knob `HERMES_CRON_TIMEOUT` (default 600 s, `0` = unlimited), read from the gateway process environment. A run dying with `Operation interrupted: waiting for model response (N s elapsed)` means N crossed that watchdog. Triage order: (1) one-word probe through the exact pinned path (rule 12 above) — minutes on a trivial prompt = provider stall, not prompt cost; (2) if the provider is merely slow, raise the watchdog above the role's measured duration. Script jobs are bounded separately by `cron.script_timeout_seconds`, so raising the agent watchdog never weakens script-slot caps. Runs marked `interrupted` whose timestamps coincide with gateway restarts are session kills, not model failures — check that before blaming the provider.
+
 ## Standalone monitoring/alerting jobs (cronjob_manage, outside a swarm)
 
 Rules for single-purpose recurring jobs (SOC checks, net scans, news digests, build gates,
@@ -159,8 +163,10 @@ watchdogs) created via the `cronjob_manage` tool:
   glm-5.3, kimi-k3, glm-5.3-flash) = fallback. Disallowed pair → exit 2.
 - **A wrapper instance carries the pair it was STARTED with.** Re-pinning jobs does not
   re-pin already-running wrappers — kill the stale wrapper first, then trigger fresh runs.
-- **`--script` must be a path, never a command.** A value like `scripts/entry.py --project X`
-  produces `Script not found: …/scripts/python /…/entry.py`.
+- **`--script` must be a path, never a command, and relative to `~/.hermes/scripts/`.** A value like `scripts/entry.py --project X`
+  produces `Script not found: …`; an absolute or `~/…` path is refused outright by `cron create` ("Script path must be relative to …/.hermes/scripts/") — pass `wrappers/wrapper_x.sh`, not the full path.
+- **A rebuilt registry orphans hardcoded handoff ids.** `NEXT_JOB_ID="…"` constants inside wrappers go stale the moment a job is deleted or recreated (`cron create` assigns fresh ids). After any registry rebuild, re-resolve every handoff id against `jobs.json` **by job name**, rewrite the constant, and grep-verify each id exists in the registry — a dead id breaks the chain silently while the role still delivers its own report, so the break is invisible in delivery logs.
+- **One local inference at a time.** Roles pinned to a single local llama-server (one GPU, in-memory request queue) must be scheduled into non-overlapping slots (e.g. `0/1/2/3 */4 * * *` for four coders): overlapping schedules serialize inside the server and blow each role's slot budget.
 - **Inherited prompt lore hides real rules.** Elaborate role prompts in a swarm often encode
   history that has since been superseded; write the durable rules into the protocol document (and
   the repo), not into the prompt text.
@@ -176,6 +182,12 @@ watchdogs) created via the `cronjob_manage` tool:
   --provider <p> -q 'ok'`) before blaming models — and when the primary hangs, repoint the
   wrappers at a whitelisted working pair, leaving the dead pairs in the chain as fallback
   until their endpoints return.
+- **Give the chain room: split the slot budget and continue on a timeout that produced nothing.**
+  Per-attempt timeout must be a share of the remaining slot budget (≈60% for the first model) so
+  tail models still get time; and a timeout whose role wrote NO artifact on disk must advance to
+  the next model instead of exiting the chain — a timed-out model that produced nothing has no side
+  effects to replay. Only a timeout with a written artifact or an unknown outcome (rc=75) stops the
+  chain, because then replay could double-write.
 
 ## Reference
 
