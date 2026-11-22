@@ -8,4 +8,4 @@ export LIVING_CODE_ROLE="Профессор Учебник"
 DIR=/home/thomas/LivingCode/orchestration/scripts
 PROMPT=$(cat "$DIR/wrappers/prompts/professor_textbook.txt")
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "mistralai/mistral-large-4-1t-a52b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "None" "ROTATE" "nvidia"

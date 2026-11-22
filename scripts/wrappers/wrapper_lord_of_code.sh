@@ -11,4 +11,4 @@ PROMPT=$(cat "$DIR/wrappers/prompts/lord_of_code.txt")
 
 NEXT_JOB_ID="90f76ccbbdab"  # LV-producer — конец цепочки аудитор→владыка→продюсер
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "mistralai/mistral-large-4-1t-a52b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "$NEXT_JOB_ID" "ROTATE" "nvidia"

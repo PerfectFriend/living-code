@@ -7,5 +7,5 @@ DIR=/home/thomas/LivingCode/orchestration/scripts
 export LIVING_CODE_CRON_BUDGET=600
 PROMPT=$(cat "$DIR/wrappers/prompts/critic.txt")
 
-/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "" "mistralai/mistral-large-4-1t-a52b" "nvidia"
+/usr/bin/python3 "$DIR/living_code_agent_wrapper.py" "$PROMPT" "" "ROTATE" "nvidia"
 echo "[critic] движок завершился rc=$?"

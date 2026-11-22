@@ -1,0 +1,40 @@
+{
+  "comment": "Ротация ролей по спринтам (владелец, 22.11.2026). Топ-4 NVIDIA по рейтингу. mode=experiment: роли меняются от спринта к спринту, замеры в state/role_runs.jsonl. Когда схема отобрана — заполнить 'scheme' и он станет приоритетом над ротацией.",
+  "provider": "nvidia",
+  "cycle_seconds": 14400,
+  "models": [
+    "poolside/laguna-xs-2.1",
+    "mistralai/mistral-large-4-1t-a52b",
+    "stepfun-ai/step-5-preview",
+    "minimaxai/minimax-m3.1-flash"
+  ],
+  "model_ratings": {
+    "poolside/laguna-xs-2.1": 74.7,
+    "mistralai/mistral-large-4-1t-a52b": 62.8,
+    "stepfun-ai/step-5-preview": 60.8,
+    "minimaxai/minimax-m3.1-flash": 20.5
+  },
+  "role_offsets": {
+    "L3-Критик": 0,
+    "Proposer протокола": 1,
+    "Super-Supervisor": 2,
+    "UI-Гейт": 3,
+    "Аудитор": 0,
+    "Владыка Кода": 1,
+    "Искатель": 2,
+    "Искатель Дайджест": 3,
+    "Кодер Elemental Life": 0,
+    "Кодер Elemental Life 2": 1,
+    "Кодер Project1": 2,
+    "Кодер Project2": 3,
+    "Кодер Project3": 0,
+    "Кодер Project4": 1,
+    "Продюсер": 2,
+    "Профессор": 3,
+    "Профессор Учебник": 0,
+    "Судья Laya": 1,
+    "Топик 252": 2
+  },
+  "scheme": {},
+  "experiment": true
+}

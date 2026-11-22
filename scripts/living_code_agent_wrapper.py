@@ -991,6 +991,97 @@ def run_evidence_gate(report_text: str, role: str) -> tuple[bool, dict]:
         return False, {"passed": False, "error": str(e)}
 
 
+
+ROTATION_FILE = Path("/home/thomas/LivingCode/orchestration/rotation.json")
+ROLE_RUNS_FILE = Path("/home/thomas/LivingCode/state/role_runs.jsonl")
+REPORTS_PATH = Path("/home/thomas/LivingCode/reports")
+
+
+def load_rotation() -> dict:
+    try:
+        return json.loads(ROTATION_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def resolve_rotated_model(role: str, requested, provider):
+    """Владелец (22.11.2026): топ-4 моделей NVIDIA, роли СОЗНАТЕЛЬНО меняются
+    от спринта к спринту, чтобы замерить каждую модель в каждой роли и выбрать
+    лучшую схему.
+
+    Приоритет: зафиксированная схема (scheme[role]) → ротация по циклу.
+    """
+    if requested != "ROTATE":
+        return requested, provider, "fixed", "маршрут задан явно"
+    rot = load_rotation()
+    models = rot.get("models") or []
+    if not models:
+        return requested, provider, "fixed", "ротация: в rotation.json нет models"
+    prov = rot.get("provider") or provider or "nvidia"
+    scheme = rot.get("scheme") or {}
+    if role in scheme:
+        return scheme[role], prov, "scheme", "зафиксированная лучшая схема"
+    offsets = rot.get("role_offsets") or {}
+    try:
+        off = int(offsets.get(role, 0))
+    except (TypeError, ValueError):
+        off = 0
+    try:
+        cycle_seconds = int(rot.get("cycle_seconds", 14400))
+    except (TypeError, ValueError):
+        cycle_seconds = 14400
+    cycle = int(time.time() // cycle_seconds)
+    idx = (cycle + off) % len(models)
+    return models[idx], prov, "rotation", f"цикл {cycle}, смещение роли {off}"
+
+
+def record_role_run(role: str, model: str, provider: str, rc: int, started,
+                    mode: str = "fixed", note: str = "") -> None:
+    """Замер прогона роли: пишем строку в state/role_runs.jsonl для подбора схемы."""
+    try:
+        ROLE_RUNS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        duration = round(time.time() - (started or time.time()), 1)
+        report = None
+        report_bytes = 0
+        if REPORTS_PATH.is_dir():
+            cands = [f for f in REPORTS_PATH.glob("*.md")
+                     if f.stat().st_mtime >= (started or 0) - 5]
+            if cands:
+                newest = max(cands, key=lambda f: f.stat().st_mtime)
+                report = newest.name
+                report_bytes = newest.stat().st_size
+                try:
+                    txt = newest.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    txt = ""
+                ac = re.search(r"artifacts_checked\s*[:=]\s*(\d+)", txt, re.I)
+                quality = {
+                    "artifacts_checked": int(ac.group(1)) if ac else 0,
+                    "has_receipts": bool(re.search(r"receipt|```|\$[ ]|вывод:", txt, re.I)),
+                    "has_verdict": bool(re.search(r"ВЕРДИКТ|\[TRIGGER_LORD\]|\[AUDIT_RETURN\]|ИТОГ:", txt, re.I)),
+                    "findings": len(re.findall(r"\[СР|дефект|недостат", txt, re.I)),
+                    "lines": len(txt.splitlines()),
+                }
+        rec = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "role": role,
+            "model": model,
+            "provider": provider,
+            "rc": rc,
+            "duration_s": duration,
+            "mode": mode,
+            "note": note,
+            "report": report,
+            "report_bytes": report_bytes,
+            "quality": quality,
+            "pilot": bool(os.environ.get("LIVING_CODE_PILOT")),
+        }
+        with ROLE_RUNS_FILE.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception as e:
+        print(f"[measure] замер не записан: {e}")
+
+
 def main():
     if len(sys.argv) < 4:
         print("Usage: living_code_agent_wrapper.py <prompt> <next_job_id> [model] [provider] [skills_csv]")
@@ -1000,6 +1091,12 @@ def main():
     next_job_id = sys.argv[2] if sys.argv[2] != 'None' else None
     model = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != 'None' else None
     provider = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != 'None' else None
+    role_name = os.environ.get("LIVING_CODE_ROLE", "")
+    rot_mode = "fixed"
+    rot_note = ""
+    if model == "ROTATE":
+        model, provider, rot_mode, rot_note = resolve_rotated_model(role_name, model, provider)
+        print(f"🔄 Ротация моделей: роль «{role_name}» → {model} ({rot_mode}: {rot_note})")
     # Пятый аргумент (необязательный): CSV имён скиллов для предзагрузки,
     # напр. "obsidian,agent-reach". Позволяет агенту сразу уметь ими работать.
     skills_csv = sys.argv[5] if len(sys.argv) > 5 else ''
@@ -1201,6 +1298,7 @@ def main():
                 else:
                     pid = getattr(trigger_result, "pid", "?")
                     print(f"Triggered next job {next_job_id} (pid {pid}, detached)")
+            record_role_run(role_name, m, provider, 0, started_all, rot_mode, rot_note)
             sys.exit(0)
         else:
             # hermes chat пишет диагностику («Error: Unknown skill(s): …») в
@@ -1213,6 +1311,7 @@ def main():
             if "Unknown skill" in (result.stdout or ""):
                 # Конфигурационная ошибка: следующая модель её не исправит.
                 print("⛔ Скилл не резолвится — падаю сразу, а не перебираю пул.")
+                record_role_run(role_name, model or "", provider, 2, started_all, rot_mode, rot_note)
                 sys.exit(2)
             time.sleep(2)
 
@@ -1237,6 +1336,7 @@ def main():
                               f"❌ {_fail_label} — слот провален", _fail_label)
         else:
             print("[report] провал-отчёт не записан — доставлять нечего")
+    record_role_run(role_name, model or "", provider, 1, started_all, rot_mode, rot_note)
     sys.exit(1)
 
 
