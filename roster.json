@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-22T03:48:53.918856+01:00",
+  "_generated": "2026-11-22T04:15:33.821532+01:00",
   "roles": {
     "LV-extinction-check": {
       "cron_id": "9a0002295b51",
@@ -63,7 +63,7 @@
     },
     "LV-inquisitor": {
       "cron_id": "e9cecea7874b",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "mistralai/mistral-large-4-1t-a52b",
@@ -73,7 +73,7 @@
     },
     "LV-harness-opt": {
       "cron_id": "e169a2b3db99",
-      "enabled": false,
+      "enabled": true,
       "no_agent": false,
       "script": null,
       "model": "mistralai/mistral-large-4-1t-a52b",

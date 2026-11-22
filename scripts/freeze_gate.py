@@ -187,6 +187,50 @@ def open_plan_items(project: Path) -> list[dict]:
     return out
 
 
+CACHE_DIR = Path(os.environ.get("LIVING_CODE_TEST_CACHE",
+                                str(LIVING / "state" / "test_verdict")))
+
+
+def cache_path(project: Path) -> Path:
+    return CACHE_DIR / f"{project.name}.json"
+
+
+def newest_source_mtime(project: Path) -> float:
+    """Метка последнего изменения кода проекта — граница свежести кэша."""
+    newest = 0.0
+    for f in iter_code_files(project):
+        try:
+            newest = max(newest, f.stat().st_mtime)
+        except OSError:
+            continue
+    return newest
+
+
+def write_cache(project: Path, verdict: dict) -> None:
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    payload = dict(verdict)
+    payload["project"] = project.name
+    payload["ts"] = datetime.now().astimezone().isoformat(timespec="seconds")
+    payload["ts_epoch"] = datetime.now().timestamp()
+    payload["source_mtime"] = newest_source_mtime(project)
+    cache_path(project).write_text(json.dumps(payload, ensure_ascii=False, indent=2),
+                                   encoding="utf-8")
+
+
+def read_cache(project: Path) -> dict | None:
+    cp = cache_path(project)
+    if not cp.is_file():
+        return None
+    try:
+        data = json.loads(cp.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    src = newest_source_mtime(project)
+    if float(data.get("source_mtime", 0)) < src:
+        return None  # код менялся после прогона — вердикт устарел
+    return data
+
+
 def pytest_runner(project: Path) -> str | None:
     for cand in (project / ".venv" / "bin" / "pytest", project / "venv" / "bin" / "pytest"):
         if cand.is_file() and os.access(cand, os.X_OK):
@@ -200,11 +244,13 @@ def run_tests(project: Path) -> dict:
     runner = pytest_runner(project)
     if not runner:
         return {"rc": None, "ok": False, "note": "pytest не найден (ни venv проекта, ни ~/build/bin/pytest)"}
+    budget = int(os.environ.get("GATE_TEST_BUDGET", "600"))
     try:
         cp = subprocess.run([runner, "-q"], cwd=str(project), capture_output=True,
-                            text=True, timeout=900)
+                            text=True, timeout=budget)
     except subprocess.TimeoutExpired:
-        return {"rc": 124, "ok": False, "note": "тесты не уложились в 900 с"}
+        return {"rc": 124, "ok": False,
+                "note": f"тесты не уложились в {budget} с (нужен отдельный прогон с --run-tests)"}
     except OSError as e:
         return {"rc": None, "ok": False, "note": f"не удалось запустить pytest: {e}"}
     tail = (cp.stdout or cp.stderr or "").strip().splitlines()
@@ -234,11 +280,18 @@ def laya_triage(project: Path) -> str:
     return "—"
 
 
-def evaluate(project: Path) -> dict:
+def evaluate(project: Path, force_tests: bool = False) -> dict:
     report = newest_auditor_report(project)
     findings, historical = open_registry_defects(project)
     plan_items = open_plan_items(project)
-    tests = run_tests(project)
+    cached = None if force_tests else read_cache(project)
+    if cached:
+        tests = {"rc": cached.get("rc"), "ok": bool(cached.get("ok")),
+                 "note": str(cached.get("note", "")) + " [из кэша, код не менялся после прогона]"}
+    else:
+        tests = run_tests(project)
+        if force_tests:
+            write_cache(project, tests)
     laya = laya_triage(project)
     gates = {
         "a_open_defects": {
@@ -303,13 +356,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("project", help="путь к рабочему слоту или имя проекта")
     ap.add_argument("--json", action="store_true", help="вывод в JSON")
+    ap.add_argument("--run-tests", action="store_true",
+                    help="прогнать тесты заново и обновить кэш вердикта")
     args = ap.parse_args()
     try:
         project = resolve_project(args.project)
     except SystemExit as e:
         print(str(e), file=sys.stderr)
         return 2
-    res = evaluate(project)
+    res = evaluate(project, force_tests=args.run_tests)
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:

@@ -151,7 +151,7 @@ def _warm_url() -> str:
     return os.environ.get("LAYA_WARM_URL") or f"http://127.0.0.1:{os.environ.get('LAYA_PORT', '8731')}"
 
 
-def _try_warm(args) -> str | None:
+def _try_warm(args, payload: str | None = None) -> str | None:
     """Отдаёт запрос тёплому сервису Laya. None — если сервиса нет (тогда локальный путь).
 
     Сервис исполняет тот же `main()` против уже загруженной модели, поэтому результат
@@ -178,7 +178,8 @@ def _try_warm(args) -> str | None:
         except OSError:
             return None
     else:
-        payload = read_input(args)
+        if payload is None:
+            payload = read_input(args)
 
     body = json.dumps({"argv": argv, "text": payload}, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(f"{_warm_url()}/call", data=body,
@@ -223,13 +224,18 @@ def main() -> int:
                    help="не обращаться к тёплому сервису Laya (LAYA_WARM=0 — то же самое)")
     args = p.parse_args()
 
+    # Вход читаем один раз заранее: stdin повторно прочитать нельзя, а при
+    # недоступном warm-сервисе вход уходил бы и в _try_warm, и в холодный путь,
+    # и холодный получал бы пустую строку ("пустой вход", rc=1).
+    payload = read_input(args) if args.mode != "raw" else None
+
     # Тёплый сервис (laya_service.py) — если поднят, считает он; иначе локальный путь.
     # LAYA_IN_SERVICE=1 выставляет сервис: тогда вложенный вызов не идёт по HTTP обратно
     # в сервис (это была причина вечного зависания на LOCK).
     service_expected = (not args.no_service and os.environ.get("LAYA_IN_SERVICE") != "1"
             and os.environ.get("LAYA_WARM", "1").lower() not in ("0", "false", "no"))
     if service_expected:
-        warm = _try_warm(args)
+        warm = _try_warm(args, payload)
         if warm is not None:
             print(warm, flush=True)
             return 0
@@ -255,7 +261,7 @@ def main() -> int:
             result = router.predict(state, questions, model="multilingual",
                                     lang=args.lang, max_len=8192)
         else:
-            text = read_input(args).strip()
+            text = (payload if payload is not None else read_input(args)).strip()
             if not text:
                 print(json.dumps({"error": "пустой вход"}), flush=True)
                 return 1
