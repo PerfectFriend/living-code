@@ -21,7 +21,9 @@ import datetime
 
 ORC = pathlib.Path.home() / "LivingCode/orchestration"
 ROSTER = ORC / "roster.json"
+ROTATION = ORC / "rotation.json"
 HERMES_JOBS = pathlib.Path.home() / ".hermes/cron/jobs.json"
+SCRIPTS_DIR = pathlib.Path.home() / ".hermes/scripts"
 
 # 04.11.2026 решением владельца: ВСЕ NEMOTRON под жёстким баном (саботаж —
 # уничтожены локальные проекты и GitHub). Основная пара протокола —
@@ -39,6 +41,13 @@ ALLOWED_PAIRS = frozenset({
 })
 
 
+def load_rotation() -> dict:
+    try:
+        return json.loads(ROTATION.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def build_roster() -> dict:
     """Собрать roster.json с живого jobs.json: роль → {cron_id, имя, скрипт, модель, статус}."""
     jobs = json.loads(HERMES_JOBS.read_text(encoding="utf-8"))["jobs"]
@@ -47,17 +56,31 @@ def build_roster() -> dict:
         name = str(j.get("name", ""))
         if not (name.startswith("LV") or name.startswith(("Профессор", "Искатель", "Topic"))):
             continue
+        script_rel = j.get("script")
+        rotated = False
+        if script_rel:
+            sp = SCRIPTS_DIR / script_rel
+            try:
+                rotated = "ROTATE" in sp.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                rotated = False
         roster[name] = {
             "cron_id": j["id"],
             "enabled": bool(j.get("enabled")),
             "no_agent": bool(j.get("no_agent")),
             "script": j.get("script"),
-            "model": j.get("model"),
-            "provider": j.get("provider"),
+            "model": "ROTATE" if rotated else j.get("model"),
+            "provider": ("nvidia" if rotated else j.get("provider")),
+            "rotation": rotated,
             "pinned": bool(j.get("pinned")),
             "workdir": j.get("workdir"),
         }
-    return {"_generated": datetime.datetime.now().astimezone().isoformat(), "roles": roster}
+    rot = load_rotation()
+    return {"_generated": datetime.datetime.now().astimezone().isoformat(),
+            "rotation": {"models": rot.get("models", []), "provider": rot.get("provider"),
+                         "cycle_seconds": rot.get("cycle_seconds"),
+                         "scheme": rot.get("scheme", {}), "experiment": rot.get("experiment", True)},
+            "roles": roster}
 
 
 def check(roster: dict) -> tuple[list[str], list[str]]:
@@ -89,6 +112,17 @@ def check(roster: dict) -> tuple[list[str], list[str]]:
             if not sp.exists():
                 errors.append(f"разрыв: скрипт роли '{name}' не существует: {script}")
         model, provider = r.get("model"), r.get("provider")
+        if r.get("rotation"):
+            rot = load_rotation()
+            if not rot:
+                errors.append(f"ротация: '{name}' ходит через ROTATE, но rotation.json недоступен")
+            else:
+                for rm in rot.get("models", []):
+                    if (rm, rot.get("provider")) not in ALLOWED_PAIRS:
+                        errors.append(f"ротация: модель '{rm}' вне белого списка")
+                if rot.get("provider") != "nvidia":
+                    errors.append(f"ротация: провайдер '{rot.get('provider')}' — только nvidia")
+            continue
         if model and any(b in model.lower() for b in BANNED_MODEL_SUBSTRINGS):
             errors.append(f"БАН NEMOTRON у '{name}': {model} — запрещена решением владельца 04.11.2026 (саботаж)")
         elif model and (model, provider) not in ALLOWED_PAIRS:

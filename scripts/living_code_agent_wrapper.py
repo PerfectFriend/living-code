@@ -1043,6 +1043,7 @@ def record_role_run(role: str, model: str, provider: str, rc: int, started,
         duration = round(time.time() - (started or time.time()), 1)
         report = None
         report_bytes = 0
+        quality: dict = {}
         if REPORTS_PATH.is_dir():
             cands = [f for f in REPORTS_PATH.glob("*.md")
                      if f.stat().st_mtime >= (started or 0) - 5]
