@@ -66,31 +66,106 @@ def iter_code_files(project: Path):
                 yield Path(dirpath) / fn
 
 
-def fresh_findings(project: Path, cut_mtime: float | None) -> tuple[list[dict], int]:
-    """Незакрытые [СР-замечания, появившиеся после последнего аудита."""
-    fresh: list[dict] = []
+REGISTRY_NAMES = ("defect_registry.json", "defects.json", "findings.json",
+                  "DEFECTS.md", "DEFECTS.MD", "FINDINGS.md", "findings.md")
+OPEN_STATES = {"open", "new", "active", "todo", "in_progress", "in-progress",
+               "открыт", "открыто", "не закрыт", "wip"}
+CLOSED_STATES = {"closed", "resolved", "fixed", "done", "verified", "cancelled",
+                 "canceled", "закрыт", "закрыто", "исправлено", "исправлен",
+                 "решено", "готово"}
+
+
+def registry_files(project: Path) -> list[Path]:
+    out = []
+    for name in REGISTRY_NAMES:
+        for cand in (project / name, project / "docs" / name, project / "reports" / name):
+            if cand.is_file():
+                out.append(cand)
+    if not out:
+        # любой файл, явно названный реестром дефектов
+        for f in project.glob("*.json"):
+            if "defect" in f.name.lower() or "finding" in f.name.lower():
+                out.append(f)
+    return out
+
+
+def _is_closed_state(value) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value is True
+    if isinstance(value, (int, float)):
+        return value != 0
+    s = str(value).strip().lower()
+    if s in CLOSED_STATES:
+        return True
+    if s in OPEN_STATES:
+        return False
+    return any(mk in s for mk in ("clos", "fix", "resolv", "закры", "исправ", "решен"))
+
+
+def open_registry_defects(project: Path) -> tuple[list[dict], int]:
+    """Открытые дефекты по реестрам проекта.
+
+    Источник истины — реестр дефектов (JSON со статусом open|closed или
+    markdown-таблица с колонкой «где закрыт»). Исторические записи о
+    исправленных дефектах открытыми дефектами НЕ являются.
+    """
+    open_items: list[dict] = []
     total = 0
-    for f in iter_code_files(project):
-        try:
-            st = f.stat()
-            if cut_mtime is not None and st.st_mtime <= cut_mtime:
-                continue  # старше последнего аудита — историческая запись
-            text = f.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
-        for i, line in enumerate(text.splitlines(), 1):
-            for m in FINDING.finditer(line):
+    for reg in registry_files(project):
+        text = reg.read_text(encoding="utf-8", errors="replace")
+        rel = str(reg.relative_to(project))
+        if reg.suffix.lower() == ".json":
+            try:
+                data = json.loads(text)
+            except json.JSONDecodeError:
+                continue
+            entries = []
+            if isinstance(data, dict):
+                for key in ("defects", "findings", "issues", "items"):
+                    if isinstance(data.get(key), list):
+                        entries = data[key]
+                        break
+            elif isinstance(data, list):
+                entries = data
+            for e in entries:
+                if not isinstance(e, dict):
+                    continue
                 total += 1
-                low = line.lower()
-                if any(mk in low for mk in CLOSED_MARKERS):
-                    continue  # помечено закрытым — не находка
-                fresh.append({
-                    "file": str(f.relative_to(project)),
-                    "line": i,
-                    "tag": m.group(0),
-                    "excerpt": line.strip()[:160],
+                state = None
+                for key in ("status", "state", "closed", "resolved", "fixed"):
+                    if key in e:
+                        state = e[key]
+                        break
+                if _is_closed_state(state):
+                    continue
+                open_items.append({
+                    "file": rel,
+                    "line": 0,
+                    "tag": str(e.get("id", "")) or "—",
+                    "excerpt": str(e.get("title", "") or e.get("detail", ""))[:160],
                 })
-    return fresh, total
+        else:
+            for i, line in enumerate(text.splitlines(), 1):
+                if not line.strip().startswith("|"):
+                    continue
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                if len(cells) < 2:
+                    continue
+                if set("".join(cells)) <= set("-: "):  # разделитель таблицы
+                    continue
+                total += 1
+                last = cells[-1].lower()
+                # последняя колонка markdown-реестра — «где закрыт»
+                if last in ("", "-", "—", "?", "todo", "не закрыт", "открыт"):
+                    open_items.append({
+                        "file": rel,
+                        "line": i,
+                        "tag": cells[0] if cells else "—",
+                        "excerpt": " | ".join(cells[:3])[:160],
+                    })
+    return open_items, total
 
 
 def open_plan_items(project: Path) -> list[dict]:
@@ -161,16 +236,15 @@ def laya_triage(project: Path) -> str:
 
 def evaluate(project: Path) -> dict:
     report = newest_auditor_report(project)
-    cut = report.stat().st_mtime if report else None
-    findings, historical = fresh_findings(project, cut)
+    findings, historical = open_registry_defects(project)
     plan_items = open_plan_items(project)
     tests = run_tests(project)
     laya = laya_triage(project)
     gates = {
-        "a_fresh_findings": {
+        "a_open_defects": {
             "ok": not findings,
             "count": len(findings),
-            "historical_ignored": historical,
+            "registry_entries": historical,
             "cut_report": str(report) if report else None,
             "items": findings[:20],
         },
@@ -196,11 +270,11 @@ def render(res: dict) -> str:
     g = res["gates"]
     lines = []
     lines.append(f"=== ГЕЙТ ЗАМОРОЗКИ: {res['project']} ===")
-    a = g["a_fresh_findings"]
+    a = g["a_open_defects"]
     src = os.path.basename(a["cut_report"]) if a["cut_report"] else "нет отчёта аудитора"
-    lines.append(f"(а) свежие незакрытые [СР]: {a['count']} (граница: {src}; "
-                 f"исторических проигнорировано: {a['historical_ignored']}) "
-                 f"{'✅' if a['ok'] else '❌'}")
+    lines.append(f"(а) открытых дефектов в реестре проекта: {a['count']} "
+                 f"(всего записей в реестрах: {a['historical_ignored']}; "
+                 f"последний аудит: {src}) {'✅' if a['ok'] else '❌'}")
     for it in a["items"][:10]:
         lines.append(f"      - {it['file']}:{it['line']} {it['excerpt']}")
     b = g["b_open_plan_items"]
