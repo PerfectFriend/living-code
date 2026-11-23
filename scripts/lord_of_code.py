@@ -204,6 +204,71 @@ def update_hot_cold_markers(project_path):
     return walked, flipped
 
 
+FREEZE_DIR = '/home/thomas/LivingCode/state/freeze'
+VERDICT_DIR = '/home/thomas/LivingCode/state/verdicts'
+
+
+def freeze_project(project_path):
+    """ЗАМОРОЗКА: весь исходный код слота становится COLD + штамп заморозки.
+
+    23.11.2026 (владелец): прежняя логика переводила файл в COLD только если
+    он старше 48 ч. Кодер правит проект каждый цикл → ни один файл никогда не
+    становился COLD → конвейер не мог выпустить релиз НИКОГДА (дедлок).
+    Семантика заморозки: код проверен гейтом и отныне неизменен, значит COLD.
+    Всё, что изменят ПОСЛЕ заморозки, снова станет HOT (по mtime и по маркеру).
+    """
+    walked = flipped = 0
+    stamp = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
+    for root, dirs, files in os.walk(project_path):
+        dirs[:] = [d for d in dirs if not d.startswith('.') and d not in
+                   ('__pycache__', 'node_modules', 'venv', 'env', '.git',
+                    'build', 'dist', 'target')]
+        for name in files:
+            if name.endswith(('.json', '.log', '.bak', '.backup', '.pyc', '.pyo')):
+                continue
+            fp = os.path.join(root, name)
+            # 23.11.2026: доверяем marker_safe (он отсекает shebang, бинарники
+            # и файлы без строчных комментариев) — прежний список расширений
+            # выкидывал .md/.txt/.sh, где маркер вполне безопасен.
+            if not marker_safe(fp):
+                continue
+            walked += 1
+            try:
+                with open(fp, 'r', encoding='utf-8', errors='replace') as fh:
+                    content = fh.read()
+            except OSError:
+                continue
+            if content.startswith('# COLD') or content.startswith('# COLD\n'):
+                continue
+            lines = content.splitlines(keepends=True)
+            if lines and lines[0].strip() in ('# HOT', '# COLD'):
+                content = ''.join(lines[1:])
+            try:
+                with open(fp, 'w', encoding='utf-8') as fh:
+                    fh.write('# COLD\n' + content)
+                flipped += 1
+            except OSError:
+                continue
+    os.makedirs(FREEZE_DIR, exist_ok=True)
+    with open(os.path.join(FREEZE_DIR, os.path.basename(project_path) + '.json'), 'w') as fh:
+        import json as _json
+        _json.dump({'project': os.path.basename(project_path), 'frozen_at': stamp,
+                    'files': walked, 'flipped': flipped}, fh, ensure_ascii=False, indent=2)
+    return walked, flipped, stamp
+
+
+def write_machine_verdict(project, verdict, ts, extra=None):
+    """Машинно-читаемый вердикт Владыки — источник истины для конвейера."""
+    os.makedirs(VERDICT_DIR, exist_ok=True)
+    payload = {'project': project, 'verdict': verdict, 'ts': ts}
+    if extra:
+        payload.update(extra)
+    with open(os.path.join(VERDICT_DIR, project + '.json'), 'w') as fh:
+        import json as _json
+        _json.dump(payload, fh, ensure_ascii=False, indent=2)
+    return payload
+
+
 def resolve_project_path(project, root=LIVING_CODE_ROOT):
     """Project1..4 лежат в корне ~/LivingCode; легаси-проекты — в Projects/."""
     for base in (root, os.path.join(root, 'Projects')):
@@ -247,10 +312,39 @@ def main(argv=None):
     if not project_path:
         print(f'Project path not found for: {project}')
         project_path = None
-    # Update hot/cold markers only if valid project (скоуп — только этот проект)
+    # 23.11.2026: решение о заморозке принимает ДЕТЕРМИНИРОВАННЫЙ гейт,
+    # а не LLM. Владыка-LLM пишет объяснение, но не может «протащить» проект.
+    gate_ok = False
+    gate_blockers = []
+    gate_res = {}
     if project_path:
-        walked, flipped = update_hot_cold_markers(project_path)
-        print(f'Hot/cold pass: files={walked} flipped={flipped}')
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import freeze_gate as fg
+            gate_res = fg.evaluate(Path(project_path))
+            gate_ok = bool(gate_res.get('passed'))
+            for key, g in (gate_res.get('gates') or {}).items():
+                if not g.get('ok'):
+                    gate_blockers.append(f"{key}: {g.get('count', g.get('rc', '?'))}")
+            if not gate_ok and not gate_blockers:
+                gate_blockers.append('гейт не пройден')
+        except Exception as e:
+            gate_ok = False
+            gate_blockers = [f'гейт не отработал: {type(e).__name__}: {e}']
+    print(f'Freeze gate: {"PASS" if gate_ok else "FAIL"} {gate_blockers}')
+
+    # Заморозка только при зелёном гейте: ВСЕ файлы COLD + штамп заморозки.
+    walked = flipped = 0
+    freeze_stamp = None
+    if project_path and gate_ok:
+        walked, flipped, freeze_stamp = freeze_project(project_path)
+        print(f'Freeze: files={walked} flipped={flipped} at {freeze_stamp}')
+        # STATE.json — по факту заморозки (completion из PLAN.md, hot_files=0)
+        try:
+            from generate_state import generate as _gen
+            _gen(Path(project_path))
+        except Exception as e:
+            print(f'[state] не обновился: {e}')
     # Laya-вердикт по hot-коду (детерминированный суд, миллисекунды на CPU)
     laya_verdict_block = ''
     if project_path:
@@ -291,10 +385,23 @@ def main(argv=None):
         # Явный машинно-читаемый вердикт: cycle_start_cron.promotion_check()
         # парсит строку «ВЕРДИКТ:» (раньше искал слова «горяч/холодн» в тексте
         # и всегда получал «неясно» — Владыка писал «hot/cold» по-английски).
-        f.write(f'\nВЕРДИКТ: {project} — ГОРЯЧИЙ (гейты заморозки пройдены, '
-                f'разрешение Продюсеру — строка [TRIGGER_PRODUCER] в журнале)\n')
+        if gate_ok:
+            f.write(f'\nВЕРДИКТ: {project} — ГОРЯЧИЙ (гейты заморозки пройдены, '
+                    f'разрешение Продюсеру — строка [TRIGGER_PRODUCER] в журнале)\n')
+        else:
+            f.write(f'\nВЕРДИКТ: {project} — ВЕРНУТЬ: ' + '; '.join(gate_blockers) + '\n')
         f.write('\n---\n')
         f.write('Report generated by Lord Agent.\n')
+    # Машинно-читаемый вердикт — источник истины для конвейера
+    # (парсить прозу отчёта больше не нужно: LLM мог написать что угодно).
+    write_machine_verdict(
+        project, 'ГОРЯЧИЙ' if gate_ok else 'ВЕРНУТЬ',
+        datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
+        {'blockers': gate_blockers, 'frozen_at': freeze_stamp,
+         'files': walked, 'flipped': flipped,
+         'gates': {k: {'ok': v.get('ok'), 'count': v.get('count', v.get('rc'))}
+                   for k, v in (gate_res.get('gates') or {}).items()}})
+
     # Отчёт в телеграм — через Telegram Bot API (GodModeCoder bot, curl).
     # Минуем Hermes шлюз, который нельзя перезапустить изнутри.
     if not args.no_send:

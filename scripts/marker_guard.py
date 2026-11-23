@@ -21,8 +21,19 @@ Both walkers import this module:
 """
 import os
 
+# 23.11.2026 (владелец): маркеры HOT/COLD ставились ТОЛЬКО в .md/.rst/.txt —
+# ни один исходник никогда не помечался, поэтому критерий «100% холодный код»
+# не был достижим НИКОГДА (релиз не мог случиться в принципе).
+# Расширяем до реальных языков, где '#' — строчный комментарий.
+# ИСКЛЮЧЕНЫ сознательно: .dart/.kt/.java/.groovy (//), .c/.cpp/.h (# — препроцессор),
+# .css/.html/.xml/.sql/.yaml/.toml/.json (не комментарий), .svg/.png (бинарники).
 SAFE_SUFFIXES = (
-    '.md', '.rst', '.txt',
+    '.md', '.rst', '.txt',                 # документация
+    '.py', '.pyw', '.pyi',                # Python
+    '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx',   # JS/TS
+    '.go', '.rs', '.rb', '.php', '.pl', '.pm', '.lua',  # прочие
+    '.r', '.jl', '.ex', '.exs', '.erl', '.hrl', '.scala', '.swift',
+    '.sh', '.bash', '.zsh', '.fish',       # '#' комментарий; shebang отсекается ниже
 )
 SHEBANG_EXCEPTIONS = ('gradlew', 'gradlew.bat', 'configure')
 

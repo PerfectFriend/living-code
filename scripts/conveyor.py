@@ -137,8 +137,62 @@ def queue_items(m: dict) -> list[Path]:
     return out
 
 
-def cold_status(path: Path) -> dict:
-    """Сколько кода горячего/холодного (маркер или mtime)."""
+def freeze_stamp(*names) -> float | None:
+    """Штамп заморозки проекта (ts последней заморозки), если он есть."""
+    fdir = ROOT / "state" / "freeze"
+    if not fdir.is_dir():
+        return None
+    for n in names:
+        if not n:
+            continue
+        f = fdir / f"{n}.json"
+        if not f.is_file():
+            continue
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        ts = data.get("frozen_at")
+        if ts:
+            try:
+                return datetime.fromisoformat(ts).timestamp()
+            except ValueError:
+                continue
+    return None
+
+
+def machine_verdict(project: str, also: str | None = None) -> tuple[bool | None, str]:
+    """Машинный вердикт Владыки (state/verdicts/<project>.json) — истина.
+
+    None — вердикта нет (тогда смотрим прозу отчёта, как раньше).
+    """
+    vdir = ROOT / "state" / "verdicts"
+    for n in (project, also):
+        if not n:
+            continue
+        f = vdir / f"{n}.json"
+        if not f.is_file():
+            continue
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        v = str(data.get("verdict") or "").upper()
+        if v:
+            blockers = data.get("blockers") or []
+            note = f"{v} (машинный вердикт {data.get('ts', '?')})"
+            if blockers:
+                note += ": " + "; ".join(str(b) for b in blockers)
+            return v == "ГОРЯЧИЙ", note
+    return None, "машинного вердикта нет"
+
+
+def cold_status(path: Path, freeze_ts: float | None = None) -> dict:
+    """Сколько кода горячего/холодного (маркер или mtime).
+
+    После заморозки горячим считается ТОЛЬКО то, что изменено ПОСЛЕ
+    штампа заморозки (маркер HOT или mtime новее заморозки).
+    """
     hot = cold = 0
     for dirpath, dirnames, filenames in os.walk(path):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
@@ -158,7 +212,11 @@ def cold_status(path: Path) -> dict:
                     marker = first
             except OSError:
                 pass
-            if marker == HOT_MARK or (marker is None and (time.time() - st.st_mtime) < HOT_WINDOW):
+            changed_after_freeze = freeze_ts is not None and st.st_mtime > freeze_ts
+            if (marker == HOT_MARK
+                    or changed_after_freeze
+                    or (marker is None and freeze_ts is None
+                        and (time.time() - st.st_mtime) < HOT_WINDOW)):
                 hot += 1
             else:
                 cold += 1
@@ -238,10 +296,15 @@ def slot_ready(slot: Path, project: str) -> tuple[bool, list[str]]:
     pct = st.get("completion_pct")
     if not isinstance(pct, (int, float)) or pct < 100:
         blockers.append(f"completion={pct} (<100)")
-    cs = cold_status(slot)
+    fs = freeze_stamp(project, slot.name)
+    cs = cold_status(slot, freeze_ts=fs)
     if cs["hot"] > 0:
         blockers.append(f"горячий код: {cs['hot']} файлов (нужен 100% холодный)")
-    ok, vnote = lord_verdict(project, also=slot.name)
+    mok, mnote = machine_verdict(project, also=slot.name)
+    if mok is None:
+        ok, vnote = lord_verdict(project, also=slot.name)
+    else:
+        ok, vnote = mok, mnote
     if not ok:
         blockers.append(f"Владыка: {vnote}")
     return (not blockers), blockers
@@ -490,7 +553,7 @@ def cmd_scan() -> int:
                 pass
         project = resolve_project(s, sp, m)
         st = state_of(sp)
-        cs = cold_status(sp)
+        cs = cold_status(sp, freeze_ts=freeze_stamp(project, s))
         ready, blockers = slot_ready(sp, project)
         print(f"  {s}: проект={project} completion={st.get('completion_pct')} "
               f"холодный={cs['pct_cold']}% готов={'ДА' if ready else 'нет'}")

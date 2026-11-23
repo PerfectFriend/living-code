@@ -31,15 +31,55 @@ def _plan_completion(plan: Path) -> tuple[int, str]:
     return int(round(done * 100 / total)), f"{done}/{total} чекбоксов"
 
 
-def _hot_files(project: Path) -> int:
-    if not (project / ".git").exists():
-        return 0
+FREEZE_DIR = Path("/home/thomas/LivingCode/state/freeze")
+CODE_EXT = {".py", ".pyw", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".go",
+            ".rs", ".rb", ".php", ".pl", ".lua", ".r", ".jl", ".ex", ".exs",
+            ".erl", ".scala", ".swift", ".sh", ".bash", ".md", ".rst", ".txt"}
+
+
+def _freeze_ts(project: Path) -> float | None:
+    f = FREEZE_DIR / f"{project.name}.json"
+    if not f.is_file():
+        return None
     try:
-        out = subprocess.run(["git", "-C", str(project), "status", "--porcelain"],
-                             capture_output=True, text=True, timeout=60).stdout
-    except (OSError, subprocess.SubprocessError):
-        return 0
-    return len([l for l in out.splitlines() if l.strip()])
+        data = json.loads(f.read_text(encoding="utf-8"))
+        return datetime.fromisoformat(data["frozen_at"]).timestamp()
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _hot_files(project: Path) -> int:
+    """Горячие файлы = не заморожено.
+
+    23.11.2026: раньше здесь считался `git status --porcelain`, то есть любая
+    незакоммиченная правка кодера. В активной разработке это всегда > 0 →
+    ready_for_publish было всегда false → релиз не случился ни разу.
+    Теперь семантика та же, что в конвейере: горячее = маркер '# HOT' или
+    изменение ПОСЛЕ штампа заморозки; без заморозки — правка за 48 ч.
+    """
+    fts = _freeze_ts(project)
+    hot = 0
+    now = datetime.now().timestamp()
+    for f in project.rglob("*"):
+        if not f.is_file() or f.suffix.lower() not in CODE_EXT:
+            continue
+        if any(p in ('.git', '__pycache__', 'node_modules', 'venv', '.venv')
+               for p in f.parts):
+            continue
+        try:
+            st = f.stat()
+            with open(f, 'r', encoding='utf-8', errors='replace') as fh:
+                first = fh.readline().strip()
+        except OSError:
+            continue
+        if first == '# HOT':
+            hot += 1
+        elif fts is not None:
+            if st.st_mtime > fts:
+                hot += 1
+        elif first != '# COLD' and (now - st.st_mtime) < 48 * 3600:
+            hot += 1
+    return hot
 
 
 def generate(project: Path) -> dict:
