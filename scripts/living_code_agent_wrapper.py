@@ -236,7 +236,10 @@ PROVIDER_TIMEOUTS = {
 
 
 # 23.11.2026: потолок одной попытки для бесплатных моделей Nous Portal.
-NOUS_ATTEMPT_TIMEOUT = int(os.environ.get("LIVING_CODE_NOUS_ATTEMPT_TIMEOUT", "420"))
+# 23.11.2026: probe показал, что бесплатные модели выдают полезный результат за
+# 17-25 с, а дальше либо зависают в агентном цикле, либо тратят слот вхолостую.
+# Потолок 240 с: успеваем забрать код, не съедая окно роли.
+NOUS_ATTEMPT_TIMEOUT = int(os.environ.get("LIVING_CODE_NOUS_ATTEMPT_TIMEOUT", "240"))
 
 
 def agent_timeout_for(provider: str) -> int:
