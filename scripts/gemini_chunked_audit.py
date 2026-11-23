@@ -6,8 +6,8 @@
 import json, os, subprocess, sys, time, pathlib, urllib.request
 
 SRC = pathlib.Path('/home/thomas/LivingCode/orchestration')
-OUT = pathlib.Path('/home/thomas/.hermes/cache/scratch/audit')
-BUNDLE = OUT / 'livingcode-bundle.txt'
+OUT = pathlib.Path(os.environ.get('AUDIT_WORK', '/home/thomas/.hermes/cache/scratch/audit'))
+BUNDLE = pathlib.Path(os.environ.get('AUDIT_BUNDLE', str(OUT / 'livingcode-bundle.txt')))
 CHUNKS = OUT / 'chunks'
 CHUNKS.mkdir(parents=True, exist_ok=True)
 env = dict(os.environ); env['PATH'] = os.path.expanduser('~/build/npm-global/bin') + ':' + env['PATH']
@@ -216,4 +216,12 @@ if __name__ == '__main__':
             audit_chunk(c)
         except Exception as e:
             print(f"[chunk {c['n']}] ОШИБКА: {type(e).__name__}: {e}", flush=True)
+    # сводный отчёт из всех частей
+    parts = sorted(OUT.glob('gemini_chunk_*.md'))
+    if parts:
+        full = OUT / os.environ.get('AUDIT_FULL', 'gemini_audit_full.md')
+        full.write_text('\n\n'.join(p.read_text(encoding='utf-8') for p in parts),
+                        encoding='utf-8')
+        print(f'СВОДНЫЙ ОТЧЁТ: {full} ({full.stat().st_size} байт, частей: {len(parts)})',
+              flush=True)
     print('ГОТОВО', flush=True)
