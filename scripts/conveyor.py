@@ -424,6 +424,40 @@ def write_final_docs(target: Path, slot_name: str, project: str, manifest: dict,
     return out
 
 
+def record_outcome(slot_name: str, project: str, target: Path) -> None:
+    """Исход релиза — обратная связь для эволюции протокола.
+
+    23.11.2026: без метрики исхода эволюция максимизирует прокси (размер
+    отчёта, скорость), а не качество. Здесь фиксируем то, что измеряемо
+    после факта: сколько слот работал до релиза, что было в STATE.json,
+    каким был вердикт тестов.
+    """
+    try:
+        started = None
+        marker = ROOT / slot_name / ".slot_start"
+        if marker.is_file():
+            started = marker.stat().st_mtime
+        released = target.stat().st_mtime
+        state = {}
+        sj = target / "STATE.json"
+        if sj.is_file():
+            state = json.loads(sj.read_text(encoding="utf-8"))
+        verdict = {}
+        vj = ROOT / "state" / "verdicts" / f"{project}.json"
+        if vj.is_file():
+            verdict = json.loads(vj.read_text(encoding="utf-8"))
+        rec = {"project": project, "slot": slot_name, "released_at": released,
+               "time_to_release_s": round(released - started, 1) if started else None,
+               "completion_pct": state.get("completion_pct"),
+               "verdict": verdict.get("verdict"), "gates": verdict.get("gates")}
+        out = ROOT / "state" / "outcomes.jsonl"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with open(out, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except (OSError, ValueError) as e:
+        print(f"[outcome] не записано: {e}")
+
+
 def finalize(slot_name: str, project: str, m: dict, apply: bool) -> str:
     """Релиз рабочего проекта + заполнение освободившегося слота."""
     slot = ROOT / slot_name
@@ -445,6 +479,9 @@ def finalize(slot_name: str, project: str, m: dict, apply: bool) -> str:
 
     # 2) финальная сопроводительная документация
     write_final_docs(target, slot_name, project, m, metrics, cold, vnote, state)
+
+    # 2a) исход релиза — обратная связь для эволюции протокола
+    record_outcome(slot_name, project, target)
 
     # 3) проект выпущен — убираем его из очереди, чтобы не повторить работу
     queued = QUEUE_DIR / project

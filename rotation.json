@@ -96,5 +96,15 @@
     "Proposer протокола": 1200,
     "UI-Гейт": 600,
     "Топик 252": 900
-  }
+  },
+  "shadow_rate": 0.15,
+  "shadow_models": {
+    "Аудитор": "poolside/laguna-xs-2.1",
+    "Кодер Project1": "mistralai/mistral-large-4-1t-a52b",
+    "Кодер Project2": "mistralai/mistral-large-4-1t-a52b",
+    "Кодер Project3": "mistralai/mistral-large-4-1t-a52b",
+    "Кодер Project4": "mistralai/mistral-large-4-1t-a52b",
+    "Искатель Дайджест": "stepfun/step-3.7-flash:free"
+  },
+  "shadow_note": "15% прогонов роли уходит на измеренную альтернативу: без состязания схема не может улучшиться. Альтернативы подобраны так, чтобы влезать в окно слота."
 }

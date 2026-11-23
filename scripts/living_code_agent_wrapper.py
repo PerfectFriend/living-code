@@ -1017,6 +1017,33 @@ def load_rotation() -> dict:
         return {}
 
 
+def cycle_seconds_safe(rot: dict) -> int:
+    try:
+        return int(rot.get("cycle_seconds", 14400))
+    except (TypeError, ValueError):
+        return 14400
+
+
+def offsets_safe(rot: dict) -> dict:
+    offs = rot.get("role_offsets") or {}
+    return offs if isinstance(offs, dict) else {}
+
+
+def _shadow_coin(p: float, cycle: int, role: str) -> bool:
+    """Жребий тени, привязанный к номеру спринта.
+
+    НЕ по секунде запуска: слоты стартуют в одинаковую секунду каждый цикл,
+    и жребий был бы всегда тем же. По спринту тень срабатывает в ~p долях
+    спринтов и остаётся воспроизводимой при разборе прогона.
+    """
+    try:
+        import hashlib
+        h = hashlib.sha256(f"{cycle}:{role}:{p}".encode()).digest()
+        return int.from_bytes(h[:4], "big") / 0xFFFFFFFF < p
+    except Exception:
+        return False
+
+
 def resolve_rotated_model(role: str, requested, provider):
     """Владелец (22.11.2026): топ-4 моделей NVIDIA, роли СОЗНАТЕЛЬНО меняются
     от спринта к спринту, чтобы замерить каждую модель в каждой роли и выбрать
@@ -1034,13 +1061,34 @@ def resolve_rotated_model(role: str, requested, provider):
     scheme = rot.get("scheme") or {}
     if role in scheme:
         entry = scheme[role]
+        sm, spv = None, prov
         if isinstance(entry, dict):
-            m = entry.get("model")
-            pv = entry.get("provider") or prov
-            if m:
-                return m, pv, "scheme", "зафиксированная лучшая схема"
+            sm = entry.get("model")
+            spv = entry.get("provider") or prov
         else:
-            return entry, prov, "scheme", "зафиксированная лучшая схема"
+            sm = entry
+        if sm:
+            # 23.11.2026: теневая выборка. Схема застынет, если её никто не
+            # оспаривает: без новых замеров она не сможет улучшиться. Доля
+            # shadow_rate прогонов уходит на альтернативу — данные копятся,
+            # продакшн не ломается.
+            try:
+                shadow_rate = float(rot.get("shadow_rate", 0.0))
+            except (TypeError, ValueError):
+                shadow_rate = 0.0
+            if shadow_rate > 0 and models:
+                cyc = int(time.time() // cycle_seconds_safe(rot))
+                alt = (rot.get("shadow_models") or {}).get(role)
+                if not alt:
+                    try:
+                        alt = models[(int(time.time() // cycle_seconds_safe(rot)) +
+                                      int(offsets_safe(rot).get(role, 0)) + 1) % len(models)]
+                    except Exception:
+                        alt = None
+                if alt and alt != sm and _shadow_coin(shadow_rate, cyc, role):
+                    return alt, prov, "shadow", (f"теневой замер (p={shadow_rate}) — "
+                                               "проверка альтернативы против схемы")
+            return sm, spv, "scheme", "зафиксированная лучшая схема"
     try:
         cycle_seconds = int(rot.get("cycle_seconds", 14400))
     except (TypeError, ValueError):
