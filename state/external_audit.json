@@ -1,6 +1,6 @@
 {
   "report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-  "generated": "2026-11-23T07:59:02+01:00",
+  "generated": "2026-11-23T08:37:18+01:00",
   "report_mtime": "2026-11-23T06:36:07+01:00",
   "findings_total": 35,
   "by_severity": {
@@ -15,10 +15,10 @@
   },
   "confirmed_p0": 0,
   "status_counts": {
-    "confirmed": 8,
-    "resolved": 3,
+    "weak": 17,
     "line_mismatch": 7,
-    "weak": 17
+    "resolved": 3,
+    "confirmed": 8
   },
   "findings": [
     {

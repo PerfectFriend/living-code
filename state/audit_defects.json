@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-23T07:59:02+01:00",
-  "report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
+  "updated": "2026-11-23T08:33:30+01:00",
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-23-0822.md",
   "defects": [
     {
       "id": "audit:scripts_artist_entry.py_45:p2scriptsartiste",
@@ -14,7 +14,7 @@
       "last_seen": "2026-11-23T07:59:02+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_conveyor.py_110:p2scriptsconveyo",
@@ -28,7 +28,7 @@
       "last_seen": "2026-11-23T07:59:02+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_promote_check.py_46:p2scriptspromote",
@@ -42,7 +42,7 @@
       "last_seen": "2026-11-23T07:59:02+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_release_gate.py_53:p2scriptsrelease",
@@ -56,7 +56,7 @@
       "last_seen": "2026-11-23T07:59:02+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_release_gate.py_53:scriptsreleasega",
@@ -70,7 +70,7 @@
       "last_seen": "2026-11-23T07:59:02+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_freeze_gate.py_270:p1scriptsfreezeg",
@@ -84,7 +84,7 @@
       "last_seen": "2026-11-23T07:59:02+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_guard_action.py_33:p1scriptsguardac",
@@ -98,7 +98,7 @@
       "last_seen": "2026-11-23T07:59:02+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_qwen3_tts_gateway.py_16:p1scriptsqwen3tt",
@@ -112,7 +112,7 @@
       "last_seen": "2026-11-23T07:59:02+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     }
   ]
 }

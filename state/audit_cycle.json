@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "degraded": true,
+  "last_run": "2026-11-23T08:33:30+01:00",
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-23-0822.md",
+  "confirmed_p0": 0,
+  "confirmed_by_severity": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0
+  },
+  "findings_total": 0,
+  "open_defects": 8,
+  "duration_s": 0.1
+}
