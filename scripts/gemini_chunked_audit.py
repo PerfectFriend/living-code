@@ -180,10 +180,13 @@ def audit_chunk(meta):
     run(['press', 'Enter'], 60); time.sleep(15)
     url = js('location.href')
     last, stable, deadline = '', 0, time.time() + 600
+    resp = ''
     while time.time() < deadline:
         body = js("(document.body.innerText||'')") or ''
         gen = bool(js("!!document.querySelector('button[aria-label*=\"стоп\" i],button[aria-label*=\"stop\" i]')"))
-        resp = js("(()=>{const e=document.querySelector('model-response');return e?e.innerText:''})()") or ''
+        # ВАЖНО: на странице бывает несколько model-response, первые — пустые.
+        # Берём последний НЕПУСТОЙ, иначе вечный len=0.
+        resp = js("(()=>{const a=[...document.querySelectorAll('model-response')].map(e=>e.innerText||'').filter(t=>t.trim().length>0);return a.length?a[a.length-1]:''})()") or ''
         print(f"[chunk {n}] gen={gen} len={len(resp)}", flush=True)
         if resp and resp == last:
             stable += 1
@@ -193,7 +196,9 @@ def audit_chunk(meta):
             stable = 0
         last = resp
         time.sleep(15)
-    resp = js("(()=>{const e=document.querySelector('model-response');return e?e.innerText:''})()") or ''
+        # ВАЖНО: на странице бывает несколько model-response, первые — пустые.
+        # Берём последний НЕПУСТОЙ, иначе вечный len=0.
+        resp = js("(()=>{const a=[...document.querySelectorAll('model-response')].map(e=>e.innerText||'').filter(t=>t.trim().length>0);return a.length?a[a.length-1]:''})()") or ''
     f = OUT / f'gemini_chunk_{n:02d}.md'
     f.write_text(f'# Gemini audit — часть {n}/{meta["count"]} файлов\n# chat: {url}\n\n' + resp, encoding='utf-8')
     print(f'[chunk {n}] сохранено {len(resp)} символов -> {f}', flush=True)
