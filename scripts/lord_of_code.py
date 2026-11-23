@@ -53,12 +53,15 @@ def update_file_markers(filepath, hot_threshold_seconds=2*24*3600):
         # Add the expected marker at the top
         new_content = expected_marker + '\n' + content
 
-        # Write back
-        with open(filepath, 'w') as f:
+        # Write back — атомарно: temp + os.replace (иначе kill/таймаут оставляет обрезанный файл)
+        tmp = filepath + '.tmp'
+        with open(tmp, 'w') as f:
             f.write(new_content)
-    except Exception:
-        # Skip files we can't read or write
-        pass
+        os.replace(tmp, filepath)
+    except Exception as exc:
+        # Не молчать: потерянный маркер = незамороженный файл, это надо видеть
+        print(f"[lord_of_code] маркер не проставлен: {filepath}: {type(exc).__name__}: {exc}",
+              file=sys.stderr)
 
 
 def run_hermes(prompt, model=None, provider=None):
@@ -244,16 +247,22 @@ def freeze_project(project_path):
             if lines and lines[0].strip() in ('# HOT', '# COLD'):
                 content = ''.join(lines[1:])
             try:
-                with open(fp, 'w', encoding='utf-8') as fh:
+                tmp = fp + '.tmp'
+                with open(tmp, 'w', encoding='utf-8') as fh:
                     fh.write('# COLD\n' + content)
+                os.replace(tmp, fp)  # атомарно: читатель не увидит полу-файл
                 flipped += 1
-            except OSError:
+            except OSError as exc:
+                print(f"[lord_of_code] заморозка пропущена: {fp}: {exc}", file=sys.stderr)
                 continue
     os.makedirs(FREEZE_DIR, exist_ok=True)
-    with open(os.path.join(FREEZE_DIR, os.path.basename(project_path) + '.json'), 'w') as fh:
-        import json as _json
+    import json as _json
+    _stamp_file = os.path.join(FREEZE_DIR, os.path.basename(project_path) + '.json')
+    _tmp_stamp = _stamp_file + '.tmp'
+    with open(_tmp_stamp, 'w') as fh:
         _json.dump({'project': os.path.basename(project_path), 'frozen_at': stamp,
                     'files': walked, 'flipped': flipped}, fh, ensure_ascii=False, indent=2)
+    os.replace(_tmp_stamp, _stamp_file)  # атомарно
     return walked, flipped, stamp
 
 
@@ -409,17 +418,14 @@ def main(argv=None):
         chat_id = "-1004431090317"
         thread_id = "252"
         cap = f"Lord report: {project}"
-        # Токен — из env CATHEDRAL_BOT_TOKEN или ~/.hermes/secrets/cathedral_bot_token, НЕ инлайн (зачистка 04.11.2026)
-        _tok = os.environ.get("CATHEDRAL_BOT_TOKEN") or open(
-            os.path.expanduser("~/.hermes/secrets/cathedral_bot_token"), encoding="utf-8").read().strip()
-        proc = subprocess.run([
-            "curl", "-s", "-X", "POST",
-            f"https://api.telegram.org/bot{_tok}/sendDocument",
+        # Токен уходит через stdin (--config -), а не через argv: не виден в ps/auditd
+        from tg_api import curl_api
+        proc = curl_api("sendDocument", [
             "-F", f"chat_id={chat_id}",
             "-F", f"message_thread_id={thread_id}",
             "-F", f"caption={cap}",
             "-F", f"document=@{report_path}",
-        ], capture_output=True, text=True, timeout=60)
+        ])
         try:
             resp = _json.loads(proc.stdout)
             if resp.get("ok"):

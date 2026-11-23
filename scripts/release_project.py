@@ -296,9 +296,8 @@ def deliver_report(report_path: Path) -> None:
     if not tg_token:
         log("⚠️ CATHEDRAL_BOT_TOKEN не задан — отчёт не доставлен в Telegram")
         return
-    rc, out, err = run([
-        "curl", "-s", "-X", "POST",
-        f"https://api.telegram.org/bot{tg_token}/sendDocument",
+    from tg_api import run_api  # токен не попадает в argv
+    rc, out, err = run_api("sendDocument", [
         "-F", "chat_id=-1004431090317",
         "-F", "message_thread_id=252",
         "-F", f"caption=Релиз {report_path.stem}",

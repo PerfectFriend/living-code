@@ -73,6 +73,18 @@ def check_journal_lint() -> tuple[bool, str]:
     return True, f"INFO journal_lint: {first}"  # не блокирует
 
 
+def check_cloud_audit(strict: bool) -> tuple[bool, str]:
+    """Замыкающий цикл внешнего аудита: подтверждённый P0 блокирует релиз."""
+    rc, out = run([sys.executable, str(SCRIPTS / "external_audit_gate.py"), "gate",
+                   "--max-age-hours", "72"], timeout=180)
+    tail = out.strip().splitlines()[-1] if out.strip() else ""
+    if rc == 2:  # аудита нет или устарел
+        if strict:
+            return False, f"аудит отсутствует/устарел: {tail}"
+        return True, f"WARN external_audit: {tail}"
+    return rc == 0, f"external_audit rc={rc} {tail}"
+
+
 def check_snapshot(strict: bool) -> tuple[bool, str]:
     rc, out = run([sys.executable, str(SCRIPTS / "condition_snapshot.py"), "check"], timeout=60)
     first = out.strip().splitlines()[0] if out.strip() else ""
@@ -83,6 +95,7 @@ def check_snapshot(strict: bool) -> tuple[bool, str]:
 
 def main() -> int:
     strict_snap = "--strict-snapshot" in sys.argv
+    strict_cloud = "--strict-cloud-audit" in sys.argv
     checks = [
         ("py_compile", check_py_compile),
         ("bash -n", check_bash_n),
@@ -91,6 +104,7 @@ def main() -> int:
         ("kg_validate", check_kg),
         ("journal_lint", check_journal_lint),
         ("condition_snapshot", lambda: check_snapshot(strict_snap)),
+        ("external_audit", lambda: check_cloud_audit(strict_cloud)),
     ]
     failed = 0
     for name, fn in checks:

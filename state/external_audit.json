@@ -1,0 +1,161 @@
+{
+  "report": "docs/audits/grok-audit-2026-11-23.md",
+  "generated": "2026-11-23T05:41:06+01:00",
+  "report_mtime": "2026-11-23T05:28:59+01:00",
+  "findings_total": 17,
+  "by_severity": {
+    "P0": 3,
+    "P1": 4,
+    "P2": 3
+  },
+  "confirmed_by_severity": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 3
+  },
+  "confirmed_p0": 0,
+  "status_counts": {
+    "weak": 3,
+    "line_mismatch": 3,
+    "confirmed": 9,
+    "resolved": 2
+  },
+  "findings": [
+    {
+      "line_no": 11,
+      "severity": "P0",
+      "ref": "scripts/lord_of_code.py:413-414",
+      "claim": "P0\tscripts/lord_of_code.py:413-414\tТокен бота читается из файла и попадает в argv curl → виден в ps/auditd\tПередавать через env BOT_TOKEN=... + curl -H \"Authorization: Bearer $BOT_TOKEN\" или stdin; не класть в argv",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): auditd"
+    },
+    {
+      "line_no": 12,
+      "severity": "P0",
+      "ref": "scripts/lord_of_code.py:59-61",
+      "claim": "P0\tscripts/lord_of_code.py:59-61, 100-101, 124-125\texcept Exception: pass глотает ошибки записи маркеров и laya\tЛогировать хотя бы logging.exception / append в journal; не молчать",
+      "status": "resolved",
+      "detail": "в строках 56-65 голого pass нет — ошибка больше не глотается"
+    },
+    {
+      "line_no": 13,
+      "severity": "P0",
+      "ref": "scripts/lord_of_code.py:247-248",
+      "claim": "P0\tscripts/lord_of_code.py:247-248, freeze_project\tНеатомарная перезапись файлов маркером (open('w')) → при kill/таймауте возможна порча\tПисать во временный файл + os.replace",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): freeze_project, replace"
+    },
+    {
+      "line_no": 14,
+      "severity": "P1",
+      "ref": "scripts/freeze_gate.py:28",
+      "claim": "P1\tscripts/freeze_gate.py:28, lord_of_code.py:82-83,129-133\tHard-coded /home/thomas/LivingCode — слепок/другой хост ломается\tЕдиный LIVING_CODE_ROOT из env с fallback; убрать абсолютные пути владельца",
+      "status": "confirmed",
+      "detail": "совпало в строках 25-32: thomas, livingcode, living_code_root"
+    },
+    {
+      "line_no": 15,
+      "severity": "P1",
+      "ref": "rotation.json:53-78",
+      "claim": "P1\trotation.json:53-78 vs roster.json:12-13\tscheme заполнен, experiment:false в rotation, но roster говорит experiment:true и пустой scheme\tСинхронизировать генерацию roster из rotation; тест на расхождение",
+      "status": "confirmed",
+      "detail": "совпало в строках 50-82: scheme, experiment, experiment, scheme"
+    },
+    {
+      "line_no": 16,
+      "severity": "P1",
+      "ref": "scripts/conveyor.py:84-85",
+      "claim": "P1\tscripts/conveyor.py:84-85, lord_of_code.py:253-256\tНеатомарная запись JSON-манифеста/штампа заморозки\ttempfile + os.replace",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): replace"
+    },
+    {
+      "line_no": 17,
+      "severity": "P1",
+      "ref": "scripts/living_code_agent_wrapper.py:125",
+      "claim": "P1\tscripts/living_code_agent_wrapper.py:125\tBANNED_MODEL_SUBSTRINGS = (\"nemotron\",) — бан только по подстроке; легко обойти опечаткой/алиасом\tПолный whitelist + нормализация имени модели до сравнения",
+      "status": "confirmed",
+      "detail": "совпало в строках 122-129: banned_model_substrings, nemotron"
+    },
+    {
+      "line_no": 18,
+      "severity": "P2",
+      "ref": "scripts/evidence_gate.py:28-138",
+      "claim": "P2\tscripts/evidence_gate.py:28-138\tОгромный список regex metadata — хрупкий, легко ломается новым форматом отчёта\tВынести в конфиг + unit-тесты на golden reports",
+      "status": "confirmed",
+      "detail": "совпало в строках 25-142: metadata"
+    },
+    {
+      "line_no": 19,
+      "severity": "P2",
+      "ref": "scripts/freeze_gate.py:249-250",
+      "claim": "P2\tscripts/freeze_gate.py:249-250\tsubprocess.run([runner, \"-q\"], ...) без явного ограничения env/PATH\tПередавать env=os.environ.copy() с очисткой, cwd уже есть",
+      "status": "confirmed",
+      "detail": "совпало в строках 246-254: subprocess, runner, environ"
+    },
+    {
+      "line_no": 20,
+      "severity": "P2",
+      "ref": "scripts/lord_of_code.py:71",
+      "claim": "P2\tscripts/lord_of_code.py:71, 94-96\tsubprocess.run без check= и с широким timeout; вывод hermes/laya не валидируется жёстко\tПроверять rc + schema JSON от laya; fail-closed при мусоре",
+      "status": "confirmed",
+      "detail": "совпало в строках 68-75: subprocess, timeout, hermes"
+    },
+    {
+      "line_no": 25,
+      "severity": null,
+      "ref": "lord_of_code.py:413-422",
+      "claim": "Чтение токена и передача в argv curl (lord_of_code.py:413-422):",
+      "status": "line_mismatch",
+      "detail": "в строках 413-422 нет слов: —"
+    },
+    {
+      "line_no": 34,
+      "severity": null,
+      "ref": "lord_of_code.py:59-61",
+      "claim": "Широкие except Exception: pass при записи маркеров и вызове laya (lord_of_code.py:59-61,100-101). Ошибка записи/парсинга молча игнорируется → ложное «успешно заморожено».",
+      "status": "resolved",
+      "detail": "в строках 56-65 голого pass нет — ошибка больше не глотается"
+    },
+    {
+      "line_no": 53,
+      "severity": null,
+      "ref": "freeze_gate.py:220-231",
+      "claim": "Кэш тестов (freeze_gate.py:220-231): проверяет source_mtime — правильная инвалидация.",
+      "status": "confirmed",
+      "detail": "совпало в строках 217-235: source_mtime"
+    },
+    {
+      "line_no": 57,
+      "severity": null,
+      "ref": "living_code_agent_wrapper.py:59-63",
+      "claim": "dead\tЛокальный llama.cpp путь в wrapper\tliving_code_agent_wrapper.py:59-63 (комментарий: «НЕ используется»)",
+      "status": "line_mismatch",
+      "detail": "в строках 59-63 нет слов: —"
+    },
+    {
+      "line_no": 58,
+      "severity": null,
+      "ref": "rotation.json:118-124",
+      "claim": "unbuilt\tПолноценный A/B и outcomes.jsonl по switch_criteria\trotation.json:118-124 — критерии описаны, автоматики переключения нет",
+      "status": "confirmed",
+      "detail": "совпало в строках 115-126: outcomes, switch_criteria"
+    },
+    {
+      "line_no": 69,
+      "severity": null,
+      "ref": "lord_of_code.py:315-340",
+      "claim": "lord_of_code.py:315-340 — явно:",
+      "status": "line_mismatch",
+      "detail": "в строках 315-340 нет слов: —"
+    },
+    {
+      "line_no": 78,
+      "severity": null,
+      "ref": "conveyor.py:164-187",
+      "claim": "conveyor.py:164-187, 292-310 — сначала читает machine_verdict; prose отчёта — только fallback.",
+      "status": "confirmed",
+      "detail": "совпало в строках 161-191: machine_verdict"
+    }
+  ]
+}
