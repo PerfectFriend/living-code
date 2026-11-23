@@ -1059,6 +1059,24 @@ def resolve_rotated_model(role: str, requested, provider):
         return requested, provider, "fixed", "ротация: в rotation.json нет models"
     prov = rot.get("provider") or provider or "nvidia"
     scheme = rot.get("scheme") or {}
+    # 23.11.2026: фазы протокола. 'training' — открытие идёт на бесплатном
+    # ярусе (платить за обучение смысла нет); 'production' — в схему включаются
+    # боевые модели. Переключение — по записанным в rotation.json критериям.
+    phase = rot.get("phase", "training")
+    if phase == "production":
+        premium = (rot.get("premium_roles") or {}).get(role)
+        if premium:
+            if isinstance(premium, dict):
+                return (premium.get("model"), premium.get("provider") or prov,
+                        "premium", "боевой конь (production)")
+            return premium, prov, "premium", "боевой конь (production)"
+    if phase == "training" and rot.get("free_first"):
+        free_roles_t = rot.get("free_roles") or []
+        if role in free_roles_t and rot.get("free_models"):
+            fmodels = rot["free_models"]
+            cyc_t = int(time.time() // cycle_seconds_safe(rot))
+            fidx = (cyc_t + int(offsets_safe(rot).get(role, 0))) % len(fmodels)
+            return fmodels[fidx], "nous", "free", f"бесплатный ярус Nous (тренировка), цикл {cyc_t}"
     if role in scheme:
         entry = scheme[role]
         sm, spv = None, prov
