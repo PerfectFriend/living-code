@@ -1033,7 +1033,14 @@ def resolve_rotated_model(role: str, requested, provider):
     prov = rot.get("provider") or provider or "nvidia"
     scheme = rot.get("scheme") or {}
     if role in scheme:
-        return scheme[role], prov, "scheme", "зафиксированная лучшая схема"
+        entry = scheme[role]
+        if isinstance(entry, dict):
+            m = entry.get("model")
+            pv = entry.get("provider") or prov
+            if m:
+                return m, pv, "scheme", "зафиксированная лучшая схема"
+        else:
+            return entry, prov, "scheme", "зафиксированная лучшая схема"
     try:
         cycle_seconds = int(rot.get("cycle_seconds", 14400))
     except (TypeError, ValueError):

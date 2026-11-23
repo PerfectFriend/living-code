@@ -65,6 +65,23 @@ def score(rows):
     return table
 
 
+# 23.11.2026: окна слотов ролей (из обёрток). Модель, чьё замеренное время
+# не влезает в окно с запасом, в роль не ставится: «глубже» бесполезно, если
+# слот убивают по таймауту. Именно так minimax (1163 с) не попал в Аудитора
+# (900 с), а step-5 (2665 с) не попал ни в одну роль с окном ≤1200 с.
+ROLE_SLOT_BUDGET = {
+    "Аудитор": 900, "L3-Критик": 600, "Владыка Кода": 600, "Продюсер": 600,
+    "Super-Supervisor": 600, "UI-Гейт": 600, "Профессор": 900,
+    "Proposer протокола": 1200, "Искатель": 2700, "Искатель Дайджест": 2700,
+    "Топик 252": 900,
+    "Кодер Project1": 1200, "Кодер Project2": 1200, "Кодер Project3": 1200,
+    "Кодер Project4": 1200, "Кодер Elemental Life": 1200,
+    "Кодер Elemental Life 2": 1200, "Профессор Учебник": 900,
+    "Судья Laya": 600,
+}
+FIT_HEADROOM_S = 120   # запас на отчёт, коммит и доставку
+
+
 def recommend(table):
     by_role = defaultdict(list)
     for (role, model), s in table.items():
@@ -86,8 +103,38 @@ def recommend(table):
             depth = min(1.0, (s.get("med_findings") or 0) / best_fnd) if best_fnd else 0
             return (0.35 * s["ok_rate"] + 0.15 * verdict_q + 0.10 * receipt_q
                     + 0.15 * evidence + 0.10 * depth + 0.10 * size_q + 0.05 * speed)
-        scored = sorted(((val(m, s), m, s) for m, s in items), reverse=True)
-        rec[role] = {"best_model": scored[0][1], "score": round(scored[0][0], 3),
+        budget = ROLE_SLOT_BUDGET.get(role)
+        fits, too_slow, failed = [], [], []
+        for m, s in items:
+            runs = s.get("runs") or 0
+            dur = s.get("med_duration_s")
+            if runs and (s.get("ok_rate") or 0) == 0:
+                # модель измерена и не дала ни одного успеха — это замер отказа,
+                # а не кандидат (таймаут в слоте = «не влезает»)
+                failed.append(m)
+                continue
+            if budget and dur and dur > budget - FIT_HEADROOM_S:
+                too_slow.append((m, s, dur))
+            else:
+                fits.append((m, s))
+        # если ни одна модель не влезает — честно оставляем роль без схемы
+        pool = fits or items
+        note = None
+        if not fits:
+            if failed:
+                note = ("все измеренные модели провалились ("
+                        + ", ".join(failed) + ") — роль без схемы")
+            else:
+                note = ("ни одна измеренная модель не влезает в окно слота "
+                        f"{budget} с — роль без схемы")
+        scored = sorted(((val(m, s), m, s) for m, s in pool), reverse=True)
+        # нет кандидата, влезающего в окно слота → схему для роли НЕ назначаем
+        best = scored[0] if (scored and fits) else None
+        rec[role] = {"best_model": best[1] if best else None,
+                     "score": round(best[0], 3) if best else 0.0,
+                     "fits_slot": bool(fits),
+                     "too_slow": [{"model": m, "duration_s": d} for m, s, d in too_slow],
+                     "note": note,
                      "candidates": [{"model": m, "score": round(v, 3), **s} for v, m, s in scored]}
     return rec
 
@@ -121,7 +168,11 @@ def main():
     print("\n=== рекомендация (схема) ===")
     for role, r in sorted(rec.items()):
         cands = " | ".join(f"{c['model'].split('/')[-1]}:{c['score']}" for c in r["candidates"])
-        print(f"{role[:28]:30} → {r['best_model']:38} [{cands}]")
+        bm = r.get('best_model')
+        if not bm:
+            print(f"{role[:28]:30} → — без схемы: {r.get('note') or 'нет подходящей модели'}")
+        else:
+            print(f"{role[:28]:30} → {bm:38} [{cands}]")
     if "--apply" in args:
         rot = json.loads(ROT.read_text(encoding="utf-8")) if ROT.is_file() else {}
         rot.setdefault("models", [])
