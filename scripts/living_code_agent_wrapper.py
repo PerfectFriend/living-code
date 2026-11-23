@@ -1073,7 +1073,9 @@ def record_role_run(role: str, model: str, provider: str, rc: int, started,
             cands = []
             if exact:
                 cands = [Path(exact)]
-            else:
+            elif not report_prefix:
+                # префикс роли известен, но её файл не найден → чужой отчёт
+                # приписывать нельзя (иначе метрики качества врут).
                 cands = [f for f in REPORTS_PATH.glob("*.md")
                          if f.stat().st_mtime >= (started or 0) - 5]
             if cands:
