@@ -35,18 +35,22 @@ def log(msg: str) -> None:
 
 
 def run(cmd, timeout=1800, cwd=None):
-    """Запуск команды. Таймаут НЕ роняет весь цикл: возвращаем rc=124 + partial output."""
+    """Запуск команды. Таймаут НЕ роняет весь цикл: возвращаем rc=124 + partial output.
+
+    Всегда возвращает (rc, stdout, stderr).
+    """
+    def _dec(x):
+        if isinstance(x, bytes):
+            return x.decode("utf-8", "ignore")
+        return x or ""
+
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd)
-        return p.returncode, (p.stdout or "") + (p.stderr or "")
+        return p.returncode, (p.stdout or ""), (p.stderr or "")
     except subprocess.TimeoutExpired as exc:
-        def _dec(x):
-            if isinstance(x, bytes):
-                return x.decode("utf-8", "ignore")
-            return x or ""
-        return 124, _dec(exc.stdout) + _dec(exc.stderr) + f"\n[таймаут {timeout}s]"
+        return 124, _dec(exc.stdout), _dec(exc.stderr) + f"\n[таймаут {timeout}s]"
     except Exception as exc:
-        return 125, f"{type(exc).__name__}: {exc}"
+        return 125, "", f"{type(exc).__name__}: {exc}"
 
 
 def verdict_state() -> dict:
@@ -109,7 +113,7 @@ def cmd_refresh(args) -> int:
     PUBLIC_DOCS.mkdir(parents=True, exist_ok=True)
 
     if not args.skip_mirror:
-        rc, out = run([sys.executable, str(GATE), "mirror"], timeout=600)
+        rc, out, err = run([sys.executable, str(GATE), "mirror"], timeout=600)
         last = out.strip().splitlines()[-1] if out.strip() else ""
         log(f"зеркало: rc={rc} {last}")
 
@@ -122,14 +126,26 @@ def cmd_refresh(args) -> int:
         env.pop("LIVING_CODE_TELEGRAM", None)
         cmd = [sys.executable, str(WRAPPER), prompt, "None", model, "nvidia"]
         log(f"запускаю аудит моделью {model} (бюджет {args.budget} с)…")
-        rc, out = run(cmd, timeout=args.budget + 120, cwd=str(ORC))
+        rc, out, err = run(cmd, timeout=args.budget + 120, cwd=str(ORC))
         log(f"агент-аудитор: rc={rc}" + (" (таймаут — ищу отчёт)" if rc == 124 else ""))
         # отчёт ищем даже после таймаута: агент мог дописать файл до убийства
         rep = latest_report(started - 5)
         if rep is None:
-            log("⛔ агент не оставил отчёта auditor-*.md")
-            save_cycle_state({"ok": False, "error": "no_report", "rc": rc})
-            return 2
+            # запасной путь: финальный ответ агента из stdout -> файл отчёта
+            body = "\n".join(
+                line for line in out.splitlines()
+                if line.strip() and line.strip() != "Success with Hermes!"
+            )
+            if body.strip():
+                stamp = datetime.now().strftime("%Y-%m-%d-%H%M")
+                rep = REPORTS / f"protocol-auditor-{stamp}.md"
+                rep.parent.mkdir(parents=True, exist_ok=True)
+                rep.write_text(body, encoding="utf-8")
+                log(f"отчёт восстановлен из финального ответа агента: {rep}")
+            else:
+                log("⛔ агент не оставил отчёта (ни файла, ни ответа)")
+                save_cycle_state({"ok": False, "error": "no_report", "rc": rc})
+                return 2
         stamp = datetime.now().strftime("%Y-%m-%d-%H%M")
         dest = PUBLIC_DOCS / f"cloud-audit-{stamp}.md"
         shutil.copy2(rep, dest)
@@ -142,11 +158,11 @@ def cmd_refresh(args) -> int:
             return 2
         log(f"использую существующий отчёт: {report}")
 
-    rc, out = run([sys.executable, str(GATE), "verify", str(report)], timeout=600)
+    rc, out, err = run([sys.executable, str(GATE), "verify", str(report)], timeout=600)
     lines = out.strip().splitlines()
     log(f"машинная сверка: rc={rc} {lines[1] if len(lines) > 1 else ''}")
 
-    rc, out = run([sys.executable, str(SCRIPTS / "audit_defects.py"), "--kg"], timeout=300)
+    rc, out, err = run([sys.executable, str(SCRIPTS / "audit_defects.py"), "--kg"], timeout=300)
     last = out.strip().splitlines()[-1] if out.strip() else ""
     log(f"дефект-реестр: {last}")
 
