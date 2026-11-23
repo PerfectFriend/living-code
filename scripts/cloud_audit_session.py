@@ -123,12 +123,35 @@ def main():
     ab(args.session, "open", urls[args.provider], timeout=90)
     time.sleep(8)
     if not args.skip_upload:
-        ab(args.session, "upload", "input[type=file]", args.bundle, timeout=120)
-        for _ in range(20):
-            time.sleep(3)
-            if os.path.basename(args.bundle)[:18] in (js(args.session, "(document.body.innerText||'')") or ""):
+        # Прикрепление обязано быть ПОДТВЕРЖДЕНО: без бандла модель аудит не делает,
+        # а протокол не должен принимать такой «аудит» за результат.
+        tag = os.path.basename(args.bundle)
+        attached = False
+        for attempt in (1, 2):
+            ab(args.session, "upload", "input[type=file]", args.bundle, timeout=120)
+            for _ in range(20):
+                time.sleep(3)
+                body = js(args.session, "(document.body.innerText||'')") or ""
+                if tag[:18] in body or tag in body:
+                    attached = True
+                    break
+            if attached:
                 break
-        print("файл прикреплён")
+            print(f"файл НЕ прикрепился (попытка {attempt}), повторяю", flush=True)
+            time.sleep(5)
+        if not attached:
+            print(f"⛔ бандл не прикрепился: {args.bundle} — аудит невозможен, выхожу")
+            os.makedirs(os.path.dirname(args.out), exist_ok=True)
+            page = js(args.session, "(document.body.innerText||'')") or ""
+            inputs = js(args.session, "JSON.stringify(Array.from(document.querySelectorAll('input')).map(i=>i.type+':'+i.accept+':'+i.outerHTML.slice(0,120)))") or ""
+            open(args.out + ".FAILED", "w", encoding="utf-8").write(
+                f"# upload failed\n# bundle: {args.bundle}\n"
+                f"# url: {js(args.session, 'location.href')}\n"
+                f"# title: {js(args.session, 'document.title')}\n"
+                f"# inputs: {inputs}\n\n# page text (2000):\n{page[:2000]}\n")
+            chrome.terminate()
+            sys.exit(4)
+        print("файл прикреплён (подтверждено)")
 
     # 4) промпт
     prompt = ("К аудиту прикреплён текстовый бандл: там содержимое файлов проекта, "
@@ -163,6 +186,16 @@ def main():
         last = resp
         time.sleep(12)
     resp = js(args.session, SEL) or ""
+    # Модель может ответить «бандл не прикреплён» — это не аудит, а провал входа.
+    low = (resp or "").lower()
+    if any(m in low for m in ("не оказалось прикреплён", "no attached", "нет прикреплён",
+                              "файл не прикрепил", "bundle is missing")):
+        print("⛔ модель не увидела бандл — ответ не является аудитом")
+        os.makedirs(os.path.dirname(args.out), exist_ok=True)
+        open(args.out + ".FAILED", "w", encoding="utf-8").write(
+            f"# model did not see the bundle\n# bundle: {args.bundle}\n\n{resp}\n")
+        chrome.terminate()
+        sys.exit(5)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     open(args.out, "w", encoding="utf-8").write(
         f"# Cloud audit — {args.provider}\n# bundle: {args.bundle}\n\n{resp}\n")
