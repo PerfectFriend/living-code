@@ -146,14 +146,14 @@ def audit_chunk(meta):
           f"5–7 самых важных дефектов этой части с severity и ссылкой на проверенную строку, "
           f"и один абзац: что в этой части чинить первым."
     )
-    if nfiles:
+    chunk_bytes = pathlib.Path(meta['path']).stat().st_size
+    use_upload = bool(nfiles) and chunk_bytes <= 50000
+    if not use_upload and nfiles:
+        print(f"[chunk {n}] файл {chunk_bytes//1024} КБ — загрузка в Gemini зависает, шлю текстом по частям",
+              flush=True)
+    if use_upload:
         run(['upload', 'input[type=file]', meta['path']], 240); time.sleep(10)
-    else:
-        # запасной путь: вставить содержимое чанка прямо в композер (файл не прикрепился)
-        chunk_text = pathlib.Path(meta['path']).read_text(encoding='utf-8')
-        prompt = prompt + "\n\n===== СОДЕРЖИМОЕ ФАЙЛОВ ЧАНКА =====\n" + chunk_text
-        print(f"[chunk {n}] вставляю чанк текстом ({len(chunk_text)} симв.)", flush=True)
-    if nfiles:
+    if use_upload:
         run(['fill', 'div.ql-editor[contenteditable="true"]', prompt], 300); time.sleep(3)
     else:
         # файл не прикрепился — шлём содержимое несколькими сообщениями (контекст Gemini их держит)
