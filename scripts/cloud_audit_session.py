@@ -122,6 +122,36 @@ def main():
     # 3) страница + загрузка
     ab(args.session, "open", urls[args.provider], timeout=90)
     time.sleep(8)
+
+    # 3.1) баннер согласия Google («Before you continue to Google») перекрывает поле
+    # ввода: без его принятия input[type=file] вообще отсутствует (IP в ЕС).
+    for _ in range(3):
+        body = js(args.session, "(document.body.innerText||'')") or ""
+        if not any(m in body for m in ("Before you continue to Google", "Accept all",
+                                       "Reject all", "Aceptar todo")):
+            break
+        res = js(args.session, "(()=>{const b=Array.from(document.querySelectorAll('button'))"
+                               ".find(x=>/accept all|reject all|aceptar todo|acceptar todo/i"
+                               ".test(x.innerText||''));if(b){b.click();return 'clicked:'+b.innerText}"
+                               "return 'none'})()") or ""
+        print(f"согласие Google: {res}", flush=True)
+        time.sleep(5)
+
+    # 3.2) ждём появление поля ввода файла
+    have_input = False
+    for _ in range(20):
+        have_input = bool(js(args.session, "!!document.querySelector('input[type=file]')"))
+        if have_input:
+            break
+        time.sleep(3)
+    body0 = js(args.session, "(document.body.innerText||'')") or ""
+    signed_in = not any(m in body0 for m in ("Sign in to save activity", "\nSign in\n"))
+    print(f"поле загрузки файла: {'есть' if have_input else 'НЕТ'} | "
+          f"сессия: {'авторизована' if signed_in else 'АНОНИМНАЯ (нужен логин)'} | "
+          f"кук поднято: {n} установлено: {ok}", flush=True)
+    if not have_input and not signed_in:
+        print("⛔ сессия не авторизована: в анонимном режиме веб-UI не даёт загрузку файлов — "
+              "нужен один живой аккаунт (логин в браузере preview) или другой источник кук")
     if not args.skip_upload:
         # Прикрепление обязано быть ПОДТВЕРЖДЕНО: без бандла модель аудит не делает,
         # а протокол не должен принимать такой «аудит» за результат.

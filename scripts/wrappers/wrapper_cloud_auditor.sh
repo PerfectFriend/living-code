@@ -21,16 +21,28 @@ BUNDLE="$WORK/protocol-bundle.txt"
 # 1) бандл
 python3 "$SCR/build_audit_bundle.py" --out "$BUNDLE" || { echo "[audit] не собрал бандл"; exit 3; }
 
-# 2) аудит в веб-UI
-python3 "$SCR/cloud_audit_session.py" \
-  --provider "$PROVIDER" \
-  --cookies-db /home/thomas/.config/Hermes/Partitions/hermes-preview/Cookies \
-  --domains .google.com accounts.google.com \
-  --bundle "$BUNDLE" \
-  --prompt "$ORC/prompts/cloud_audit_prompt.md" \
-  --out "$OUT" \
-  --wait "$WAIT"
-rc=$?
+# 2) аудит в веб-UI: пробуем источники кук по очереди (живой аккаунт может быть
+#    в обычном Chrome, а не в preview-партишене)
+COOKIE_DBS=(
+  "/home/thomas/.config/Hermes/Partitions/hermes-preview/Cookies"
+  "/home/thomas/.config/google-chrome/Cookies"
+)
+rc=4
+for DB in "${COOKIE_DBS[@]}"; do
+  [ -f "$DB" ] || continue
+  echo "[audit] источник кук: $DB"
+  python3 "$SCR/cloud_audit_session.py" \
+    --provider "$PROVIDER" \
+    --cookies-db "$DB" \
+    --domains .google.com accounts.google.com \
+    --bundle "$BUNDLE" \
+    --prompt "$ORC/prompts/cloud_audit_prompt.md" \
+    --out "$OUT" \
+    --wait "$WAIT"
+  rc=$?
+  [ $rc -eq 0 ] && break
+  echo "[audit] источник $DB не дал аудита (rc=$rc), пробую следующий"
+done
 if [ ! -s "$OUT" ]; then
   echo "[AUDIT_CYCLE] $(date '+%F %H:%M') provider=$PROVIDER session_rc=$rc — отчёта нет" \
     >> /home/thomas/LivingCode/agents/journal.md
