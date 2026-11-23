@@ -3,7 +3,7 @@
 Причина: веб-Gemini читает прикреплённый .txt только частично (~19 файлов),
 и не умеет ходить на GitHub. Чанки по ~110 КБ читаются целиком.
 """
-import json, os, subprocess, time, pathlib
+import json, os, subprocess, sys, time, pathlib, urllib.request
 
 SRC = pathlib.Path('/home/thomas/LivingCode/orchestration')
 OUT = pathlib.Path('/home/thomas/.hermes/cache/scratch/audit')
@@ -48,10 +48,91 @@ def build_chunks(max_chars=115000):
     return files
 
 
+CHROME = "/home/thomas/.local/bin/google-chrome"
+PROFILE = "/home/thomas/.hermes/cache/scratch/audit/chrome-profile"
+PORT = 9334
+COOKIE_DB = "/home/thomas/.config/Hermes/Partitions/hermes-preview/Cookies"
+
+
+def _cdp_alive() -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def ensure_browser() -> bool:
+    """Поднять headless-Chrome с разрешёнными 3P-куками и подключить сессию.
+
+    Без этого скрипт молча опрашивает мёртвый браузер и получает len=0.
+    """
+    if not _cdp_alive():
+        subprocess.run(["pkill", "-f", f"remote-debugging-port={PORT}"], capture_output=True)
+        os.makedirs(PROFILE, exist_ok=True)
+        subprocess.Popen(
+            [CHROME, "--headless=new", f"--remote-debugging-port={PORT}", "--remote-allow-origins=*",
+             f"--user-data-dir={PROFILE}", "--no-sandbox", "--disable-dev-shm-usage",
+             "--no-first-run", "--no-default-browser-check",
+             "--disable-features=ThirdPartyStoragePartitioning,TrackingProtection3pcd,IsolateOrigins,site-per-process",
+             "--test-third-party-cookie-phaseout=0", "--disable-blink-features=AutomationControlled",
+             "--lang=ru-RU", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(20):
+            time.sleep(2)
+            if _cdp_alive():
+                break
+        print("[browser] chrome поднят", flush=True)
+    run(["connect", str(PORT)], 90)
+    return _cdp_alive()
+
+
 def audit_chunk(meta):
+    ensure_browser()
     n = meta['n']
     run(['open', 'https://gemini.google.com/app'], 120); time.sleep(9)
-    run(['upload', 'input[type=file]', meta['path']], 180); time.sleep(7)
+    # 1) гасим куки-баннер Google: на свежем профиле он перехватывает весь UI
+    consent = js("(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^(reject all|accept all|отклонить все|принять все)$/i.test((x.innerText||'').trim()));if(b){b.click();return 'clicked '+(b.innerText||'').trim()}return 'no-dialog'})()")
+    print(f"[chunk {n}] куки-баннер: {consent}", flush=True)
+    if 'clicked' in str(consent):
+        time.sleep(4)
+    # 2) если Google-сессии нет — поднимаем её из партишена (иначе композер есть, а отправки нет)
+    if 'sign in' in str(js("(document.body.innerText||'').slice(0,600)")).lower() or 'войти' in str(js("(document.body.innerText||'').slice(0,600)")).lower():
+        print(f"[chunk {n}] нет Google-сессии — поднимаю куки из партишена", flush=True)
+        run(["close", "--all"], 60)
+        ensure_browser()
+        sys.path.insert(0, str(SRC / "scripts"))
+        from cloud_audit_session import lift_cookies, set_cookies
+        cj = str(OUT / "gemini_cookies.json")
+        lift_cookies(COOKIE_DB, [".google.com", "accounts.google.com"], cj)
+        set_cookies("audit", cj)
+        run(['open', 'https://gemini.google.com/app'], 120); time.sleep(10)
+    # прикрепление файла: input[type=file] появляется только после клика по кнопке
+    try:
+        nfiles = int(str(js("document.querySelectorAll('input[type=file]').length")).strip() or 0)
+    except ValueError:
+        nfiles = 0
+    if not nfiles:
+        print(f"[chunk {n}] ищу кнопку прикрепления...", flush=True)
+        js("(()=>{const b=[...document.querySelectorAll('button,[role=button]')].find(x=>/attach|upload|file|прикреп|загруз/i.test((x.getAttribute('aria-label')||x.innerText||'')));if(b){b.click();return 'clicked'}return 'no-btn'})()")
+        time.sleep(4)
+        try:
+            nfiles = int(str(js("document.querySelectorAll('input[type=file]').length")).strip() or 0)
+        except ValueError:
+            nfiles = 0
+    print(f"[chunk {n}] input[type=file]: {nfiles}", flush=True)
+    composer = str(js("!!document.querySelector('div.ql-editor[contenteditable=\"true\"]')")).strip().lower() == "true"
+    if not composer:
+        print(f"[chunk {n}] композера нет — поднимаю Google-сессию из партишена", flush=True)
+        run(["close", "--all"], 60)
+        ensure_browser()
+        sys.path.insert(0, str(SRC / "scripts"))
+        from cloud_audit_session import lift_cookies, set_cookies
+        cj = str(OUT / "gemini_cookies.json")
+        lift_cookies(COOKIE_DB, [".google.com", "accounts.google.com"], cj)
+        set_cookies("audit", cj)
+        run(['open', 'https://gemini.google.com/app'], 120); time.sleep(10)
+        print(f"[chunk {n}] композер после подъёма: "
+              f"{js(chr(33)+chr(33)+'document.querySelector(\'div.ql-editor[contenteditable=\\\"true\\\"]\')')}", flush=True)
     listed = '\n'.join('  - ' + x for x in meta['names'][:40])
     prompt = (
         f"Это часть {n} аудита протокола «Живой Код». Прикреплён текстовый бандл — "
@@ -65,8 +146,38 @@ def audit_chunk(meta):
           f"5–7 самых важных дефектов этой части с severity и ссылкой на проверенную строку, "
           f"и один абзац: что в этой части чинить первым."
     )
-    run(['fill', 'div.ql-editor[contenteditable="true"]', prompt], 180); time.sleep(2)
-    run(['press', 'Enter'], 60); time.sleep(12)
+    if nfiles:
+        run(['upload', 'input[type=file]', meta['path']], 240); time.sleep(10)
+    else:
+        # запасной путь: вставить содержимое чанка прямо в композер (файл не прикрепился)
+        chunk_text = pathlib.Path(meta['path']).read_text(encoding='utf-8')
+        prompt = prompt + "\n\n===== СОДЕРЖИМОЕ ФАЙЛОВ ЧАНКА =====\n" + chunk_text
+        print(f"[chunk {n}] вставляю чанк текстом ({len(chunk_text)} симв.)", flush=True)
+    if nfiles:
+        run(['fill', 'div.ql-editor[contenteditable="true"]', prompt], 300); time.sleep(3)
+    else:
+        # файл не прикрепился — шлём содержимое несколькими сообщениями (контекст Gemini их держит)
+        parts = [prompt]
+        body = pathlib.Path(meta['path']).read_text(encoding='utf-8')
+        pieces, cur = [], ""
+        for block in body.split("\n\n===== FILE: ")[1:]:
+            b = "\n\n===== FILE: " + block
+            if len(cur) + len(b) > 22000:
+                pieces.append(cur); cur = ""
+            cur += b
+        if cur:
+            pieces.append(cur)
+        for i, piece in enumerate(pieces, 1):
+            head = (f"[chunk {n}, часть {i}/{len(pieces)}] ниже содержимое файлов чанка. "
+                    f"Не анализируй пока, просто прими текст.\n\n" if i > 1 else
+                    f"Аудит протокола «Живой Код». Ниже содержимое файлов чанка {n} "
+                    f"({len(pieces)} сообщ.). В последнем сообщении будут выводы.\n\n")
+            msg = head + piece
+            run(['fill', 'div.ql-editor[contenteditable="true"]', msg], 300); time.sleep(2)
+            run(['press', 'Enter'], 60); time.sleep(6)
+            print(f"[chunk {n}] отправлено сообщение {i}/{len(pieces)} ({len(msg)} симв.)", flush=True)
+        run(['fill', 'div.ql-editor[contenteditable="true"]', prompt], 300); time.sleep(3)
+    run(['press', 'Enter'], 60); time.sleep(15)
     url = js('location.href')
     last, stable, deadline = '', 0, time.time() + 600
     while time.time() < deadline:
