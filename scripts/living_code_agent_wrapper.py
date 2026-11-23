@@ -235,6 +235,10 @@ PROVIDER_TIMEOUTS = {
 }
 
 
+# 23.11.2026: потолок одной попытки для бесплатных моделей Nous Portal.
+NOUS_ATTEMPT_TIMEOUT = int(os.environ.get("LIVING_CODE_NOUS_ATTEMPT_TIMEOUT", "420"))
+
+
 def agent_timeout_for(provider: str) -> int:
     """Таймаут прогона для конкретного провайдера (с учётом env-переопределения)."""
     default = PROVIDER_TIMEOUTS.get(provider, 600)
@@ -1253,6 +1257,13 @@ def main():
         # A timed-out writer cannot be replayed safely; do not cut its slot
         # by 15 minutes to reserve time for a forbidden timeout fallback.
         agent_timeout = min(agent_timeout_for(p), int(remaining - 60))
+        # 23.11.2026: бесплатные модели Nous — последний рубеж и мелкие роли.
+        # Их агентный цикл на длинных задачах уходит в тысячи секунд (замер:
+        # smoke на solar-mini4:free — 329 с успех, следующий прогон >600 с и убит).
+        # Поэтому у free-моделей жёсткий потолок на одну попытку: лучше уйти
+        # на следующую модель цепочки, чем угробить весь слот роли.
+        if p == "nous":
+            agent_timeout = min(agent_timeout, NOUS_ATTEMPT_TIMEOUT)
         # 21.11.2026: если в цепочке ещё есть модели — резервируем им часть
         # бюджета. Иначе зависшая первая модель съедает весь слот (аудитор
         # 21.11: mistral висел 1139s из 1200s, до запасной модели дошло 0 секунд).
