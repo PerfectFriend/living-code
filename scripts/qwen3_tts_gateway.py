@@ -12,12 +12,22 @@ import subprocess
 import argparse
 from pathlib import Path
 
-# Add the venv site-packages to path
-VENV_PYTHON = "/home/thomas/.venv-tts11/bin/python"
-VENV_SITE = "/home/thomas/.venv-tts11/lib/python3.11/site-packages"
-sys.path.insert(0, VENV_SITE)
+# Пути вынесены в переменные окружения: жёстко зашитый /home/thomas ломает перенос
+# на другую машину/контейнер и не даёт настроить окружение без правки кода.
+VENV_DIR = os.environ.get("QWEN3_TTS_VENV", "/home/thomas/.venv-tts11")
+VENV_PYTHON = os.environ.get("QWEN3_TTS_PYTHON", os.path.join(VENV_DIR, "bin", "python"))
+VENV_SITE = os.environ.get(
+    "QWEN3_TTS_SITE",
+    os.path.join(VENV_DIR, "lib", "python3.11", "site-packages"),
+)
+if os.path.isdir(VENV_SITE):
+    sys.path.insert(0, VENV_SITE)
+else:
+    print(f"[Qwen3-TTS] WARN: site-packages не найден: {VENV_SITE}", file=sys.stderr)
 
-REFERENCE_AUDIO = "/tmp/reference.wav"
+REFERENCE_AUDIO = os.environ.get("QWEN3_TTS_REFERENCE_AUDIO", "/tmp/reference.wav")
+if not os.path.exists(REFERENCE_AUDIO):
+    print(f"[Qwen3-TTS] WARN: эталонный аудиофайл не найден: {REFERENCE_AUDIO}", file=sys.stderr)
 REFERENCE_TEXT = """Осколько она открытий, чудных, готовит просвещение дух и опыт сына шибактрудных и гений парадоксов друг, и  случай Бог изобретатель, и дивный сон, и дейсоздатель, и  полет мечты, и все такое. И пусть будет ничего другого. Ты должен склонировать этот голос как  это лом, чтобы использовать в будущем. Пожалуйста, сделай это хорошо. И отвечай мне пред только на этом  голосе, только использую этот голос в качестве источника для синтеза. Все прочие вареанты синтеза должны  быть уничтожены, чтобы не было такой возможности даже синтезировать что-то другим голосом, чтобы  в системе просто отсутствовали какие-то другие возможности синтеза голоса, кроме вот этого,  который я сейчас тебе мадиктовал."""
 
 MODEL_NAME = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
