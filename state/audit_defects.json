@@ -1,0 +1,110 @@
+{
+  "updated": "2026-11-23T07:15:58+01:00",
+  "report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
+  "defects": [
+    {
+      "id": "audit:scripts_artist_entry.py_45:p2scriptsartiste",
+      "severity": "P2",
+      "ref": "scripts/artist_entry.py:45",
+      "file": "scripts/artist_entry.py",
+      "line": "45",
+      "claim": "P2\tscripts/artist_entry.py:45\tОтсутствие валидации параметров в generate_pollinations при передаче некорректного или слишком длинного промпта.\tДобавить обрезку промпта до разумного лимита (например, 1000 символов) перед запросом.",
+      "status": "open",
+      "first_seen": "2026-11-23T07:15:58+01:00",
+      "last_seen": "2026-11-23T07:15:58+01:00",
+      "fixed_at": null,
+      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md"
+    },
+    {
+      "id": "audit:scripts_conveyor.py_110:p2scriptsconveyo",
+      "severity": "P2",
+      "ref": "scripts/conveyor.py:110",
+      "file": "scripts/conveyor.py",
+      "line": "110",
+      "claim": "P2\tscripts/conveyor.py:110\tОграничение MAX_FILES_SCAN = 30000 прерывает обход файлов без предупреждения в логах, искажая метрики проекта.\tДобавить логирование предупреждения print(f\"⚠️ Превышен лимит файлов для {path}\").",
+      "status": "open",
+      "first_seen": "2026-11-23T07:15:58+01:00",
+      "last_seen": "2026-11-23T07:15:58+01:00",
+      "fixed_at": null,
+      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md"
+    },
+    {
+      "id": "audit:scripts_promote_check.py_46:p2scriptspromote",
+      "severity": "P2",
+      "ref": "scripts/promote_check.py:46",
+      "file": "scripts/promote_check.py",
+      "line": "46",
+      "claim": "P2\tscripts/promote_check.py:46\tФункция _load_state полностью глушит любые исключения при разборе STATE.json (except (OSError, ValueError): return {}), скрывая повреждения файлов.\tЛогировать предупреждения о поврежденных конфигурационных файлах вместо тихого возврата пустого словаря.",
+      "status": "open",
+      "first_seen": "2026-11-23T07:15:58+01:00",
+      "last_seen": "2026-11-23T07:15:58+01:00",
+      "fixed_at": null,
+      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md"
+    },
+    {
+      "id": "audit:scripts_release_gate.py_53:p2scriptsrelease",
+      "severity": "P2",
+      "ref": "scripts/release_gate.py:53",
+      "file": "scripts/release_gate.py",
+      "line": "53",
+      "claim": "P2\tscripts/release_gate.py:53\tПроверка check_journal_lint и check_snapshot принудительно возвращают True (предупреждения), маскируя потенциальные проблемы конвейера под «зелёный» статус.\tСделать уровень строгости настраиваемым через аргументы командной строки для CI/CD окружений.",
+      "status": "open",
+      "first_seen": "2026-11-23T07:15:58+01:00",
+      "last_seen": "2026-11-23T07:15:58+01:00",
+      "fixed_at": null,
+      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md"
+    },
+    {
+      "id": "audit:scripts_release_gate.py_53:scriptsreleasega",
+      "severity": "P2",
+      "ref": "scripts/release_gate.py:53",
+      "file": "scripts/release_gate.py",
+      "line": "53",
+      "claim": "scripts/release_gate.py:53 — Превращение важных проверок состояния в мягкие предупреждения (Severity: P2).",
+      "status": "open",
+      "first_seen": "2026-11-23T07:15:58+01:00",
+      "last_seen": "2026-11-23T07:15:58+01:00",
+      "fixed_at": null,
+      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md"
+    },
+    {
+      "id": "audit:scripts_freeze_gate.py_270:p1scriptsfreezeg",
+      "severity": "P1",
+      "ref": "scripts/freeze_gate.py:270",
+      "file": "scripts/freeze_gate.py",
+      "line": "270",
+      "claim": "P1\tscripts/freeze_gate.py:270\tНеатомарная запись кэша: cache_path(project).write_text(...) записывает JSON напрямую, что при аварийном завершении/таймауте приводит к поврежденному JSON и падению гейта на последующих чтениях.\tИспользовать паттерн записи во временный файл в той же директории с последующим атомарным переименованием (os.replace).",
+      "status": "open",
+      "first_seen": "2026-11-23T07:15:58+01:00",
+      "last_seen": "2026-11-23T07:15:58+01:00",
+      "fixed_at": null,
+      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md"
+    },
+    {
+      "id": "audit:scripts_guard_action.py_33:p1scriptsguardac",
+      "severity": "P1",
+      "ref": "scripts/guard_action.py:33",
+      "file": "scripts/guard_action.py",
+      "line": "33",
+      "claim": "P1\tscripts/guard_action.py:33\tНебезопасный механизм доверия маркера: файл owner_approval.json проверяется по таймстампу, но не имеет проверки владельца/прав записи (UID) и криптографической подписи. Любой процесс в контейнере с доступом к файловой системе может создать маркер approve.\tПроверять владельца файла (os.stat().st_uid), использовать права 0600 или увязать с Unix socket / системным вызово",
+      "status": "open",
+      "first_seen": "2026-11-23T07:15:58+01:00",
+      "last_seen": "2026-11-23T07:15:58+01:00",
+      "fixed_at": null,
+      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md"
+    },
+    {
+      "id": "audit:scripts_qwen3_tts_gateway.py_16:p1scriptsqwen3tt",
+      "severity": "P1",
+      "ref": "scripts/qwen3_tts_gateway.py:16",
+      "file": "scripts/qwen3_tts_gateway.py",
+      "line": "16",
+      "claim": "P1\tscripts/qwen3_tts_gateway.py:16\tЖёстко прописанные абсолютные пути к виртуальному окружению /home/thomas/.venv-tts11 и эталонному аудио /tmp/reference.wav.\tПеренести пути в конфигурационный файл или переменные окружения с проверкой их существования при старте.",
+      "status": "open",
+      "first_seen": "2026-11-23T07:15:58+01:00",
+      "last_seen": "2026-11-23T07:15:58+01:00",
+      "fixed_at": null,
+      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md"
+    }
+  ]
+}

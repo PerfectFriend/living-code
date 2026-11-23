@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-23T00:54:00.535709+01:00",
+  "_generated": "2026-11-23T07:19:45+01:00",
   "rotation": {
     "models": [
       "poolside/laguna-xs-2.1",
@@ -320,6 +320,17 @@
       "rotation": false,
       "pinned": false,
       "workdir": null
+    },
+    "LV-cloud-auditor": {
+      "cron_id": "a0ec3cf966ff",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_cloud_auditor.sh",
+      "model": "stepfun-ai/step-5-preview",
+      "provider": "nvidia",
+      "rotation": false,
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode/orchestration"
     }
   }
 }

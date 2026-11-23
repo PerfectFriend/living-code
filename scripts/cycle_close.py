@@ -75,6 +75,35 @@ def save_state(state):
         json.dump(state, f, ensure_ascii=False, indent=2)
 
 
+def check_external_audit(max_age_hours: float = 6.0) -> dict:
+    """Слот внешнего аудитора: быстрая проверка свежести машинной сверки (без сети).
+
+    Возвращает {available, rc, detail}. rc: 0 — аудит свежий и P0 нет,
+    1 — подтверждённый P0, 2 — аудита нет/устарел.
+    """
+    script = os.path.join(ROOT, 'orchestration', 'scripts', 'audit_cycle.py')
+    if not os.path.exists(script):
+        return {'available': False, 'rc': 2, 'detail': 'audit_cycle.py не найден'}
+    try:
+        p = subprocess.run([sys.executable, script, 'check',
+                            '--max-age-hours', str(max_age_hours)],
+                           capture_output=True, text=True, timeout=60)
+        out = (p.stdout or '').strip()
+        tail = out.splitlines()[-1] if out else ''
+        return {'available': True, 'rc': p.returncode, 'detail': tail[:200]}
+    except Exception as e:
+        return {'available': True, 'rc': 2, 'detail': f'{type(e).__name__}: {e}'}
+
+
+def append_journal_marker(text: str) -> None:
+    """Маркер в журнал протокола (append-only)."""
+    try:
+        with open(JOURNAL, 'a', encoding='utf-8') as f:
+            f.write(text.rstrip() + '\n')
+    except Exception as e:
+        log(f'не смог записать маркер в журнал: {type(e).__name__}: {e}')
+
+
 def find_last_markers(project):
     """Последние (по номеру строки) маркеры цикла для проекта.
 
@@ -281,6 +310,16 @@ def main(argv):
                      and gates['plan_unchecked'] in (0, None)
                      and gates['tests'] in (None, True))
 
+    # 3.5. слот внешнего аудитора протокола: аудит должен быть свежим
+    audit = check_external_audit()
+    gates['external_audit'] = audit
+    append_journal_marker(
+        f"[AUDIT_GATE] {project} rc={audit.get('rc')} ({audit.get('detail', '')}) "
+        f"@{datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    if audit.get('rc') != 0:
+        log(f'{project}: внешний аудит не пройден (rc={audit.get("rc")}): '
+            f'{audit.get("detail", "")}')
+
     # 4. релиз — только по заявке продюсера И при зелёных гейтах
     release_done = False
     release_skipped_reason = None
@@ -307,7 +346,8 @@ def main(argv):
                   closed_at=datetime.now().isoformat(timespec='seconds'),
                   release_done=release_done,
                   release_skipped_reason=release_skipped_reason,
-                  push_errors=push_errors)
+                  push_errors=push_errors,
+                  external_audit=audit)
     state[project] = pstate
     save_state(state)
 
@@ -315,6 +355,7 @@ def main(argv):
     sr_n = len(gates['open_remarks'])
     log(f'{project}: GRADE={pstate["last_grade"]} | HOT={hot_n} СР={sr_n} '
         f'PLAN={gates["plan_unchecked"]} tests={gates["tests"]} | '
+        f'audit_rc={audit.get("rc")} | '
         f'release={release_done or release_skipped_reason or "не заявлен"} | '
         f'push_errors={len(push_errors)}')
     if push_errors:

@@ -124,8 +124,8 @@ def check_release_checklist(proj: str) -> tuple[bool, list[str]]:
 
     # 3b. L2-гейт самого протокола (план v3, фаза 3): py_compile + bash -n + guard + kg_validate
     log("Запуск release_gate.py (L2-гейт протокола)...")
-    rc, stdout, _ = run([sys.executable, str(ORCHESTRATION / "scripts" / "release_gate.py")],
-                        cwd=ORCHESTRATION)
+    rc, stdout, _ = run([sys.executable, str(ORCHESTRATION / "scripts" / "release_gate.py"),
+                         "--strict-cloud-audit"], cwd=ORCHESTRATION)
     if rc != 0:
         problems.append(f"release_gate.py rc={rc}: {stdout[-400:]}")
 
