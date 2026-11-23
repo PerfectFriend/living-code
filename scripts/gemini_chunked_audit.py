@@ -76,7 +76,7 @@ def audit_chunk(meta):
         print(f"[chunk {n}] gen={gen} len={len(resp)}", flush=True)
         if resp and resp == last:
             stable += 1
-            if stable >= 3 and not gen:
+            if stable >= 3:
                 break
         else:
             stable = 0
@@ -93,6 +93,9 @@ if __name__ == '__main__':
     chunks = build_chunks()
     print('чанков:', len(chunks), [(c['n'], c['count'], c['bytes'] // 1024) for c in chunks], flush=True)
     for c in chunks:
+        if (OUT / f'gemini_chunk_{c["n"]:02d}.md').exists():
+            print(f"[chunk {c['n']}] уже сохранён — пропускаю", flush=True)
+            continue
         try:
             audit_chunk(c)
         except Exception as e:
