@@ -38,6 +38,12 @@ ALLOWED_PAIRS = frozenset({
     ("poolside/laguna-xs-2.1", "nvidia"),  # 22.11.2026 (владелец): вернули в пул запасных лошадок
     ("stepfun-ai/step-5-preview", "nvidia"),  # 22.11.2026: очередь кодеров по рейтингу NVIDIA
     ("meta/muse-glimmer-30b", "nvidia"),  # 22.11.2026: очередь кодеров по рейтингу NVIDIA
+    # 23.11.2026 (владелец): бесплатные модели Nous Portal в стойло лошадок.
+    ("upstage/solar-mini4:free", "nous"),
+    ("stepfun/step-3.7-flash:free", "nous"),
+    ("qwen/qwen4-max:free", "nous"),
+    ("tencent/hy4-flash:free", "nous"),
+    ("meituan/longcat-2.5:free", "nous"),
 })
 
 

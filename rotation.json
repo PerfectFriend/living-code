@@ -35,6 +35,16 @@
     "Судья Laya": 1,
     "Топик 252": 2
   },
+  "free_models": [
+    "upstage/solar-mini4:free",
+    "stepfun/step-3.7-flash:free",
+    "qwen/qwen4-max:free",
+    "tencent/hy4-flash:free",
+    "meituan/longcat-2.5:free"
+  ],
+  "free_roles": ["Искатель Дайджест", "Топик 252"],
+  "free_offsets": {"Искатель Дайджест": 0, "Топик 252": 2},
+  "free_note": "Бесплатные модели Nous Portal — для мелких механических ролей и как последний рубеж цепочки. Замер 23.11: все HTTP 200, 1.0–2.9 с до первого токена.",
   "scheme": {},
   "experiment": true
 }

@@ -89,6 +89,7 @@ FALLBACK_PROFILE = "default"
 # в профиле default (основная пара протокола с 04.11.2026; nemotron забанен).
 PROFILE_BY_PROVIDER = {
     "nvidia": FALLBACK_PROFILE,
+    "nous": FALLBACK_PROFILE,   # 23.11: Nous Portal — отдельный профиль (свой ключ/бэкенд)
     "agentrouter": PRIMARY_PROFILE,
 }
 LOG_DIR = Path(__file__).resolve().parents[1] / "logs" / "inference"
@@ -103,6 +104,14 @@ ALLOWED_PAIRS = frozenset({
     ("stepfun-ai/step-5-preview", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
     ("meta/muse-glimmer-30b", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
     # на том же Vulkan-сервере :8083; подхватывается, если основная упала.
+    # 23.11.2026 (владелец): бесплатные модели Nous Portal в стойло лошадок.
+    # Замер (scan_free_models.py): solar-mini4 1048мс, step-3.7-flash 1876мс,
+    # qwen4-max 1887мс, hy4-flash 1990мс, longcat-2.5 2891мс — все HTTP 200.
+    ("upstage/solar-mini4:free", "nous"),
+    ("stepfun/step-3.7-flash:free", "nous"),
+    ("qwen/qwen4-max:free", "nous"),
+    ("tencent/hy4-flash:free", "nous"),
+    ("meituan/longcat-2.5:free", "nous"),
 })
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1021,15 +1030,21 @@ def resolve_rotated_model(role: str, requested, provider):
     scheme = rot.get("scheme") or {}
     if role in scheme:
         return scheme[role], prov, "scheme", "зафиксированная лучшая схема"
+    try:
+        cycle_seconds = int(rot.get("cycle_seconds", 14400))
+    except (TypeError, ValueError):
+        cycle_seconds = 14400
+    free_roles = rot.get("free_roles") or []
+    if role in free_roles and rot.get("free_models"):
+        fmodels = rot["free_models"]
+        cycle_f = int(time.time() // cycle_seconds)
+        fidx = (cycle_f + int(rot.get("free_offsets", {}).get(role, 0))) % len(fmodels)
+        return fmodels[fidx], "nous", "free", f"бесплатный ярус Nous, цикл {cycle_f}"
     offsets = rot.get("role_offsets") or {}
     try:
         off = int(offsets.get(role, 0))
     except (TypeError, ValueError):
         off = 0
-    try:
-        cycle_seconds = int(rot.get("cycle_seconds", 14400))
-    except (TypeError, ValueError):
-        cycle_seconds = 14400
     cycle = int(time.time() // cycle_seconds)
     idx = (cycle + off) % len(models)
     return models[idx], prov, "rotation", f"цикл {cycle}, смещение роли {off}"
@@ -1176,6 +1191,13 @@ def main():
         "minimaxai/minimax-m3.1-flash": 3,       # 20.5, 19.2 с
         "meta/muse-glimmer-30b": 4,              # 12.0, 38.1 с
     }
+    _NOUS_PREF = {
+        "upstage/solar-mini4:free": 0,      # 1048 мс
+        "stepfun/step-3.7-flash:free": 1,   # 1876 мс
+        "qwen/qwen4-max:free": 2,           # 1887 мс
+        "tencent/hy4-flash:free": 3,        # 1990 мс
+        "meituan/longcat-2.5:free": 4,      # 2891 мс
+    }
     nvidia_pairs = sorted(
         (mp for mp in ALLOWED_PAIRS
          if mp[1] == "nvidia" and not quota_exhausted(state, mp[0])),
@@ -1193,7 +1215,13 @@ def main():
     # mistral вставал перед laguna и рейтинг нарушался. Запрошенная пара
     # (у кодеров — локальная лошадка) идёт первой.
     report_prefix = ""
-    chain = [want] + nvidia_pairs
+    # 23.11.2026: последний рубеж — бесплатные модели Nous Portal (тариф не тратится).
+    nous_pairs = sorted(
+        (mp for mp in ALLOWED_PAIRS
+         if mp[1] == "nous" and not quota_exhausted(state, mp[0])),
+        key=lambda mp: _NOUS_PREF.get(mp[0], 9),
+    )
+    chain = [want] + nvidia_pairs + nous_pairs
     seen = set()
     fallback_chain = [p for p in chain if not (p in seen or seen.add(p))]
 
