@@ -10,6 +10,8 @@
     audit(provider='gemini', zip_path='/path/archive.zip',
           prompt_file='/path/prompt.md', out='/path/gemini_audit.md')
 """
+# pyright: reportUndefinedVariable=false
+# js/cdp/fill_input/goto_url — хелперы, которые подставляет browser_exec/browser-harness
 import base64, json, os, time
 
 PROVIDERS = {
