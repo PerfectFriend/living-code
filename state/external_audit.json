@@ -1,6 +1,6 @@
 {
   "report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-  "generated": "2026-11-23T06:36:07+01:00",
+  "generated": "2026-11-23T07:59:02+01:00",
   "report_mtime": "2026-11-23T06:36:07+01:00",
   "findings_total": 35,
   "by_severity": {
@@ -15,10 +15,10 @@
   },
   "confirmed_p0": 0,
   "status_counts": {
-    "weak": 17,
     "confirmed": 8,
+    "resolved": 3,
     "line_mismatch": 7,
-    "resolved": 3
+    "weak": 17
   },
   "findings": [
     {
@@ -27,7 +27,7 @@
       "ref": "scripts/cycle_close.py:210",
       "claim": "P1\tscripts/cycle_close.py:210\tСинхронное чтение секрета бота прямо в цикле релиза (open(...).read()) без обработки потенциальных ошибок OSError.\tИспользовать os.environ.get(\"CATHEDRAL_BOT_TOKEN\") или обернуть в try...except.",
       "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): except"
+      "detail": "ключевые слова найдены только рядом (±60): oserror, except"
     },
     {
       "line_no": 15,

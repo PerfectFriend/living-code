@@ -225,6 +225,9 @@ def cmd_gate(args) -> int:
     if age_h > args.max_age_hours:
         log(f"⛔ аудит устарел (>{args.max_age_hours} ч) — требуется свежий")
         return 2
+    if not v.get("findings_total", 0):
+        log("⛔ аудит пуст (0 находок) — пустой аудит не доказывает безопасность")
+        return 2
     if v.get("confirmed_p0", 0) > 0:
         log("⛔ есть подтверждённые P0 — цикл не замыкается")
         return 1

@@ -35,9 +35,18 @@ def log(msg: str) -> None:
 
 
 def run(cmd, timeout=1800, cwd=None):
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd)
-    tail = (p.stdout or "") + (p.stderr or "")
-    return p.returncode, tail
+    """Запуск команды. Таймаут НЕ роняет весь цикл: возвращаем rc=124 + partial output."""
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd)
+        return p.returncode, (p.stdout or "") + (p.stderr or "")
+    except subprocess.TimeoutExpired as exc:
+        def _dec(x):
+            if isinstance(x, bytes):
+                return x.decode("utf-8", "ignore")
+            return x or ""
+        return 124, _dec(exc.stdout) + _dec(exc.stderr) + f"\n[таймаут {timeout}s]"
+    except Exception as exc:
+        return 125, f"{type(exc).__name__}: {exc}"
 
 
 def verdict_state() -> dict:
@@ -87,7 +96,8 @@ def cmd_check(args) -> int:
 def latest_report(since: float):
     if not REPORTS.exists():
         return None
-    cands = [p for p in REPORTS.glob("auditor-*.md") if p.stat().st_mtime >= since]
+    # Только отчёты аудитора ПРОТОКОЛА: штатный аудитор проектов пишет auditor-*.md
+    cands = [p for p in REPORTS.glob("protocol-auditor-*.md") if p.stat().st_mtime >= since]
     if not cands:
         return None
     return max(cands, key=lambda p: p.stat().st_mtime)
@@ -112,8 +122,9 @@ def cmd_refresh(args) -> int:
         env.pop("LIVING_CODE_TELEGRAM", None)
         cmd = [sys.executable, str(WRAPPER), prompt, "None", model, "nvidia"]
         log(f"запускаю аудит моделью {model} (бюджет {args.budget} с)…")
-        rc, out = run(cmd, timeout=args.budget + 300, cwd=str(ORC))
-        log(f"агент-аудитор: rc={rc}")
+        rc, out = run(cmd, timeout=args.budget + 120, cwd=str(ORC))
+        log(f"агент-аудитор: rc={rc}" + (" (таймаут — ищу отчёт)" if rc == 124 else ""))
+        # отчёт ищем даже после таймаута: агент мог дописать файл до убийства
         rep = latest_report(started - 5)
         if rep is None:
             log("⛔ агент не оставил отчёта auditor-*.md")
@@ -140,8 +151,12 @@ def cmd_refresh(args) -> int:
     log(f"дефект-реестр: {last}")
 
     st = verdict_state()
+    if not st.get("findings_total", 0):
+        log("⚠️ аудит пуст (0 находок) — вердикт считается деградированным, "
+            "дефекты остаются открытыми")
     state = {
         "ok": st.get("confirmed_p0", 0) == 0,
+        "degraded": not st.get("findings_total", 0),
         "last_run": datetime.now().astimezone().isoformat(timespec="seconds"),
         "report": str(report),
         "confirmed_p0": st.get("confirmed_p0", 0),

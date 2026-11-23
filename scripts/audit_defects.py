@@ -89,12 +89,24 @@ def update_registry(verdict: dict):
                 d["status"] = "open"
                 d["fixed_at"] = None
             d["claim"] = str(f.get("claim") or d.get("claim", ""))[:400]
+    # Закрываем ТОЛЬКО по явному статусу resolved от аудитора.
+    # Отсутствие находки != исправление: пустой или неполный аудит не имеет права
+    # закрывать дефекты — иначе протокол «лечит» себя отсутствием данных.
+    resolved_refs = {str(f.get("ref") or "") for f in verdict.get("findings", [])
+                     if f.get("status") == "resolved"}
     closed = 0
+    if not findings:
+        log("⚠️ аудит не дал ни одной подтверждённой находки — дефекты не трогаю")
     for did, d in defects.items():
-        if d.get("status") == "open" and did not in seen:
+        if d.get("status") != "open":
+            continue
+        if d.get("ref") in resolved_refs:
             d["status"] = "fixed"
             d["fixed_at"] = now
+            d.pop("not_seen_in_latest", None)
             closed += 1
+        else:
+            d["not_seen_in_latest"] = did not in seen
     out = {
         "updated": now,
         "report": report,
@@ -104,7 +116,8 @@ def update_registry(verdict: dict):
         ),
     }
     save_json(DEFECTS_FILE, out)
-    return out, len(seen), closed
+    open_in_registry = sum(1 for d in out["defects"] if d.get("status") == "open")
+    return out, open_in_registry, closed
 
 
 def kg_anchor(nodes):
