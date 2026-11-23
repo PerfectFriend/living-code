@@ -15,10 +15,43 @@ import sys
 import json
 import subprocess
 import re
+import shlex
 from pathlib import Path
 from typing import Optional, Dict, List, Tuple
 from dataclasses import dataclass, asdict
 from datetime import datetime
+
+
+ALLOWED_TEST_PREFIXES = (
+    "pytest", "python -m pytest", "python3 -m pytest",
+    "npm test", "npm run test", "yarn test", "pnpm test",
+    "cargo test", "go test", "flutter test", "dart test",
+    "mvn test", "gradle test", "dotnet test", "make test",
+)
+SHELL_META = (";", "|", "&", "`", "$(", ">", "<", "\n", "&&", "||")
+
+
+def safe_test_argv(test_cmd: str) -> Optional[List[str]]:
+    """Разбирает команду тестов в argv без shell.
+
+    Команда приходит из внешнего JSON-критерия, поэтому выполнять её через shell=True
+    нельзя: это RCE через подделанные критерии приёмки. Разрешаем только известные
+    префиксы тестовых раннеров и запрещаем shell-метасимволы.
+    """
+    if not isinstance(test_cmd, str) or not test_cmd.strip():
+        return None
+    if any(meta in test_cmd for meta in SHELL_META):
+        return None
+    try:
+        argv = shlex.split(test_cmd)
+    except ValueError:
+        return None
+    if not argv:
+        return None
+    prefix = " ".join(argv[:2]) if len(argv) > 1 else argv[0]
+    if prefix not in ALLOWED_TEST_PREFIXES and argv[0] not in ALLOWED_TEST_PREFIXES:
+        return None
+    return argv
 
 
 @dataclass
@@ -70,9 +103,17 @@ class L3Critic:
             # Use python -m pytest to ensure correct Python environment
             if test_cmd.startswith('pytest'):
                 test_cmd = test_cmd.replace('pytest', 'python -m pytest', 1)
+            argv = safe_test_argv(test_cmd)
+            if argv is None:
+                self.blockers.append(
+                    f"❌ Команда тестов отклонена политикой безопасности: {test_cmd!r} "
+                    f"(разрешены только известные тестовые раннеры, shell-метасимволы запрещены)"
+                )
+                self.evidence.append("shell=True удалён: команда исполняется как argv без shell")
+                return
             result = subprocess.run(
-                test_cmd,
-                shell=True,
+                argv,
+                shell=False,
                 cwd=self.project_path,
                 capture_output=True,
                 text=True,

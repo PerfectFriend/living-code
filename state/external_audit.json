@@ -1,161 +1,153 @@
 {
-  "report": "docs/audits/grok-audit-2026-11-23.md",
-  "generated": "2026-11-23T05:41:06+01:00",
-  "report_mtime": "2026-11-23T05:28:59+01:00",
-  "findings_total": 17,
+  "report": "/home/thomas/.hermes/cache/scratch/audit/gemini_chunk_02.md",
+  "generated": "2026-11-23T06:22:52+01:00",
+  "report_mtime": "2026-11-23T06:19:39+01:00",
+  "findings_total": 16,
   "by_severity": {
-    "P0": 3,
+    "P0": 2,
     "P1": 4,
-    "P2": 3
+    "P2": 5
   },
   "confirmed_by_severity": {
     "P0": 0,
-    "P1": 3,
-    "P2": 3
+    "P1": 2,
+    "P2": 0
   },
   "confirmed_p0": 0,
   "status_counts": {
-    "weak": 3,
-    "line_mismatch": 3,
-    "confirmed": 9,
-    "resolved": 2
+    "confirmed": 2,
+    "resolved": 2,
+    "weak": 11,
+    "line_mismatch": 1
   },
   "findings": [
     {
-      "line_no": 11,
+      "line_no": 10,
       "severity": "P0",
-      "ref": "scripts/lord_of_code.py:413-414",
-      "claim": "P0\tscripts/lord_of_code.py:413-414\tТокен бота читается из файла и попадает в argv curl → виден в ps/auditd\tПередавать через env BOT_TOKEN=... + curl -H \"Authorization: Bearer $BOT_TOKEN\" или stdin; не класть в argv",
+      "ref": "scripts/l3_critic.py:65",
+      "claim": "P0\tscripts/l3_critic.py:65\tRCE через shell=True: test_cmd из внешнего словаря критериев (criteria) передается в subprocess.run с shell=True. Если LLM-кодер запишет в критерии вредоносную команду, она выполнится в окружении критика.\tЗаменить shell=True на список аргументов (shlex.split) или валидировать разрешенные префиксы команд.",
       "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): auditd"
+      "detail": "ключевые слова найдены только рядом (±60): test_cmd, criteria, subprocess"
+    },
+    {
+      "line_no": 11,
+      "severity": "P1",
+      "ref": "scripts/guard_action.py:33",
+      "claim": "P1\tscripts/guard_action.py:33\tНебезопасный механизм доверия маркера: файл owner_approval.json проверяется по таймстампу, но не имеет проверки владельца/прав записи (UID) и криптографической подписи. Любой процесс в контейнере с доступом к файловой системе может создать маркер approve.\tПроверять владельца файла (os.stat().st_uid), использовать права 0600 или увязать с Unix socket / системным вызово",
+      "status": "confirmed",
+      "detail": "совпало в строках 30-37: approve"
     },
     {
       "line_no": 12,
-      "severity": "P0",
-      "ref": "scripts/lord_of_code.py:59-61",
-      "claim": "P0\tscripts/lord_of_code.py:59-61, 100-101, 124-125\texcept Exception: pass глотает ошибки записи маркеров и laya\tЛогировать хотя бы logging.exception / append в journal; не молчать",
-      "status": "resolved",
-      "detail": "в строках 56-65 голого pass нет — ошибка больше не глотается"
+      "severity": "P1",
+      "ref": "scripts/freeze_gate.py:270",
+      "claim": "P1\tscripts/freeze_gate.py:270\tНеатомарная запись кэша: cache_path(project).write_text(...) записывает JSON напрямую, что при аварийном завершении/таймауте приводит к поврежденному JSON и падению гейта на последующих чтениях.\tИспользовать паттерн записи во временный файл в той же директории с последующим атомарным переименованием (os.replace).",
+      "status": "confirmed",
+      "detail": "совпало в строках 267-274: project"
     },
     {
       "line_no": 13,
-      "severity": "P0",
-      "ref": "scripts/lord_of_code.py:247-248",
-      "claim": "P0\tscripts/lord_of_code.py:247-248, freeze_project\tНеатомарная перезапись файлов маркером (open('w')) → при kill/таймауте возможна порча\tПисать во временный файл + os.replace",
+      "severity": "P2",
+      "ref": "scripts/laya_service.py:108",
+      "claim": "P2\tscripts/laya_service.py:108\tПатчинг модуля на лету (monkeypatch): во время запроса переопределяется bridge.build_router = lambda .... При параллельных запросах или сбоях это создает состояние гонки в глобальном пространстве имен импортированного модуля.\tПередавать фабрику роутера через аргументы или замыкание функций, избегая мутации глобального состояния модуля.",
       "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): freeze_project, replace"
+      "detail": "ключевые слова найдены только рядом (±60): bridge, build_router, lambda"
     },
     {
       "line_no": 14,
-      "severity": "P1",
-      "ref": "scripts/freeze_gate.py:28",
-      "claim": "P1\tscripts/freeze_gate.py:28, lord_of_code.py:82-83,129-133\tHard-coded /home/thomas/LivingCode — слепок/другой хост ломается\tЕдиный LIVING_CODE_ROOT из env с fallback; убрать абсолютные пути владельца",
-      "status": "confirmed",
-      "detail": "совпало в строках 25-32: thomas, livingcode, living_code_root"
+      "severity": "P2",
+      "ref": "scripts/intake_pick.py:40",
+      "claim": "P2\tscripts/intake_pick.py:40\tОтсутствие блокировки при чтении/записи леджера: intake_ledger.json читается и пишется без межпроцессных блокировок (fcntl.flock), что при параллельных кронах приведет к race condition и порче JSON.\tДобавить fcntl.flock при работе с файлом реестра очереди.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): intake_ledger"
     },
     {
       "line_no": 15,
-      "severity": "P1",
-      "ref": "rotation.json:53-78",
-      "claim": "P1\trotation.json:53-78 vs roster.json:12-13\tscheme заполнен, experiment:false в rotation, но roster говорит experiment:true и пустой scheme\tСинхронизировать генерацию roster из rotation; тест на расхождение",
-      "status": "confirmed",
-      "detail": "совпало в строках 50-82: scheme, experiment, experiment, scheme"
+      "severity": "P2",
+      "ref": "scripts/journal_lint.py:53",
+      "claim": "P2\tscripts/journal_lint.py:53\tУязвимость линтера журнала к обходу: регулярное выражение для поиска утверждений (CLAIM_RE) и тегов (TAG_RE) может быть обйдено с помощью нетипичной лексики или маскировки формулировок, позволяя инъекциям проскочить компакцию.\tРасширить словарь стоп-слов и использовать семантическую проверку через Laya/LLM для сомнительных строк.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): claim_re, tag_re"
     },
     {
       "line_no": 16,
-      "severity": "P1",
-      "ref": "scripts/conveyor.py:84-85",
-      "claim": "P1\tscripts/conveyor.py:84-85, lord_of_code.py:253-256\tНеатомарная запись JSON-манифеста/штампа заморозки\ttempfile + os.replace",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): replace"
+      "severity": null,
+      "ref": "scripts/kg_migrate.py:29",
+      "claim": "P3\tscripts/kg_migrate.py:29\tУпрощенная эвристика связей: classify_rel ищет подстроки на русском/английском, что при нестандартных связях графа проставляет semantic по умолчанию, портя семантику Jev-Mem.\tУлучшить классификатор или запрашивать семантический тип у легковесной модели, если эвристика не уверена.",
+      "status": "resolved",
+      "detail": "в строках 26-33 голого pass нет — ошибка больше не глотается"
     },
     {
       "line_no": 17,
-      "severity": "P1",
-      "ref": "scripts/living_code_agent_wrapper.py:125",
-      "claim": "P1\tscripts/living_code_agent_wrapper.py:125\tBANNED_MODEL_SUBSTRINGS = (\"nemotron\",) — бан только по подстроке; легко обойти опечаткой/алиасом\tПолный whitelist + нормализация имени модели до сравнения",
-      "status": "confirmed",
-      "detail": "совпало в строках 122-129: banned_model_substrings, nemotron"
+      "severity": null,
+      "ref": "scripts/laya_bridge.py:170",
+      "claim": "P3\tscripts/laya_bridge.py:170\tМолчаливое подавление ошибок в сервисе: при сбое _try_warm возвращает None и переходит на холодный путь, маскируя проблемы падения демона Laya.\tЛогировать причину недоступности теплого сервиса в stderr/журнал с большей детализацией.",
+      "status": "resolved",
+      "detail": "в строках 167-174 голого pass нет — ошибка больше не глотается"
     },
     {
       "line_no": 18,
-      "severity": "P2",
-      "ref": "scripts/evidence_gate.py:28-138",
-      "claim": "P2\tscripts/evidence_gate.py:28-138\tОгромный список regex metadata — хрупкий, легко ломается новым форматом отчёта\tВынести в конфиг + unit-тесты на golden reports",
-      "status": "confirmed",
-      "detail": "совпало в строках 25-142: metadata"
+      "severity": null,
+      "ref": "scripts/generate_state.py:65",
+      "claim": "P3\tscripts/generate_state.py:65\tЭвристика # HOT по первой строке файла: поиск # HOT или детекция по mtime за 48 часов чувствительны к случайному касанию файлов (например, touch или IDE автосохранение), ложно блокируя релиз.\tОпираться строго на git status --porcelain с фильтрацией по отслеживаемым изменениям.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): status, porcelain"
     },
     {
       "line_no": 19,
+      "severity": null,
+      "ref": "scripts/kg_validate.py:18",
+      "claim": "P3\tscripts/kg_validate.py:18\tОграничение вывода ошибок: при валидации графа выводятся только первые 20 ошибок (errors[:20]), что затрудняет отладку больших миграций.\tДобавить сохранение полного списка ошибок в файл отчета при превышении лимита.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): errors"
+    },
+    {
+      "line_no": 32,
+      "severity": null,
+      "ref": "laya_service.py:108",
+      "claim": "Гонки и глобальное состояние: В laya_service.py используется threading.RLock(), однако переприсвоение функции bridge.build_router в процессе обработки запроса (laya_service.py:108) небезопасно для потоков.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): threading, bridge, build_router"
+    },
+    {
+      "line_no": 62,
+      "severity": "P0",
+      "ref": "scripts/l3_critic.py:65",
+      "claim": "scripts/l3_critic.py:65 (Severity P0) — RCE через shell=True в subprocess.run при выполнении критериальных тестов из внешнего JSON.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): subprocess"
+    },
+    {
+      "line_no": 64,
+      "severity": "P1",
+      "ref": "scripts/guard_action.py:33",
+      "claim": "scripts/guard_action.py:33 (Severity P1) — Отсутствие контроля прав и целостности файла маркера одобрения owner_approval.json.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): owner_approval"
+    },
+    {
+      "line_no": 66,
+      "severity": "P1",
+      "ref": "scripts/freeze_gate.py:270",
+      "claim": "scripts/freeze_gate.py:270 (Severity P1) — Неатомарная запись кэш-файлов вердиктов, приводящая к порче JSON при сбоях.",
+      "status": "line_mismatch",
+      "detail": "в строках 270-270 нет слов: scripts, severity"
+    },
+    {
+      "line_no": 68,
       "severity": "P2",
-      "ref": "scripts/freeze_gate.py:249-250",
-      "claim": "P2\tscripts/freeze_gate.py:249-250\tsubprocess.run([runner, \"-q\"], ...) без явного ограничения env/PATH\tПередавать env=os.environ.copy() с очисткой, cwd уже есть",
-      "status": "confirmed",
-      "detail": "совпало в строках 246-254: subprocess, runner, environ"
+      "ref": "scripts/laya_service.py:108",
+      "claim": "scripts/laya_service.py:108 (Severity P2) — Потоконебезопасный патчинг модульных функций (bridge.build_router) во время обработки HTTP-запросов.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): bridge, build_router"
     },
     {
-      "line_no": 20,
+      "line_no": 70,
       "severity": "P2",
-      "ref": "scripts/lord_of_code.py:71",
-      "claim": "P2\tscripts/lord_of_code.py:71, 94-96\tsubprocess.run без check= и с широким timeout; вывод hermes/laya не валидируется жёстко\tПроверять rc + schema JSON от laya; fail-closed при мусоре",
-      "status": "confirmed",
-      "detail": "совпало в строках 68-75: subprocess, timeout, hermes"
-    },
-    {
-      "line_no": 25,
-      "severity": null,
-      "ref": "lord_of_code.py:413-422",
-      "claim": "Чтение токена и передача в argv curl (lord_of_code.py:413-422):",
-      "status": "line_mismatch",
-      "detail": "в строках 413-422 нет слов: —"
-    },
-    {
-      "line_no": 34,
-      "severity": null,
-      "ref": "lord_of_code.py:59-61",
-      "claim": "Широкие except Exception: pass при записи маркеров и вызове laya (lord_of_code.py:59-61,100-101). Ошибка записи/парсинга молча игнорируется → ложное «успешно заморожено».",
-      "status": "resolved",
-      "detail": "в строках 56-65 голого pass нет — ошибка больше не глотается"
-    },
-    {
-      "line_no": 53,
-      "severity": null,
-      "ref": "freeze_gate.py:220-231",
-      "claim": "Кэш тестов (freeze_gate.py:220-231): проверяет source_mtime — правильная инвалидация.",
-      "status": "confirmed",
-      "detail": "совпало в строках 217-235: source_mtime"
-    },
-    {
-      "line_no": 57,
-      "severity": null,
-      "ref": "living_code_agent_wrapper.py:59-63",
-      "claim": "dead\tЛокальный llama.cpp путь в wrapper\tliving_code_agent_wrapper.py:59-63 (комментарий: «НЕ используется»)",
-      "status": "line_mismatch",
-      "detail": "в строках 59-63 нет слов: —"
-    },
-    {
-      "line_no": 58,
-      "severity": null,
-      "ref": "rotation.json:118-124",
-      "claim": "unbuilt\tПолноценный A/B и outcomes.jsonl по switch_criteria\trotation.json:118-124 — критерии описаны, автоматики переключения нет",
-      "status": "confirmed",
-      "detail": "совпало в строках 115-126: outcomes, switch_criteria"
-    },
-    {
-      "line_no": 69,
-      "severity": null,
-      "ref": "lord_of_code.py:315-340",
-      "claim": "lord_of_code.py:315-340 — явно:",
-      "status": "line_mismatch",
-      "detail": "в строках 315-340 нет слов: —"
-    },
-    {
-      "line_no": 78,
-      "severity": null,
-      "ref": "conveyor.py:164-187",
-      "claim": "conveyor.py:164-187, 292-310 — сначала читает machine_verdict; prose отчёта — только fallback.",
-      "status": "confirmed",
-      "detail": "совпало в строках 161-191: machine_verdict"
+      "ref": "scripts/intake_pick.py:40",
+      "claim": "scripts/intake_pick.py:40 (Severity P2) — Отсутствие межпроцессных блокировок (fcntl) при чтении и записи файла очереди intake_ledger.json.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): intake_ledger"
     }
   ]
 }
