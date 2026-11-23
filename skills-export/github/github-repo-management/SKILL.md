@@ -373,6 +373,8 @@ Note: For secrets, `gh secret set` is dramatically simpler. If setting secrets i
 
 ## 8. Releases
 
+Releases of binary artifacts MUST be signed — see `references/release-signing-minisign.md` (minisign: public key committed under `keys/`, private key as a base64 repo secret, sign `SHA256SUMS` once instead of every asset, ship a `scripts/verify-release.sh`; the release job fails if the signing secret is absent — an unsigned release must not publish).
+
 **With gh:**
 
 ```bash
@@ -417,6 +419,9 @@ curl -s -X POST \
   "https://uploads.github.com/repos/$OWNER/$REPO/releases/$RELEASE_ID/assets?name=binary-amd64" \
   --data-binary @./dist/binary-amd64
 ```
+
+- **Quote workflow step names that contain a colon** (`- name: '🔏 H-12: ...'`) — an unquoted `name` with `"…: …"` fails YAML parsing with "mapping values are not allowed". After editing any `.yml` workflow, validate before committing: `python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" .github/workflows/<file>.yml`.
+- **A step that cannot fail proves nothing:** for release signing, read the secret and let the step fail loudly if it is empty — a release published without a signature is worse than a failed job.
 
 ## 9. GitHub Actions Workflows
 

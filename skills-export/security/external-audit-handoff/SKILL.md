@@ -50,6 +50,21 @@ Not for the opposite direction: auditing someone else's repo is `code-audit`.
 - Anything needing an owner decision (rotate? rewrite history? change the threat model?) becomes an explicit question — not silently decided, not silently deferred.
 - The live service must survive the work: after a change to dispatch, paths, units or the daemon binary, re-check daemon/monitor/API liveness and restart whatever the test run killed.
 
+## Verifying a returned audit report against a moved HEAD
+
+An audit is a snapshot of one ref; by the time it is worked, HEAD has moved. Before fixing anything:
+
+1. **Re-verify EVERY finding against current HEAD** — grep the cited symbol, read the cited lines, classify each item fixed / partially / open with the evidence (file:line). Only open items enter the work order. An audit written against ref X says nothing about HEAD Y; a large share of a stale "open" list may already be closed.
+2. **Prove closure by RUNNING the named regression test** (`cargo test -p <crate> <test_name>`), not by reading the fix. Prefer a test that asserts the invariant itself (e.g. "the vault file must not contain the encryption key") over a test of the symptom — that test is the durable closure proof.
+3. **Commit the verification** as a status doc in `docs/audits/` — per-finding table (status + evidence + command that produced the verdict) — so the next audit round diffs against it instead of re-deriving it.
+4. **Audit docs and tree as two independent claim sets.** Investor-facing docs must label not-yet-implemented crypto as simulation/roadmap and must never claim "audit closed" or "leadership" for undeployed/unaudited components; fix those overclaims in the same pass as the code findings.
+
+Pitfalls for this phase:
+
+- **"Open in the report" ≠ "open in HEAD."** Diff the finding against current code first; fixing an already-fixed item wastes a commit and confuses the audit trail.
+- **`git add -A <dir>` sweeps in unrelated uncommitted work** (a prior session's fixes sitting in the working tree land in your commit). Inspect `git show --stat HEAD` before pushing; commit leftovers deliberately or unstage them — never push them by accident.
+- **Verify the push, don't trust the exit code:** `git ls-remote origin refs/heads/main` must equal local `git rev-parse HEAD` before calling the branch LIVE.
+
 ## Pitfalls
 
 - **Text grep is not a secret sweep.** Binary key-value stores keep `identity_mnemonic` in cleartext; only a magic-byte check finds them.

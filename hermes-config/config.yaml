@@ -1,4 +1,4 @@
-_config_version: 53
+_config_version: 54
 agent:
   fast_auto_seconds: 60
   max_turns: 150
@@ -178,19 +178,6 @@ memory:
   user_char_limit: 1375
   user_profile_enabled: true
 model:
-  aliases:
-    supercoder-vulcan:
-      model: qwen2.5-3b-instruct.Q4_K_M.gguf
-      provider: custom
-      base_url: http://127.0.0.1:8137/v1
-    qwen35-coder-vulkan:
-      model: qwen3.5-4B-super-coder.Q4_0.gguf
-      provider: custom
-      base_url: http://127.0.0.1:8082/v1
-    clef-flash-vulkan:
-      model: clef-flash-Q4_K_M
-      provider: custom
-      base_url: http://127.0.0.1:8083/v1
   base_url: https://integrate.api.nvidia.com/v1
   default: mistralai/mistral-large-4-1t-a52b
   provider: nvidia
@@ -468,11 +455,6 @@ providers:
     models:
       minimax-m3:
         1-flash: {}
-  custom-clef:
-    base_url: http://127.0.0.1:8083/v1
-    api_key: ${HERMES_PROVIDER_CUSTOM_CLEF_5398BA98_API_KEY}
-    models:
-      clef-flash-Q4_K_M: {}
 tts:
   provider: disabled
 local_runtime:

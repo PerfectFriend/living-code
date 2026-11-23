@@ -119,6 +119,25 @@ terminal(command="opencode -c", workdir="~/project", background=true, pty=true) 
 terminal(command="opencode -s ses_abc123", workdir="~/project", background=true, pty=true)  # Specific session
 ```
 
+## Free hosted models (no key, no subscription)
+
+OpenCode's built-in catalog serves a set of free models through the CLI itself — no OpenCode
+account, no API key, no paid plan:
+
+```bash
+opencode run 'Respond with exactly: OPENCODE_SMOKE_OK' --model opencode/big-pickle
+```
+
+- **The model id needs the provider prefix.** `opencode/big-pickle` works; the bare `big-pickle`
+  returns "Unexpected server error". The prefix is the provider namespace inside OpenCode.
+- **Free is a CLI-only entitlement.** The vendor docs state that free-tier chat models are served
+  to OpenCode itself; other clients (raw API, an agent framework using the OpenAI-compatible base
+  URL) need credits/billing for the same models. Do not promise a free API route.
+- **The free roster rotates.** Read the current list from the vendor's console/models documentation
+  before depending on a specific id, and re-check it when a free model starts erroring.
+- In this user's protocol the nemotron family is banned **through every provider**, including the
+  free catalog — filter those entries out before using the list.
+
 ## Common Flags
 
 | Flag | Use |
@@ -195,13 +214,18 @@ terminal(command="opencode stats --days 7 --models anthropic/claude-sonnet-4")
   - `process(action="log", session_id="<id>")`
 - Avoid sharing one working directory across parallel OpenCode sessions.
 - Enter may need to be pressed twice to submit in the TUI (once to finalize text, once to send).
+- A missing OpenCode credential does not mean the free models are gone: the built-in catalog works
+  keyless. Check `opencode auth list` for what needs a key (paid/OpenRouter/aggregator providers)
+  separately from the keyless free catalog.
+- If a provider entry in Hermes shows as "suppressed", the route is present but its credential
+  source is missing (e.g. an unset API-key env var) — that is a config gap, not a vendor outage.
 
 ## Verification
 
-Smoke test:
+Smoke test (keyless free model):
 
 ```
-terminal(command="opencode run 'Respond with exactly: OPENCODE_SMOKE_OK'")
+terminal(command="opencode run 'Respond with exactly: OPENCODE_SMOKE_OK' --model opencode/big-pickle")
 ```
 
 Success criteria:
