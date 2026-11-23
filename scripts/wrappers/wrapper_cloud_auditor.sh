@@ -1,18 +1,45 @@
 #!/bin/bash
-# Обёртка внешнего аудитора протокола Живого Кода.
-# Цикл: зеркало → headless-аудит моделью → машинная сверка → дефект-реестр → вердикт.
-# Запускается кроном LV-cloud-auditor (роль в orchestration/roster.json).
+# Обёртка внешнего аудитора протокола Живого Кода (роль LV-cloud-auditor).
+# Проверенный путь: веб-UI облачной модели с живой Google-сессией.
+#   1) свежий бандл кода протокола
+#   2) аудит в браузере (Gemini/Claude/Grok) — ответ сохраняется в reports/
+#   3) машинная сверка -> дефект-реестр -> вердикт (audit_cycle refresh)
 set -o pipefail
-DIR=/home/thomas/LivingCode/orchestration/scripts
-export LIVING_CODE_ROLE="Внешний аудитор"
-MODEL=${AUDIT_MODEL:-stepfun-ai/step-5-preview}
-BUDGET=${AUDIT_BUDGET:-1500}
-export LIVING_CODE_CRON_BUDGET="$BUDGET"
-unset LIVING_CODE_TELEGRAM
+ORC=/home/thomas/LivingCode/orchestration
+SCR=$ORC/scripts
+WORK=/home/thomas/.hermes/cache/scratch/audit
+REPORTS=/home/thomas/LivingCode/reports
+mkdir -p "$WORK" "$REPORTS"
+export PATH=$HOME/build/npm-global/bin:$PATH
 
-/usr/bin/python3 "$DIR/audit_cycle.py" refresh --model "$MODEL" --budget "$BUDGET"
+PROVIDER=${AUDIT_PROVIDER:-gemini}
+WAIT=${AUDIT_WAIT:-540}
+TS=$(date +%Y-%m-%d-%H%M)
+OUT="$REPORTS/protocol-auditor-$TS.md"
+BUNDLE="$WORK/protocol-bundle.txt"
+
+# 1) бандл
+python3 "$SCR/build_audit_bundle.py" --out "$BUNDLE" || { echo "[audit] не собрал бандл"; exit 3; }
+
+# 2) аудит в веб-UI
+python3 "$SCR/cloud_audit_session.py" \
+  --provider "$PROVIDER" \
+  --cookies-db /home/thomas/.config/Hermes/Partitions/hermes-preview/Cookies \
+  --domains .google.com accounts.google.com \
+  --bundle "$BUNDLE" \
+  --prompt "$ORC/prompts/cloud_audit_prompt.md" \
+  --out "$OUT" \
+  --wait "$WAIT"
 rc=$?
+if [ ! -s "$OUT" ]; then
+  echo "[AUDIT_CYCLE] $(date '+%F %H:%M') provider=$PROVIDER session_rc=$rc — отчёта нет" \
+    >> /home/thomas/LivingCode/agents/journal.md
+  exit 2
+fi
 
-TS=$(date '+%F %H:%M')
-echo "[AUDIT_CYCLE] $TS rc=$rc model=$MODEL" >> /home/thomas/LivingCode/agents/journal.md
-exit $rc
+# 3) сверка -> реестр -> вердикт
+python3 "$SCR/audit_cycle.py" refresh --skip-mirror
+rc2=$?
+echo "[AUDIT_CYCLE] $(date '+%F %H:%M') provider=$PROVIDER session_rc=$rc cycle_rc=$rc2 report=$OUT" \
+  >> /home/thomas/LivingCode/agents/journal.md
+exit $rc2
