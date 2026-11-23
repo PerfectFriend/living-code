@@ -20,6 +20,14 @@ SKIP_DIR_PARTS = {".git", "node_modules", "__pycache__", "logs", "journal"}
 MAX_DEFAULT_KB = 200
 
 
+EXCLUDE_GLOBS: list[str] = []
+
+
+def excluded(rel: str) -> bool:
+    import fnmatch
+    return any(fnmatch.fnmatch(rel, g) for g in EXCLUDE_GLOBS)
+
+
 def iter_files():
     roots = [
         (ORC / "scripts", (".py", ".sh", ".txt")),
@@ -69,8 +77,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="/home/thomas/.hermes/cache/scratch/audit/protocol-bundle.txt")
     ap.add_argument("--max-file-kb", type=int, default=MAX_DEFAULT_KB)
+    ap.add_argument("--exclude", action="append", default=[],
+                    help="glob по пути относительно orchestration (можно повторять)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
+    EXCLUDE_GLOBS[:] = args.exclude
     limit = args.max_file_kb * 1024
     chunks, names, skipped, redacted = [], [], [], []
     for p in iter_files():
@@ -89,6 +100,9 @@ def main() -> int:
         if n_red:
             redacted.append(f"{p.relative_to(ORC)} ({n_red} литерал(ов) секретов редактировано)")
         rel = p.relative_to(ORC)
+        if excluded(str(rel)):
+            skipped.append(f"{rel} (исключён фильтром)")
+            continue
         chunks.append(f"\n\n===== FILE: {rel} =====\n{text.rstrip()}\n")
         names.append(str(rel))
     body = (

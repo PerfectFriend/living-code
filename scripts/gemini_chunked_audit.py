@@ -216,12 +216,31 @@ if __name__ == '__main__':
             audit_chunk(c)
         except Exception as e:
             print(f"[chunk {c['n']}] ОШИБКА: {type(e).__name__}: {e}", flush=True)
-    # сводный отчёт из всех частей
+    # Сводный отчёт из всех частей. Отказ модели (safety-фильтр) — это НЕ аудит:
+    # такие части исключаются, но факт отказа фиксируется в шапке отчёта.
+    REFUSAL_MARKERS = ("не могу помочь", "просто искусственный интеллект", "языковая модель",
+                       "нет нужных данных", "i can't help", "i cannot help",
+                       "не могу вам с этим")
     parts = sorted(OUT.glob('gemini_chunk_*.md'))
-    if parts:
+    good, refused = [], []
+    for p in parts:
+        txt = p.read_text(encoding='utf-8')
+        body = txt.split('\n\n', 1)[-1] if '\n\n' in txt else txt
+        low = body.lower()
+        if len(body.strip()) < 400 or any(m in low for m in REFUSAL_MARKERS):
+            refused.append(p.name)
+        else:
+            good.append((p, txt))
+    if good:
         full = OUT / os.environ.get('AUDIT_FULL', 'gemini_audit_full.md')
-        full.write_text('\n\n'.join(p.read_text(encoding='utf-8') for p in parts),
-                        encoding='utf-8')
-        print(f'СВОДНЫЙ ОТЧЁТ: {full} ({full.stat().st_size} байт, частей: {len(parts)})',
-              flush=True)
+        head = ''
+        if refused:
+            head = ('# Сборка аудита\n'
+                    f'# модель отказала в частях: {", ".join(refused)} '
+                    '(ограничение модели по safety-фильтру, НЕ дефекты кода)\n\n')
+        full.write_text(head + '\n\n'.join(t for _, t in good), encoding='utf-8')
+        print(f'СВОДНЫЙ ОТЧЁТ: {full} ({full.stat().st_size} байт, '
+              f'частей с отчётом: {len(good)}, отказов: {len(refused)})', flush=True)
+    else:
+        print('СВОДНЫЙ ОТЧЁТ: все части отказали — аудита нет', flush=True)
     print('ГОТОВО', flush=True)

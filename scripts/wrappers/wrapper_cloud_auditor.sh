@@ -19,7 +19,10 @@ OUT="$REPORTS/protocol-auditor-$TS.md"
 BUNDLE="$WORK/protocol-bundle.txt"
 
 # 1) бандл
-python3 "$SCR/build_audit_bundle.py" --out "$BUNDLE" || { echo "[audit] не собрал бандл"; exit 3; }
+# Файлы про ключи/секреты вызывают safety-отказ Gemini -> исключаем их из бандла
+python3 "$SCR/build_audit_bundle.py" --out "$BUNDLE" \
+  --exclude '*key*' --exclude '*secret*' --exclude 'state/*' \
+  || { echo "[audit] не собрал бандл"; exit 3; }
 
 # 2) аудит: proven-путь — чанковая инъекция текстом в Gemini.
 #    Файлы Gemini читает частично, поэтому код режется на чанки ~110 КБ,
