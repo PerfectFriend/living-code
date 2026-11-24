@@ -1397,9 +1397,15 @@ def main():
                 # эффектов нет и следующую модель можно звать безопасно. Раньше
                 # любой rc=124 глушил всю цепочку (аудитор 21.11 19:25: mistral
                 # висел 1139s → слот умер, вторая модель не пошла).
-                if result.returncode == 124 and (len(fallback_chain) - attempt) > 0:
+                # 24.11.2026 Инквизитор: то же для rc=78 «Invalid inference receipt» —
+                # hermes упал ДО записи usage-файла, deliverables не изменились,
+                # исход неизвестен, но следующая модель звать безопасно. Жёсткий
+                # стоп (без continue) оставляем для model/provider substitution:
+                # там квитанция ЕСТЬ и она чужая — это настоящий guard.
+                receipt_missing = result.returncode == 78 and "Invalid inference receipt" in (result.stderr or "")
+                if result.returncode in (124, 78) and (len(fallback_chain) - attempt) > 0:
                     left = CRON_BUDGET - (time.time() - started_all)
-                    if left > 180:
+                    if left > 180 and (result.returncode == 124 or receipt_missing):
                         print(f"⏭ Таймаут без результата — переключаюсь на следующую модель "
                               f"(осталось {left:.0f}s бюджета).")
                         last_error = "timeout without deliverables; switched model"

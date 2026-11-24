@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-23T08:33:30+01:00",
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-23-0822.md",
+  "updated": "2026-11-24T01:18:24+01:00",
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
   "defects": [
     {
       "id": "audit:scripts_artist_entry.py_45:p2scriptsartiste",
@@ -8,13 +8,13 @@
       "ref": "scripts/artist_entry.py:45",
       "file": "scripts/artist_entry.py",
       "line": "45",
-      "claim": "P2\tscripts/artist_entry.py:45\tОтсутствие валидации параметров в generate_pollinations при передаче некорректного или слишком длинного промпта.\tДобавить обрезку промпта до разумного лимита (например, 1000 символов) перед запросом.",
+      "claim": "P2\tscripts/artist_entry.py:45\tОтсутствие валидации и ограничения длины промпта в функции generate_pollinations, что ведет к перегрузке или сбоям при передаче аномально длинных строк.\tВнедрить принудительную обрезку входного промпта до разумного лимита (например, 1000 символов) перед формированием запроса.",
       "status": "open",
       "first_seen": "2026-11-23T07:15:58+01:00",
-      "last_seen": "2026-11-23T07:59:02+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": true
+      "not_seen_in_latest": false
     },
     {
       "id": "audit:scripts_conveyor.py_110:p2scriptsconveyo",
@@ -22,13 +22,27 @@
       "ref": "scripts/conveyor.py:110",
       "file": "scripts/conveyor.py",
       "line": "110",
-      "claim": "P2\tscripts/conveyor.py:110\tОграничение MAX_FILES_SCAN = 30000 прерывает обход файлов без предупреждения в логах, искажая метрики проекта.\tДобавить логирование предупреждения print(f\"⚠️ Превышен лимит файлов для {path}\").",
+      "claim": "P2\tscripts/conveyor.py:110\tЖесткий лимит MAX_FILES_SCAN = 30000 прерывает обход файлов без предупреждения в логирующих системах, искажая метрики конвейера.\tДобавить явное предупреждение в лог: print(f\"⚠️ Превышен лимит файлов для {path}\") при срабатывании ограничения.",
       "status": "open",
       "first_seen": "2026-11-23T07:15:58+01:00",
-      "last_seen": "2026-11-23T07:59:02+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": true
+      "not_seen_in_latest": false
+    },
+    {
+      "id": "audit:scripts_freeze_gate.py_230:p2scriptsfreezeg",
+      "severity": "P2",
+      "ref": "scripts/freeze_gate.py:230",
+      "file": "scripts/freeze_gate.py",
+      "line": "230",
+      "claim": "P2\tscripts/freeze_gate.py:230\trun_tests запускает pytest через фиксированный путь или окружение, но таймаут жестко зашит на 300 секунд (или 600 с в env), что может приводить к ложным срабатываниям на медленных тестах.\tСделать таймаут настраиваемым через параметр командной строки или конфиг проекта.",
+      "status": "open",
+      "first_seen": "2026-11-24T01:18:24+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": false
     },
     {
       "id": "audit:scripts_promote_check.py_46:p2scriptspromote",
@@ -36,13 +50,41 @@
       "ref": "scripts/promote_check.py:46",
       "file": "scripts/promote_check.py",
       "line": "46",
-      "claim": "P2\tscripts/promote_check.py:46\tФункция _load_state полностью глушит любые исключения при разборе STATE.json (except (OSError, ValueError): return {}), скрывая повреждения файлов.\tЛогировать предупреждения о поврежденных конфигурационных файлах вместо тихого возврата пустого словаря.",
+      "claim": "P2\tscripts/promote_check.py:46\tФункция _load_state полностью перехватывает любые исключения при разборе STATE.json (except (OSError, ValueError): return {}), маскируя повреждения файлов под пустой статус.\tЛогировать предупреждения о повреждении конфигурационных файлов вместо тихого возврата пустого словаря.",
       "status": "open",
       "first_seen": "2026-11-23T07:15:58+01:00",
-      "last_seen": "2026-11-23T07:59:02+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": true
+      "not_seen_in_latest": false
+    },
+    {
+      "id": "audit:scripts_promote_check.py_46:",
+      "severity": "P2",
+      "ref": "scripts/promote_check.py:46",
+      "file": "scripts/promote_check.py",
+      "line": "46",
+      "claim": "Подавление ошибок: Повсеместное использование блоков тихого подавления исключений (например, except (OSError, ValueError): return {} в scripts/promote_check.py:46) скрывает сбои чтения конфигураций и затрудняет диагностику аварий.",
+      "status": "open",
+      "first_seen": "2026-11-24T01:18:24+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": false
+    },
+    {
+      "id": "audit:scripts_promote_check.py_60:recentauditokscr",
+      "severity": "P2",
+      "ref": "scripts/promote_check.py:60",
+      "file": "scripts/promote_check.py",
+      "line": "60",
+      "claim": "Обход машинных гейтов: Проверка _recent_audit_ok в scripts/promote_check.py:60 основана на мягком текстовом поиске по подстрокам. Это оставляет лазейку для генеративных моделей: агент теоретически может сформировать текстовый отчет, содержащий нужные ключевые слова, тем самым «нарисовав» себе зеленый свет для прохождения гейта.",
+      "status": "open",
+      "first_seen": "2026-11-24T01:18:24+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": false
     },
     {
       "id": "audit:scripts_release_gate.py_53:p2scriptsrelease",
@@ -50,13 +92,13 @@
       "ref": "scripts/release_gate.py:53",
       "file": "scripts/release_gate.py",
       "line": "53",
-      "claim": "P2\tscripts/release_gate.py:53\tПроверка check_journal_lint и check_snapshot принудительно возвращают True (предупреждения), маскируя потенциальные проблемы конвейера под «зелёный» статус.\tСделать уровень строгости настраиваемым через аргументы командной строки для CI/CD окружений.",
+      "claim": "P2\tscripts/release_gate.py:53\tФункции check_journal_lint и check_snapshot принудительно возвращают мягкие предупреждения (True), скрывая реальные проблемы конвейера.\tСделать уровень строгости проверок конфигурируемым через аргументы командной строки для разных контуров CI/CD.",
       "status": "open",
       "first_seen": "2026-11-23T07:15:58+01:00",
-      "last_seen": "2026-11-23T07:59:02+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": true
+      "not_seen_in_latest": false
     },
     {
       "id": "audit:scripts_release_gate.py_53:scriptsreleasega",
@@ -73,18 +115,102 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:scripts_role_pulse.py_27:p2scriptsrolepul",
+      "severity": "P2",
+      "ref": "scripts/role_pulse.py:27",
+      "file": "scripts/role_pulse.py",
+      "line": "27",
+      "claim": "P2\tscripts/role_pulse.py:27\tФункция interval_seconds производит примитивный строковый парсинг cron-выражений без поддержки сложных диапазонов и списков (например, */15 9-17 * * *).\tИспользовать стандартные библиотеки парсинга cron-выражений или вычислять интервалы на основе истории запусков из базы данных SQLite.",
+      "status": "open",
+      "first_seen": "2026-11-23T11:41:43+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-23-1119.md",
+      "not_seen_in_latest": false
+    },
+    {
+      "id": "audit:self_health.sh_22:p2selfhealthsh22",
+      "severity": "P2",
+      "ref": "self_health.sh:22",
+      "file": "self_health.sh",
+      "line": "22",
+      "claim": "P2 (self_health.sh:22): Хардкод SELF_ID. Исправление: динамическое определение ID задачи по имени.",
+      "status": "open",
+      "first_seen": "2026-11-24T01:18:24+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": false
+    },
+    {
+      "id": "audit:laya_service.py_210:p1layaservicepy2",
+      "severity": "P1",
+      "ref": "laya_service.py:210",
+      "file": "laya_service.py",
+      "line": "210",
+      "claim": "P1\tlaya_service.py: 210\tЗамыкание контекста и подмена bridge.build_router через глобальные переменные в _exec_argv при многопоточной работе (ThreadingHTTPServer).\tИзбегать мутации модуля bridge на лету, использовать инъекцию зависимостей.",
+      "status": "open",
+      "first_seen": "2026-11-24T01:18:24+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": false
+    },
+    {
+      "id": "audit:living_code_agent_wrapper.py_530:p1livingcodeagen",
+      "severity": "P1",
+      "ref": "living_code_agent_wrapper.py:530",
+      "file": "living_code_agent_wrapper.py",
+      "line": "530",
+      "claim": "P1\tliving_code_agent_wrapper.py: 530\tЖёсткая зависимость от внешнего бинаря hermes с каскадными фолбэками путей, при этом ошибка FileNotFoundError перехватывается с возвратом кодов, но без предварительной валидации окружения.\tДобавить раннюю проверку доступности hermes при старте скрипта.",
+      "status": "open",
+      "first_seen": "2026-11-24T01:18:24+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": false
+    },
+    {
+      "id": "audit:qwen3_tts_gateway.py_16:p1qwen3ttsgatewa",
+      "severity": "P1",
+      "ref": "qwen3_tts_gateway.py:16",
+      "file": "qwen3_tts_gateway.py",
+      "line": "16",
+      "claim": "P1 (qwen3_tts_gateway.py:16): Жесткая привязка к пути /home/thomas/.venv-tts11. Исправление: использование относительных путей от домашней директории.",
+      "status": "open",
+      "first_seen": "2026-11-24T01:18:24+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": false
+    },
+    {
+      "id": "audit:role_score.py_34:p1rolescorepy34r",
+      "severity": "P1",
+      "ref": "role_score.py:34",
+      "file": "role_score.py",
+      "line": "34",
+      "claim": "P1\trole_score.py:34\tТихий пропуск битых строк при разборе role_runs.jsonl через except json.JSONDecodeError: continue. Повреждение файла JSON-логгером приводит к скрытой потере данных метрик без алармов.\tДобавить счётчик битых строк и отправку предупреждения в journal.md, если повреждено более 1% строк.",
+      "status": "open",
+      "first_seen": "2026-11-24T01:18:24+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": false
+    },
+    {
       "id": "audit:scripts_freeze_gate.py_270:p1scriptsfreezeg",
       "severity": "P1",
       "ref": "scripts/freeze_gate.py:270",
       "file": "scripts/freeze_gate.py",
       "line": "270",
-      "claim": "P1\tscripts/freeze_gate.py:270\tНеатомарная запись кэша: cache_path(project).write_text(...) записывает JSON напрямую, что при аварийном завершении/таймауте приводит к поврежденному JSON и падению гейта на последующих чтениях.\tИспользовать паттерн записи во временный файл в той же директории с последующим атомарным переименованием (os.replace).",
+      "claim": "P1\tscripts/freeze_gate.py:270\tНеатомарная запись кэша (cache_path(project).write_text(...)), из-за чего при аварийном завершении процесса или таймауте файл JSON повреждается.\tИспользовать паттерн атомарной записи: запись во временный файл в том же каталоге с последующим переименованием (os.replace).",
       "status": "open",
       "first_seen": "2026-11-23T07:15:58+01:00",
-      "last_seen": "2026-11-23T07:59:02+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": true
+      "not_seen_in_latest": false
     },
     {
       "id": "audit:scripts_guard_action.py_33:p1scriptsguardac",
@@ -101,18 +227,59 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:scripts_logprobs_decider.py_65:p1scriptslogprob",
+      "severity": "P1",
+      "ref": "scripts/logprobs_decider.py:65",
+      "file": "scripts/logprobs_decider.py",
+      "line": "65",
+      "claim": "P1\tscripts/logprobs_decider.py:65\tВызов subprocess.run для внешнего процесса без предварительной строгой валидации путей к интерпретатору (LAYA_PYTHON) и структуры входных аргументов/файлов.\tДобавить проверку прав владения, существования исполняемого файла и строгую валидацию структуры словаря перед вызовом процесса.",
+      "status": "open",
+      "first_seen": "2026-11-23T20:54:38+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-23-2023.md",
+      "not_seen_in_latest": false
+    },
+    {
+      "id": "audit:scripts_promote_check.py_60:p1scriptspromote",
+      "severity": "P1",
+      "ref": "scripts/promote_check.py:60",
+      "file": "scripts/promote_check.py",
+      "line": "60",
+      "claim": "P1\tscripts/promote_check.py:60\tПроверка _recent_audit_ok использует нестрогий поиск по подстрокам и текстовым меткам (например, поиск слова «критическ»), что уязвимо к обходу со стороны генеративных моделей.\tЗаменить текстовый эвристический поиск на строгое чтение и парсинг структурированного JSON/YAML-отчета аудита.",
+      "status": "open",
+      "first_seen": "2026-11-23T11:41:43+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-23-1119.md",
+      "not_seen_in_latest": false
+    },
+    {
       "id": "audit:scripts_qwen3_tts_gateway.py_16:p1scriptsqwen3tt",
       "severity": "P1",
       "ref": "scripts/qwen3_tts_gateway.py:16",
       "file": "scripts/qwen3_tts_gateway.py",
       "line": "16",
-      "claim": "P1\tscripts/qwen3_tts_gateway.py:16\tЖёстко прописанные абсолютные пути к виртуальному окружению /home/thomas/.venv-tts11 и эталонному аудио /tmp/reference.wav.\tПеренести пути в конфигурационный файл или переменные окружения с проверкой их существования при старте.",
-      "status": "open",
+      "claim": "P1\tscripts/qwen3_tts_gateway.py:16\tЖёстко зашитые дефолтные пути (/home/thomas/.venv-tts11) и статические файлы в /tmp/reference.wav нарушают переносимость.\tИспользовать динамическое обнаружение путей или обяза",
+      "status": "fixed",
       "first_seen": "2026-11-23T07:15:58+01:00",
-      "last_seen": "2026-11-23T07:59:02+01:00",
+      "last_seen": "2026-11-23T11:41:43+01:00",
+      "fixed_at": "2026-11-23T11:41:43+01:00",
+      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md"
+    },
+    {
+      "id": "audit:promote_check.py_68:p0promotecheckpy",
+      "severity": "P0",
+      "ref": "promote_check.py:68",
+      "file": "promote_check.py",
+      "line": "68",
+      "claim": "P0\tpromote_check.py:68\tПотенциальный обход аудита при совпадении имени проекта в произвольном тексте (name in txt.lower()). Если в отчете аудитора случайно упомянут другой проект со схожим префиксом, проверка засчитает чужой отчет за чистый.\tПроверять точное совпадение имени проекта в структурированных тегах отчета (например, Project: <name>), а не через in.",
+      "status": "open",
+      "first_seen": "2026-11-24T01:18:24+01:00",
+      "last_seen": "2026-11-24T01:18:24+01:00",
       "fixed_at": null,
-      "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": true
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": false
     }
   ]
 }

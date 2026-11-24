@@ -59,6 +59,8 @@ Use when configuring Hermes Agent, managing skills, updating Kurilka, or perform
 - Do not report blocked, skipped, or partially applied steps as done. Name the files that actually landed and the exact step that remains.
 - **Do not leave a finished sprint half-committed.** Before writing the sprint report, check `git status --short` and `git log`; if the sprint's work is still only in the working tree, say so explicitly in the report rather than implying it is committed and pushed. A green test suite proves the code compiles and passes — it says nothing about whether the change left the machine.
 - Do not cite a truncated or demoted tool result as evidence. Re-run the command, capture it to a file, and quote the lines you rely on along with the exit code.
+- When a figure quoted earlier in the same conversation is superseded by a measured value, state the correction explicitly (old estimate → new measured number and how it was derived) instead of silently swapping the number — the owner tracks the thread and a silently changed percentage reads as a manipulated metric.
+- A credential the owner pastes into the chat is already exposed: use it for exactly one operation via an env var, never persist it to a repo file, config or task file, and tell the owner to rotate it (and to update any CI secret that holds it) as soon as the operation that needed it is done.
 
 ## Verification
 

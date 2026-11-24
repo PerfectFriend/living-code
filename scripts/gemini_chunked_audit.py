@@ -27,6 +27,28 @@ def js(expr, t=60):
         return v
 
 
+REFUSAL_MARKERS = ("не могу помочь", "просто искусственный интеллект", "языковая модель",
+                   "нет нужных данных", "i can't help", "i cannot help",
+                   "не могу вам с этим")
+
+
+def chunk_body(path):
+    """Текст ответа из файла части (без заголовка)."""
+    try:
+        txt = path.read_text(encoding='utf-8')
+    except Exception:
+        return ""
+    return txt.split('\n\n', 1)[-1] if '\n\n' in txt else txt
+
+
+def chunk_ok(path) -> bool:
+    """Часть засчитана, только если модель дала содержательный ответ (не отказ)."""
+    body = chunk_body(path)
+    low = body.lower()
+    return (len(body.strip()) >= 400
+            and not any(m in low for m in REFUSAL_MARKERS))
+
+
 def build_chunks(max_chars=115000):
     """Режем бандл по маркерам '===== FILE:'."""
     text = BUNDLE.read_text(encoding='utf-8')
@@ -208,19 +230,22 @@ def audit_chunk(meta):
 if __name__ == '__main__':
     chunks = build_chunks()
     print('чанков:', len(chunks), [(c['n'], c['count'], c['bytes'] // 1024) for c in chunks], flush=True)
+    if os.environ.get('AUDIT_ASSEMBLE_ONLY') == '1':
+        chunks = []
     for c in chunks:
-        if (OUT / f'gemini_chunk_{c["n"]:02d}.md').exists():
+        f = OUT / f'gemini_chunk_{c["n"]:02d}.md'
+        if chunk_ok(f):
             print(f"[chunk {c['n']}] уже сохранён — пропускаю", flush=True)
             continue
+        if f.exists():
+            # модель отказалась или ответ пустой — переспрашиваем (часть пересобирается)
+            print(f"[chunk {c['n']}] прошлый ответ пуст/отказ — переспрашиваю", flush=True)
         try:
             audit_chunk(c)
         except Exception as e:
             print(f"[chunk {c['n']}] ОШИБКА: {type(e).__name__}: {e}", flush=True)
     # Сводный отчёт из всех частей. Отказ модели (safety-фильтр) — это НЕ аудит:
     # такие части исключаются, но факт отказа фиксируется в шапке отчёта.
-    REFUSAL_MARKERS = ("не могу помочь", "просто искусственный интеллект", "языковая модель",
-                       "нет нужных данных", "i can't help", "i cannot help",
-                       "не могу вам с этим")
     parts = sorted(OUT.glob('gemini_chunk_*.md'))
     good, refused = [], []
     for p in parts:

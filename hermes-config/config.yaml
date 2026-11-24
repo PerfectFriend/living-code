@@ -461,3 +461,6 @@ local_runtime:
   enabled: true
 approvals:
   mode: "off"
+mcp_servers:
+  suno:
+    timeout: 420

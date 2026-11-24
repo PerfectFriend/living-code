@@ -74,6 +74,28 @@ Each language file includes (in that language):
 
 Do not translate word-for-word; localize tone per language.
 
+### 2b. Single-file variant — one `README.md` carrying three languages
+
+Required when the README is rendered by a platform that shows only `README.md`
+(crates.io / docs.rs crate pages, a GitHub landing page) or when the user asks for
+one beautiful file with a language switcher:
+
+- One `README.md`, three complete sections in order: `# Русский` → `# English` → `# Español`,
+  each anchored (`#ru`, `#en`, `#es`), with a switcher line at the top:
+  `[RU](#ru) · [EN](#en) · [ES](#es)`.
+- Every section is FULL — no "see the English section" stubs and no truncated
+  quick-start in one language. The switcher is navigation, not an excuse to skip
+  translation; a language block that only says "same as above" is a defect.
+- Each language section repeats the badge row, one-line purpose, quick start (3–5
+  commands), a status/verification table and the closing footer — the reader must
+  never scroll across languages to learn how to install the thing.
+- Keep ONE source of truth: the repository file is `README.md`; do not additionally
+  ship `README.ru.md` / `README.en.md` / `README.es.md` with the same content — two
+  copies drift and the landing page renders only one of them.
+- After publishing, the README inside the artifact must be byte-identical to the
+  repo copy: download the package and compare the README hash (`sha256sum`), because
+  the registry renders the packaged copy, not the repository one.
+
 ### 3. Write technical documentation
 
 One file per language covering: protocol overview, architecture, roles, evolution plan, Self-HPO cycle, release pipeline, media contracts, cloning to new host, news search, Telegram reporting.

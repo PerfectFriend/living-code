@@ -255,6 +255,7 @@ done
 ## 5. Auto-Fixing CI Failures
 
 When CI fails, diagnose and fix. This loop works with either auth method.
+Failure signatures and fixes (Rust Actions, crates.io release, permissions, timeouts): `references/ci-troubleshooting.md`.
 
 ### Step 1: Get Failure Details
 

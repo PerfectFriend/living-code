@@ -45,10 +45,31 @@ Not for the opposite direction: auditing someone else's repo is `code-audit`.
 ## Working an auditor's prioritized map (the work order)
 
 - The auditor's order **is** the work order; do not silently re-rank it. One item = one commit, each with its own proof (tests green before and after).
-- Test-first: write the failing test, watch it fail for the stated reason, then fix. A test that already passes before the fix proves nothing.
+- **Gate every push the same way**: `cargo test -p <crate> --features <flags the finding touches>` must show 0 FAILED, `cargo clippy -p <crate> --all-targets -- -D warnings` must show 0 errors, then commit + push and confirm LIVE (`git ls-remote origin refs/heads/main` == `git rev-parse HEAD`). Long builds (>2 min) run as background processes with notify — write logs to /tmp, poll them in a later call, never block the turn on a foreground cargo run.
+- Test-first: write the failing test, watch it fail for the stated reason, then fix.
+- **Reproduce the defect before fixing it, against the PRE-FIX code.** For a finding on code you did not write, the proof is a run where the new test fails with the fix stashed (`git stash push -- <file>` → run the test → expect failure → `git stash pop`). A test that only compiles against the NEW API cannot serve as that proof — write it against the old surface, or state plainly in the response that the defect was confirmed by reading the old code path (file:line) instead of by execution. Never report a defect as "reproduced" when it was only read.
+- **Confirm the auditor's mechanism, not only their location.** The reporter's causal chain can be wrong while the defect is real (and sometimes the real defect is worse than reported). Describe what the code actually does, with the file:line that proves it.
+- **Classify every finding into exactly one bucket** — already fixed since the audited ref / confirmed and fixed / confirmed and accepted with the named owner decision and target release / not a defect (design choice) — and put the table in the response doc. Never drop a finding silently; "we did not agree" is a bucket, not a deletion.
 - Fix the class, not the instance: a finding is usually a symptom of a missing invariant (a command list that drifted from the dispatcher). State the invariant in the commit message.
+- **Ship a flagged protocol mixed-mode, not as a hard switch:** put the feature in `default` features, bind the new listener to its own port behind an env var where `0` disables it (`NEXXUS_P2P_V4_PORT=0`), and keep the old listener running — peers on the old wire version keep working while the new one is exercised. Same-port auto-upgrade is fine once the new handshake carries a magic prefix the old framing can never produce (see `references/rust-fix-loop.md`, "sniff a magic prefix"): sniff those bytes in the accept path and dispatch, with the peek wrapped in the handshake timeout. What belongs to a later major release is a bare hard switch that kills the old port.
 - Anything needing an owner decision (rotate? rewrite history? change the threat model?) becomes an explicit question — not silently decided, not silently deferred.
 - The live service must survive the work: after a change to dispatch, paths, units or the daemon binary, re-check daemon/monitor/API liveness and restart whatever the test run killed.
+
+### Sweep classes worth grepping the whole tree for when an audit lands
+
+- **Silent-fallback error mapping.** A crypto helper that turns an internal failure into zero bytes or an all-zero key (`.unwrap_or_else(|_| vec![0u8; n])`, `.unwrap_or([0u8; 32])`) produces an artifact that looks valid and can never be decrypted. Make the helper return `Result` and update every call site — census the call sites first (`grep -rn '<fn>(' src/ tests/`), then change the signature and let the compiler enumerate the work.
+- **Fail-closed persistence.** A loader that maps "file exists but cannot be decrypted/parsed" to "no file" lets the next write destroy the real state. Return three states (absent / loaded / error) and refuse to start on the error state; a test must assert the file is byte-identical after the refused start.
+- **State machines that mutate before authenticating.** Decrypt/verify paths must work on a staged copy and commit only after the tag verifies, otherwise one forged frame permanently desynchronises the peer. The same rule applies to the encrypt side: do not advance counters/chain keys before the ciphertext is actually produced.
+- **Discarded error replies.** A client that ignores a rejection response reports success while the payload is gone. Check the reply type and surface the failure.
+- **Partially consumed multi-item frames.** A response frame may carry several items; acknowledging (removing) all of them while returning only the first destroys the rest. Buffer the remainder and hand it out one by one.
+
+### The response document
+
+- One table: finding ID → status → evidence (file:line or test name) → commit.
+- Current metrics with the command that produced each number (test counts per config, lint, audit) — a number without its command is not evidence.
+- An honest corrections section: where the report is wrong about the current tree (a module it says is missing exists; a metric differs because of feature configs or a stale snapshot). State the fact; do not argue.
+- A closing re-audit request naming the closed critical items and pointing at the regression tests, so the auditor can check their own acceptance criteria rather than only the diff.
+- Keep the document in the repo (`docs/…`) and send that exact file — never a second, divergent copy.
 
 ## Verifying a returned audit report against a moved HEAD
 
@@ -62,8 +83,15 @@ An audit is a snapshot of one ref; by the time it is worked, HEAD has moved. Bef
 Pitfalls for this phase:
 
 - **"Open in the report" ≠ "open in HEAD."** Diff the finding against current code first; fixing an already-fixed item wastes a commit and confuses the audit trail.
+- **Verify a returned audit against the WORKING TREE, not only HEAD commits.** A finding can be already fixed but uncommitted — run `git status --short` before classifying; commit verified fixes deliberately by path, do not let a later `git add -A <dir>` sweep them in unreviewed.
 - **`git add -A <dir>` sweeps in unrelated uncommitted work** (a prior session's fixes sitting in the working tree land in your commit). Inspect `git show --stat HEAD` before pushing; commit leftovers deliberately or unstage them — never push them by accident.
 - **Verify the push, don't trust the exit code:** `git ls-remote origin refs/heads/main` must equal local `git rev-parse HEAD` before calling the branch LIVE.
+
+### Supply-chain rules for the audit round
+
+- **Sign the release artifacts the auditor will run.** minisign pattern: CI writes `SHA256SUMS` over all assets + `SHA256SUMS.minisig` (private key in a repo secret, base64; public key committed at `keys/<name>.pub`), both attached to the GitHub Release; a `scripts/verify-release.sh <tag>` re-verifies a download. Gate the release job on the signature step — an unsigned release must not publish. Keep the private key only in the local secrets store; set the repo secret with `gh secret set` reading from that local file, never paste the key into chat or docs.
+- **`curl | bash` installers must pin a release and verify it, never clone `main`.** Add `--version=<tag>`: checkout `tags/<version>`, prefer the signed prebuilt binary from the release (verify minisign signature + the `sha256sum -c` entry) over building from a moving branch; fall back to a source build only when the release has no assets.
+- **Docs are a second claim set: fix overclaims in the same pass as code.** Investor/marketing docs must not claim "audit closed", "leadership", or present simulation/roadmap crypto (PQ, SNARK PoR) as implemented; label them simulation/Phase N. Contracts without an on-chain deployment are DRAFT, not "audited".
 
 ## Pitfalls
 
@@ -81,4 +109,5 @@ Pitfalls for this phase:
 ## References
 
 - `references/secret-sweep.md` — sweep, live-vs-history hash comparison, squash build + verification, tree-hygiene CI gate.
+- `references/rust-fix-loop.md` — Rust fix-loop pitfalls: signature changes vs test call sites, verifying a new crate's API from the vendored registry source, pinning GitHub Actions by SHA via git ls-remote, hedged parallel I/O over borrowed refs, streaming large files.
 - `templates/auditor-brief.md` — auditor brief skeleton.

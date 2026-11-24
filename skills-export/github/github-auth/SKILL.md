@@ -265,6 +265,8 @@ GitHub Push Protection отклоняет пуш, когда секреты ес
 
 Полный рецепт с командами и проверками — `references/public-mirror-publication.md`.
 
+Тот же одно-коммитный слепок — рабочая площадка для внешних LLM-аудиторов: положите в корень зеркала `AUDIT_REQUEST.md` (задание аудитору, формат ответа, требование проверять номера строк) и отдайте аудитору ссылку — аудитор, умеющий ходить по ссылкам, прочитает репозиторий целиком. Проверяйте опубликованный файл через `gh api repos/OWNER/REPO/contents/<path>`: `raw.githubusercontent.com` какое-то время отдаёт кэшированную копию.
+
 Keyring deep-dive (Linux): `references/gh-token-keyring.md` — where gh stores tokens (Secret Service, not hosts.yml), the locked-keyring symptom signature, the D-Bus isolation procedure, and KDE Wallet specifics including the SDDM-autologin lockout.
 
 Token hunt while the keyring stays locked: `scripts/find-tokens.py [--repo OWNER/REPO]... [--root DIR]... [--deep]` — scans on-disk sources (credentialed remote URLs, Klipper clipboard history, env/credential files, process environments, optionally git blob history) and validates every candidate against the API with masked output (prefix, length, login, scopes, push permission). Never print token values.

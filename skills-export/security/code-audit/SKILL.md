@@ -32,6 +32,9 @@ metadata:
 7. **Report** — severity-ranked (CRITICAL / HIGH / MEDIUM), each with `file:line`, exploit PoC (curl), and concrete fix. Use `templates/audit-report.md`.
 
 ## Key pitfalls (learned this session)
+- **Ссылки в дефект-реестрах разрешай от корня проекта, а не от корня workspace.** Проверка `root/d['file']` дала 6 ложных «мёртвых ссылок»: пути в реестре вида `scripts/conveyor.py` относительны к orchestration/, а не к LivingCode/. Пеerness reported dead-ref сверь корень с тем, откуда писался реестр.
+- **Частичный security-фикс — отдельный класс дефекта.** Коммит «shell=True убран, allowlist» закрыл только test_command, а cli_checks того же внешнего JSON так и остался на shell=True (l3_critic.py:158). После фикса синка с внешними данными grep все синки, а не первый.
+- **Проверяй гейт, а не его квитанцию:** CI-гейт может «проходить» с ошибками 0, но звать зависимый скрипт без обязамых аргументов (argparse rc=2) — статус всегда error. Сверяй фактическую командную строку вызова с требуемыми args вызываемого скрипта.
 
 - **Auth bypass via Host header**: middleware that gates on `r.Host` suffix (`.onion` / `.local`) is spoofable — `curl -H "Host: admin.onion"` http://host:port/protected`. Auth MUST check `r.RemoteAddr` IP (or proxy-validated client IP), never the Host string.
 - **Financial endpoints without signature verification**: if `WalletSend`/`Transfer` accepts `{from,to,amount}` and calls the ledger WITHOUT verifying an Ed25519/HMAC signature, anyone who knows a `pubkey` can drain it. Always require + verify signature before mutating balances.

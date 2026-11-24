@@ -16,6 +16,8 @@ hermes:
 
 ## PQDR + PQ KEM depth (references)
 - Proactive rotation contract (mirror point as the only safe rotation site, stale-root refusal, in-flight invariant): `references/pqdr-proactive-rotation.md`.
+- Audit-hardening invariants: `references/audit-hardening-invariants.md`.
+- Dependency gate for every Cargo change (audit + tree, replace-unfixable-crypto rule, `audit.toml` allowlist): `references/dependency-hygiene.md`.
 - Cross-implementation KAT against the official C reference (vendored supercop), both directions + negative control: `references/cross-implementation-kat.md`.
 - Cross-implementation SUPERCOP KAT for sntrup761 (both directions, secret-key layout check, negative control, regeneration pipeline): `references/supercop-kat-sntrup761.md`.
 - **Scope rule**: this repo/chat stays the SimpleX protocol stack only (SMP/XFTP/agent/PQDR/FFI probes). Work outside the stack (storage sharding, node economy, app marketplace, payments, other projects) does NOT get added to `simplex-rs` — keep it in its own repo/project, never mix several projects into one pile.

@@ -133,9 +133,17 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 
 ### Packaging a crate for crates.io
 
+- **A published crate is proven by a consumer, not by an upload log.** After `cargo publish`, read the crate
+  back from the crates.io API (version, checksum, size) and build a scratch project that resolves the crate
+  from the registry index and calls one public API — an upload that cannot be consumed is not a release.
+  *Why:* the upload log only proves the tarball left the machine; only a fresh consumer proves the metadata,
+  the feature set and the public surface are usable from outside the repo.
+
 - **Full recipe: `references/crates-io-publishing.md`** — required `[package]` metadata, the 5-keyword /
   5-category limits, deriving the real MSRV, the `cargo package --list` + `cargo package` verification pair,
-  and the CI matrix (feature linting, `no-default-features`, strict suite, blocking audit, fuzz, package job).
+  the CI matrix (feature linting, `no-default-features`, strict suite, blocking audit, fuzz, package job),
+  and the live upload path: token handling, the server-side gates (verified email, accepted category slugs),
+  the tag/release sequence and the independent read-back + scratch-consumer verification.
 - **`rust-version` belongs in `[package]`, not `[lib]`.** Cargo warns `unused manifest key: lib.rust-version` and ignores it.
   *Why:* MSRV is a package-level property; a lib-only placement is silently dropped and crates.io records no MSRV.
 - **Set the real MSRV, do not guess one.** `is_multiple_of` (which clippy's `manual_is_multiple_of` lint rewrites you to) stabilized in **1.87** — a crate pinned to 1.75 fails to build on the stated MSRV.
@@ -143,6 +151,12 @@ Always-on rules for writing, testing, and verifying Rust crates in this workspac
 - **`cargo package` is the real gate, not `cargo metadata`.** Run `cargo package --allow-dirty` (which compiles the packaged crate) and `cargo package --allow-dirty --no-verify --list` to inspect the file list; assert the vendored reference trees are absent from it.
   *Why:* `exclude` in `[package]` silently drops paths from the tarball — only the `--list` output proves the exclusion actually took effect, and only the verify build proves the packaged crate still compiles on its own.
 - **CI matrix must lint the feature-gated configs too**, not just the default build — a `required-features` probe bin is skipped in the default build and its warnings only surface under its own feature.
+- **`cargo publish` refuses a dirty working tree.** `cargo publish --locked` aborts with "changes to the following files must be committed" when any tracked file differs from HEAD — including artifacts the release job itself just wrote (SBOM, coverage report). Write generated artifacts to a temp dir (`$RUNNER_TEMP`), untrack what was already committed (`git rm --cached`), and keep the build dir out of the repo (`.gitignore`).
+  *Why:* the publish step checks out the release tag and then runs `cargo publish`; a file written into the working tree is exactly what makes the tree dirty at that moment.
+- **A release workflow that commits to the branch will break your next local push.** A job with `contents: write` that creates a changelog commit and pushes it leaves the remote ahead, and the next `git push` fails with "fetch first". Fetch + rebase (`git fetch origin && git rebase origin/main`) and re-push. The tag must also point at the commit that carries the workflow fix, because the publish job checks out the TAG, not the branch.
+- **`rustsec/audit-check` needs `checks: write`, not only `security-events: write`.** The action creates a check run; without `checks: write` the job fails with "Resource not accessible by integration" and reads like an audit finding instead of a permissions problem.
+- **Under `set -euo pipefail`, probing an optional path kills the script before its own fallback.** `find "$HOME/build" ... 2>/dev/null | sed -n 1p` exits non-zero when the directory does not exist, and `pipefail` propagates that status into the assignment, so the script dies before the download path below it. Add `|| true` INSIDE the command substitution.
+- **Run `cargo clippy --all-targets` before pushing, not after CI complains.** CI lints with `-D warnings`; a lint your own commit introduced turns several matrix jobs red and shows the owner a failed run on the branch.
 
 ### Module editing
 
@@ -287,6 +301,20 @@ Always-on rules for any network-facing Rust node:
 - **Use `curve25519-dalek` for X25519 DH, not `x25519-dalek` v3.** `MontgomeryPoint::mul_clamped(secret)` is stable; x25519-dalek v3 restructured its public API.
   *Why:* curve25519-dalek is already in the dependency tree and its MontgomeryPoint API is stable across versions.
 
+### Noise (snow 0.10) handshake and AEAD stream adapter
+
+- **snow 0.10 builder methods return `Result`, not the builder** — `local_private_key()`, `remote_public_key()`, and `prologue()` each return `Result<Builder>`, so chain `.map_err(...)?` between them before `build_initiator()/build_responder()`. Calling the next builder method on the `Result` is E0599 and costs one full dependency rebuild per guess.
+  *Why:* snow 0.10 validates keys/prologue eagerly and reports via Result; the mistake only surfaces at compile time after the whole dep graph recompiles.
+- **`HandshakeState` is not `Clone` in snow 0.10** — store it as `Option<HandshakeState>` and `take()` it in the finishing call; do not try `hs.clone().into_transport_mode()`.
+- **In Noise_XX the INITIATOR finishes after WRITING message 3, the responder after READING it.** After the initiator's final `write()`, use a `take_transport()` that checks `is_handshake_finished()` and converts; calling `read()` again on the initiator fails with `HandshakeAlreadyFinished`.
+- **The Noise prologue must be byte-identical on BOTH sides** — it is mixed into the handshake hash before any encrypted payload, and a directional prologue (self‖peer vs peer‖self) fails at msg2 with a decrypt error. Bind the session canonically: sort the two node ids (min‖max) plus an epoch, so both sides compute the same value without knowing each other's ordering.
+- **`get_remote_static()` returns `None` after the handshake state is consumed** — capture it into a field BEFORE `into_transport_mode()` if the peer id is needed later (tests, peer tables).
+- **Setting `remote_public_key` on an XX initiator does not pin the responder's static for key derivation** — XX transmits the static in msg2; a wrong pinned key does NOT fail the handshake, the derived session keys still match the real peer. Authenticate the peer by comparing `get_remote_static()` against the expected id after msg2, or use pattern IK when the peer key is known.
+- **Prologue mismatch surfaces at the first ENCRYPTED message (msg2), not at msg1** — msg1 is plaintext `e`, so a test asserting failure on `read(msg1)` passes wrongly; assert failure when the initiator reads msg2.
+- **Adapting a stateful AEAD transport to `AsyncRead`/`AsyncWrite` needs a partial-read state machine + disjoint field borrows.** Frame = u32 BE len || `TransportState::encrypt(payload)`. In `poll_read`, `std::mem::replace` the state enum out of `self` before touching `self.inner`/`self.ts` (matching `&mut self.rstate` while polling `self.inner` is E0499), track `(len_buf, filled)` / `(ct_buf, filled)`, treat a 0-byte underlying read in the Len arm as EOF and in the Body arm as `UnexpectedEof`. Bound the frame length before allocating.
+  *Why:* tokio calls `poll_read` with arbitrary small buffers, so a single poll never guarantees a full 4-byte header or body; treating a partial fill as complete corrupts the stream silently.
+- **Feature-gate the whole thing**: optional dep (`snow = { version = "0.10", optional = true }`) + `[features] wire-v4 = ["dep:snow"]` in the CONSUMING crate (optional deps are forbidden at workspace root) + `#[cfg(feature = "wire-v4")] pub mod ...`. Gate clippy too: run `cargo clippy -p <crate> --features wire-v4 --all-targets -- -D warnings` AND without the feature — each config lints a different surface.
+
 ### Golden vector test fixtures
 
 - **Fixtures live under `crates/nexxus-core/tests/fixtures/`** — `01_bip39_seed.json`, `02_tor_v3_onion.json`, `03_reed_solomon_gf256.json`, `04_merkle_tree.json`, `05_chacha20_poly1305.json`, plus `wire_ping_v2.hex`.
@@ -375,6 +403,32 @@ Always-on rules for any network-facing Rust node:
 6. Commit + push, then answer the user with the per-finding status and the verdict.
 7. **Land one commit per finding** while the round is in flight (rebase-push per item). If a fix must touch a frozen path, keep the diff to the single smallest change and prefix the commit message `FREEZE-BREAK: <reason>` — the prefix is the greppable proof the freeze was lifted deliberately, for exactly this change and nothing else.
 8. **Prove the push landed before reporting CLOSED:** `git ls-remote origin <branch>` must equal local HEAD. A silently failed push (auth, divergence) leaves the remote claiming the bug is still there.
+
+### Fix sprint against an external audit: prove the defect on the PRE-FIX code
+
+An audit response is only credible if the new regression test is shown to FAIL on the code the auditor read. Recipe:
+
+```bash
+# 1) write the new test against the FIXED code (green)
+# 2) take the fix back out of the tree, keep the test:
+git stash push -q -- src/<file>.rs
+cargo test --locked --test <new_test>        # must FAIL here
+git stash pop -q
+cargo test --locked --test <new_test>        # must PASS here
+```
+
+- **The proof test must use only the PRE-FIX public API.** If the fix added a method (e.g. `recv_agent_all()`), the test that proves the old bug cannot compile against the old code — the run dies with `E0599` and proves nothing. Write a second, API-minimal variant of the test (same assertion, only old items) and keep it for the stash run; delete it afterwards so it does not become a permanent duplicate.
+- **A compile error is not a red test.** Report "the new test cannot even build against the old API" separately from "the test fails on the old code" — they are different strengths of evidence.
+- **Stash only the source file, never the whole tree** — `git stash push -- <path>` keeps unrelated work intact and `git stash pop` restores it; verify with `git status --short` afterwards.
+
+Class-level rules that keep recurring in these audits (apply them by default, they are the usual P0 material):
+
+- **Authenticated crypto state must be transactional.** Any state machine that decrypts under a key/chain derived from a received frame must mutate a staged copy and commit to `self` only after the AEAD tag verifies: `let mut staged = self.clone(); let pt = staged.decrypt_inner(wire)?; *self = staged;`. The same applies to the sending side: a failed `encrypt` must NOT advance the sending chain. Replay and duplicate detection must happen BEFORE the first mutation, and a skipped/one-time key must be deleted only after a successful use — otherwise one forged or replayed frame permanently desynchronises the session.
+- **A zero-filled fallback is a silent ciphertext.** `unwrap_or_else(|_| vec![0u8; 16])` / `unwrap_or([0u8; 32])` on an AEAD or KEM call hands the caller an artifact indistinguishable from a valid one. Convert the primitive to `Result` and update every call site; a wide mechanical refactor of ~60 call sites is cheaper than an undetected forgery path.
+- **Store loading must distinguish "absent" from "unreadable".** `load()` returning `None` for both a missing file and a wrong-key/corrupt file lets the server start empty and then overwrite the real store. Add `load_checked() -> Result<Option<State>, Error>` (`Ok(None)` = no file, `Err` = present but unreadable) and make the server refuse to start on `Err`.
+- **Never ACK more than you accounted for.** If a transport returns a block with several application messages, ACK only after every one of them is queued for the application (or explicitly poison-logged); returning only the first while ACKing the rest deletes the remainder from the queue.
+- **Server-side replies must be checked, not assumed.** An `ERR` answer to a `SEND` that is treated as success is a silent message loss — surface `BrokerMsg::Err` as an error to the caller.
+- **Auditors' "not implemented" claims can be half-true.** Re-read the cited file at HEAD and state exactly what exists (e.g. "the X448 module is present and vector-verified, but the ratchet still performs X25519 DH") instead of accepting or denying the claim wholesale; correct the audit in the response document with the file/line that proves it.
 
 **Recommended severity scale:** CRITICAL = breaks consensus/interop; HIGH = security or protocol violation; MEDIUM = hygiene or spec drift; LOW = cosmetic.
 
