@@ -1,16 +1,33 @@
 {
-  "_generated": "2026-11-23T07:19:45+01:00",
+  "_generated": "2026-11-24T03:46:03.698786+01:00",
   "rotation": {
     "models": [
-      "poolside/laguna-xs-2.1",
-      "mistralai/mistral-large-4-1t-a52b",
-      "stepfun-ai/step-5-preview",
-      "minimaxai/minimax-m3.1-flash"
+      "mistralai/mistral-large-4-1t-a52b"
     ],
     "provider": "nvidia",
     "cycle_seconds": 14400,
-    "scheme": {},
-    "experiment": true
+    "scheme": {
+      "L3-Критик": "mistralai/mistral-large-4-1t-a52b",
+      "Владыка Кода": "mistralai/mistral-large-4-1t-a52b",
+      "Продюсер": "mistralai/mistral-large-4-1t-a52b",
+      "Super-Supervisor": "mistralai/mistral-large-4-1t-a52b",
+      "UI-Гейт": "mistralai/mistral-large-4-1t-a52b",
+      "Proposer протокола": "mistralai/mistral-large-4-1t-a52b",
+      "Профессор": "mistralai/mistral-large-4-1t-a52b",
+      "Профессор Учебник": "mistralai/mistral-large-4-1t-a52b",
+      "Кодер Project1": "mistralai/mistral-large-4-1t-a52b",
+      "Кодер Project2": "mistralai/mistral-large-4-1t-a52b",
+      "Кодер Project3": "mistralai/mistral-large-4-1t-a52b",
+      "Кодер Project4": "mistralai/mistral-large-4-1t-a52b",
+      "Кодер Elemental Life": "mistralai/mistral-large-4-1t-a52b",
+      "Кодер Elemental Life 2": "mistralai/mistral-large-4-1t-a52b",
+      "Судья Laya": "mistralai/mistral-large-4-1t-a52b",
+      "Аудитор": "mistralai/mistral-large-4-1t-a52b",
+      "Искатель": "mistralai/mistral-large-4-1t-a52b",
+      "Искатель Дайджест": "mistralai/mistral-large-4-1t-a52b",
+      "Топик 252": "mistralai/mistral-large-4-1t-a52b"
+    },
+    "experiment": false
   },
   "roles": {
     "LV-extinction-check": {
@@ -144,17 +161,6 @@
       "rotation": false,
       "pinned": false,
       "workdir": "/home/thomas/LivingCode"
-    },
-    "Topic252 → Учебник конвейер": {
-      "cron_id": "e635a66c3e95",
-      "enabled": true,
-      "no_agent": true,
-      "script": "topic252_to_textbook.py",
-      "model": "mistralai/mistral-large-4-1t-a52b",
-      "provider": "nvidia",
-      "rotation": false,
-      "pinned": false,
-      "workdir": "/home/thomas/.hermes/scripts"
     },
     "LV-config-backup": {
       "cron_id": "be65a65d784e",
@@ -326,11 +332,55 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_cloud_auditor.sh",
-      "model": "stepfun-ai/step-5-preview",
-      "provider": "nvidia",
+      "model": null,
+      "provider": null,
       "rotation": false,
       "pinned": false,
       "workdir": "/home/thomas/LivingCode/orchestration"
+    },
+    "LV-artist-queue": {
+      "cron_id": "0caa2b68cf07",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_artist_queue.sh",
+      "model": null,
+      "provider": null,
+      "rotation": false,
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-musician-queue": {
+      "cron_id": "ab2cd35f5455",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_musician_queue.sh",
+      "model": null,
+      "provider": null,
+      "rotation": false,
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-night-assets": {
+      "cron_id": "4f077fdfc28c",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_night_artist.sh",
+      "model": null,
+      "provider": null,
+      "rotation": false,
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-night-tracks": {
+      "cron_id": "5818caa45324",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_night_musician.sh",
+      "model": null,
+      "provider": null,
+      "rotation": false,
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
     }
   }
 }

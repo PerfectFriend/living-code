@@ -1,15 +1,15 @@
 {
   "ok": false,
   "degraded": false,
-  "last_run": "2026-11-24T01:18:24+01:00",
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
-  "confirmed_p0": 1,
+  "last_run": "2026-11-25T00:36:24+01:00",
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
+  "confirmed_p0": 3,
   "confirmed_by_severity": {
-    "P0": 1,
-    "P1": 8,
-    "P2": 8
+    "P0": 3,
+    "P1": 10,
+    "P2": 10
   },
-  "findings_total": 44,
-  "open_defects": 19,
+  "findings_total": 82,
+  "open_defects": 51,
   "duration_s": 0.1
 }

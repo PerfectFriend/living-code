@@ -1,377 +1,682 @@
 {
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
-  "generated": "2026-11-24T01:18:24+01:00",
-  "report_mtime": "2026-11-24T01:18:24+01:00",
-  "findings_total": 44,
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
+  "generated": "2026-11-25T00:36:24+01:00",
+  "report_mtime": "2026-11-25T00:36:24+01:00",
+  "findings_total": 82,
   "by_severity": {
-    "P0": 6,
-    "P1": 14,
-    "P2": 17
+    "P0": 17,
+    "P1": 25,
+    "P2": 28
   },
   "confirmed_by_severity": {
-    "P0": 1,
-    "P1": 8,
-    "P2": 8
+    "P0": 3,
+    "P1": 10,
+    "P2": 10
   },
-  "confirmed_p0": 1,
+  "confirmed_p0": 3,
   "status_counts": {
-    "resolved": 1,
-    "line_mismatch": 8,
-    "weak": 16,
-    "confirmed": 19
+    "confirmed": 26,
+    "line_mismatch": 24,
+    "weak": 26,
+    "line_missing": 1,
+    "resolved": 5
   },
   "findings": [
     {
-      "line_no": 91,
+      "line_no": 13,
       "severity": "P0",
-      "ref": "scripts/l3_critic.py:165",
-      "claim": "P0\tscripts/l3_critic.py:165\t_run_cli_smoke использует shell=True для выполнения произвольных команд (cmd) из JSON-критериев. Злоумышленник или скомпрометированный агент может подсунуть вредоносный критерий и выполнить произвольный код в системе.\tЗаменить shell=True на безопасный разбор аргументов через shlex.split() аналогично тому, как это сделано в safe_test_argv().",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): _run_cli_smoke, safe_test_argv"
+      "ref": "external_audit_gate.py:100",
+      "claim": "P0\texternal_audit_gate.py:100\tПотенциальный RCE или уязвимость путей при динамическом поиске файлов по строкам аудита.\tОграничить Path(rel) строгой проверкой нахождения внутри ROOT.",
+      "status": "line_mismatch",
+      "detail": "в строках 100-100 нет слов: —"
     },
     {
-      "line_no": 92,
+      "line_no": 14,
+      "severity": "P0",
+      "ref": "guard_action.py:35",
+      "claim": "P0\tguard_action.py:35\tПредсказуемый TTL (3600 сек) и статический путь к маркеру owner_approval.json без криптографической подписи.\tДобавить HMAC-подпись маркера с использованием секретного ключа сессии.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): owner_approval"
+    },
+    {
+      "line_no": 15,
       "severity": "P1",
-      "ref": "scripts/cycle_start_cron.py:27",
-      "claim": "P1\tscripts/cycle_start_cron.py:27\tФункция sh() использует subprocess.run(..., shell=True). Хотя имена проектов фильтруются, любая регрессия в валидации имён приведёт к командной инъекции.\tПередавать команды списком (shell=False) или строго валидировать аргументы по белому списку символов ^[a-zA-Z0-9_-]+$.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): subprocess"
+      "ref": "cycle_start_cron.py:145",
+      "claim": "P1\tcycle_start_cron.py:145\tПолное подавление ошибок при записи отчета (except OSError: pass).\tЗаменить pass на запись предупреждения в stdout или системный лог.",
+      "status": "resolved",
+      "detail": "в строках 142-149 голого pass нет — ошибка больше не глотается"
     },
     {
-      "line_no": 93,
+      "line_no": 16,
       "severity": "P1",
-      "ref": "scripts/cycle_start_cron.py:53",
-      "claim": "P1\tscripts/cycle_start_cron.py:53\tЗапись в cycle_state.json выполняется напрямую без атомарной замены (нет временного файла + os.replace). При сбое питания/таймауте файл может затереться нулями.\tИспользовать запись во временный файл в той же директории с последующей атомарной заменой через os.replace.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): cycle_state"
-    },
-    {
-      "line_no": 94,
-      "severity": "P2",
-      "ref": "scripts/freeze_gate.py:230",
-      "claim": "P2\tscripts/freeze_gate.py:230\trun_tests запускает pytest через фиксированный путь или окружение, но таймаут жестко зашит на 300 секунд (или 600 с в env), что может приводить к ложным срабатываниям на медленных тестах.\tСделать таймаут настраиваемым через параметр командной строки или конфиг проекта.",
+      "ref": "l3_critic.py:102",
+      "claim": "P1\tl3_critic.py:102\tЗамена pytest на python -m pytest прямо в строке аргументов без валидации полного окружения.\tИспользовать явный путь к интерпретатору виртуального окружения проекта.",
       "status": "confirmed",
-      "detail": "совпало в строках 227-234: pytest"
+      "detail": "совпало в строках 99-106: pytest, python, pytest"
     },
     {
-      "line_no": 95,
+      "line_no": 17,
+      "severity": "P1",
+      "ref": "freeze_gate.py:90",
+      "claim": "P1\tfreeze_gate.py:90\tОшибки декодирования JSON в реестрах дефектов молча пропускаются (except json.JSONDecodeError: continue).\tЛогировать поврежденные файлы реестров как ошибки конфигурации слота.",
+      "status": "resolved",
+      "detail": "в строках 87-94 голого pass нет — ошибка больше не глотается"
+    },
+    {
+      "line_no": 18,
       "severity": "P2",
-      "ref": "scripts/evidence_gate.py:120",
-      "claim": "P2\tscripts/evidence_gate.py:120\tОгромное количество громоздких регулярных выражений (METADATA_NUMBER_PATTERNS) для фильтрации метаданных усложняет поддержку и может пропускать невалидные числа.\tВынести регулярные выражения в отдельный конфигурационный YAML-файл или структурировать модульно.",
-      "status": "line_mismatch",
-      "detail": "в строках 120-120 нет слов: scripts, metadata_number_patterns"
+      "ref": "intake_pick.py:45",
+      "claim": "P2\tintake_pick.py:45\tОтсутствие атомарности при записи ledger-файла (intake_ledger.json).\tИспользовать атомарную запись через временный файл с последующим os.replace.",
+      "status": "confirmed",
+      "detail": "совпало в строках 42-49: ledger"
     },
     {
-      "line_no": 138,
+      "line_no": 19,
+      "severity": "P2",
+      "ref": "gemini_chunked_audit.py:40",
+      "claim": "P2\tgemini_chunked_audit.py:40\tЗахардкоженные абсолютные пути к профилям Chrome и бинарникам (/home/thomas/...).\tВынести рабочие директории и пути к браузеру в конфиг или переменные окружения.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): chrome, thomas"
+    },
+    {
+      "line_no": 20,
+      "severity": "P2",
+      "ref": "kg_migrate.py:50",
+      "claim": "P2\tkg_migrate.py:50\tСоздание stub-узлов без валидации семантики связей при миграции графа.\tДобавить логирование предупреждений при автогенерации заглушек.",
+      "status": "line_mismatch",
+      "detail": "в строках 50-50 нет слов: —"
+    },
+    {
+      "line_no": 21,
+      "severity": "P2",
+      "ref": "evidence_gate.py:110",
+      "claim": "P2\tevidence_gate.py:110\tСложные регулярные выражения для фильтрации метаданных могут пропускать ложные числа.\tПровести оптимизацию регекспов и добавить юнит-тесты на граничные случаи.",
+      "status": "line_mismatch",
+      "detail": "в строках 110-110 нет слов: —"
+    },
+    {
+      "line_no": 22,
+      "severity": "P2",
+      "ref": "generate_state.py:55",
+      "claim": "P2\tgenerate_state.py:55\tЭвристика определения hot_files по первой строке (# HOT / # COLD) зависит от дисциплины агентов.\tДобавить автоматический скан хэшей git-коммитов вместо строковых маркеров.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): hot_files"
+    },
+    {
+      "line_no": 63,
       "severity": "P0",
-      "ref": "scripts/l3_critic.py:165",
-      "claim": "scripts/l3_critic.py:165 (_run_cli_smoke: выполнение команд через shell=True без строгой валидации аргументов). [Severity: P0]",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): _run_cli_smoke"
-    },
-    {
-      "line_no": 140,
-      "severity": "P1",
-      "ref": "scripts/cycle_start_cron.py:27",
-      "claim": "scripts/cycle_start_cron.py:27 (sh: использование shell=True для выполнения системных команд). [Severity: P1]",
+      "ref": "external_audit_gate.py:100",
+      "claim": "external_audit_gate.py:100 [P0] — потенциальный риск выхода за границы репозитория при валидации путей.",
       "status": "line_mismatch",
-      "detail": "в строках 27-27 нет слов: scripts, severity"
+      "detail": "в строках 100-100 нет слов: —"
     },
     {
-      "line_no": 142,
-      "severity": "P1",
-      "ref": "scripts/cycle_start_cron.py:53",
-      "claim": "scripts/cycle_start_cron.py:53 (bump_cycle: неатомарная перезапись файла cycle_state.json). [Severity: P1]",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): bump_cycle, cycle_state"
-    },
-    {
-      "line_no": 144,
-      "severity": "P2",
-      "ref": "scripts/freeze_gate.py:230",
-      "claim": "scripts/freeze_gate.py:230 (run_tests: жестко зашитые таймауты прогона тестов). [Severity: P2]",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): run_tests"
-    },
-    {
-      "line_no": 146,
-      "severity": "P2",
-      "ref": "scripts/evidence_gate.py:120",
-      "claim": "scripts/evidence_gate.py:120 (Избыточная и сложная логика регулярных выражений METADATA_NUMBER_PATTERNS). [Severity: P2]",
+      "line_no": 65,
+      "severity": "P0",
+      "ref": "guard_action.py:35",
+      "claim": "guard_action.py:35 [P0] — уязвимость маркера владельца к подделке при локальном доступе.",
       "status": "line_mismatch",
-      "detail": "в строках 120-120 нет слов: scripts, metadata_number_patterns, severity"
+      "detail": "в строках 35-35 нет слов: —"
+    },
+    {
+      "line_no": 67,
+      "severity": "P1",
+      "ref": "cycle_start_cron.py:145",
+      "claim": "cycle_start_cron.py:145 [P1] — тихое подавление ошибок записи отчета через except OSError: pass.",
+      "status": "resolved",
+      "detail": "в строках 142-149 голого pass нет — ошибка больше не глотается"
+    },
+    {
+      "line_no": 69,
+      "severity": "P1",
+      "ref": "freeze_gate.py:90",
+      "claim": "freeze_gate.py:90 [P1] — игнорирование битых JSON-реестров дефектов.",
+      "status": "line_mismatch",
+      "detail": "в строках 90-90 нет слов: —"
+    },
+    {
+      "line_no": 71,
+      "severity": "P2",
+      "ref": "intake_pick.py:45",
+      "claim": "intake_pick.py:45 [P2] — отсутствие атомарности при обновлении intake-ledger.",
+      "status": "confirmed",
+      "detail": "совпало в строках 42-49: ledger"
+    },
+    {
+      "line_no": 85,
+      "severity": "P0",
+      "ref": "scripts/laya_service.py:126",
+      "claim": "P0\tscripts/laya_service.py:126\t_exec_argv переопределяет bridge.build_router через глобальную мутацию модуля во время обработки HTTP-запроса, что при конкурентных запросах вызывает состояние гонки (race condition) и повреждение ссылки на роутер.\tВынести состояние роутера в параметры или использовать thread-safe контекстный менеджер вместо мутации глобального bridge.build_router.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): _exec_argv, bridge, build_router"
+    },
+    {
+      "line_no": 86,
+      "severity": "P1",
+      "ref": "scripts/living_code_agent_wrapper.py:382",
+      "claim": "P1\tscripts/living_code_agent_wrapper.py:382\tПри таймауте ожидания лока блокировочного файла (model-call.lock) цикл while True опрашивает каждые 5 секунд (time.sleep(5)), но не обрабатывает корректно прерывания ввода-вывода, потенциально задерживая завершение процесса.\tИспользовать ультимативный таймаут в самом системном вызове flock (с флагом LOCK_NB) без цикла активного ожидания или уменьшить шаг",
+      "status": "line_mismatch",
+      "detail": "в строках 382-382 нет слов: scripts, lock_nb"
+    },
+    {
+      "line_no": 87,
+      "severity": "P1",
+      "ref": "scripts/logprobs_decider.py:53",
+      "claim": "P1\tscripts/logprobs_decider.py:53\ttempfile.NamedTemporaryFile создается с delete=False, и удаление вынесено в блок finally. Если процесс аварийно завершится до блока finally, в /tmp начнут копиться временные файлы decider_*.\tИспользовать стандартный контекстный менеджер with NamedTemporaryFile(...) с delete=True (по умолчанию) без ручного удаления.",
+      "status": "resolved",
+      "detail": "в строках 50-57 голого pass нет — ошибка больше не глотается"
+    },
+    {
+      "line_no": 88,
+      "severity": "P2",
+      "ref": "scripts/laya_service.py:56",
+      "claim": "P2\tscripts/laya_service.py:56\tПрямой вызов ctypes.CDLL(\"libc.so.6\") для mlockall и malloc_trim падает с исключением на не-Linux платформах или кастомных окружениях без glibc, а обработка ошибок (except Exception) скрывает причину.\tДобавить проверку операционной системы (sys.platform == 'linux') и безопасный фолбэк (guard) перед вызовом ctypes.CDLL.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): scripts, ctypes, mlockall"
+    },
+    {
+      "line_no": 89,
+      "severity": "P2",
+      "ref": "scripts/living_code_agent_wrapper.py:110",
+      "claim": "P2\tscripts/living_code_agent_wrapper.py:110\tЗаведомо неиспользуемый код (старая интеграция llama.cpp на порту 8081) оставлен в продакшн-скрипте, что создает путаницу в диагностике и конфигурации.\tУдалить call_llama_cpp_direct и связанные константы (LLAMA_CPP_URL), либо вынести в отдельный изолированный модуль диагностики.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): llama_cpp_url"
+    },
+    {
+      "line_no": 90,
+      "severity": "P2",
+      "ref": "scripts/laya_bridge.py:270",
+      "claim": "P2\tscripts/laya_bridge.py:270\tЧтение аргументов и файлов через read_input(args) в main() выполняется до проверки на ошибки путей, что может приводить к OSError без структурированного JSON-ответа об ошибке.\tОбернуть инициализацию и чтение файлов в единый блок try-except, возвращающий валидный JSON с кодом ошибки.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): read_input, except"
+    },
+    {
+      "line_no": 91,
+      "severity": null,
+      "ref": "scripts/living_code_agent_wrapper.py:28",
+      "claim": "P3\tscripts/living_code_agent_wrapper.py:28\tБлокировка файла для Telegram rate limiter (/tmp/hermes_tg_ratelimit.lock) не очищается со временем, накапливая устаревшие данные о таймстампе.\tДобавить механизм ротации или очистки файла блокировки при превышении порогового возраста.",
+      "status": "confirmed",
+      "detail": "совпало в строках 25-32: telegram, limiter"
+    },
+    {
+      "line_no": 131,
+      "severity": "P0",
+      "ref": "laya_service.py:126",
+      "claim": "[P0] Глобальная мутация модуля в laya_service.py:126 — подмена bridge.build_router на лету создает race condition при многопоточных запросах к теплому сервису.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): bridge, build_router"
+    },
+    {
+      "line_no": 133,
+      "severity": "P1",
+      "ref": "living_code_agent_wrapper.py:382",
+      "claim": "[P1] Активный поллинг блокировки без экспоненциального бэкоффа в living_code_agent_wrapper.py:382 — цикл while True с time.sleep(5) нагружает систему при длительном ожидании слота модели.",
+      "status": "line_mismatch",
+      "detail": "в строках 382-382 нет слов: —"
+    },
+    {
+      "line_no": 135,
+      "severity": "P1",
+      "ref": "logprobs_decider.py:53",
+      "claim": "[P1] Утечка временных файлов в logprobs_decider.py:53 — использование NamedTemporaryFile(delete=False) без гарантированной очистки при аварийном завершении.",
+      "status": "confirmed",
+      "detail": "совпало в строках 50-57: namedtemporaryfile, delete"
+    },
+    {
+      "line_no": 137,
+      "severity": "P2",
+      "ref": "laya_service.py:56",
+      "claim": "[P2] Небезопасный вызов ctypes.CDLL(\"libc.so.6\") в laya_service.py:56 — отсутствие проверки ОС при вызове mlockall и malloc_trim привело бы к падению на не-Linux средах.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): ctypes, mlockall"
+    },
+    {
+      "line_no": 139,
+      "severity": "P2",
+      "ref": "living_code_agent_wrapper.py:250",
+      "claim": "[P2] Наличие неиспользуемого кода llama.cpp в living_code_agent_wrapper.py:250 — мертвый код усложняет поддержку и аудит конфигурации.",
+      "status": "line_mismatch",
+      "detail": "в строках 250-250 нет слов: —"
+    },
+    {
+      "line_no": 141,
+      "severity": "P2",
+      "ref": "laya_bridge.py:84",
+      "claim": "[P2] Отсутствие перехвата OSError при чтении файлов в laya_bridge.py:84 — прямой вызов open() в read_input может обрушить CLI необработанным исключением.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): read_input"
+    },
+    {
+      "line_no": 143,
+      "severity": null,
+      "ref": "living_code_agent_wrapper.py:25",
+      "claim": "[P3] Отсутствие ротации файла блокировки Telegram в living_code_agent_wrapper.py:25 — бесконечный рост файла /tmp/hermes_tg_ratelimit.lock.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): telegram, hermes_tg_ratelimit"
+    },
+    {
+      "line_no": 145,
+      "severity": null,
+      "ref": "living_code_agent_wrapper.py:175",
+      "claim": "[P3] Жёстко зашитые пути к бинарникам hermes в living_code_agent_wrapper.py:175 — хрупкость при изменении структуры домашней директории пользователя.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): hermes"
+    },
+    {
+      "line_no": 147,
+      "severity": null,
+      "ref": "laya_service.py:220",
+      "claim": "[P3] Отсутствие валидации структуры входящего JSON в laya_service.py:220 — метод _body() возвращает пустой словарь при некорректном JSON без логирования ошибки парсинга.",
+      "status": "line_mismatch",
+      "detail": "в строках 220-220 нет слов: —"
+    },
+    {
+      "line_no": 149,
+      "severity": null,
+      "ref": "logprobs_decider.py:88",
+      "claim": "[P3] Эвристическая эмуляция вероятностей в logprobs_decider.py:88 — риск логических расхождений при сторонней интеграции, ожидающей реальные logprobs.",
+      "status": "line_mismatch",
+      "detail": "в строках 88-88 нет слов: —"
+    },
+    {
+      "line_no": 153,
+      "severity": "P0",
+      "ref": "scripts/laya_service.py:126",
+      "claim": "P0: scripts/laya_service.py:126 — небезопасная подмена глобальной функции bridge.build_router внутри потока обработки запроса.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): bridge, build_router"
+    },
+    {
+      "line_no": 155,
+      "severity": "P1",
+      "ref": "scripts/living_code_agent_wrapper.py:382",
+      "claim": "P1: scripts/living_code_agent_wrapper.py:382 — неэффективный активный поллинг (time.sleep(5)) при ожидании model-call.lock.",
+      "status": "line_mismatch",
+      "detail": "в строках 382-382 нет слов: scripts"
+    },
+    {
+      "line_no": 157,
+      "severity": "P1",
+      "ref": "scripts/logprobs_decider.py:53",
+      "claim": "P1: scripts/logprobs_decider.py:53 — создание временных файлов с delete=False без надежной очистки в finally.",
+      "status": "confirmed",
+      "detail": "совпало в строках 50-57: delete"
     },
     {
       "line_no": 159,
-      "severity": "P1",
-      "ref": "living_code_agent_wrapper.py:530",
-      "claim": "P1\tliving_code_agent_wrapper.py: 530\tЖёсткая зависимость от внешнего бинаря hermes с каскадными фолбэками путей, при этом ошибка FileNotFoundError перехватывается с возвратом кодов, но без предварительной валидации окружения.\tДобавить раннюю проверку доступности hermes при старте скрипта.",
-      "status": "confirmed",
-      "detail": "совпало в строках 527-534: hermes, filenotfounderror, hermes"
-    },
-    {
-      "line_no": 160,
-      "severity": "P1",
-      "ref": "laya_service.py:210",
-      "claim": "P1\tlaya_service.py: 210\tЗамыкание контекста и подмена bridge.build_router через глобальные переменные в _exec_argv при многопоточной работе (ThreadingHTTPServer).\tИзбегать мутации модуля bridge на лету, использовать инъекцию зависимостей.",
-      "status": "confirmed",
-      "detail": "совпало в строках 207-214: _exec_argv"
+      "severity": "P2",
+      "ref": "scripts/laya_service.py:56",
+      "claim": "P2: scripts/laya_service.py:56 — платформо-зависимый вызов ctypes.CDLL(\"libc.so.6\") без проверки ОС.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): scripts, ctypes"
     },
     {
       "line_no": 161,
       "severity": "P2",
-      "ref": "living_code_agent_wrapper.py:405",
-      "claim": "P2\tliving_code_agent_wrapper.py: 405\tПоглощение исключений при чтении файла бюджета (load_budget_state) с возвратом пустого словаря.\tЛогировать предупреждение при сбое чтения JSON с диска.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): load_budget_state"
-    },
-    {
-      "line_no": 162,
-      "severity": "P2",
-      "ref": "laya_bridge.py:120",
-      "claim": "P2\tlaya_bridge.py: 120\tТихое подавление сетевых ошибок в _try_warm (except (urllib.error.URLError, OSError, ValueError): return None), что маскирует падения тёплого сервиса до фолбэк-маркера.\tДобавить опциональный подробный логирование сетевых сбоев (verbose mode).",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): _try_warm, except, urllib"
+      "ref": "scripts/living_code_agent_wrapper.py:250",
+      "claim": "P2: scripts/living_code_agent_wrapper.py:250 — мертвый код интеграции с llama.cpp.",
+      "status": "line_mismatch",
+      "detail": "в строках 250-250 нет слов: scripts"
     },
     {
       "line_no": 163,
-      "severity": "P2",
-      "ref": "living_code_agent_wrapper.py:80",
-      "claim": "P2\tliving_code_agent_wrapper.py: 80\tНаличие неиспользуемого кода интеграции с llama.cpp (call_llama_cpp_direct), прямо указанного как неиспользуемый в протоколе.\tУдалить мёртвый код для снижения когнитивной нагрузки и потенциальных уязвимостей.",
-      "status": "line_mismatch",
-      "detail": "в строках 80-80 нет слов: call_llama_cpp_direct"
-    },
-    {
-      "line_no": 232,
-      "severity": "P0",
-      "ref": "promote_check.py:68",
-      "claim": "P0\tpromote_check.py:68\tПотенциальный обход аудита при совпадении имени проекта в произвольном тексте (name in txt.lower()). Если в отчете аудитора случайно упомянут другой проект со схожим префиксом, проверка засчитает чужой отчет за чистый.\tПроверять точное совпадение имени проекта в структурированных тегах отчета (например, Project: <name>), а не через in.",
-      "status": "confirmed",
-      "detail": "совпало в строках 65-72: project"
-    },
-    {
-      "line_no": 233,
-      "severity": "P1",
-      "ref": "role_score.py:34",
-      "claim": "P1\trole_score.py:34\tТихий пропуск битых строк при разборе role_runs.jsonl через except json.JSONDecodeError: continue. Повреждение файла JSON-логгером приводит к скрытой потере данных метрик без алармов.\tДобавить счётчик битых строк и отправку предупреждения в journal.md, если повреждено более 1% строк.",
-      "status": "confirmed",
-      "detail": "совпало в строках 31-38: except, jsondecodeerror, continue"
-    },
-    {
-      "line_no": 234,
-      "severity": "P1",
-      "ref": "qwen3_tts_gateway.py:16",
-      "claim": "P1\tqwen3_tts_gateway.py:16\tЖёстко зашитые абсолютные пути к виртуальному окружению (/home/thomas/.venv-tts11) и файлу эталонного голоса ломают запуск в контейнерах или под другими пользователями.\tИспользовать динамическое определение через Path.home() с fallback на переменные окружения.",
-      "status": "confirmed",
-      "detail": "совпало в строках 13-20: thomas"
-    },
-    {
-      "line_no": 235,
-      "severity": "P2",
-      "ref": "role_pulse.py:58",
-      "claim": "P2\trole_pulse.py:58\tОшибки чтения базы SQLite executions.db (sqlite3.Error, OSError) полностью глушатся без логирования (return None). При деградации БД мониторинг пульса будет молча показывать ложные статусы.\tЛогировать исключения доступа к БД на уровне sys.stderr, чтобы отличать реальное отсутствие запусков от сбоев БД.",
-      "status": "resolved",
-      "detail": "в строках 55-62 голого pass нет — ошибка больше не глотается"
-    },
-    {
-      "line_no": 236,
-      "severity": "P2",
-      "ref": "self_health.sh:22",
-      "claim": "P2\tself_health.sh:22\tЖёстко зашитый идентификатор роли (SELF_ID=\"08675e02fe8e\") для исключения из паузы maintenance-окна. При пересоздании крона ID изменится, и скрипт самопроверки забьет сам себя.\tДинамически определять ID текущей задачи по имени (self_health.sh) вместо хардкода хэша.",
-      "status": "confirmed",
-      "detail": "совпало в строках 19-26: self_id, maintenance"
-    },
-    {
-      "line_no": 237,
-      "severity": "P2",
-      "ref": "setup_f2db_automount.sh:45",
-      "claim": "P2\tsetup_f2db_automount.sh:45\tДобавление строки в /etc/fstab без проверки уникальности точки монтирования или параметров файловой системы может привести к дублированию записей при повторных запусках (несмотря на grep -q \"UUID=$UUID\").\tПроверять совпадение не только UUID, но и целевой точки монтирования /mnt/F2DB-14E5.",
-      "status": "line_mismatch",
-      "detail": "в строках 45-45 нет слов: —"
-    },
-    {
-      "line_no": 280,
-      "severity": "P0",
-      "ref": "promote_check.py:68",
-      "claim": "P0 (promote_check.py:68): Неточное сопоставление имени проекта в отчете аудитора (name in txt.lower()). Исправление: строгий поиск секции метаданных проекта в отчете.",
-      "status": "line_mismatch",
-      "detail": "в строках 68-68 нет слов: —"
-    },
-    {
-      "line_no": 282,
-      "severity": "P1",
-      "ref": "role_score.py:34",
-      "claim": "P1 (role_score.py:34): Тихое игнорирование поврежденных строк в role_runs.jsonl. Исправление: логирование битых записей.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): role_runs"
-    },
-    {
-      "line_no": 284,
-      "severity": "P1",
-      "ref": "qwen3_tts_gateway.py:16",
-      "claim": "P1 (qwen3_tts_gateway.py:16): Жесткая привязка к пути /home/thomas/.venv-tts11. Исправление: использование относительных путей от домашней директории.",
-      "status": "confirmed",
-      "detail": "совпало в строках 13-20: thomas"
-    },
-    {
-      "line_no": 286,
-      "severity": "P2",
-      "ref": "role_pulse.py:58",
-      "claim": "P2 (role_pulse.py:58): Подавление ошибок чтения executions.db. Исправление: вывод варнингов в stderr.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): executions"
-    },
-    {
-      "line_no": 288,
-      "severity": "P2",
-      "ref": "self_health.sh:22",
-      "claim": "P2 (self_health.sh:22): Хардкод SELF_ID. Исправление: динамическое определение ID задачи по имени.",
-      "status": "confirmed",
-      "detail": "совпало в строках 19-26: self_id"
-    },
-    {
-      "line_no": 292,
       "severity": null,
-      "ref": "promote_check.py:68",
-      "claim": "Главные дефекты чанка сосредоточены в строгой валидации артефактов промоушена (promote_check.py:68 — риск ложного срабатывания по подстроке имени) и жесткой привязке путей окружения в TTS-шлюзе (qwen3_tts_gateway.py:16). Первоочередной задачей при доработке конвейера является замена нечеткого поиска проектов в отчетах аудитора на точное сопоставление через структурированные заголовки или JSON-мета",
-      "status": "line_mismatch",
-      "detail": "в строках 68-68 нет слов: qwen3_tts_gateway"
+      "ref": "scripts/laya_service.py:126",
+      "claim": "Что чинить первым: В первую очередь необходимо устранить критический архитектурный дефект в scripts/laya_service.py:126, убрав мутацию глобального состояния модуля bridge при параллельных запросах к теплому сервису Laya, так как это напрямую угрожает стабильности локального судейского бэкенда под нагрузкой.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): bridge"
     },
     {
-      "line_no": 300,
+      "line_no": 174,
       "severity": "P0",
-      "ref": "scripts/laya_service.py:120",
-      "claim": "P0\tscripts/laya_service.py:120\tОтсутствие изоляции потоков при глобальной модификации sys.argv и sys.stdout в bridge.main(), приводящее к гонкам данных (race condition).\tИсключить изменение глобальных объектов (sys.argv, sys.stdout), передавая аргументы и потоки ввода-вывода явно в функции моста.",
+      "ref": "scripts/musician_entry.py:26",
+      "claim": "P0\tscripts/musician_entry.py: 26, 44, 91\tPath Traversal: Аргумент project принимается из командной строки и используется напрямую для построения путей (ROOT / \"Projects\" / project), что позволяет выйти за пределы каталога при передаче ../../.\tВалидировать имя проекта через re.fullmatch(r'[A-Za-z0-9._-]+', project) перед построением путей.",
       "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): stdout, bridge, stdout"
+      "detail": "ключевые слова найдены только рядом (±60): project, project"
+    },
+    {
+      "line_no": 175,
+      "severity": "P1",
+      "ref": "scripts/musician_entry.py:44",
+      "claim": "P1\tscripts/musician_entry.py: 44 и 84\tДублирование кода: Функции load_queue и save_queue объявлены в файле дважды (строки 44-53 и 84-93).\tУдалить дубликаты, оставив одну каноническую реализацию.",
+      "status": "confirmed",
+      "detail": "совпало в строках 41-48: save_queue"
+    },
+    {
+      "line_no": 176,
+      "severity": "P1",
+      "ref": "scripts/meta_evolver.py:253",
+      "claim": "P1\tscripts/meta_evolver.py: 253\tМёртвый код (Stub): Цикл for analysis in []: делает блок автоматических улучшений нерабочим («Заглушка — фактические изменения требуют ручного ревью»).\tРеализовать логику применения улучшений или явно задокументировать ограничение.",
+      "status": "confirmed",
+      "detail": "совпало в строках 250-257: analysis"
+    },
+    {
+      "line_no": 177,
+      "severity": "P1",
+      "ref": "scripts/lord_of_code.py:73",
+      "claim": "P1\tscripts/lord_of_code.py: 73\tПодавление ошибок: Конструкция except Exception: в laya_run полностью глушит любые сбои внешнего bridge без логирования.\tДобавить логирование исключений в sys.stderr или файл логов.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): scripts, except, exception"
+    },
+    {
+      "line_no": 178,
+      "severity": "P2",
+      "ref": "scripts/musician_entry.py:120",
+      "claim": "P2\tscripts/musician_entry.py: 120\tГонка записи в очередь: Чтение и запись queue_file без межпроцессных блокировок (fcntl/filelock).\tИспользовать файловые блокировки (fcntl.flock) при работе с JSON-очередями.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): queue_file"
+    },
+    {
+      "line_no": 179,
+      "severity": "P2",
+      "ref": "scripts/prof_pass8_journal.py:88",
+      "claim": "P2\tscripts/prof_pass8_journal.py: 88\tГонка записи в журнал: Прямой аппенд в journal.md из нескольких скриптов крона без атомарности.\tОбернуть запись в функцию с блокировкой или атомарным переименованием.",
+      "status": "line_missing",
+      "detail": "в файле 77 строк, указана 88"
+    },
+    {
+      "line_no": 180,
+      "severity": "P2",
+      "ref": "scripts/node_health.py:45",
+      "claim": "P2\tscripts/node_health.py: 45\tПодавление исключений: Блоки except: без указания типа исключения скрывают реальные ошибки выполнения nvidia-smi/rocm-smi.\tПерехватывать конкретные исключения (subprocess.SubprocessError, json.JSONDecodeError).",
+      "status": "confirmed",
+      "detail": "совпало в строках 42-49: except"
+    },
+    {
+      "line_no": 239,
+      "severity": "P0",
+      "ref": "promote_check.py:59",
+      "claim": "P0\tpromote_check.py:59\tЭвристический парсинг текстов отчетов аудитора (\"критическ\" in low and \"нет\" in low). LLM-агент может сфабриковать текст отчета, который пройдёт проверку текстов-маркеров, обойдя гейт промоушена.\tЗаменить текстовые эвристики на структурированный JSON-артефакт с криптографической подписью или жесткой схемой валидации отчета.",
+      "status": "line_mismatch",
+      "detail": "в строках 59-59 нет слов: —"
+    },
+    {
+      "line_no": 240,
+      "severity": "P1",
+      "ref": "role_score.py:27",
+      "claim": "P1\trole_score.py:27\tТихое подавление ошибок в телеметрии (except json.JSONDecodeError: continue). Поврежденные строки в role_runs.jsonl молча отбрасываются, искажая статистику ролей и схемы.\tЛогировать предупреждение в stderr при обнаружении битых JSON-строк в логах прогонов.",
+      "status": "resolved",
+      "detail": "в строках 24-31 голого pass нет — ошибка больше не глотается"
+    },
+    {
+      "line_no": 241,
+      "severity": "P1",
+      "ref": "release_project.py:168",
+      "claim": "P1\trelease_project.py:168\tЗависимость от хрупкого regex для поиска вердикта (`re.compile(rf\"ВЕРДИКТ:\\s*{re.escape(proj)}\\s*[—-]\\s*(ГОРЯЧИЙ\tХОЛОДНЫЙ",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): compile, escape"
+    },
+    {
+      "line_no": 242,
+      "severity": "P2",
+      "ref": "qwen3_tts_gateway.py:16",
+      "claim": "P2\tqwen3_tts_gateway.py:16\tЖёстко зашитые fallback-пути к окружению (/home/thomas/.venv-tts11). При развёртывании на другой машине скрипт упадёт, если не задана переменная окружения.\tИспользовать относительные пути от корня проекта или падать с ошибкой конфигурации, а не подставлять чужие домашние директории.",
+      "status": "confirmed",
+      "detail": "совпало в строках 13-20: thomas"
+    },
+    {
+      "line_no": 243,
+      "severity": "P2",
+      "ref": "promote_check.py:43",
+      "claim": "P2\tpromote_check.py:43\tПодавление ошибок чтения состояния (except (OSError, ValueError): return {}). Проблемы с диском или правами на STATE.json трактуются как «состояние отсутствует».\tРазличать отсутствие файла и ошибки чтения/доступа, возвращая код ошибки или логируя исключение.",
+      "status": "confirmed",
+      "detail": "совпало в строках 40-47: return"
+    },
+    {
+      "line_no": 244,
+      "severity": "P2",
+      "ref": "role_pulse.py:64",
+      "claim": "P2\trole_pulse.py:64\tГрубый парсинг cron-выражений (interval_seconds). Поддерживает только простые паттерны (*/N, hourly, daily), что приведёт к неверному расчёту возраста для сложных расписаний.\tИспользовать стандартную библиотеку разбора cron (например, croniter) вместо самописных регулярных выражений.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): interval_seconds"
+    },
+    {
+      "line_no": 281,
+      "severity": null,
+      "ref": "promote_check.py:59",
+      "claim": "Главные дефекты этой части: эвристический парсинг текстовых отчетов аудитора (promote_check.py:59), зависимость от хрупких regex-вердиктов (release_project.py:168), тихое подавление JSON-ошибок телеметрии (role_score.py:27), жёсткие fallback-пути к окружению (qwen3_tts_gateway.py:16), и отсутствие безопасной обработки ошибок чтения состояния (promote_check.py:43).",
+      "status": "line_mismatch",
+      "detail": "в строках 59-59 нет слов: release_project, role_score, fallback, qwen3_tts_gateway"
+    },
+    {
+      "line_no": 294,
+      "severity": "P0",
+      "ref": "scripts/sync_models.sh:58",
+      "claim": "P0\tscripts/sync_models.sh:58\tПотенциальный RCE / небезопасная подстановка переменных в строковых вызовах ssh и rsync при передаче имён нод (MODEL_SOURCES).\tПроверять имена хостов по строгому белому списку или использовать массив параметров без интерполяции shell.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): model_sources"
+    },
+    {
+      "line_no": 295,
+      "severity": "P1",
+      "ref": "scripts/topic252_fetch.py:82",
+      "claim": "P1\tscripts/topic252_fetch.py:82\tПоглощение исключений при обработке webhook (except Exception as exc: body = b'{\"ok\":false}') без детализированного логирования стека.\tДобавить полный лог traceback в stderr для отладки сетевых сбоев.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): webhook, except, exception"
+    },
+    {
+      "line_no": 296,
+      "severity": "P1",
+      "ref": "scripts/supervisor_cron.py:382",
+      "claim": "P1\tscripts/supervisor_cron.py:382\tЖёстко зашитый chat_id и thread_id (-1004431090317, 252) в скрипте автоматического оповещения.\tВынести идентификаторы чатов и топиков в конфигурационный файл или переменные окружения с дефолтами.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): scripts"
+    },
+    {
+      "line_no": 297,
+      "severity": "P2",
+      "ref": "scripts/textbook_lock.py:75",
+      "claim": "P2\tscripts/textbook_lock.py:75\tОтсутствие проверки возвращаемого значения при закрытии дескриптора файла в блоке finally.\tОбернуть закрытие в безопасный блок обработки OSError.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): finally, oserror"
+    },
+    {
+      "line_no": 298,
+      "severity": "P2",
+      "ref": "scripts/tg_send.py:90",
+      "claim": "P2\tscripts/tg_send.py:90\tРучная сборка multipart-тела HTTP-запроса через конкатенацию байт вместо использования стандартных библиотек (urllib / requests / http.client).\tИспользовать стандартные механизмы кодирования multipart или сторонние стабильные библиотеки.",
+      "status": "confirmed",
+      "detail": "совпало в строках 87-94: multipart, urllib, multipart"
+    },
+    {
+      "line_no": 299,
+      "severity": "P2",
+      "ref": "scripts/topic252_to_textbook.py:270",
+      "claim": "P2\tscripts/topic252_to_textbook.py:270\tЭвристическая классификация тем по ключевым словам (SECTION_KEYWORDS) может ошибочно направлять сообщения в «Разное».\tУточнить регулярные выражения и расширить словари маппинга разделов Учебника.",
+      "status": "line_mismatch",
+      "detail": "в строках 270-270 нет слов: scripts, section_keywords"
     },
     {
       "line_no": 301,
-      "severity": "P1",
-      "ref": "scripts/logprobs_decider.py:65",
-      "claim": "P1\tscripts/logprobs_decider.py:65\tВызов subprocess.run для внешнего процесса без предварительной строгой валидации путей к интерпретатору (LAYA_PYTHON) и структуры входных аргументов/файлов.\tДобавить проверку прав владения, существования исполняемого файла и строгую валидацию структуры словаря перед вызовом процесса.",
-      "status": "confirmed",
-      "detail": "совпало в строках 62-69: laya_python"
+      "severity": "P2",
+      "ref": "scripts/vault_sync.sh:35",
+      "claim": "P2\tscripts/vault_sync.sh:35\tАвтоматический коммит и принудительный push (git push origin main --force-with-lease) могут затереть изменения на удалённых нодах при сетевом конфликте.\tДобавить предварительную проверку на слияние (merge-base) перед принудительным пушем.",
+      "status": "line_mismatch",
+      "detail": "в строках 35-35 нет слов: scripts, origin"
     },
     {
       "line_no": 302,
-      "severity": "P1",
-      "ref": "scripts/freeze_gate.py:270",
-      "claim": "P1\tscripts/freeze_gate.py:270\tНеатомарная запись кэша (cache_path(project).write_text(...)), из-за чего при аварийном завершении процесса или таймауте файл JSON повреждается.\tИспользовать паттерн атомарной записи: запись во временный файл в том же каталоге с последующим переименованием (os.replace).",
+      "severity": "P2",
+      "ref": "scripts/supervisor_cron.py:150",
+      "claim": "P2\tscripts/supervisor_cron.py:150\tОтсутствие таймаута на git-команду git status --porcelain внутри функции check_git_clean.\tОбернуть вызов run с явным таймаутом (например, 30 секунд), чтобы избежать зависания крона на заблокированном индексе.",
       "status": "confirmed",
-      "detail": "совпало в строках 267-274: project"
+      "detail": "совпало в строках 147-154: status"
     },
     {
-      "line_no": 303,
-      "severity": "P1",
-      "ref": "scripts/guard_action.py:33",
-      "claim": "P1\tscripts/guard_action.py:33\tМеханизм доверия маркеру owner_approval.json основан только на таймстампе без проверки UID владельца файла и прав записи (0600), что позволяет локальным процессам подделывать аппрувы.\tПроверять права и владельца файла (os.stat().st_uid), ограничить права до 0600 или задействовать защищенный механизм межпроцессного взаимодействия.",
+      "line_no": 346,
+      "severity": "P0",
+      "ref": "sync_models.sh:58",
+      "claim": "В этой части чанка ключевыми элементами являются механизмы супервизии (supervisor_cron.py), безопасной доставки уведомлений в Telegram (tg_send.py, tg_api.py), синхронизации очередей топика 252 (topic252_fetch.py, topic252_queue.py) и строгие промпты ролей конвейера. Главными дефектами выступают риски шелл-интерполяции при удаленной синхронизации (sync_models.sh:58, P0), жестко зашитые сетевые иде",
+      "status": "line_mismatch",
+      "detail": "в строках 58-58 нет слов: supervisor_cron, telegram, tg_send, tg_api"
+    },
+    {
+      "line_no": 354,
+      "severity": "P0",
+      "ref": "scripts/external_audit_gate.py:91",
+      "claim": "P0\tscripts/external_audit_gate.py:91\tХардкод учетных данных и вызов gh auth token через shell (cmd_mirror) без защиты от утечек.\tВынести токены в переменные окружения (os.environ), убрать хардкод имен пользователей.",
       "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): owner_approval"
+      "detail": "ключевые слова найдены только рядом (±60): scripts, cmd_mirror, environ"
     },
     {
-      "line_no": 304,
+      "line_no": 355,
+      "severity": "P0",
+      "ref": "scripts/laya_service.py:140-160",
+      "claim": "P0\tscripts/laya_service.py:140–160\tГлобальная мутация sys.argv и патчинг bridge.build_router в многопоточном сервере (ThreadingHTTPServer).\tПередавать параметры напрямую в функции моста без изменения глобального состояния.",
+      "status": "confirmed",
+      "detail": "совпало в строках 137-164: bridge, build_router"
+    },
+    {
+      "line_no": 356,
+      "severity": "P0",
+      "ref": "scripts/topic252_queue.py:65",
+      "claim": "P0\tscripts/topic252_queue.py:65\tГенерация tg_msg_id через встроенный hash(), который рандомизируется без фиксированного PYTHONHASHSEED.\tЗаменить на детерминированный хэш (hashlib.sha256).",
+      "status": "confirmed",
+      "detail": "совпало в строках 62-69: tg_msg_id"
+    },
+    {
+      "line_no": 357,
+      "severity": "P1",
+      "ref": "scripts/cloud_audit_session.py:101",
+      "claim": "P1\tscripts/cloud_audit_session.py:101\tЗапуск браузера с флагами --remote-allow-origins=* и отладочным портом без изоляции (CDP-угроза).\tОграничить allow-origins локальным адресом (127.0.0.1) или использовать случайный токен.",
+      "status": "confirmed",
+      "detail": "совпало в строках 98-105: remote"
+    },
+    {
+      "line_no": 358,
+      "severity": "P1",
+      "ref": "scripts/living_code_agent_wrapper.py:480-520",
+      "claim": "P1\tscripts/living_code_agent_wrapper.py:480–520\tРиск зависания блокировки model-call.lock при исключениях и тайм-аутах (open с flock без гарантийного try/finally).\tИспользовать контекстный менеджер для файлов блокировок с автоматическим освобождением.",
+      "status": "confirmed",
+      "detail": "совпало в строках 477-524: finally"
+    },
+    {
+      "line_no": 359,
+      "severity": "P1",
+      "ref": "scripts/logprobs_decider.py:45-65",
+      "claim": "P1\tscripts/logprobs_decider.py:45–65\tУтечка временных файлов при аварийном завершении (NamedTemporaryFile с delete=False).\tИспользовать delete=True с корректными контекстными менеджерами или передачу через stdin/stdout.",
+      "status": "confirmed",
+      "detail": "совпало в строках 42-69: namedtemporaryfile, delete, delete"
+    },
+    {
+      "line_no": 360,
       "severity": "P1",
       "ref": "scripts/promote_check.py:60",
-      "claim": "P1\tscripts/promote_check.py:60\tПроверка _recent_audit_ok использует нестрогий поиск по подстрокам и текстовым меткам (например, поиск слова «критическ»), что уязвимо к обходу со стороны генеративных моделей.\tЗаменить текстовый эвристический поиск на строгое чтение и парсинг структурированного JSON/YAML-отчета аудита.",
+      "claim": "P1\tscripts/promote_check.py:60\tМягкий текстовый эвристический поиск (_recent_audit_ok) уязвим к генеративному обходу («рисованию» отчетов).\tПеревести проверку на строгий парсинг структурированного JSON/YAML-отчета аудита.",
       "status": "confirmed",
       "detail": "совпало в строках 57-64: _recent_audit_ok"
     },
     {
-      "line_no": 305,
+      "line_no": 361,
       "severity": "P2",
-      "ref": "scripts/artist_entry.py:45",
-      "claim": "P2\tscripts/artist_entry.py:45\tОтсутствие валидации и ограничения длины промпта в функции generate_pollinations, что ведет к перегрузке или сбоям при передаче аномально длинных строк.\tВнедрить принудительную обрезку входного промпта до разумного лимита (например, 1000 символов) перед формированием запроса.",
+      "ref": "scripts/agency_router.py:35",
+      "claim": "P2\tscripts/agency_router.py:35\tХрупкий регулярный парсер Frontmatter (r\"^---\\n(.*?)\\n---\\n\"), падающий при CRLF на Windows.\tИспользовать стандартный загрузчик YAML (yaml.safe_load).",
       "status": "confirmed",
-      "detail": "совпало в строках 42-49: generate_pollinations"
+      "detail": "совпало в строках 32-39: frontmatter"
     },
     {
-      "line_no": 306,
-      "severity": "P2",
-      "ref": "scripts/conveyor.py:110",
-      "claim": "P2\tscripts/conveyor.py:110\tЖесткий лимит MAX_FILES_SCAN = 30000 прерывает обход файлов без предупреждения в логирующих системах, искажая метрики конвейера.\tДобавить явное предупреждение в лог: print(f\"⚠️ Превышен лимит файлов для {path}\") при срабатывании ограничения.",
-      "status": "confirmed",
-      "detail": "совпало в строках 107-114: max_files_scan"
-    },
-    {
-      "line_no": 307,
+      "line_no": 362,
       "severity": "P2",
       "ref": "scripts/promote_check.py:46",
-      "claim": "P2\tscripts/promote_check.py:46\tФункция _load_state полностью перехватывает любые исключения при разборе STATE.json (except (OSError, ValueError): return {}), маскируя повреждения файлов под пустой статус.\tЛогировать предупреждения о повреждении конфигурационных файлов вместо тихого возврата пустого словаря.",
-      "status": "confirmed",
-      "detail": "совпало в строках 43-50: _load_state, except, oserror, valueerror"
-    },
-    {
-      "line_no": 308,
-      "severity": "P2",
-      "ref": "scripts/release_gate.py:53",
-      "claim": "P2\tscripts/release_gate.py:53\tФункции check_journal_lint и check_snapshot принудительно возвращают мягкие предупреждения (True), скрывая реальные проблемы конвейера.\tСделать уровень строгости проверок конфигурируемым через аргументы командной строки для разных контуров CI/CD.",
-      "status": "confirmed",
-      "detail": "совпало в строках 50-57: scripts"
-    },
-    {
-      "line_no": 309,
-      "severity": "P2",
-      "ref": "scripts/role_pulse.py:27",
-      "claim": "P2\tscripts/role_pulse.py:27\tФункция interval_seconds производит примитивный строковый парсинг cron-выражений без поддержки сложных диапазонов и списков (например, */15 9-17 * * *).\tИспользовать стандартные библиотеки парсинга cron-выражений или вычислять интервалы на основе истории запусков из базы данных SQLite.",
-      "status": "confirmed",
-      "detail": "совпало в строках 24-31: interval_seconds"
-    },
-    {
-      "line_no": 312,
-      "severity": null,
-      "ref": "scripts/logprobs_decider.py:65",
-      "claim": "Инъекции и выполнение процессов: Зафиксирован критический риск в scripts/logprobs_decider.py:65, где параметры и пути к интерпретатору передаются в subprocess.run без комплексной валидации структуры данных.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): subprocess"
-    },
-    {
-      "line_no": 314,
-      "severity": null,
-      "ref": "scripts/guard_action.py:33",
-      "claim": "Права на файлы и подделка маркеров: В scripts/guard_action.py:33 проверка файла owner_approval.json опирается лишь на временную метку без верификации прав доступа (UID) и целостности. Это создает теоретическую (а в условиях совместного контейнерного окружения — потенциально эксплуатируемую) возможность подделки статуса аппрува.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): owner_approval"
-    },
-    {
-      "line_no": 320,
-      "severity": null,
-      "ref": "scripts/laya_service.py:120",
-      "claim": "Состояние гонки (Race Condition): В scripts/laya_service.py:120 глобальная модификация sys.argv и sys.stdout внутри моста создает уязвимость при параллельных вызовах.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): stdout"
-    },
-    {
-      "line_no": 322,
-      "severity": null,
-      "ref": "scripts/freeze_gate.py:270",
-      "claim": "Целостность данных при сбоях: Запись кэша в scripts/freeze_gate.py:270 выполняется неатомарно (write_text), что приводит к порче JSON-файлов в случае таймаута или внезапного завершения процесса.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): write_text"
-    },
-    {
-      "line_no": 324,
-      "severity": null,
-      "ref": "scripts/promote_check.py:46",
-      "claim": "Подавление ошибок: Повсеместное использование блоков тихого подавления исключений (например, except (OSError, ValueError): return {} в scripts/promote_check.py:46) скрывает сбои чтения конфигураций и затрудняет диагностику аварий.",
+      "claim": "P2\tscripts/promote_check.py:46\tПовсеместное тихое подавление ошибок (except (OSError, ValueError): return {}), скрывающее сбои конфигураций.\tЛогировать предупреждения о сбоях чтения файлов конфигурации вместо пустого возврата.",
       "status": "confirmed",
       "detail": "совпало в строках 43-50: except, oserror, valueerror, return"
     },
     {
-      "line_no": 334,
-      "severity": null,
-      "ref": "scripts/promote_check.py:60",
-      "claim": "Обход машинных гейтов: Проверка _recent_audit_ok в scripts/promote_check.py:60 основана на мягком текстовом поиске по подстрокам. Это оставляет лазейку для генеративных моделей: агент теоретически может сформировать текстовый отчет, содержащий нужные ключевые слова, тем самым «нарисовав» себе зеленый свет для прохождения гейта.",
+      "line_no": 363,
+      "severity": "P2",
+      "ref": "scripts/freeze_gate.py:230",
+      "claim": "P2\tscripts/freeze_gate.py:230\tЖестко зашитый таймаут тестов (pytest) на 300 секунд без гибкой настройки на уровне проекта.\tВынести таймаут в конфигурационный файл или аргументы командной строки.",
       "status": "confirmed",
-      "detail": "совпало в строках 57-64: _recent_audit_ok"
+      "detail": "совпало в строках 227-234: pytest"
     },
     {
-      "line_no": 350,
-      "severity": "P0",
-      "ref": "scripts/laya_service.py:120",
-      "claim": "Наиболее критичными дефектами этой части являются: гонка потоков в scripts/laya_service.py:120 (P0), неатомарная запись кэша в scripts/freeze_gate.py:270 (P1), уязвимость механизма аппрувов в scripts/guard_action.py:33 (P1), небезопасный запуск процессов в scripts/logprobs_decider.py:65 (P1), а также нестрогая проверка аудита в scripts/promote_check.py:60 (P1).",
+      "line_no": 366,
+      "severity": null,
+      "ref": "cloud_audit_session.py:101",
+      "claim": "Реально эксплуатируемые риски: Запуск CDP-отладки в cloud_audit_session.py:101 с --remote-allow-origins=* позволяет любому локальному процессу перехватить websocket-соединение с браузером. В external_audit_gate.py:91 выполнение gh через shell с жестким кодированием параметров создаёт угрозу утечки токенов.",
+      "status": "confirmed",
+      "detail": "совпало в строках 98-105: remote"
+    },
+    {
+      "line_no": 368,
+      "severity": null,
+      "ref": "promote_check.py:60",
+      "claim": "Теоретические риски: Попытки моделей подделать текстовые маркеры в отчетах для прохождения гейтов промоушена (promote_check.py:60).",
       "status": "line_mismatch",
-      "detail": "в строках 120-120 нет слов: scripts, scripts, freeze_gate, scripts"
+      "detail": "в строках 60-60 нет слов: —"
+    },
+    {
+      "line_no": 376,
+      "severity": null,
+      "ref": "promote_check.py:46",
+      "claim": "Обработка ошибок: Повсекрастное подавление исключений (except (OSError, ValueError): return {} в promote_check.py:46 и role_score.py:34) скрывает деградацию данных, из-за чего битые конфигурации или потерянные логи метрик остаются незамеченными.",
+      "status": "confirmed",
+      "detail": "совпало в строках 43-50: except, oserror, valueerror, return"
+    },
+    {
+      "line_no": 378,
+      "severity": null,
+      "ref": "topic252_queue.py:65",
+      "claim": "Детерминизм: Использование встроенного hash() в topic252_queue.py:65 нарушает детерминизм генерации идентификаторов сообщений из-за рандомизации хэшей в Python.",
+      "status": "line_mismatch",
+      "detail": "в строках 65-65 нет слов: python"
+    },
+    {
+      "line_no": 388,
+      "severity": null,
+      "ref": "promote_check.py:60",
+      "claim": "Обход гейтов: Машинный слой (freeze_gate.py, детерминированные проверки в lv_promote_check.sh) выступает надежным барьером против чистого мошенничества LLM. Однако мягкая проверка отчетов аудита по подстрокам в promote_check.py:60 создаёт лазейку, при которой модель может «нарисовать» нужные ключевые слова в тексте отчета.",
+      "status": "line_mismatch",
+      "detail": "в строках 60-60 нет слов: freeze_gate, lv_promote_check"
+    },
+    {
+      "line_no": 406,
+      "severity": "P0",
+      "ref": "scripts/external_audit_gate.py:91",
+      "claim": "scripts/external_audit_gate.py:91 (P0) — хардкод учетных данных и запуск gh через shell.",
+      "status": "weak",
+      "detail": "ключевые слова найдены только рядом (±60): scripts"
+    },
+    {
+      "line_no": 408,
+      "severity": "P0",
+      "ref": "scripts/laya_service.py:140",
+      "claim": "scripts/laya_service.py:140 (P0) — глобальная мутация sys.argv в многопоточном сервере.",
+      "status": "line_mismatch",
+      "detail": "в строках 140-140 нет слов: scripts"
+    },
+    {
+      "line_no": 410,
+      "severity": "P0",
+      "ref": "scripts/topic252_queue.py:65",
+      "claim": "scripts/topic252_queue.py:65 (P0) — недетерминированный hash() для генерации tg_msg_id.",
+      "status": "confirmed",
+      "detail": "совпало в строках 62-69: tg_msg_id"
+    },
+    {
+      "line_no": 412,
+      "severity": "P1",
+      "ref": "scripts/cloud_audit_session.py:101",
+      "claim": "scripts/cloud_audit_session.py:101 (P1) — небезопасный запуск Chrome с --remote-allow-origins=*.",
+      "status": "confirmed",
+      "detail": "совпало в строках 98-105: chrome, remote"
+    },
+    {
+      "line_no": 414,
+      "severity": "P1",
+      "ref": "scripts/living_code_agent_wrapper.py:480",
+      "claim": "scripts/living_code_agent_wrapper.py:480 (P1) — потенциальное зависание файла блокировки model-call.lock.",
+      "status": "line_mismatch",
+      "detail": "в строках 480-480 нет слов: scripts"
+    },
+    {
+      "line_no": 416,
+      "severity": "P1",
+      "ref": "scripts/promote_check.py:60",
+      "claim": "scripts/promote_check.py:60 (P1) — эвристический поиск подстрок для проверки отчетов аудита.",
+      "status": "line_mismatch",
+      "detail": "в строках 60-60 нет слов: scripts"
     }
   ]
 }

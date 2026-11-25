@@ -3,16 +3,10 @@
   "provider": "nvidia",
   "cycle_seconds": 14400,
   "models": [
-    "poolside/laguna-xs-2.1",
-    "mistralai/mistral-large-4-1t-a52b",
-    "stepfun-ai/step-5-preview",
-    "minimaxai/minimax-m3.1-flash"
+    "mistralai/mistral-large-4-1t-a52b"
   ],
   "model_ratings": {
-    "poolside/laguna-xs-2.1": 74.7,
-    "mistralai/mistral-large-4-1t-a52b": 62.8,
-    "stepfun-ai/step-5-preview": 60.8,
-    "minimaxai/minimax-m3.1-flash": 20.5
+    "mistralai/mistral-large-4-1t-a52b": 62.8
   },
   "role_offsets": {
     "L3-Критик": 0,
@@ -35,12 +29,7 @@
     "Судья Laya": 1,
     "Топик 252": 2
   },
-  "free_models": [
-    "meituan/longcat-2.5:free",
-    "tencent/hy4-flash:free",
-    "upstage/solar-mini4:free",
-    "qwen/qwen4-max:free"
-  ],
+  "free_models": [],
   "free_roles": [
     "Искатель Дайджест",
     "Топик 252"
@@ -51,34 +40,28 @@
   },
   "free_note": "Замер 23.11 (state/free_capability.json): 4 из 5 Nous :free написали корректный код за 17-25 с и прошли pytest. step-3.7-flash:free исключён — не дал кода за 420 с. qwen4-max даёт код, но зависает в агентном цикле → потолок бесплатного яруса на длинных задачах низкий.",
   "scheme": {
-    "L3-Критик": "poolside/laguna-xs-2.1",
-    "Владыка Кода": "poolside/laguna-xs-2.1",
-    "Продюсер": "poolside/laguna-xs-2.1",
-    "Super-Supervisor": "poolside/laguna-xs-2.1",
-    "UI-Гейт": "poolside/laguna-xs-2.1",
-    "Proposer протокола": "poolside/laguna-xs-2.1",
-    "Профессор": "poolside/laguna-xs-2.1",
-    "Профессор Учебник": "poolside/laguna-xs-2.1",
-    "Кодер Project1": "poolside/laguna-xs-2.1",
-    "Кодер Project2": "poolside/laguna-xs-2.1",
-    "Кодер Project3": "poolside/laguna-xs-2.1",
-    "Кодер Project4": "poolside/laguna-xs-2.1",
-    "Кодер Elemental Life": "poolside/laguna-xs-2.1",
-    "Кодер Elemental Life 2": "poolside/laguna-xs-2.1",
-    "Судья Laya": "poolside/laguna-xs-2.1",
+    "L3-Критик": "mistralai/mistral-large-4-1t-a52b",
+    "Владыка Кода": "mistralai/mistral-large-4-1t-a52b",
+    "Продюсер": "mistralai/mistral-large-4-1t-a52b",
+    "Super-Supervisor": "mistralai/mistral-large-4-1t-a52b",
+    "UI-Гейт": "mistralai/mistral-large-4-1t-a52b",
+    "Proposer протокола": "mistralai/mistral-large-4-1t-a52b",
+    "Профессор": "mistralai/mistral-large-4-1t-a52b",
+    "Профессор Учебник": "mistralai/mistral-large-4-1t-a52b",
+    "Кодер Project1": "mistralai/mistral-large-4-1t-a52b",
+    "Кодер Project2": "mistralai/mistral-large-4-1t-a52b",
+    "Кодер Project3": "mistralai/mistral-large-4-1t-a52b",
+    "Кодер Project4": "mistralai/mistral-large-4-1t-a52b",
+    "Кодер Elemental Life": "mistralai/mistral-large-4-1t-a52b",
+    "Кодер Elemental Life 2": "mistralai/mistral-large-4-1t-a52b",
+    "Судья Laya": "mistralai/mistral-large-4-1t-a52b",
     "Аудитор": "mistralai/mistral-large-4-1t-a52b",
     "Искатель": "mistralai/mistral-large-4-1t-a52b",
-    "Искатель Дайджест": {
-      "model": "upstage/solar-mini4:free",
-      "provider": "nous"
-    },
-    "Топик 252": {
-      "model": "stepfun/step-3.7-flash:free",
-      "provider": "nous"
-    }
+    "Искатель Дайджест": "mistralai/mistral-large-4-1t-a52b",
+    "Топик 252": "mistralai/mistral-large-4-1t-a52b"
   },
   "experiment": false,
-  "scheme_note": "Зафиксировано 23.11.2026 по фактическим замерам state/role_runs.jsonl. Правило: модель ставится в роль, только если её замеренное время влезает в окно слота с запасом (критик/продюсер/владыка 600 с, аудитор 900 с, кодеры 1200 с, искатель 2700 с). minimax (1163 с) не влезает в окно 600/900/1200 с — 2 таймаута; step-5 (2665 с) не влезает никуда, кроме 2700 с и то впритык. Аудитору оставлен mistral (самая глубокая проверка: 369 артефактов).",
+  "scheme_note": "Зафиксировано 23.11.2026 по фактическим замерам state/role_runs.jsonl. 2026-11-24 H-step: схема сведена к единственной разрешённой паре mistralai/mistral-large-4-1t-a52b / nvidia — laguna-xs-2.1 исключён (rc=75 «invalid tool call: shell» ×4 за 5 ч, см. ~/.hermes/cron/lv_provider_budget.json), minimax-m3.1-flash и step-5 вне белого списка протокола; free_first=false (бесплатный ярус nous вне белого списка), shadow_rate=0 (теневые замеры на запрещённых моделях отключены).",
   "slot_budgets": {
     "Аудитор": 900,
     "L3-Критик": 600,
@@ -96,9 +79,9 @@
     "UI-Гейт": 600,
     "Топик 252": 900
   },
-  "shadow_rate": 0.15,
+  "shadow_rate": 0.0,
   "shadow_models": {
-    "Аудитор": "poolside/laguna-xs-2.1",
+    "Аудитор": "mistralai/mistral-large-4-1t-a52b",
     "Кодер Project1": "mistralai/mistral-large-4-1t-a52b",
     "Кодер Project2": "mistralai/mistral-large-4-1t-a52b",
     "Кодер Project3": "mistralai/mistral-large-4-1t-a52b",
@@ -107,7 +90,7 @@
   },
   "shadow_note": "15% прогонов роли уходит на измеренную альтернативу: без состязания схема не может улучшиться. Альтернативы подобраны так, чтобы влезать в окно слота.",
   "phase": "training",
-  "free_first": true,
+  "free_first": false,
   "premium_models": [
     "mistralai/mistral-large-4-1t-a52b",
     "stepfun-ai/step-5-preview",

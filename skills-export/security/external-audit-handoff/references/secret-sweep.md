@@ -41,6 +41,12 @@ git grep -IlE 'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{
 
 - Match the **value shape**, not the pattern name: a DEP doc that mentions
   `ghp_xxxx` as a placeholder is not a hit.
+- Write gate-script patterns with literal character classes and full dashed
+  markers (`sk-[A-Za-z0-9]{20,}`, `-----BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY-----`):
+  the bracket right after the literal prefix breaks the regex's match on its
+  own source, so the scanner does not trip on the script that contains it.
+  Prove it: a gate run on a clean tree must report 0 hits *including the gate
+  script itself*.
 - Corollary for the docs themselves: never write the literal marker in prose
   (`BEGIN RSA PRIVATE KEY`, a full token prefix). The scan greps for that exact
   text, so the doc becomes a hit and the auditor's scanner trips on it too —
@@ -107,8 +113,11 @@ grep -rIlE 'ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|BEGIN RSA PRIVATE KEY|[0-9]
 find /tmp/check -name '*.redb' -o -type f -size +1M | head
 ```
 
-Expected: 1 commit, 0 secret hits, 0 store files. Rebuild after every push that
-changes the audited tree.
+Expected: 1 commit, 0 secret hits, 0 store files. Then build and test the
+unpacked copy (`cargo test --lib` inside it) — a clean file list proves
+hygiene, not that the snapshot compiles — and record the tarball's
+`sha256sum` in the brief and the delivery message. Rebuild after every push
+that changes the audited tree.
 
 ### Distribution hygiene: what must not ship
 
@@ -138,7 +147,9 @@ Two ways to exclude it, prefer the first:
    *.zip export-ignore
    ```
 
-   Verify: `git check-attr export-ignore -- <path>` → `export-ignore: set`,
+   For a whole directory use `dir/**`, not `dir/` — a trailing-slash pattern
+   leaves the files inside at `unspecified`. Verify per FILE inside the
+   directory: `git check-attr export-ignore -- <dir>/<file>` → `export-ignore: set`,
    and the path is absent from the unpacked artifact.
 
 2. **Untrack the file** (`git rm --cached`) when it should not be in the repo
