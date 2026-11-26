@@ -193,7 +193,7 @@ def cold_status(path: Path, freeze_ts: float | None = None) -> dict:
     После заморозки горячим считается ТОЛЬКО то, что изменено ПОСЛЕ
     штампа заморозки (маркер HOT или mtime новее заморозки).
     """
-    hot = cold = 0
+    hot = cold = unreadable = 0
     for dirpath, dirnames, filenames in os.walk(path):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for name in filenames:
@@ -203,6 +203,22 @@ def cold_status(path: Path, freeze_ts: float | None = None) -> dict:
             try:
                 st = fp.stat()
             except OSError:
+                # файл недоступен (гонка walk/stat, права): не выбрасываем молча из
+                # подсчёта — пробуем маркер первой строки, иначе считаем в unreadable
+                marker = None
+                try:
+                    with fp.open("r", encoding="utf-8", errors="replace") as fh:
+                        first = fh.readline().strip()
+                    if first in (HOT_MARK, COLD_MARK):
+                        marker = first
+                except OSError:
+                    pass
+                if marker == HOT_MARK:
+                    hot += 1
+                elif marker == COLD_MARK:
+                    cold += 1
+                else:
+                    unreadable += 1
                 continue
             marker = None
             try:
@@ -220,7 +236,7 @@ def cold_status(path: Path, freeze_ts: float | None = None) -> dict:
                 hot += 1
             else:
                 cold += 1
-    return {"hot": hot, "cold": cold,
+    return {"hot": hot, "cold": cold, "unreadable": unreadable,
             "pct_cold": 100 if hot == 0 else round(cold * 100 / max(1, hot + cold), 1)}
 
 

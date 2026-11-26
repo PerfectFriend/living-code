@@ -215,6 +215,17 @@ def git_cycle_push(project, project_dir):
     return errors
 
 
+def _curl_api():
+    """Импорт tg_api устойчиво и к запуску скриптом, и к импорту модуля извне:
+    при ImportError добавляет каталог самого скрипта в sys.path."""
+    try:
+        from tg_api import curl_api
+    except ImportError:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from tg_api import curl_api
+    return curl_api
+
+
 def do_release(project, project_dir):
     """Копирование проекта в Releases/<project> + нотификация в телеграм."""
     dest = os.path.join(RELEASES_DIR, project)
@@ -233,7 +244,7 @@ def do_release(project, project_dir):
     # Отправка через Cathedral Bot API (curl), минуя заблокированный Hermes шлюз
     # Токен уходит через stdin (--config -), а не через argv: не виден в ps/auditd
     import json as _json
-    from tg_api import curl_api
+    curl_api = _curl_api()
     proc = curl_api("sendMessage", [
         "-d", "chat_id=-1004431090317",
         "-d", "message_thread_id=252",
