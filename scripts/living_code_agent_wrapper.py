@@ -56,10 +56,8 @@ def _tg_rate_limit_wait() -> None:
             fcntl.flock(lf, fcntl.LOCK_UN)
 
 
-# Local llama.cpp configuration — НЕ используется протоколом Живого Кода.
-# Оставлено только для диагностики; путь llama.cpp в движке отключён (см. main()).
-LLAMA_CPP_URL = os.environ.get("LLAMA_CPP_URL", "http://localhost:8081/v1/chat/completions")
-LLAMA_CPP_MODEL = os.environ.get("LLAMA_CPP_MODEL", "deepseek-coder-v2-16b")
+# 26.11.2026 (владелец): локальные модели кроме Laya удалены полностью —
+# llama.cpp (localhost:8081) больше не вызывается нигде.
 
 # ═══════════════════════════════════════════════════════════════════════
 # Проверенный coding pool: GPT через Responses, MiniMax через NVIDIA.
@@ -246,54 +244,6 @@ def agent_timeout_for(provider: str) -> int:
     """Таймаут прогона для конкретного провайдера (с учётом env-переопределения)."""
     default = PROVIDER_TIMEOUTS.get(provider, 600)
     return int(os.environ.get("LIVING_CODE_AGENT_TIMEOUT", default))
-
-
-def call_llama_cpp_direct(
-    prompt: str,
-    system: str = None,
-    temperature: float = 0.1,
-    max_tokens: int = 8000,
-    timeout: float = 180.0
-) -> tuple[int, str, str]:
-    """Call llama.cpp server directly via HTTP API. Returns (returncode, stdout, stderr)."""
-    
-    messages = []
-    if system:
-        messages.append({"role": "system", "content": system})
-    messages.append({"role": "user", "content": prompt})
-    
-    payload = {
-        "model": LLAMA_CPP_MODEL,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-        "stream": False
-    }
-    
-    try:
-        with httpx.Client(timeout=timeout) as client:
-            response = client.post(
-                LLAMA_CPP_URL,
-                json=payload,
-                headers={"Content-Type": "application/json"}
-            )
-            response.raise_for_status()
-            data = response.json()
-            
-            if "choices" in data and len(data["choices"]) > 0:
-                content = data["choices"][0]["message"]["content"]
-                return 0, content, ""
-            else:
-                return 1, "", f"Unexpected response format: {data}"
-                
-    except httpx.TimeoutException:
-        return 1, "", f"Request timed out after {timeout}s"
-    except httpx.HTTPStatusError as e:
-        return 1, "", f"HTTP {e.response.status_code}: {e.response.text}"
-    except ImportError:
-        return 1, "", "httpx not installed. Run: pip install httpx"
-    except Exception as e:
-        return 1, "", f"Failed to call llama.cpp: {e}"
 
 
 def load_budget_state() -> dict:

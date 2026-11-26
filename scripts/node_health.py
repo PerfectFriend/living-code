@@ -51,27 +51,12 @@ def get_gpu_info():
     
     return {"gpu_percent": 0, "gpu_mem_percent": 0}
 
+# 26.11.2026 (владелец): локальные модели кроме Laya (8731) больше не опрашиваем.
 def get_ollama_models():
-    """Get loaded Ollama models"""
-    try:
-        result = subprocess.run(["ollama", "list"], capture_output=True, text=True, timeout=5)
-        models = []
-        for line in result.stdout.strip().split('\n')[1:]:
-            if line.strip():
-                name = line.split()[0]
-                models.append(name)
-        return models
-    except:
-        return []
+    return []
 
 def get_lemonade_models():
-    """Get loaded Lemonade models"""
-    try:
-        resp = requests.get("http://127.0.0.1:8000/v1/models", timeout=5)
-        data = resp.json()
-        return [m["id"] for m in data.get("data", [])]
-    except:
-        return []
+    return []
 
 def main():
     # Load existing node config

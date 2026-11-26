@@ -14,6 +14,7 @@ import json
 import os
 import pathlib
 import socket
+import shutil
 import subprocess
 import sys
 import time
@@ -29,14 +30,32 @@ FROM = 'living-code'
 
 
 def discover_hub() -> str:
+    # 1) кеш из state: в cron-окружении tailscale может быть вне PATH —
+    #    сначала пробуем кешированный URL по /health, скан только при фейле
+    try:
+        cached = load_state().get('hub')
+    except Exception:
+        cached = None
+    if cached:
+        try:
+            with urllib.request.urlopen(cached.rstrip('/') + '/health', timeout=3) as r:
+                if r.status == 200:
+                    return cached.rstrip('/')
+        except Exception:
+            pass
     env = os.environ.get('AGENCY_HUB_URL')
     if env:
         return env.rstrip('/')
     # ищем windows-peer в tailscale и пробуем порты
-    try:
-        out = subprocess.run(['tailscale', 'status'], capture_output=True, text=True, timeout=10).stdout
-    except Exception:
-        out = ''
+    ts = shutil.which('tailscale') or next(
+        (p for p in ('/usr/bin/tailscale', '/usr/local/bin/tailscale', '/opt/homebrew/bin/tailscale')
+         if os.path.exists(p)), None)
+    out = ''
+    if ts:
+        try:
+            out = subprocess.run([ts, 'status'], capture_output=True, text=True, timeout=10).stdout
+        except Exception:
+            out = ''
     peers = []
     for line in out.splitlines():
         parts = line.split()
