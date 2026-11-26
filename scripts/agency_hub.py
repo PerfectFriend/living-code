@@ -183,7 +183,16 @@ def main():
     ap.add_argument('--payload', default='{}')
     args = ap.parse_args()
 
-    hub = discover_hub()
+    try:
+        hub = discover_hub()
+    except SystemExit as e:
+        # Хаб недоступен (Windows-хост офлайн): drain/collect тихо пропускают
+        # такт — локальная очередь сохраняется, catch-up произойдёт позже.
+        # Диагностические команды (status/discover/journal) всё ещё падают громко.
+        if args.cmd in ('drain', 'collect'):
+            print(f'[skip] {e}', file=sys.stderr)
+            sys.exit(0)
+        raise
     st = load_state()
     st['hub'] = hub
 

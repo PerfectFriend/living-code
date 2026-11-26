@@ -4,6 +4,10 @@
 # Run weekly or when new model needed
 
 set -euo pipefail
+# 26.11.2026 (владелец): локальные модели кроме Laya удалены — синк Ollama отключён.
+# Крон LV-model-sync на паузе; этот скрипт больше ничего не делает.
+echo "[disabled] model sync off — only Laya (8731) local model allowed" >&2
+exit 0
 
 LOG_FILE="/home/thomas/LivingCode/logs/model_sync.log"
 MODEL_REGISTRY="/home/thomas/LivingCode/model_registry.local.json"
