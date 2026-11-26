@@ -18,6 +18,7 @@ Rules distilled from repeated fix rounds. Each rule stands on its own.
 
 ## Stream large files instead of loading them whole
 - `std::fs::read` of a user file loads it fully into RAM and blocks a tokio worker. Read with `tokio::fs::File` + `AsyncReadExt` in fixed-size chunks; write the result with `tokio::fs::File::create` + `write_all` + `sync_all`. Chunk size is part of the on-disk manifest format — changing it breaks existing manifests, so treat it as a migration, not a tweak.
+- **Evolving an on-disk/JSON format: keep a legacy reader branch, hash the new layout.** When a field grows past its old limit (e.g. a chunk list that must become segmented), do not break old artifacts: store the new parameters IN the artifact (`chunk_size`, `segments` with per-segment SHA256) and keep the writer's legacy inline layout readable by the same code path (`manifest["chunks"]` fallback when `segments` is absent). The old reader must still verify and serve old files; add a round-trip test that reads a legacy-shaped manifest and a segmented one.
 
 ## Match arms are patterns, not statement lists
 - `match x { Some(v) => let y = f(v), ... }` is a syntax error ("expected pattern, found `let`") — an arm body is an expression, and `let` is a statement. Wrap the arm body in a block (`=> { let y = f(v); ... }`) or move the statements after the match. The error points at the `let` inside the arm, far from the real cause.

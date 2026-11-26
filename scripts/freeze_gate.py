@@ -132,6 +132,12 @@ def open_registry_defects(project: Path) -> tuple[list[dict], int]:
             for e in entries:
                 if not isinstance(e, dict):
                     continue
+                # Запись, явно отнесённая к чужому проекту (поле scope),
+                # не блокирует заморозку этого проекта: она учитывается
+                # в реестре проекта-владельца.
+                scope = str(e.get("scope") or "").strip()
+                if scope and scope != project.name:
+                    continue
                 total += 1
                 state = None
                 for key in ("status", "state", "closed", "resolved", "fixed"):

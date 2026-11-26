@@ -139,6 +139,16 @@ These rules decide whether the pipeline runs at all. Apply them to every slot yo
 - **Cron scripts are files, not commands.** `hermes cron create --script` accepts a filename
   relative to the profile's scripts directory (not a command, not an absolute path). Put a small
   shell runner there and point the job at it.
+- **Generation roles (artist/musician) execute only in the night window, never on demand.**
+  The window (default 03:00–09:00) comes from `NIGHT_START`/`NIGHT_END` env read by the entry
+  script; set it in the tracked wrapper — the runtime copy under `~/.hermes/scripts/` is
+  gitignored, so an entry-script default alone is invisible in git. Daytime wrappers only enqueue
+  into `queue/<role>/`; night wrappers (`--force`) drain. External generation hubs follow the
+  same shape: one submit-window cron, one collect cron (`communication/peer-agent-hub`).
+- **No per-minute polling crons.** A health check every minute is the load it pretends to detect;
+  merge health/telemetry into one maintenance job at most every few hours. A job the owner paused
+  by hand stays paused until its cause is fixed — see `devops/agent-swarm-cron-operations`,
+  "Scheduling hygiene for resource-bound roles and owner-paused jobs".
 
 ## Self-HPO cycle (H-step / P-step)
 

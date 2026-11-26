@@ -239,8 +239,7 @@ streaming:
 stt:
   enabled: true
   language: en
-  local:
-    model: base
+  # 26.11.2026: локальная STT-модель удалена (падал Hermes desktop); STT через облако (provider: nous)
   openai:
     language: ""
     max_retries: 1

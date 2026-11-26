@@ -88,6 +88,16 @@ Pitfalls for this phase:
 - **`git add -A <dir>` sweeps in unrelated uncommitted work** (a prior session's fixes sitting in the working tree land in your commit). Inspect `git show --stat HEAD` before pushing; commit leftovers deliberately or unstage them — never push them by accident.
 - **Verify the push, don't trust the exit code:** `git ls-remote origin refs/heads/main` must equal local `git rev-parse HEAD` before calling the branch LIVE. When several background jobs run the same commit/push, the losers exit non-zero on "nothing to commit" — that is a race, not a failure; judge by the ref comparison, not per-job exit codes.
 
+### Several external reports land at once (multi-model round)
+
+When N critic models return reports together (as files), consolidate BEFORE fixing anything:
+
+1. **Build ONE unified table, not N lists.** Map each report's finding IDs onto unified IDs — dedup the same defect several reports found (same file:line, same mechanism). When reports disagree on severity, the parent arbitrates and records the arbitration in the table.
+2. **Parent re-verifies EVERY unified finding on current HEAD** — grep the cited symbol, read the cited file:line. A report is a claim about its snapshot ref, not about HEAD; only parent-verified-open items enter the work order. An environment disclaimer inside a report ("nothing was compiled in this environment") is NOT a finding — re-run the commands yourself and record the real numbers as evidence.
+3. **Commit the arbitration and the plan into the repo BEFORE executing**: a response doc (unified ID ↔ report IDs ↔ severity ↔ verified file:line ↔ status ↔ sprint) and an evolution-plan doc (sprints in execution order, owner-decision items separated from code fixes). Push both live-verified (`git ls-remote origin refs/heads/main` == `git rev-parse HEAD`) so the audit trail shows the plan before the fixes land.
+4. Then execute exactly like a single-report work order: one commit per item, regression test RED on pre-fix code first, full suite + `clippy -D warnings` green, push live-verified per item.
+5. **On a wrong fix, rework the item — do not stack a corrective patch on the fix.** Owner's rule: if a fix turns out wrong, redo the whole item from its failing test, not a point edit on top.
+
 ### Supply-chain rules for the audit round
 
 - **Sign the release artifacts the auditor will run.** minisign pattern: CI writes `SHA256SUMS` over all assets + `SHA256SUMS.minisig` (private key in a repo secret, base64; public key committed at `keys/<name>.pub`), both attached to the GitHub Release; a `scripts/verify-release.sh <tag>` re-verifies a download. Gate the release job on the signature step — an unsigned release must not publish. Keep the private key only in the local secrets store; set the repo secret with `gh secret set` reading from that local file, never paste the key into chat or docs.
@@ -109,6 +119,6 @@ Pitfalls for this phase:
 
 ## References
 
-- `references/secret-sweep.md` — sweep, live-vs-history hash comparison, squash build + verification, tree-hygiene CI gate.
+- `references/secret-sweep.md` — sweep, live-vs-history hash comparison, squash build + verification, tree-hygiene CI gate, and the multi-remote history-rewrite recipe after a confirmed leak (§6).
 - `references/rust-fix-loop.md` — Rust fix-loop pitfalls: signature changes vs test call sites, verifying a new crate's API from the vendored registry source, pinning GitHub Actions by SHA via git ls-remote, hedged parallel I/O over borrowed refs, streaming large files.
 - `templates/auditor-brief.md` — auditor brief skeleton.

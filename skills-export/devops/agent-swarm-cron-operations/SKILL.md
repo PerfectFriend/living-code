@@ -64,7 +64,10 @@ auditing, and reviving such a swarm — not the catalogue of any one swarm's rol
 6. **Time-based pulses: one, not four.** Overlapping "pulse" jobs (health every minute, journal ping
    every 10 min, sync every 30, export every 4 h) are four heartbeats for one organism. Merge them
    into a single maintenance job and keep the schedule only where timing is the *reason* for the job
-   (backups, nightly GPU-bound creative work).
+   (backups, nightly GPU-bound creative work). Never schedule a per-minute poller at all: a
+   watchdog firing every minute is a load generator, not a watchdog — a node-health job on a
+   1-minute cadence once *caused* the node's unhealth it was meant to detect. Health/telemetry
+   belongs in one maintenance job at most every few hours; read it on demand between runs.
 7. **Budget and back off.** Cap parallel jobs, iteration count, and daily spend per project; retry
    429/403 with backoff and escalate to an incident after N attempts. Unlimited swarms discover
    their provider's limits the expensive way.
@@ -87,6 +90,25 @@ auditing, and reviving such a swarm — not the catalogue of any one swarm's rol
     through the exact pinned path (`hermes chat -m … --provider … -q 'ok'`) separates prompt-prefill
     cost from provider latency: minutes with 0 tool calls = the system prompt (skills index) is huge;
     the same delay with a lean toolset = measure the raw provider API before blaming Hermes.
+### Scheduling hygiene for resource-bound roles and owner-paused jobs
+
+- **A job the owner paused by hand stays paused** until the misconfiguration that got it paused
+  is found, fixed, and verified. Paused-by-owner is a signal, not a glitch — re-enabling it
+  without fixing the cause re-creates the incident. When in doubt, report and ask.
+- **When a role "hangs", diagnose in this order before touching the model or the prompt:**
+  wrapper script (missing `timeout`, missing `flock`/lockfile) → stale lock or zombie process
+  from a killed run → process tree holding pipes → only then provider/model latency. Read the
+  wrapper, the job's `last_error`, and the last run transcript first; patching the prompt of a
+  job whose wrapper re-enters itself fixes nothing.
+- **Creative/generation roles run only inside their window.** The execution window (default
+  03:00–09:00) is read by the entry script from `NIGHT_START`/`NIGHT_END` env; set those in the
+  tracked wrapper, because the runtime copy under `~/.hermes/scripts/` is gitignored — a default
+  inside the entry script alone is invisible in git and silently lost on reinstall. Daytime
+  wrappers only enqueue (`queue/<role>/*.json`); night wrappers (`--force`) drain the queue.
+- **External peer services get exactly two crons**: a submit-window cron (drain) while the
+  service accepts tasks, and a collect cron at its release time. Wiring details:
+  `communication/peer-agent-hub`.
+
 ### Deterministic reconciliation gate (replaces linter-as-gate)
 
 A structural trace linter checks form, not meaning. It will report "clean" on a trace where an agent falsely declared "tests green, all defects fixed". Never wire such a linter as the cycle-closing gate. What closes the cycle is `l3_critic`: a deterministic reconciliation of the agent's numeric claims against machine-readable facts (actual test run, defect registry), where absence of data counts as FAILURE, not success. Run `python3 <scripts>/l3_critic.py <deliverable> <criteria>` before every commit and treat `regress` as a hard stop.

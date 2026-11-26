@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-25T00:36:24+01:00",
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
+  "updated": "2026-11-26T02:52:57+01:00",
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-0232.md",
   "defects": [
     {
       "id": "audit:backup-config.sh_25:backupconfigsh25",
@@ -22,13 +22,13 @@
       "ref": "cloud_audit_session.py:101",
       "file": "cloud_audit_session.py",
       "line": "101",
-      "claim": "Реально эксплуатируемые риски: Запуск CDP-отладки в cloud_audit_session.py:101 с --remote-allow-origins=* позволяет любому локальному процессу перехватить websocket-соединение с браузером. В external_audit_gate.py:91 выполнение gh через shell с жестким кодированием параметров создаёт угрозу утечки токенов.",
+      "claim": "Реально эксплуатируемые риски: Запуск CDP-отладки в cloud_audit_session.py:101 с флагом --remote-allow-origins=* позволяет любому локальному процессу перехватить WebSocket-соединение с браузером и выполнять произвольные команды. Уязвимость Path Traversal в scripts/musician_entry.py:26 (project принимает ../../) дает возможность выходить за пределы рабочей директории. Риск RCE в scripts/sync_models",
       "status": "open",
       "first_seen": "2026-11-25T00:36:24+01:00",
-      "last_seen": "2026-11-25T00:36:24+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:cloud_audit_session.py_101-108:cdpremotedebuggi",
@@ -53,10 +53,10 @@
       "claim": "P2\tintake_pick.py:45\tОтсутствие атомарности при записи ledger-файла (intake_ledger.json).\tИспользовать атомарную запись через временный файл с последующим os.replace.",
       "status": "open",
       "first_seen": "2026-11-25T00:36:24+01:00",
-      "last_seen": "2026-11-25T00:36:24+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:intake_pick.py_45:intakepickpy45p2",
@@ -64,13 +64,13 @@
       "ref": "intake_pick.py:45",
       "file": "intake_pick.py",
       "line": "45",
-      "claim": "intake_pick.py:45 [P2] — отсутствие атомарности при обновлении intake-ledger.",
+      "claim": "intake_pick.py:45 (P2) — Неатомарная запись ledger-файла.",
       "status": "open",
       "first_seen": "2026-11-25T00:36:24+01:00",
-      "last_seen": "2026-11-25T00:36:24+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:promote_check.py_43:p2promotecheckpy",
@@ -84,7 +84,21 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:promote_check.py_43:exceptoserrorval",
+      "severity": "P2",
+      "ref": "promote_check.py:43",
+      "file": "promote_check.py",
+      "line": "43",
+      "claim": "Тихое подавление ошибок: Обнаружены паттерны except (OSError, ValueError): return {} (promote_check.py:43) и except json.JSONDecodeError: continue (role_score.py:34), которые скрывают деградацию данных, проблемы с правами на файлы и потерю метрик.",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:promote_check.py_46:",
@@ -112,7 +126,21 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:promote_check.py_60:freezegatepyprom",
+      "severity": "P2",
+      "ref": "promote_check.py:60",
+      "file": "promote_check.py",
+      "line": "60",
+      "claim": "Машинный гейт (freeze_gate.py, promote_check.py) опирается на эвристический текстовый поиск подстрок и ключевых слов в отчетах (_recent_audit_ok в promote_check.py:60). Это создает уязвимость: агент может искусственно сгенерировать текст, содержащий нужные паттерны («зеленый свет»), формально обходя машинные проверки без реального прохождения проверок качества. Граница доверия нарушается мягкими т",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:qwen3_tts_gateway.py_16:p2qwen3ttsgatewa",
@@ -126,7 +154,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_agency_router.py_35:p2scriptsagencyr",
@@ -140,7 +168,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_artist_entry.py_45:p2scriptsartiste",
@@ -182,7 +210,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_living_code_agent_wrapper.py_28:p3scriptslivingc",
@@ -196,7 +224,21 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_meta_evolver.py_253:unbuiltscriptsme",
+      "severity": "P2",
+      "ref": "scripts/meta_evolver.py:253",
+      "file": "scripts/meta_evolver.py",
+      "line": "253",
+      "claim": "Unbuilt (заглушки): В scripts/meta_evolver.py:253 цикл for analysis in []: является заглушкой, из-за чего блок автоматических улучшений фактически требует ручного вмешательства.",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_node_health.py_45:p2scriptsnodehea",
@@ -210,7 +252,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_promote_check.py_46:p2scriptspromote",
@@ -224,7 +266,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_promote_check.py_46:",
@@ -260,13 +302,13 @@
       "ref": "scripts/qwen3_tts_gateway.py:16",
       "file": "scripts/qwen3_tts_gateway.py",
       "line": "16",
-      "claim": "P2 — scripts/qwen3_tts_gateway.py:16: Жёсткая привязка к /home/thomas/.venv-tts11.",
+      "claim": "P2\tscripts/qwen3_tts_gateway.py:16\tЖёстко зашитые пути /home/thomas/.venv-tts11 ломают переносимость на другие окружения, несмотря на наличие fallback через os.environ.\tСделать пути строго относительными к корню проекта или окружению без хардкода домашних директорий конкретного пользователя.",
       "status": "open",
       "first_seen": "2026-11-24T05:53:13+01:00",
-      "last_seen": "2026-11-24T15:29:00+01:00",
+      "last_seen": "2026-11-26T02:52:57+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
-      "not_seen_in_latest": true
+      "not_seen_in_latest": false
     },
     {
       "id": "audit:scripts_redact_secrets.py_15:p3scriptsredacts",
@@ -364,7 +406,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_textbook_lock.py_112:p2scriptstextboo",
@@ -381,6 +423,20 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:scripts_tg_send.py_108:p2scriptstgsendp",
+      "severity": "P2",
+      "ref": "scripts/tg_send.py:108",
+      "file": "scripts/tg_send.py",
+      "line": "108",
+      "claim": "P2\tscripts/tg_send.py:108\tПри ошибках сети или некорректном JSON в ответах Telegram api_call может вернуть сырой словарь с error_code, но без проверки типов parameters.retry_after возможны исключения.\tОбернуть извлечение retry_after в безопасный блок try-except.",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
+    },
+    {
       "id": "audit:scripts_tg_send.py_90:p2scriptstgsendp",
       "severity": "P2",
       "ref": "scripts/tg_send.py:90",
@@ -392,7 +448,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_topic252_fetch.py_155:p2scriptstopic25",
@@ -423,6 +479,34 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:cloud_audit_session.py_101:p1cloudauditsess",
+      "severity": "P1",
+      "ref": "cloud_audit_session.py:101",
+      "file": "cloud_audit_session.py",
+      "line": "101",
+      "claim": "P1\tcloud_audit_session.py:101\tЗапуск Chrome с --remote-allow-origins=* и отладочным портом.\tОграничить allow-origins локальным адресом (127.0.0.1) или токеном.",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:cloud_audit_session.py_101:cloudauditsessio",
+      "severity": "P1",
+      "ref": "cloud_audit_session.py:101",
+      "file": "cloud_audit_session.py",
+      "line": "101",
+      "claim": "cloud_audit_session.py:101 (P1) — Неизолированный запуск Chrome CDP с --remote-allow-origins=*.",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
+    },
+    {
       "id": "audit:l3_critic.py_102:p1l3criticpy102p",
       "severity": "P1",
       "ref": "l3_critic.py:102",
@@ -434,7 +518,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:laya_service.py_210:p1layaservicepy2",
@@ -490,7 +574,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:qwen3_tts_gateway.py_16:p1qwen3ttsgatewa",
@@ -504,6 +588,20 @@
       "last_seen": "2026-11-24T01:18:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:qwen3_tts_gateway.py_17:p1pythonttsqwen3",
+      "severity": "P1",
+      "ref": "qwen3_tts_gateway.py:17",
+      "file": "qwen3_tts_gateway.py",
+      "line": "17",
+      "claim": "P1 — Хардкод путей к системному окружению Python/TTS (qwen3_tts_gateway.py:17).",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
       "not_seen_in_latest": true
     },
     {
@@ -521,6 +619,20 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:scripts_check_roster.py_102:p1scriptscheckro",
+      "severity": "P1",
+      "ref": "scripts/check_roster.py:102",
+      "file": "scripts/check_roster.py",
+      "line": "102",
+      "claim": "P1\tscripts/check_roster.py:102\tПри падении чтения HERMES_JOBS (json.JSONDecodeError) в check() выбрасывается необработанное исключение, ломающее CI-гейт.\tОбернуть чтение jobs.json в try-except с возвратом понятной ошибки ростера.",
+      "status": "open",
+      "first_seen": "2026-11-25T09:20:08+01:00",
+      "last_seen": "2026-11-26T02:52:57+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0859.md",
+      "not_seen_in_latest": false
+    },
+    {
       "id": "audit:scripts_cloud_audit_session.py_101:p1scriptscloudau",
       "severity": "P1",
       "ref": "scripts/cloud_audit_session.py:101",
@@ -532,7 +644,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_cloud_audit_session.py_101:scriptscloudaudi",
@@ -546,7 +658,21 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_cycle_start_cron.py_31:p1scriptscyclest",
+      "severity": "P1",
+      "ref": "scripts/cycle_start_cron.py:31",
+      "file": "scripts/cycle_start_cron.py",
+      "line": "31",
+      "claim": "P1\tscripts/cycle_start_cron.py:31\tИспользование shell=True в функции sh() при передаче динамических путей или имен проектов.\tПередавать команды в виде списка аргументов (subprocess.run(cmd_list, shell=False)) либо строго санитизировать имена.",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_freeze_gate.py_270:p1scriptsfreezeg",
@@ -576,18 +702,46 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:scripts_laya_service.py_165:p1scriptslayaser",
+      "severity": "P1",
+      "ref": "scripts/laya_service.py:165",
+      "file": "scripts/laya_service.py",
+      "line": "165",
+      "claim": "P1\tscripts/laya_service.py:165\tПеренаправление stdout через io.StringIO и contextlib.redirect_stdout в многопоточной среде (ThreadingHTTPServer) при параллельных запросах может вызывать смешивание вывода.\tИзолировать контекст выполнения через потокобезопасные локальные хранилища (threading.local).",
+      "status": "open",
+      "first_seen": "2026-11-25T09:20:08+01:00",
+      "last_seen": "2026-11-26T02:52:57+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0859.md",
+      "not_seen_in_latest": false
+    },
+    {
       "id": "audit:scripts_living_code_agent_wrapper.py_480-520:p1scriptslivingc",
       "severity": "P1",
       "ref": "scripts/living_code_agent_wrapper.py:480-520",
       "file": "scripts/living_code_agent_wrapper.py",
       "line": "480-520",
-      "claim": "P1\tscripts/living_code_agent_wrapper.py:480–520\tРиск зависания блокировки model-call.lock при исключениях и тайм-аутах (open с flock без гарантийного try/finally).\tИспользовать контекстный менеджер для файлов блокировок с автоматическим освобождением.",
+      "claim": "P1\tscripts/living_code_agent_wrapper.py:480-520\tРиск зависания блокировки model-call.lock при исключениях без гарантийного try/finally.\tИспользовать контекстный менеджер для файлов блокировок с автоматическим освобождением.",
       "status": "open",
       "first_seen": "2026-11-24T05:53:13+01:00",
-      "last_seen": "2026-11-25T00:36:24+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_living_code_agent_wrapper.py_480-520:scriptslivingcod",
+      "severity": "P1",
+      "ref": "scripts/living_code_agent_wrapper.py:480-520",
+      "file": "scripts/living_code_agent_wrapper.py",
+      "line": "480-520",
+      "claim": "scripts/living_code_agent_wrapper.py:480-520 (P1) — Потенциальное зависание блокировок из-за отсутствия контекстных менеджеров try/finally.",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_logprobs_decider.py_45-65:p1scriptslogprob",
@@ -601,7 +755,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_logprobs_decider.py_53:p1scriptslogprob",
@@ -636,13 +790,13 @@
       "ref": "scripts/meta_evolver.py:253",
       "file": "scripts/meta_evolver.py",
       "line": "253",
-      "claim": "P1\tscripts/meta_evolver.py: 253\tМёртвый код (Stub): Цикл for analysis in []: делает блок автоматических улучшений нерабочим («Заглушка — фактические изменения требуют ручного ревью»).\tРеализовать логику применения улучшений или явно задокументировать ограничение.",
+      "claim": "P1\tscripts/meta_evolver.py:253\tМёртвый код (Stub): цикл for analysis in []: делает цикл улучшений нерабочим.\tРеализовать логику авто-улучшений или явно задокументировать ограничение.",
       "status": "open",
       "first_seen": "2026-11-25T00:36:24+01:00",
-      "last_seen": "2026-11-25T00:36:24+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_musician_entry.py_44:p1scriptsmusicia",
@@ -650,13 +804,27 @@
       "ref": "scripts/musician_entry.py:44",
       "file": "scripts/musician_entry.py",
       "line": "44",
-      "claim": "P1\tscripts/musician_entry.py: 44 и 84\tДублирование кода: Функции load_queue и save_queue объявлены в файле дважды (строки 44-53 и 84-93).\tУдалить дубликаты, оставив одну каноническую реализацию.",
+      "claim": "P1\tscripts/musician_entry.py:44\tДублирование кода: функции load_queue и save_queue объявлены дважды.\tУдалить дубликаты, оставив единую реализацию.",
       "status": "open",
       "first_seen": "2026-11-25T00:36:24+01:00",
-      "last_seen": "2026-11-25T00:36:24+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_musician_entry.py_50:p1scriptsmusicia",
+      "severity": "P1",
+      "ref": "scripts/musician_entry.py:50",
+      "file": "scripts/musician_entry.py",
+      "line": "50",
+      "claim": "P1\tscripts/musician_entry.py:50\tИгнорирование ошибок в unsloth_musicgen, unsloth_tts и unsloth_stt через except Exception: с возвратом None без логирования деталей исключения и HTTP-статус кода.\tЛогировать конкретную ошибку и статус-код ответа (resp.status_code, текст ошибки) в stderr/лог.",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_promote_check.py_60:p1scriptspromote",
@@ -670,7 +838,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-23-1119.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_qwen3_tts_gateway.py_16:p1scriptsqwen3tt",
@@ -714,6 +882,20 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:scripts_guard_action.py_32:p0scriptsguardac",
+      "severity": "P0",
+      "ref": "scripts/guard_action.py:32",
+      "file": "scripts/guard_action.py",
+      "line": "32",
+      "claim": "P0\tscripts/guard_action.py:32\tПеременная окружения LIVING_CODE_OWNER_APPROVED=1 обходит все проверки без верификации криптографической подписи или токена.\tТребовать защищенный токен или проверку подписи вместо простой строки в env, если агент имеет доступ к среде выполнения.",
+      "status": "open",
+      "first_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
+      "not_seen_in_latest": true
+    },
+    {
       "id": "audit:scripts_laya_service.py_140-160:p0scriptslayaser",
       "severity": "P0",
       "ref": "scripts/laya_service.py:140-160",
@@ -725,7 +907,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_topic252_queue.py_65:p0scriptstopic25",
@@ -733,13 +915,13 @@
       "ref": "scripts/topic252_queue.py:65",
       "file": "scripts/topic252_queue.py",
       "line": "65",
-      "claim": "P0\tscripts/topic252_queue.py:65\tГенерация tg_msg_id через встроенный hash(), который рандомизируется без фиксированного PYTHONHASHSEED.\tЗаменить на детерминированный хэш (hashlib.sha256).",
+      "claim": "P0\tscripts/topic252_queue.py:65\tГенерация tg_msg_id через встроенный hash(), зависящий от PYTHONHASHSEED.\tЗаменить на детерминированный хэш (hashlib.sha256).",
       "status": "open",
       "first_seen": "2026-11-24T05:53:13+01:00",
-      "last_seen": "2026-11-25T00:36:24+01:00",
+      "last_seen": "2026-11-25T04:58:17+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_topic252_queue.py_65:scriptstopic252q",
@@ -753,7 +935,7 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     }
   ]
 }

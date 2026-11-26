@@ -500,6 +500,9 @@ Class-level rules that keep recurring in these audits (apply them by default, th
 
 - **Blocking sync IO inside async code goes through `spawn_blocking`; persist small state files as tmp-write + rename, mode 0o600 when sensitive.**
   *Why:* a blocking call on a tokio worker stalls every task on that thread; rename is atomic on POSIX, so a crash mid-write never leaves a truncated state file.
+- **In async paths use `tokio::fs`, not `std::fs`, for file/dir IO** (`tokio::fs::{create_dir_all, canonicalize, symlink_metadata, read_dir, File}` + `AsyncReadExt` for hashing) — `std::fs` inside an `.await` loop blocks the runtime worker once per file. Convert the whole call chain (scanner, walker, hasher), not just the entry point.
+- **A recursive `async fn` does not compile (E0733) — return `Pin<Box<dyn Future<Output = T> + Send + '_>>`:** `fn walk<'a>(dir: &'a Path) -> Pin<Box<dyn Future<Output = Vec<PathBuf>> + Send + 'a>> { Box::pin(async move { ... walk(&child).await ... }) }`.
+  *Why:* without the box the compiler cannot name the recursive future's type and rejects the function before checking the body — no other stable fix exists.
 
 - **Migrating a secret OUT of a plaintext store field is two-phase and ends in deletion.** Phase 1: build the encrypted target from the plaintext, roundtrip-verify it, write a migration marker, keep the plaintext. Phase 2 (next start): verify the unlock credential against the target, confirm the identity matches, then zero-overwrite the plaintext and delete the store key; from then on load only from the target. Without the unlock credential stay in legacy mode and warn that migration is pending — never delete the plaintext before the encrypted copy is proven readable.
   *Why:* deleting before the target is proven readable turns any vault bug into permanent key loss; the marker keeps the migration idempotent across crashes.

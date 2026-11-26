@@ -184,6 +184,7 @@ cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ~/ApkExport/project-n
 - `references/capacitor-android-setup.md` — Full Capacitor→Android setup checklist
 - `references/flutter-release-signing.md` — Keystore generation + Gradle signing config
 - `references/webview-quirks.md` — Canvas, QR, biometric, storage quirks in Android WebView
+- `references/webview-secret-storage.md` — Keystore-backed secrets (API token) in a plain-WebView app via EncryptedSharedPreferences + JS bridge; prefill/save/forget flow
 - `references/adb-debugging-cheatsheet.md` — Logcat filters, common crash patterns
 - `references/nexus-android-build-fixes.md` — Nexus app (ParanoidStack) build fixes: APK export path, nullable OkHttpClient, Kotlin return, gradle.properties
 - `references/flutter-multiplatform-release-artifacts.md` — Linux bundle + Android APK artifacts, runtime-dependency check, live smoke, publishing instructions in the repo

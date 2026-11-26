@@ -25,6 +25,7 @@ configuration when the cache is cold.
 
 ## Pitfalls
 - **Do NOT add the Kotlin Android plugin to a minimal app**: with AGP 9 the `kotlin` extension is already registered and applying `org.jetbrains.kotlin.android` fails with "Cannot add extension with name 'kotlin'". Write MainActivity in plain Java instead.
+- **No Kotlin syntax in `.java` files**: `??`, `?.` don't compile — `??` fails with `illegal start of expression`; use ternary/null checks.
 - **Long Gradle builds never in a foreground call (~420 s cap) and never via background=true (~300 s SIGTERM)**: both kill the compile with no incremental state saved. Run detached in tmux and poll the log:
   ```bash
   tmux new-session -d -s apkbuild 'gradle :app:assembleDebug --no-daemon --max-workers=4 > /tmp/apkbuild.log 2>&1; echo "GRADLE_EXIT=$?" >> /tmp/apkbuild.log'
