@@ -98,9 +98,13 @@ ALLOWED_PAIRS = frozenset({
     ("minimaxai/minimax-m3.1-flash", "nvidia"),  # 21.11.2026 (владелец): запасная облачная модель — MiniMax M3.1 Flash / nvidia
     # 22.11.2026 (владелец): очередь кодеров по рейтингу NVIDIA (перевод/физика исключены):
     #   mistral-large-4 62.8 → step-5-preview 60.8 → minimax-m3.1-flash 20.5 → muse-glimmer 12.0
-    ("poolside/laguna-xs-2.1", "nvidia"),  # 22.11.2026 (владелец): вернули в пул — рейтинг 74.7, самая быстрая среди кодовых
+    # 27.11.2026 (инквизитор): poolside/laguna-xs-2.1 ИСКЛЮЧЕНА из пула — повторные
+    #   фейлы: rc=75 «invalid tool call: shell» ×4 (23.11), Evidence Gate REJECTED
+    #   слоты 25.11, пустой слот профессора 27.11 03:25 (50× web_search, artifacts 0).
+    #   rotation.json с 24.11 уже считает её вне белого списка — теперь то же здесь.
+    # 27.11.2026 (инквизитор): meta/muse-glimmer-30b ВЫВЕДЕНА из пула — EOL,
+    # HTTP 410 с 2026-11-24T09:00Z, каждая попытка давала rc=75 (см. HISTORICALLY_DEAD).
     ("stepfun-ai/step-5-preview", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
-    ("meta/muse-glimmer-30b", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
     # на том же Vulkan-сервере :8083; подхватывается, если основная упала.
     # 23.11.2026 (владелец): бесплатные модели Nous Portal в стойло лошадок.
     # Замер (scan_free_models.py): solar-mini4 1048мс, step-3.7-flash 1876мс,
@@ -137,6 +141,11 @@ HISTORICALLY_DEAD = frozenset({
     ("meta/muse-spark-1.2", "openrouter"),
     ("meta/muse-spark-1.3", "openrouter"),
     ("gpt-6.1-sol", "agentrouter"),
+    # 27.11.2026 (инквизитор): EOL — HTTP 410 «has reached its end of life on
+    # 2026-11-24T09:00:00Z»; квитанции в orchestration/logs/inference/attempt_*.json;
+    # [RC75_RETRY] 21:19 role=Искатель. Была в ALLOWED_PAIRS до 27.11 — убирать оттуда
+    # и сюда добавлять одновременно, иначе assert ниже роняет импорт движка.
+    ("meta/muse-glimmer-30b", "nvidia"),
     # 01.11.2026: замер — 39-120с на запрос, stale-guard убивает поток.
     # 21.11.2026 (владелец): MiniMax M3.1 Flash возвращён как запасная
     # облачная модель — проверено живым вызовом 21.11 (ответ за ~10с).
@@ -1216,12 +1225,12 @@ def main():
     _NVIDIA_PREF = {
         # 22.11.2026 (владелец): очередь запасных лошадок строго по рейтингу
         # NVIDIA среди моделей, пригодных для кода (riva-translate и
-        # ising-calibration исключены — не для кода):
-        "poolside/laguna-xs-2.1": 0,             # 74.7, 0.233 с — лучшая по рейтингу
-        "mistralai/mistral-large-4-1t-a52b": 1,  # 62.8, 0.606 с
-        "stepfun-ai/step-5-preview": 2,          # 60.8, 0.705 с
-        "minimaxai/minimax-m3.1-flash": 3,       # 20.5, 19.2 с
-        "meta/muse-glimmer-30b": 4,              # 12.0, 38.1 с
+        # ising-calibration исключены — не для кода).
+        # 27.11.2026 (инквизитор): laguna-xs-2.1 убрана из очереди (см. ALLOWED_PAIRS).
+        "mistralai/mistral-large-4-1t-a52b": 0,  # 62.8, 0.606 с — единственная разрешённая схема
+        "stepfun-ai/step-5-preview": 1,          # 60.8, 0.705 с
+        "minimaxai/minimax-m3.1-flash": 2,       # 20.5, 19.2 с
+        # 27.11.2026: meta/muse-glimmer-30b убрана из очереди — EOL HTTP 410 с 24.11.
     }
     _NOUS_PREF = {
         "upstage/solar-mini4:free": 0,      # 1048 мс
@@ -1242,10 +1251,9 @@ def main():
     # 22.11.2026 (владелец): запрошенная пара всегда первая в цепочке.
     # Локальных моделей в протоколе нет (22.11: llama выедал компьютер —
     # удалены локальные маршруты, только облачный стек NVIDIA по скорости).
-    # Хвост — строго по рейтингу (laguna 74.7 → mistral 62.8 → step-5 60.8 →
-    # minimax 20.5 → muse 12.0). FREE_POOL сюда НЕ подмешивается: иначе
-    # mistral вставал перед laguna и рейтинг нарушался. Запрошенная пара
-    # (у кодеров — локальная лошадка) идёт первой.
+    # Хвост — строго по рейтингу (mistral 62.8 → step-5 60.8 →
+    # minimax 20.5 → muse 12.0; laguna-xs-2.1 исключена 27.11, см. ALLOWED_PAIRS).
+    # FREE_POOL сюда НЕ подмешивается. Запрошенная пара идёт первой.
     report_prefix = ""
     # 23.11.2026: последний рубеж — бесплатные модели Nous Portal (тариф не тратится).
     nous_pairs = sorted(

@@ -35,9 +35,10 @@ BANNED_MODEL_SUBSTRINGS = ("nemotron",)
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
     ("minimaxai/minimax-m3.1-flash", "nvidia"),  # 21.11.2026 (владелец): запасная облачная модель — MiniMax M3.1 Flash / nvidia
-    ("poolside/laguna-xs-2.1", "nvidia"),  # 22.11.2026 (владелец): вернули в пул запасных лошадок
+    # 27.11.2026 (инквизитор): poolside/laguna-xs-2.1 исключена синхронно с обёрткой living_code_agent_wrapper.py
     ("stepfun-ai/step-5-preview", "nvidia"),  # 22.11.2026: очередь кодеров по рейтингу NVIDIA
-    ("meta/muse-glimmer-30b", "nvidia"),  # 22.11.2026: очередь кодеров по рейтингу NVIDIA
+    # 27.11.2026 (инквизитор): meta/muse-glimmer-30b исключена — EOL HTTP 410 с 24.11
+    # (должна совпадать с ALLOWED_PAIRS движка living_code_agent_wrapper.py).
     # 23.11.2026 (владелец): бесплатные модели Nous Portal в стойло лошадок.
     ("upstage/solar-mini4:free", "nous"),
     ("stepfun/step-3.7-flash:free", "nous"),
