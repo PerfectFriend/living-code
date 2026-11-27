@@ -1,193 +1,55 @@
 {
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-0232.md",
-  "generated": "2026-11-26T02:52:57+01:00",
-  "report_mtime": "2026-11-26T02:52:57+01:00",
-  "findings_total": 21,
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-27-0255.md",
+  "generated": "2026-11-27T03:16:44+01:00",
+  "report_mtime": "2026-11-27T03:16:44+01:00",
+  "findings_total": 4,
   "by_severity": {
-    "P0": 4,
-    "P1": 6,
-    "P2": 9
+    "P0": 0,
+    "P1": 0,
+    "P2": 0
   },
   "confirmed_by_severity": {
     "P0": 0,
-    "P1": 2,
-    "P2": 1
+    "P1": 0,
+    "P2": 0
   },
   "confirmed_p0": 0,
   "status_counts": {
-    "resolved": 4,
-    "weak": 8,
-    "line_mismatch": 6,
-    "confirmed": 3
+    "confirmed": 2,
+    "line_mismatch": 2
   },
   "findings": [
     {
-      "line_no": 13,
-      "severity": "P0",
-      "ref": "scripts/cycle_close.py:321",
-      "claim": "P0\tscripts/cycle_close.py:321\tИмпорт tg_api внутри функции do_release выполняется локально, что может привести к ModuleNotFoundError, если модуль недоступен в PYTHONPATH.\tВынести from tg_api import curl_api в начало файла или обернуть в try/except с fallback.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): do_release"
-    },
-    {
-      "line_no": 14,
-      "severity": "P0",
-      "ref": "scripts/conveyor.py:245",
-      "claim": "P0\tscripts/conveyor.py:245\tФункция cold_status проверяет маркеры первой строки (# HOT / # COLD), но при ошибке чтения файла (OSError) файл молча пропускается и может быть ложно классифицирован.\tЯвно фиксировать статус файлов при ошибках чтения или возвращать ошибку проверки.",
-      "status": "resolved",
-      "detail": "в строках 242-249 голого pass нет — ошибка больше не глотается"
-    },
-    {
-      "line_no": 15,
-      "severity": "P1",
-      "ref": "scripts/cloud_audit_session.py:168",
-      "claim": "P1\tscripts/cloud_audit_session.py:168\tЖёстко заданный порт отладки 9340 и профиль (chrome-profile) приводят к конфликтам при одновременном запуске нескольких сессий аудита.\tИспользовать динамические порты (например, 0) и уникальные временные директории профилей.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): chrome"
-    },
-    {
-      "line_no": 16,
-      "severity": "P1",
-      "ref": "scripts/check_roster.py:102",
-      "claim": "P1\tscripts/check_roster.py:102\tПри падении чтения HERMES_JOBS (json.JSONDecodeError) в check() выбрасывается необработанное исключение, ломающее CI-гейт.\tОбернуть чтение jobs.json в try-except с возвратом понятной ошибки ростера.",
-      "status": "confirmed",
-      "detail": "совпало в строках 99-106: hermes_jobs"
-    },
-    {
-      "line_no": 17,
-      "severity": "P2",
-      "ref": "scripts/agency_router.py:46",
-      "claim": "P2\tscripts/agency_router.py:46\tФункция _scan читает только первые 4096 байт файла (fh.read(4096)), чего может не хватить, если frontmatter смещен или слишком длинный.\tЧитать файл целиком или увеличить лимиты чтения YAML-заголовков.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): frontmatter"
-    },
-    {
-      "line_no": 18,
-      "severity": "P2",
-      "ref": "scripts/audit_cycle.py:38",
-      "claim": "P2\tscripts/audit_cycle.py:38\tФункция run() возвращает rc=124 при таймауте, но некоторые вызывающие скрипты могут интерпретировать это как успешное завершение (rc=0), если не проверяют код возврата явно.\tСтрого проверять rc == 0 во всех вызывающих скриптах (например, в audit_cycle.py).",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): scripts"
-    },
-    {
-      "line_no": 19,
-      "severity": "P2",
-      "ref": "scripts/backup-config.sh:42",
-      "claim": "P2\tscripts/backup-config.sh:42\tКоманда git push -q в скрипте резервного копирования может зависнуть или завершиться ошибкой без детального логирования причины сбоя сети.\tДобавить логирование вывода git push при неудачном завершении.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): scripts"
-    },
-    {
-      "line_no": 50,
+      "line_no": 22,
       "severity": null,
-      "ref": "agency_router.py:48",
-      "claim": "В ряде вспомогательных функций (agency_router.py:48, audit_cycle.py:46, condition_snapshot.py:27) используется подавление исключений (except (OSError, ValueError): pass), что затрудняет диагностику скрытых сбоев ввода-вывода.",
-      "status": "resolved",
-      "detail": "в строках 45-52 голого pass нет — ошибка больше не глотается"
+      "ref": "scripts/agency_hub.py:59",
+      "claim": "Потенциальный SSRF/MITM при подключении к Windows-хосту по незащищенному HTTP в сети Tailscale без строгой верификации (scripts/agency_hub.py:59).",
+      "status": "confirmed",
+      "detail": "совпало в строках 56-63: windows"
     },
     {
-      "line_no": 102,
+      "line_no": 24,
       "severity": null,
-      "ref": "scripts/cycle_close.py:321",
-      "claim": "Ключевые дефекты этой части: динамический импорт tg_api внутри функции релиза (scripts/cycle_close.py:321), небезопасная обработка ошибок чтения файлов при проверке статуса кода (scripts/conveyor.py:245), а также статически завязанный отладочный порт в автоматизации браузера (scripts/cloud_audit_session.py:168).",
+      "ref": "scripts/artist_entry.py:53",
+      "claim": "Передача сырых текстовых промптов через GET-параметры в сторонние API без экранирования (scripts/artist_entry.py:53).",
       "status": "line_mismatch",
-      "detail": "в строках 321-321 нет слов: tg_api, scripts, scripts, conveyor"
+      "detail": "в строках 53-53 нет слов: scripts"
     },
     {
-      "line_no": 115,
-      "severity": "P0",
-      "ref": "scripts/living_code_agent_wrapper.py:539",
-      "claim": "P0\tscripts/living_code_agent_wrapper.py:539\tИспользование fcntl.flock внутри потока без ограничения контекста может привести к дедлокам при параллельных вызовах (model-call.lock).\tДобавить таймаут на захват лока и валидацию deadline.",
+      "line_no": 32,
+      "severity": null,
+      "ref": "intake_pick.py:45",
+      "claim": "Неатомарная запись файлов состояний и леджеров (intake_pick.py:45), создающая риск повреждения данных при прерывании записи.",
       "status": "line_mismatch",
-      "detail": "в строках 539-539 нет слов: scripts, deadline"
+      "detail": "в строках 45-45 нет слов: —"
     },
     {
-      "line_no": 116,
-      "severity": "P1",
-      "ref": "scripts/living_code_agent_wrapper.py:461",
-      "claim": "P1\tscripts/living_code_agent_wrapper.py:461\t_run_group_timeout при TimeoutExpired убивает группу процессов (SIGKILL), но потенциально оставляет повисшие дескрипторы или файлы блокировок.\tКорректно закрывать временные файлы и очищать системные ресурсы в блок finally.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): _run_group_timeout, timeoutexpired, finally"
-    },
-    {
-      "line_no": 117,
-      "severity": "P1",
-      "ref": "scripts/laya_service.py:165",
-      "claim": "P1\tscripts/laya_service.py:165\tПеренаправление stdout через io.StringIO и contextlib.redirect_stdout в многопоточной среде (ThreadingHTTPServer) при параллельных запросах может вызывать смешивание вывода.\tИзолировать контекст выполнения через потокобезопасные локальные хранилища (threading.local).",
+      "line_no": 36,
+      "severity": null,
+      "ref": "meta_evolver.py:253",
+      "claim": "Наличие нереализованных циклов (например, for analysis in []: в meta_evolver.py:253), из-за чего контур автоматических улучшений частично требует ручного вмешательства.",
       "status": "confirmed",
-      "detail": "совпало в строках 162-169: stdout, stringio, contextlib, redirect_stdout"
-    },
-    {
-      "line_no": 118,
-      "severity": "P2",
-      "ref": "scripts/logprobs_decider.py:65",
-      "claim": "P2\tscripts/logprobs_decider.py:65\tУдаление временных файлов в блоке finally без проверки успешности их закрытия может вызывать OSError на специфических ОС.\tИспользовать контекстный менеджер tempfile.TemporaryDirectory или NamedTemporaryFile с автоматической очисткой.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): finally, oserror, tempfile"
-    },
-    {
-      "line_no": 119,
-      "severity": "P2",
-      "ref": "scripts/living_code_agent_wrapper.py:730",
-      "claim": "P2\tscripts/living_code_agent_wrapper.py:730\tОтсутствие валидации структуры JSON в jobs.json при проверке once-job может привести к KeyError или падению обертки.\tДобавить проверку типов и безопасное извлечение полей через .get().",
-      "status": "line_mismatch",
-      "detail": "в строках 730-730 нет слов: scripts, keyerror"
-    },
-    {
-      "line_no": 182,
-      "severity": "P0",
-      "ref": "scripts/promote_check.py:59",
-      "claim": "P0\tscripts/promote_check.py:59\tХрупкий эвристический парсинг текстов отчётов аудитора (\"критическ\" in low and (\"нет\" in low...)) позволяет LLM обмануть гейт изменением формулировок.\tПеревести отчёты аудитора на структурированный JSON-формат с машиночитаемым полем critical_findings_count: 0.",
-      "status": "line_mismatch",
-      "detail": "в строках 59-59 нет слов: scripts, critical_findings_count"
-    },
-    {
-      "line_no": 183,
-      "severity": "P1",
-      "ref": "scripts/release_project.py:108",
-      "claim": "P1\tscripts/release_project.py:108\tПроверка ui_gate (ship_decision.*pass) основана на поиске регулярки по произвольному тексту отчёта, при этом падение гейта сделано неблокирующим (предупреждение).\tСделать ui_gate обязательным контрактным блоком с жёстким машинным выходом (exit code / strict JSON).",
-      "status": "resolved",
-      "detail": "в строках 105-112 голого pass нет — ошибка больше не глотается"
-    },
-    {
-      "line_no": 184,
-      "severity": "P1",
-      "ref": "scripts/self_health.sh:22",
-      "claim": "P1\tscripts/self_health.sh:22\tПауза всех активных крон-задач во время медосмотра без гарантированного trap на восстановление: при сбое/прерывании скрипта задачи останутся выключенными навсегда.\tДобавить обработчик trap для автоматического восстановления статуса крон-задач при любом выходе из скрипта.",
-      "status": "line_mismatch",
-      "detail": "в строках 22-22 нет слов: scripts"
-    },
-    {
-      "line_no": 185,
-      "severity": "P2",
-      "ref": "scripts/qwen3_tts_gateway.py:16",
-      "claim": "P2\tscripts/qwen3_tts_gateway.py:16\tЖёстко зашитые пути /home/thomas/.venv-tts11 ломают переносимость на другие окружения, несмотря на наличие fallback через os.environ.\tСделать пути строго относительными к корню проекта или окружению без хардкода домашних директорий конкретного пользователя.",
-      "status": "confirmed",
-      "detail": "совпало в строках 13-20: thomas, environ"
-    },
-    {
-      "line_no": 186,
-      "severity": "P2",
-      "ref": "scripts/promote_check.py:78",
-      "claim": "P2\tscripts/promote_check.py:78\tРегулярное выражение поиска вердикта Владыки (`r\"ВЕРДИКТ:\\s*([\\w-]+)\\s*[—-]\\s*(ГОРЯЧИЙ\tХОЛОДНЫЙ",
-      "status": "line_mismatch",
-      "detail": "в строках 78-78 нет слов: scripts"
-    },
-    {
-      "line_no": 187,
-      "severity": "P2",
-      "ref": "scripts/role_score.py:38",
-      "claim": "P2\tscripts/role_score.py:38\tТихий пролог при ошибке чтения role_runs.jsonl (except json.JSONDecodeError: continue) скрывает битые строки в логах замеров.\tЛогировать предупреждения о поврежденных строках в jsonl, чтобы не терять данные телеметрии молча.",
-      "status": "resolved",
-      "detail": "в строках 35-42 голого pass нет — ошибка больше не глотается"
-    },
-    {
-      "line_no": 188,
-      "severity": "P2",
-      "ref": "scripts/setup_f2db_automount.sh:42",
-      "claim": "P2\tscripts/setup_f2db_automount.sh:42\tПрямая модификация /etc/fstab через sudo tee -a без предварительной валидации синтаксиса монтирования.\tПроверять конфигурацию через mount -a или временный тест перед записью в системный /etc/fstab.",
-      "status": "weak",
-      "detail": "ключевые слова найдены только рядом (±60): scripts"
+      "detail": "совпало в строках 250-257: analysis"
     }
   ]
 }

@@ -40,3 +40,12 @@ traffic is this bug, not a flaky peer.
 - `references/supercop-kat-sntrup761.md` — the KEM-level KAT for the same
   ratchet (the KEM must be byte-compatible with the reference before any of
   the ratchet rules matter).
+- `references/tls-pinning-live-interop.md` — keyHash pinning rules, official
+  smp-server Docker recipe, raw server-hello dump, version negotiation, and
+  ratchet snapshot versioning.
+
+## Dual DH alg + AD binding (X25519 legacy / X448 stock parity)
+
+- **The ratchet header carries a DH public key whose algorithm is signalled by the SPKI inside it** — parse X25519 (32-byte raw) and X448 (56-byte raw) from the same field; reject the frame on cross-alg mismatch and on low-order points (contributory DH check at every site).
+- **When the header is bound into the message key (`aead_ad`), bump the wire version** (`PQDR_VERSION_AD`) so legacy peers refuse the frame instead of mis-deriving; tampering any header byte must then fail the AEAD tag. Without the flag, keep the legacy wire format byte-identical.
+- **Snapshot/restore must be versioned** (leading version byte; legacy blobs have high byte 0 of the first u32 length, so `2` is unambiguous) and the new branch must write+read every new field symmetrically — see `references/tls-pinning-live-interop.md` for the rule and why.

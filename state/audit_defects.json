@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-26T02:52:57+01:00",
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-0232.md",
+  "updated": "2026-11-27T03:16:44+01:00",
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-27-0255.md",
   "defects": [
     {
       "id": "audit:backup-config.sh_25:backupconfigsh25",
@@ -14,6 +14,20 @@
       "last_seen": "2026-11-24T15:29:00+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:check_roster.py_102:hermesjobscheckr",
+      "severity": "P2",
+      "ref": "check_roster.py:102",
+      "file": "check_roster.py",
+      "line": "102",
+      "claim": "Неверные коды возврата: Падение чтения HERMES_JOBS в check_roster.py:102 приводит к необработанному исключению вместо контролируемого кода возврата CI-гейта.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
       "not_seen_in_latest": true
     },
     {
@@ -53,7 +67,7 @@
       "claim": "P2\tintake_pick.py:45\tОтсутствие атомарности при записи ledger-файла (intake_ledger.json).\tИспользовать атомарную запись через временный файл с последующим os.replace.",
       "status": "open",
       "first_seen": "2026-11-25T00:36:24+01:00",
-      "last_seen": "2026-11-25T04:58:17+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
       "not_seen_in_latest": true
@@ -73,18 +87,45 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:meta_evolver.py_253:fora",
+      "severity": "P2",
+      "ref": "meta_evolver.py:253",
+      "file": "meta_evolver.py",
+      "line": "253",
+      "claim": "Заглушки в контуре саморазвития: Наличие нереализованных циклов (например, for analysis in []: в meta_evolver.py:253) оставляет контур автоматических улучшений неработоспособным и требующим ручного вмешательства.",
+      "status": "open",
+      "first_seen": "2026-11-26T18:24:02+01:00",
+      "last_seen": "2026-11-26T22:55:39+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1803.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:meta_evolver.py_253:foranalysisinmet",
+      "severity": "P2",
+      "ref": "meta_evolver.py:253",
+      "file": "meta_evolver.py",
+      "line": "253",
+      "claim": "Наличие нереализованных циклов (например, for analysis in []: в meta_evolver.py:253), из-за чего контур автоматических улучшений частично требует ручного вмешательства.",
+      "status": "open",
+      "first_seen": "2026-11-27T03:16:44+01:00",
+      "last_seen": "2026-11-27T03:16:44+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-27-0255.md",
+      "not_seen_in_latest": false
+    },
+    {
       "id": "audit:promote_check.py_43:p2promotecheckpy",
       "severity": "P2",
       "ref": "promote_check.py:43",
       "file": "promote_check.py",
       "line": "43",
       "claim": "P2\tpromote_check.py:43\tПодавление ошибок чтения состояния (except (OSError, ValueError): return {}). Проблемы с диском или правами на STATE.json трактуются как «состояние отсутствует».\tРазличать отсутствие файла и ошибки чтения/доступа, возвращая код ошибки или логируя исключение.",
-      "status": "open",
+      "status": "fixed",
       "first_seen": "2026-11-25T00:36:24+01:00",
       "last_seen": "2026-11-25T00:36:24+01:00",
-      "fixed_at": null,
-      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
-      "not_seen_in_latest": true
+      "fixed_at": "2026-11-26T14:02:50+01:00",
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md"
     },
     {
       "id": "audit:promote_check.py_43:exceptoserrorval",
@@ -93,12 +134,11 @@
       "file": "promote_check.py",
       "line": "43",
       "claim": "Тихое подавление ошибок: Обнаружены паттерны except (OSError, ValueError): return {} (promote_check.py:43) и except json.JSONDecodeError: continue (role_score.py:34), которые скрывают деградацию данных, проблемы с правами на файлы и потерю метрик.",
-      "status": "open",
+      "status": "fixed",
       "first_seen": "2026-11-25T04:58:17+01:00",
       "last_seen": "2026-11-25T04:58:17+01:00",
-      "fixed_at": null,
-      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md",
-      "not_seen_in_latest": true
+      "fixed_at": "2026-11-26T14:02:50+01:00",
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0437.md"
     },
     {
       "id": "audit:promote_check.py_46:",
@@ -157,6 +197,48 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:redact_secrets.py_15:notseen",
+      "severity": "P2",
+      "ref": "redact_secrets.py:15",
+      "file": "redact_secrets.py",
+      "line": "15",
+      "claim": "Устаревшие артефакты: Часть дефектов из предыдущих аудитов помечена как not_seen_in_latest (например, жесткий префикс REAL_KEY в redact_secrets.py:15), что свидетельствует об успешной точечной очистке кодовой базы.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_agency_hub.py_59:scriptsagencyhub",
+      "severity": "P2",
+      "ref": "scripts/agency_hub.py:59",
+      "file": "scripts/agency_hub.py",
+      "line": "59",
+      "claim": "scripts/agency_hub.py:59 — Потенциальный SSRF/MITM при подключении к Windows-хосту по незащищенному HTTP в сети Tailscale без строгой верификации сертификатов или подписей.",
+      "status": "open",
+      "first_seen": "2026-11-26T18:24:02+01:00",
+      "last_seen": "2026-11-26T22:55:39+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1803.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_agency_hub.py_59:ssrfmitmwindowsh",
+      "severity": "P2",
+      "ref": "scripts/agency_hub.py:59",
+      "file": "scripts/agency_hub.py",
+      "line": "59",
+      "claim": "Потенциальный SSRF/MITM при подключении к Windows-хосту по незащищенному HTTP в сети Tailscale без строгой верификации (scripts/agency_hub.py:59).",
+      "status": "open",
+      "first_seen": "2026-11-27T03:16:44+01:00",
+      "last_seen": "2026-11-27T03:16:44+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-27-0255.md",
+      "not_seen_in_latest": false
+    },
+    {
       "id": "audit:scripts_agency_router.py_35:p2scriptsagencyr",
       "severity": "P2",
       "ref": "scripts/agency_router.py:35",
@@ -165,9 +247,23 @@
       "claim": "P2\tscripts/agency_router.py:35\tХрупкий регулярный парсер Frontmatter (r\"^---\\n(.*?)\\n---\\n\"), падающий при CRLF на Windows.\tИспользовать стандартный загрузчик YAML (yaml.safe_load).",
       "status": "open",
       "first_seen": "2026-11-24T05:53:13+01:00",
-      "last_seen": "2026-11-25T00:36:24+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_agency_router.py_35:scriptsagencyrou",
+      "severity": "P2",
+      "ref": "scripts/agency_router.py:35",
+      "file": "scripts/agency_router.py",
+      "line": "35",
+      "claim": "scripts/agency_router.py:35 (P2) — Хрупкий регулярный парсер Frontmatter, уязвимый к CRLF.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
       "not_seen_in_latest": true
     },
     {
@@ -182,6 +278,34 @@
       "last_seen": "2026-11-24T15:29:00+01:00",
       "fixed_at": null,
       "source_report": "public-repo/docs/audits/gemini-audit-2026-11-23.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_artist_entry.py_53:scriptsartistent",
+      "severity": "P2",
+      "ref": "scripts/artist_entry.py:53",
+      "file": "scripts/artist_entry.py",
+      "line": "53",
+      "claim": "scripts/artist_entry.py:53 — Передача сырых текстовых промптов через GET-параметры в сторонние API (Pollinations) без корректного экранирования и с риском превышения длины URI.",
+      "status": "open",
+      "first_seen": "2026-11-26T18:24:02+01:00",
+      "last_seen": "2026-11-26T22:55:39+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1803.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_audit_cycle.py_53:p2scriptsauditcy",
+      "severity": "P2",
+      "ref": "scripts/audit_cycle.py:53",
+      "file": "scripts/audit_cycle.py",
+      "line": "53",
+      "claim": "P2\tscripts/audit_cycle.py:53\tИгнорирование исключений (except Exception:), скрывающее ошибки парсинга состояния аудита\tЛогировать конкретные ошибки разбора (json.JSONDecodeError, KeyError) вместо тихого возврата пустого словаря",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
       "not_seen_in_latest": true
     },
     {
@@ -213,6 +337,20 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:scripts_laya_service.py_165:contextlibredire",
+      "severity": "P2",
+      "ref": "scripts/laya_service.py:165",
+      "file": "scripts/laya_service.py",
+      "line": "165",
+      "claim": "Гонки и глобальное состояние: Использование contextlib.redirect_stdout с общим io.StringIO в scripts/laya_service.py:165 в многопоточном режиме приводит к смешиванию логов.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
+    },
+    {
       "id": "audit:scripts_living_code_agent_wrapper.py_28:p3scriptslivingc",
       "severity": "P2",
       "ref": "scripts/living_code_agent_wrapper.py:28",
@@ -224,6 +362,20 @@
       "last_seen": "2026-11-25T00:36:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_living_code_agent_wrapper.py_28:p2scriptslivingc",
+      "severity": "P2",
+      "ref": "scripts/living_code_agent_wrapper.py:28",
+      "file": "scripts/living_code_agent_wrapper.py",
+      "line": "28",
+      "claim": "P2\tscripts/living_code_agent_wrapper.py:28\tБлокировка файла для Telegram rate limiter (/tmp/hermes_tg_ratelimit.lock) не очищается со временем, накапливая устаревшие данные.\tДобавить механизм ротации или очистки файла блокировки при превышении порогового возраста.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
       "not_seen_in_latest": true
     },
     {
@@ -241,17 +393,59 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:scripts_meta_evolver.py_253:p2scriptsmetaevo",
+      "severity": "P2",
+      "ref": "scripts/meta_evolver.py:253",
+      "file": "scripts/meta_evolver.py",
+      "line": "253",
+      "claim": "P2\tscripts/meta_evolver.py:253\tЦикл for analysis in []: является заглушкой (unbuilt), из-за чего автоматические улучшения требуют ручного вмешательства.\tРеализовать логику обхода анализов или явно задокументировать заглушку.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_meta_evolver.py_253:scriptsmetaevolv",
+      "severity": "P2",
+      "ref": "scripts/meta_evolver.py:253",
+      "file": "scripts/meta_evolver.py",
+      "line": "253",
+      "claim": "Заглушки: В scripts/meta_evolver.py:253 обнаружен цикл for analysis in []:, представляющий собой нереализованный контур автоматических улучшений (требующий ручного вмешательства).",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
+    },
+    {
       "id": "audit:scripts_node_health.py_45:p2scriptsnodehea",
       "severity": "P2",
       "ref": "scripts/node_health.py:45",
       "file": "scripts/node_health.py",
       "line": "45",
-      "claim": "P2\tscripts/node_health.py: 45\tПодавление исключений: Блоки except: без указания типа исключения скрывают реальные ошибки выполнения nvidia-smi/rocm-smi.\tПерехватывать конкретные исключения (subprocess.SubprocessError, json.JSONDecodeError).",
+      "claim": "P2\tscripts/node_health.py:45\tБлоки except: без указания типа исключения скрывают реальные ошибки выполнения nvidia-smi / rocm-smi.\tПерехватывать конкретные исключения (subprocess.SubprocessError, json.JSONDecodeError).",
       "status": "open",
       "first_seen": "2026-11-25T00:36:24+01:00",
-      "last_seen": "2026-11-25T00:36:24+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0005.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_node_health.py_45:scriptsnodehealt",
+      "severity": "P2",
+      "ref": "scripts/node_health.py:45",
+      "file": "scripts/node_health.py",
+      "line": "45",
+      "claim": "scripts/node_health.py:45 (P2) — Подавление исключений в блоках except: без указания типа.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
       "not_seen_in_latest": true
     },
     {
@@ -302,13 +496,41 @@
       "ref": "scripts/qwen3_tts_gateway.py:16",
       "file": "scripts/qwen3_tts_gateway.py",
       "line": "16",
-      "claim": "P2\tscripts/qwen3_tts_gateway.py:16\tЖёстко зашитые пути /home/thomas/.venv-tts11 ломают переносимость на другие окружения, несмотря на наличие fallback через os.environ.\tСделать пути строго относительными к корню проекта или окружению без хардкода домашних директорий конкретного пользователя.",
+      "claim": "P2\tscripts/qwen3_tts_gateway.py:16\tЖёстко зашитый путь /home/thomas/.venv-tts11 ломает переносимость на другие окружения, несмотря на fallback.\tСделать пути строго относительными к корню проекта или окружению без хардкода домашних директорий конкретного пользователя.",
       "status": "open",
       "first_seen": "2026-11-24T05:53:13+01:00",
-      "last_seen": "2026-11-26T02:52:57+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0519.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_qwen3_tts_gateway.py_16:cdp",
+      "severity": "P2",
+      "ref": "scripts/qwen3_tts_gateway.py:16",
+      "file": "scripts/qwen3_tts_gateway.py",
+      "line": "16",
+      "claim": "Реально эксплуатируемые риски: В более ранних отчетах фиксировался запуск CDP-отладки в cloud_audit_session.py с флагом --remote-allow-origins=*, что позволяет локальным процессам перехватывать WebSocket-соединение с браузером. Также критичен хардкод путей конкретного пользователя (/home/thomas/.venv-tts11 в scripts/qwen3_tts_gateway.py:16), создающий векторы конфигурационных сбоев на чистых окруж",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_qwen3_tts_gateway.py_16:scriptsqwen3ttsg",
+      "severity": "P2",
+      "ref": "scripts/qwen3_tts_gateway.py:16",
+      "file": "scripts/qwen3_tts_gateway.py",
+      "line": "16",
+      "claim": "scripts/qwen3_tts_gateway.py:16 (P2) — Жёстко зашитый путь к виртуальному окружению конкретного пользователя (/home/thomas/...).",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_redact_secrets.py_15:p3scriptsredacts",
@@ -619,6 +841,34 @@
       "not_seen_in_latest": true
     },
     {
+      "id": "audit:scripts_agency_hub.py_59:p1scriptsagencyh",
+      "severity": "P1",
+      "ref": "scripts/agency_hub.py:59",
+      "file": "scripts/agency_hub.py",
+      "line": "59",
+      "claim": "P1\tscripts/agency_hub.py:59\tИспользование незакрепленного URL из кеша без жесткого сокета/авторизационной проверки, потенциальный SSRF/MITM при подключении к Windows-хосту по HTTP\tДобавить верификацию сертификатов/подписи, либо жесткую проверку локальной подсети / Tailscale IP",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_artist_entry.py_53:p1scriptsartiste",
+      "severity": "P1",
+      "ref": "scripts/artist_entry.py:53",
+      "file": "scripts/artist_entry.py",
+      "line": "53",
+      "claim": "P1 (scripts/artist_entry.py:53) — Формирование GET-запросов с сырыми промптами в Pollinations API.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
+    },
+    {
       "id": "audit:scripts_check_roster.py_102:p1scriptscheckro",
       "severity": "P1",
       "ref": "scripts/check_roster.py:102",
@@ -627,10 +877,10 @@
       "claim": "P1\tscripts/check_roster.py:102\tПри падении чтения HERMES_JOBS (json.JSONDecodeError) в check() выбрасывается необработанное исключение, ломающее CI-гейт.\tОбернуть чтение jobs.json в try-except с возвратом понятной ошибки ростера.",
       "status": "open",
       "first_seen": "2026-11-25T09:20:08+01:00",
-      "last_seen": "2026-11-26T02:52:57+01:00",
+      "last_seen": "2026-11-26T07:14:03+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0859.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_cloud_audit_session.py_101:p1scriptscloudau",
@@ -707,13 +957,27 @@
       "ref": "scripts/laya_service.py:165",
       "file": "scripts/laya_service.py",
       "line": "165",
-      "claim": "P1\tscripts/laya_service.py:165\tПеренаправление stdout через io.StringIO и contextlib.redirect_stdout в многопоточной среде (ThreadingHTTPServer) при параллельных запросах может вызывать смешивание вывода.\tИзолировать контекст выполнения через потокобезопасные локальные хранилища (threading.local).",
+      "claim": "P1\tscripts/laya_service.py:165\tПеренаправление stdout через io.StringIO и contextlib.redirect_stdout в многопоточной среде при параллельных запросах вызывает смешивание вывода.\tИзолировать контекст выполнения через потокобезопасные локальные хранилища (threading.local).",
       "status": "open",
       "first_seen": "2026-11-25T09:20:08+01:00",
-      "last_seen": "2026-11-26T02:52:57+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-25-0859.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_laya_service.py_165:scriptslayaservi",
+      "severity": "P1",
+      "ref": "scripts/laya_service.py:165",
+      "file": "scripts/laya_service.py",
+      "line": "165",
+      "claim": "scripts/laya_service.py:165 — Непотокобезопасное перенаправление stdout через общий io.StringIO и contextlib.redirect_stdout, вызывающее смешивание логов при параллельных запросах.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T22:55:39+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:scripts_living_code_agent_wrapper.py_480-520:p1scriptslivingc",
@@ -865,6 +1129,34 @@
       "last_seen": "2026-11-24T01:18:24+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-24-0055.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_check_roster.py_102:p0scriptscheckro",
+      "severity": "P0",
+      "ref": "scripts/check_roster.py:102",
+      "file": "scripts/check_roster.py",
+      "line": "102",
+      "claim": "P0\tscripts/check_roster.py:102\tПадение чтения HERMES_JOBS (json.JSONDecodeError) в check() выбрасывает необработанное исключение, ломающее CI-гейт.\tОбернуть чтение jobs.json в try-except с возвратом понятной ошибки ростера.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
+      "not_seen_in_latest": true
+    },
+    {
+      "id": "audit:scripts_check_roster.py_102:scriptscheckrost",
+      "severity": "P0",
+      "ref": "scripts/check_roster.py:102",
+      "file": "scripts/check_roster.py",
+      "line": "102",
+      "claim": "scripts/check_roster.py:102 (P0) — Необработанный json.JSONDecodeError при чтении HERMES_JOBS, ломающий CI-гейт.",
+      "status": "open",
+      "first_seen": "2026-11-26T14:02:50+01:00",
+      "last_seen": "2026-11-26T14:02:50+01:00",
+      "fixed_at": null,
+      "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-26-1332.md",
       "not_seen_in_latest": true
     },
     {

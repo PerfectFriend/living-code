@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-11-24T03:46:03.698786+01:00",
+  "_generated": "2026-11-26T03:59:13.674394+01:00",
   "rotation": {
     "models": [
       "mistralai/mistral-large-4-1t-a52b"
@@ -142,7 +142,7 @@
     },
     "LV-model-sync": {
       "cron_id": "9b02899a0169",
-      "enabled": true,
+      "enabled": false,
       "no_agent": true,
       "script": "sync_models.sh",
       "model": "mistralai/mistral-large-4-1t-a52b",
@@ -376,6 +376,28 @@
       "enabled": true,
       "no_agent": true,
       "script": "wrappers/wrapper_night_musician.sh",
+      "model": null,
+      "provider": null,
+      "rotation": false,
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-agency-submit": {
+      "cron_id": "e9dbf8c51398",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_agency_submit.sh",
+      "model": null,
+      "provider": null,
+      "rotation": false,
+      "pinned": false,
+      "workdir": "/home/thomas/LivingCode"
+    },
+    "LV-agency-collect": {
+      "cron_id": "86cd98aed113",
+      "enabled": true,
+      "no_agent": true,
+      "script": "wrappers/wrapper_agency_collect.sh",
       "model": null,
       "provider": null,
       "rotation": false,
