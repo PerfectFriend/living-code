@@ -1,8 +1,8 @@
 {
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-27-0255.md",
-  "generated": "2026-11-27T03:16:44+01:00",
-  "report_mtime": "2026-11-27T03:16:44+01:00",
-  "findings_total": 4,
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-28-0039.md",
+  "generated": "2026-11-28T01:00:35+01:00",
+  "report_mtime": "2026-11-28T01:00:35+01:00",
+  "findings_total": 3,
   "by_severity": {
     "P0": 0,
     "P1": 0,
@@ -15,41 +15,32 @@
   },
   "confirmed_p0": 0,
   "status_counts": {
-    "confirmed": 2,
-    "line_mismatch": 2
+    "confirmed": 3
   },
   "findings": [
     {
-      "line_no": 22,
+      "line_no": 15,
       "severity": null,
-      "ref": "scripts/agency_hub.py:59",
-      "claim": "Потенциальный SSRF/MITM при подключении к Windows-хосту по незащищенному HTTP в сети Tailscale без строгой верификации (scripts/agency_hub.py:59).",
+      "ref": "meta_evolver.py:253",
+      "claim": "meta_evolver.py:253 — Архитектурные заглушки (unbuilt loops, цикл for analysis in []), из-за чего контур саморазвития требует ручного вмешательства.",
+      "status": "confirmed",
+      "detail": "совпало в строках 250-257: analysis"
+    },
+    {
+      "line_no": 17,
+      "severity": null,
+      "ref": "agency_hub.py:59",
+      "claim": "agency_hub.py:59 — Потенциальная уязвимость SSRF/MITM при подключении к Windows-хостам по незащищенному HTTP в сети Tailscale без строгой валидации.",
       "status": "confirmed",
       "detail": "совпало в строках 56-63: windows"
     },
     {
-      "line_no": 24,
-      "severity": null,
-      "ref": "scripts/artist_entry.py:53",
-      "claim": "Передача сырых текстовых промптов через GET-параметры в сторонние API без экранирования (scripts/artist_entry.py:53).",
-      "status": "line_mismatch",
-      "detail": "в строках 53-53 нет слов: scripts"
-    },
-    {
-      "line_no": 32,
+      "line_no": 19,
       "severity": null,
       "ref": "intake_pick.py:45",
-      "claim": "Неатомарная запись файлов состояний и леджеров (intake_pick.py:45), создающая риск повреждения данных при прерывании записи.",
-      "status": "line_mismatch",
-      "detail": "в строках 45-45 нет слов: —"
-    },
-    {
-      "line_no": 36,
-      "severity": null,
-      "ref": "meta_evolver.py:253",
-      "claim": "Наличие нереализованных циклов (например, for analysis in []: в meta_evolver.py:253), из-за чего контур автоматических улучшений частично требует ручного вмешательства.",
+      "claim": "intake_pick.py:45 — Отсутствие атомарной записи в ledger-файлах (intake_ledger.json), создающее риск повреждения данных при сбоях.",
       "status": "confirmed",
-      "detail": "совпало в строках 250-257: analysis"
+      "detail": "совпало в строках 42-49: ledger"
     }
   ]
 }

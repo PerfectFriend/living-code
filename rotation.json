@@ -94,9 +94,9 @@
   "premium_models": [
     "mistralai/mistral-large-4-1t-a52b",
     "stepfun-ai/step-5-preview",
-    "minimaxai/minimax-m3.1-flash",
-    "meta/muse-glimmer-30b-a3b"
+    "minimaxai/minimax-m3.1-flash"
   ],
+  "premium_models_note": "2026-11-27 инквизитор: meta/muse-glimmer-30b-a3b исключён — EOL на провайдере (HTTP 410 с 2026-11-24), давал rc=75 авто-ретрай каждые ~2 ч (Искатель 11:19/13:19/15:19)",
   "premium_roles": {},
   "switch_criteria": {
     "1_данные": "≥3 успешных прогона на каждую пару (роль×модель) в state/role_runs.jsonl",

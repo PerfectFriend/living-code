@@ -54,13 +54,13 @@
     "first_seen_at": null,
     "last_patched_at": "2026-11-15T02:10:05.769241+00:00",
     "last_reused_patch_generation": 2,
-    "last_used_at": "2026-11-27T02:04:13.951043+00:00",
+    "last_used_at": "2026-11-28T01:37:43.289695+00:00",
     "last_viewed_at": "2026-11-21T20:19:34.021741+00:00",
     "patch_count": 2,
     "patch_generation": 2,
     "pinned": false,
     "state": "active",
-    "use_count": 683,
+    "use_count": 709,
     "view_count": 63
   },
   "agent-swarm-cron-operations": {
@@ -80,7 +80,7 @@
     "view_count": 34
   },
   "android-app-modernization": {
-    "archived_at": null,
+    "archived_at": "2026-11-27T21:34:14.798388+00:00",
     "created_at": "2026-10-24T15:42:06.527798+00:00",
     "created_by": "agent",
     "first_seen_at": null,
@@ -91,7 +91,7 @@
     "patch_count": 27,
     "patch_generation": 27,
     "pinned": false,
-    "state": "stale",
+    "state": "archived",
     "use_count": 19,
     "view_count": 19
   },
@@ -187,7 +187,7 @@
     "patch_count": 19,
     "patch_generation": 19,
     "pinned": false,
-    "state": "active",
+    "state": "stale",
     "use_count": 11,
     "view_count": 11
   },
@@ -208,7 +208,7 @@
     "view_count": 8
   },
   "app-icon-design": {
-    "archived_at": null,
+    "archived_at": "2026-11-27T21:34:15.533518+00:00",
     "created_at": "2026-10-24T19:52:43.208144+00:00",
     "created_by": "agent",
     "first_seen_at": null,
@@ -219,7 +219,7 @@
     "patch_count": 2,
     "patch_generation": 2,
     "pinned": false,
-    "state": "stale",
+    "state": "archived",
     "use_count": 1,
     "view_count": 1
   },
@@ -230,14 +230,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-25T02:55:26.163074+00:00",
-    "last_viewed_at": "2026-11-25T02:55:26.157581+00:00",
+    "last_used_at": "2026-11-27T22:37:49.537114+00:00",
+    "last_viewed_at": "2026-11-27T22:37:49.529954+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 66,
-    "view_count": 66
+    "use_count": 70,
+    "view_count": 70
   },
   "audio-visualization-presets": {
     "archived_at": null,
@@ -246,13 +246,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T07:50:42.062418+00:00",
+    "last_used_at": "2026-11-27T07:50:23.308615+00:00",
     "last_viewed_at": null,
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 233,
+    "use_count": 239,
     "view_count": 0
   },
   "autonomous-ai-agents/godmode-coder": {
@@ -454,13 +454,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T07:57:41.783693+00:00",
+    "last_used_at": "2026-11-27T07:57:23.172843+00:00",
     "last_viewed_at": "2026-11-01T23:39:10.860766+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 230,
+    "use_count": 236,
     "view_count": 4
   },
   "capability-gap-audit": {
@@ -534,13 +534,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T07:57:41.147578+00:00",
+    "last_used_at": "2026-11-27T07:57:22.680657+00:00",
     "last_viewed_at": null,
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 226,
+    "use_count": 232,
     "view_count": 0
   },
   "cleanup-local-ai": {
@@ -555,7 +555,7 @@
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
-    "state": "active",
+    "state": "stale",
     "use_count": 3,
     "view_count": 3
   },
@@ -598,14 +598,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-11-21T01:24:25.488819+00:00",
     "last_reused_patch_generation": 18,
-    "last_used_at": "2026-11-27T00:23:46.342239+00:00",
-    "last_viewed_at": "2026-11-27T00:23:46.328909+00:00",
+    "last_used_at": "2026-11-28T02:24:25.058014+00:00",
+    "last_viewed_at": "2026-11-28T02:24:25.052226+00:00",
     "patch_count": 18,
     "patch_generation": 18,
     "pinned": false,
     "state": "active",
-    "use_count": 92,
-    "view_count": 92
+    "use_count": 106,
+    "view_count": 106
   },
   "codebase-inspection": {
     "archived_at": null,
@@ -630,13 +630,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T07:57:41.464107+00:00",
+    "last_used_at": "2026-11-27T07:57:22.943824+00:00",
     "last_viewed_at": "2026-10-03T16:23:42.114345+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 461,
+    "use_count": 473,
     "view_count": 1
   },
   "communication-preferences": {
@@ -662,14 +662,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T05:00:59.889329+00:00",
-    "last_viewed_at": "2026-11-26T05:00:59.875708+00:00",
+    "last_used_at": "2026-11-27T09:04:26.596888+00:00",
+    "last_viewed_at": "2026-11-27T09:04:26.580757+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 4,
-    "view_count": 4
+    "use_count": 5,
+    "view_count": 5
   },
   "curated-automation": {
     "archived_at": null,
@@ -816,7 +816,7 @@
     "view_count": 1
   },
   "expo-react-native-testing": {
-    "archived_at": null,
+    "archived_at": "2026-11-27T21:34:15.948060+00:00",
     "created_at": "2026-10-21T23:19:33.206192+00:00",
     "created_by": "agent",
     "first_seen_at": null,
@@ -827,7 +827,7 @@
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
-    "state": "stale",
+    "state": "archived",
     "use_count": 1,
     "view_count": 1
   },
@@ -870,13 +870,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T07:50:42.356417+00:00",
+    "last_used_at": "2026-11-27T07:50:23.643142+00:00",
     "last_viewed_at": "2026-11-04T02:41:01.640412+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 143,
+    "use_count": 149,
     "view_count": 3
   },
   "flash-drive-backup": {
@@ -896,7 +896,7 @@
     "view_count": 3
   },
   "flutter-app-testing": {
-    "archived_at": null,
+    "archived_at": "2026-11-27T21:34:16.455660+00:00",
     "created_at": "2026-10-01T20:53:20.929801+00:00",
     "created_by": "agent",
     "first_seen_at": null,
@@ -907,7 +907,7 @@
     "patch_count": 1,
     "patch_generation": 1,
     "pinned": false,
-    "state": "stale",
+    "state": "archived",
     "use_count": 2,
     "view_count": 2
   },
@@ -928,7 +928,7 @@
     "view_count": 2
   },
   "flutter-widget-testing": {
-    "archived_at": null,
+    "archived_at": "2026-11-27T21:34:16.963105+00:00",
     "created_at": "2026-10-01T14:37:36.906392+00:00",
     "created_by": "agent",
     "first_seen_at": null,
@@ -939,7 +939,7 @@
     "patch_count": 3,
     "patch_generation": 3,
     "pinned": false,
-    "state": "stale",
+    "state": "archived",
     "use_count": 5,
     "view_count": 5
   },
@@ -950,13 +950,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T07:57:42.130308+00:00",
+    "last_used_at": "2026-11-27T07:57:23.384006+00:00",
     "last_viewed_at": "2026-11-12T02:41:13.752770+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 227,
+    "use_count": 233,
     "view_count": 1
   },
   "frontend-update-workflow": {
@@ -1078,14 +1078,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-11-21T23:54:55.815648+00:00",
     "last_reused_patch_generation": 6,
-    "last_used_at": "2026-11-27T00:23:46.335795+00:00",
-    "last_viewed_at": "2026-11-27T00:23:46.321691+00:00",
+    "last_used_at": "2026-11-28T02:14:07.218313+00:00",
+    "last_viewed_at": "2026-11-28T02:14:07.200116+00:00",
     "patch_count": 6,
     "patch_generation": 6,
     "pinned": false,
     "state": "active",
-    "use_count": 80,
-    "view_count": 80
+    "use_count": 83,
+    "view_count": 83
   },
   "godmode-coder": {
     "archived_at": null,
@@ -1094,13 +1094,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-27T02:13:49.529085+00:00",
+    "last_used_at": "2026-11-28T02:13:43.282781+00:00",
     "last_viewed_at": "2026-11-08T08:11:19.624533+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 129,
+    "use_count": 130,
     "view_count": 71
   },
   "godmode-prism": {
@@ -1206,14 +1206,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-25T05:36:19.003187+00:00",
-    "last_viewed_at": "2026-11-25T05:36:18.995197+00:00",
+    "last_used_at": "2026-11-27T11:15:14.791952+00:00",
+    "last_viewed_at": "2026-11-27T11:15:14.772083+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 8,
-    "view_count": 8
+    "use_count": 9,
+    "view_count": 9
   },
   "hermes-agent": {
     "archived_at": null,
@@ -1350,14 +1350,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-11-20T04:18:43.311261+00:00",
     "last_reused_patch_generation": 44,
-    "last_used_at": "2026-11-26T17:32:15.551822+00:00",
-    "last_viewed_at": "2026-11-26T17:32:15.540587+00:00",
+    "last_used_at": "2026-11-27T17:52:05.789284+00:00",
+    "last_viewed_at": "2026-11-27T17:52:05.775193+00:00",
     "patch_count": 44,
     "patch_generation": 44,
     "pinned": false,
     "state": "active",
-    "use_count": 117,
-    "view_count": 117
+    "use_count": 119,
+    "view_count": 119
   },
   "hermes-llm-key-management": {
     "archived_at": null,
@@ -1622,14 +1622,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-11-25T18:12:27.156989+00:00",
     "last_reused_patch_generation": 115,
-    "last_used_at": "2026-11-27T02:26:34.727428+00:00",
-    "last_viewed_at": "2026-11-27T02:26:34.719695+00:00",
+    "last_used_at": "2026-11-28T02:24:25.042806+00:00",
+    "last_viewed_at": "2026-11-28T02:24:25.037066+00:00",
     "patch_count": 115,
     "patch_generation": 115,
     "pinned": false,
     "state": "active",
-    "use_count": 325,
-    "view_count": 325
+    "use_count": 361,
+    "view_count": 361
   },
   "living-code-plan-implementation": {
     "archived_at": null,
@@ -1638,14 +1638,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-11-04T07:00:56.056508+00:00",
     "last_reused_patch_generation": 3,
-    "last_used_at": "2026-11-27T00:22:10.931107+00:00",
-    "last_viewed_at": "2026-11-27T00:22:10.925110+00:00",
+    "last_used_at": "2026-11-28T02:13:19.209499+00:00",
+    "last_viewed_at": "2026-11-28T02:13:19.203410+00:00",
     "patch_count": 3,
     "patch_generation": 3,
     "pinned": false,
     "state": "active",
-    "use_count": 267,
-    "view_count": 267
+    "use_count": 287,
+    "view_count": 287
   },
   "living-code-repository-hygiene": {
     "archived_at": null,
@@ -1659,7 +1659,7 @@
     "patch_count": 3,
     "patch_generation": 3,
     "pinned": false,
-    "state": "stale",
+    "state": "active",
     "use_count": 6,
     "view_count": 6
   },
@@ -1668,16 +1668,16 @@
     "created_at": "2026-09-26T16:18:00.047100+00:00",
     "created_by": null,
     "first_seen_at": null,
-    "last_patched_at": "2026-11-26T17:12:42.844736+00:00",
-    "last_reused_patch_generation": 55,
-    "last_used_at": "2026-11-27T02:15:26.366889+00:00",
-    "last_viewed_at": "2026-11-27T02:15:26.343340+00:00",
-    "patch_count": 55,
-    "patch_generation": 55,
+    "last_patched_at": "2026-11-27T17:57:01.868147+00:00",
+    "last_reused_patch_generation": 58,
+    "last_used_at": "2026-11-28T02:14:07.205801+00:00",
+    "last_viewed_at": "2026-11-28T02:14:07.186492+00:00",
+    "patch_count": 58,
+    "patch_generation": 58,
     "pinned": false,
     "state": "active",
-    "use_count": 365,
-    "view_count": 365
+    "use_count": 405,
+    "view_count": 405
   },
   "llamacpp-tts-amd": {
     "archived_at": null,
@@ -1734,14 +1734,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-11-15T22:43:44.860979+00:00",
     "last_reused_patch_generation": 13,
-    "last_used_at": "2026-11-27T01:15:17.726730+00:00",
-    "last_viewed_at": "2026-11-27T01:15:17.715191+00:00",
+    "last_used_at": "2026-11-28T01:15:09.857649+00:00",
+    "last_viewed_at": "2026-11-28T01:15:09.846447+00:00",
     "patch_count": 13,
     "patch_generation": 13,
     "pinned": false,
     "state": "active",
-    "use_count": 85,
-    "view_count": 85
+    "use_count": 93,
+    "view_count": 93
   },
   "llm-key-pools": {
     "archived_at": null,
@@ -1835,7 +1835,7 @@
     "patch_count": 3,
     "patch_generation": 3,
     "pinned": false,
-    "state": "active",
+    "state": "stale",
     "use_count": 1,
     "view_count": 1
   },
@@ -1883,7 +1883,7 @@
     "patch_count": 4,
     "patch_generation": 4,
     "pinned": false,
-    "state": "stale",
+    "state": "active",
     "use_count": 2,
     "view_count": 2
   },
@@ -1910,13 +1910,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T07:57:42.357912+00:00",
+    "last_used_at": "2026-11-27T07:57:23.721137+00:00",
     "last_viewed_at": "2026-10-24T19:54:05.339946+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 134,
+    "use_count": 140,
     "view_count": 1
   },
   "master-fm-radio": {
@@ -2084,16 +2084,16 @@
     "created_at": "2026-11-09T06:30:53.376883+00:00",
     "created_by": "agent",
     "first_seen_at": null,
-    "last_patched_at": "2026-11-21T22:46:38.431958+00:00",
-    "last_reused_patch_generation": 154,
-    "last_used_at": "2026-11-21T22:37:17.140392+00:00",
-    "last_viewed_at": "2026-11-21T22:37:17.125013+00:00",
-    "patch_count": 155,
-    "patch_generation": 155,
+    "last_patched_at": "2026-11-28T00:45:49.233908+00:00",
+    "last_reused_patch_generation": 155,
+    "last_used_at": "2026-11-28T00:43:36.231513+00:00",
+    "last_viewed_at": "2026-11-28T00:43:36.222597+00:00",
+    "patch_count": 156,
+    "patch_generation": 156,
     "pinned": false,
     "state": "active",
-    "use_count": 78,
-    "view_count": 78
+    "use_count": 79,
+    "view_count": 79
   },
   "nftables-firewall-automation": {
     "archived_at": null,
@@ -2166,14 +2166,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-27T02:21:10.329744+00:00",
-    "last_viewed_at": "2026-11-27T02:21:10.321787+00:00",
+    "last_used_at": "2026-11-28T02:05:09.905611+00:00",
+    "last_viewed_at": "2026-11-28T02:05:09.894910+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 1558,
-    "view_count": 218
+    "use_count": 1606,
+    "view_count": 219
   },
   "obsidian-cli": {
     "archived_at": null,
@@ -2422,13 +2422,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T07:57:42.579514+00:00",
+    "last_used_at": "2026-11-27T07:57:23.942916+00:00",
     "last_viewed_at": null,
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 133,
+    "use_count": 139,
     "view_count": 0
   },
   "project-file-discovery": {
@@ -2614,14 +2614,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-11-03T23:11:19.859969+00:00",
     "last_reused_patch_generation": 1,
-    "last_used_at": "2026-11-27T01:41:09.315395+00:00",
-    "last_viewed_at": "2026-11-27T01:41:09.300654+00:00",
+    "last_used_at": "2026-11-27T21:38:18.566434+00:00",
+    "last_viewed_at": "2026-11-27T21:38:18.554557+00:00",
     "patch_count": 1,
     "patch_generation": 1,
     "pinned": false,
     "state": "active",
-    "use_count": 127,
-    "view_count": 127
+    "use_count": 143,
+    "view_count": 143
   },
   "refactoring-practices": {
     "archived_at": null,
@@ -2640,7 +2640,7 @@
     "view_count": 11
   },
   "remote-windows-build-host": {
-    "archived_at": null,
+    "archived_at": "2026-11-27T21:34:17.840813+00:00",
     "created_at": "2026-09-27T22:36:24.353194+00:00",
     "created_by": "agent",
     "first_seen_at": null,
@@ -2651,7 +2651,7 @@
     "patch_count": 1,
     "patch_generation": 1,
     "pinned": false,
-    "state": "stale",
+    "state": "archived",
     "use_count": 2,
     "view_count": 2
   },
@@ -2683,7 +2683,7 @@
     "patch_count": 9,
     "patch_generation": 9,
     "pinned": false,
-    "state": "stale",
+    "state": "active",
     "use_count": 7,
     "view_count": 7
   },
@@ -2875,7 +2875,7 @@
     "patch_count": 7,
     "patch_generation": 7,
     "pinned": false,
-    "state": "active",
+    "state": "stale",
     "use_count": 8,
     "view_count": 8
   },
@@ -3110,13 +3110,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T07:50:41.607681+00:00",
+    "last_used_at": "2026-11-27T07:50:22.840189+00:00",
     "last_viewed_at": "2026-11-23T21:27:36.974875+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 234,
+    "use_count": 240,
     "view_count": 1
   },
   "suno-playlist-downloader": {
@@ -3131,7 +3131,7 @@
     "patch_count": 1,
     "patch_generation": 1,
     "pinned": false,
-    "state": "stale",
+    "state": "active",
     "use_count": 4,
     "view_count": 4
   },
@@ -3142,13 +3142,13 @@
     "first_seen_at": null,
     "last_patched_at": "2026-10-01T22:30:32.612408+00:00",
     "last_reused_patch_generation": 3,
-    "last_used_at": "2026-11-26T23:43:49.794019+00:00",
+    "last_used_at": "2026-11-27T23:43:41.889767+00:00",
     "last_viewed_at": "2026-11-02T23:35:31.555390+00:00",
     "patch_count": 3,
     "patch_generation": 3,
     "pinned": false,
     "state": "active",
-    "use_count": 356,
+    "use_count": 364,
     "view_count": 18
   },
   "superguard-api-development": {
@@ -3414,14 +3414,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T23:01:17.119920+00:00",
-    "last_viewed_at": "2026-11-26T23:01:17.107577+00:00",
+    "last_used_at": "2026-11-28T02:13:18.467847+00:00",
+    "last_viewed_at": "2026-11-28T02:13:18.462024+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 275,
-    "view_count": 275
+    "use_count": 283,
+    "view_count": 283
   },
   "superpowers:using-git-worktrees": {
     "archived_at": null,
@@ -3510,13 +3510,13 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T23:43:50.273849+00:00",
+    "last_used_at": "2026-11-27T23:43:42.119293+00:00",
     "last_viewed_at": "2026-11-26T21:31:30.154138+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 319,
+    "use_count": 327,
     "view_count": 16
   },
   "systemd-autostart-management": {
@@ -3627,7 +3627,7 @@
     "patch_count": 4,
     "patch_generation": 4,
     "pinned": false,
-    "state": "active",
+    "state": "stale",
     "use_count": 8,
     "view_count": 8
   },
@@ -3942,14 +3942,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-10-02T18:07:15.330307+00:00",
     "last_reused_patch_generation": 6,
-    "last_used_at": "2026-11-27T00:26:12.603380+00:00",
-    "last_viewed_at": "2026-11-27T00:26:12.592150+00:00",
+    "last_used_at": "2026-11-28T00:52:05.447310+00:00",
+    "last_viewed_at": "2026-11-28T00:52:05.435460+00:00",
     "patch_count": 6,
     "patch_generation": 6,
     "pinned": false,
     "state": "active",
-    "use_count": 179,
-    "view_count": 71
+    "use_count": 189,
+    "view_count": 81
   },
   "web-search-fallbacks": {
     "archived_at": null,
@@ -3958,14 +3958,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-27T00:26:12.597485+00:00",
-    "last_viewed_at": "2026-11-27T00:26:12.585144+00:00",
+    "last_used_at": "2026-11-28T00:52:05.441245+00:00",
+    "last_viewed_at": "2026-11-28T00:52:05.427447+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 25,
-    "view_count": 25
+    "use_count": 31,
+    "view_count": 31
   },
   "web-search-via-terminal": {
     "archived_at": null,
@@ -3974,14 +3974,14 @@
     "first_seen_at": null,
     "last_patched_at": null,
     "last_reused_patch_generation": 0,
-    "last_used_at": "2026-11-26T14:45:05.415433+00:00",
-    "last_viewed_at": "2026-11-26T14:45:05.408076+00:00",
+    "last_used_at": "2026-11-27T09:04:26.591487+00:00",
+    "last_viewed_at": "2026-11-27T09:04:26.574882+00:00",
     "patch_count": 0,
     "patch_generation": 0,
     "pinned": false,
     "state": "active",
-    "use_count": 6,
-    "view_count": 6
+    "use_count": 7,
+    "view_count": 7
   },
   "web/blocked-page-recovery": {
     "archived_at": null,
@@ -4038,14 +4038,14 @@
     "first_seen_at": null,
     "last_patched_at": "2026-11-10T05:38:41.446666+00:00",
     "last_reused_patch_generation": 3,
-    "last_used_at": "2026-11-27T01:41:09.321093+00:00",
-    "last_viewed_at": "2026-11-27T01:41:09.308936+00:00",
+    "last_used_at": "2026-11-27T21:38:18.572482+00:00",
+    "last_viewed_at": "2026-11-27T21:38:18.560656+00:00",
     "patch_count": 3,
     "patch_generation": 3,
     "pinned": false,
     "state": "active",
-    "use_count": 132,
-    "view_count": 132
+    "use_count": 148,
+    "view_count": 148
   },
   "xtts-v2-rocm-fix": {
     "archived_at": null,
