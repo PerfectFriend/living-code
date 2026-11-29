@@ -23,8 +23,9 @@ def _plan_completion(plan: Path) -> tuple[int, str]:
         txt = plan.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return 0, "нет PLAN.md"
-    done = len(re.findall(r"^\s*[-*]\s*\[[xX✓✅]\]", txt, re.M))
-    todo = len(re.findall(r"^\s*[-*]\s*\[\s?\]", txt, re.M))
+    # чекбоксы бывают двух форматов: markdown '- [ ]' и нумерованные '126. [ ]' (Project2)
+    done = len(re.findall(r"^\s*(?:[-*]|\d+\.)\s*\[[xX✓✅]\]", txt, re.M))
+    todo = len(re.findall(r"^\s*(?:[-*]|\d+\.)\s*\[\s?\]", txt, re.M))
     total = done + todo
     if total == 0:
         return 0, "в PLAN.md нет чекбоксов"

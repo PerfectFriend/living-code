@@ -29,15 +29,15 @@
       "schedule_display": "0 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 37
+        "completed": 38
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-15T23:03:31.175711+02:00",
-      "next_run_at": "2026-11-29T03:00:00+01:00",
-      "last_run_at": "2026-11-28T03:00:42.069662+01:00",
+      "next_run_at": "2026-11-30T03:00:00+01:00",
+      "last_run_at": "2026-11-29T03:00:54.793281+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -48,9 +48,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:00:00+01:00",
-        "dispatched_at": "2026-11-28T03:00:40.643522+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:00:00+01:00",
+        "dispatched_at": "2026-11-29T03:00:53.604773+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       }
     },
@@ -82,15 +82,15 @@
       "schedule_display": "20 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 161
+        "completed": 166
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-15T23:03:51.010796+02:00",
-      "next_run_at": "2026-11-28T04:20:00+01:00",
-      "last_run_at": "2026-11-28T00:20:42.369528+01:00",
+      "next_run_at": "2026-11-29T04:20:00+01:00",
+      "last_run_at": "2026-11-29T00:20:03.450645+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -101,9 +101,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T00:20:00+01:00",
-        "dispatched_at": "2026-11-28T00:20:40.645708+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T00:20:00+01:00",
+        "dispatched_at": "2026-11-29T00:20:01.459721+01:00",
+        "lateness_seconds": 1.5,
         "kind": "on_time"
       },
       "last_failure": {
@@ -136,15 +136,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 2638
+        "completed": 2673
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T20:13:05.159530+02:00",
-      "next_run_at": "2026-11-28T04:00:00+01:00",
-      "last_run_at": "2026-11-28T03:00:43.824562+01:00",
+      "next_run_at": "2026-11-29T04:00:00+01:00",
+      "last_run_at": "2026-11-29T03:00:56.619430+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -153,14 +153,14 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.hermes/scripts",
       "fire_claim": {
-        "at": "2026-11-28T03:30:42.213610+01:00",
-        "by": "cathedral:2880:f812bec93faa46de937db53911a936b9"
+        "at": "2026-11-29T03:30:54.612779+01:00",
+        "by": "cathedral:2918:b4ecd4e9ae2043f2aca82d21c3318d95"
       },
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:30:00+01:00",
-        "dispatched_at": "2026-11-28T03:30:40.646136+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:30:00+01:00",
+        "dispatched_at": "2026-11-29T03:30:53.606999+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "last_failure": {
@@ -200,36 +200,36 @@
       "schedule_display": "57 3-8 * * *",
       "repeat": {
         "times": null,
-        "completed": 263
+        "completed": 270
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.157351+02:00",
-      "next_run_at": "2026-11-28T03:57:00+01:00",
-      "last_run_at": "2026-11-27T09:01:58.252375+01:00",
-      "last_status": "delivery_failed",
+      "next_run_at": "2026-11-29T03:57:00+01:00",
+      "last_run_at": "2026-11-28T09:05:47.038811+01:00",
+      "last_status": "ok",
       "last_error": null,
-      "last_delivery_error": "live adapter send failed: flood_control:524.0; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:524.0; standalone send to telegram:-1004431090317:252 timed out after 60.0294s (the send may still be in flight)",
-      "deliver": "telegram:-1004431090317:252",
+      "last_delivery_error": null,
+      "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-27T08:57:00+01:00",
-        "dispatched_at": "2026-11-27T08:57:21.467469+01:00",
-        "lateness_seconds": 21.5,
+        "scheduled_at": "2026-11-28T08:57:00+01:00",
+        "dispatched_at": "2026-11-28T08:57:40.687582+01:00",
+        "lateness_seconds": 40.7,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-25T08:09:15.833907+01:00",
-        "detail": "Restart-safe cron worker exited with status 1 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown."
+        "at": "2026-11-28T09:05:46.999893+01:00",
+        "detail": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/ebdac03672832029c5ba69b7075f89b6066243b09da50e2ddb61da7942c1e570.json: Gateway connection failed; no local fallback"
       },
       "canonical_completions": [
-        "e3915724b32642b0b01652743e9bf484"
+        "f43dc65c8c7843069ee0a992c8cc5535"
       ],
       "failure_deliver": "telegram:-1004431090317:252",
       "last_delivery_reached_none": null
@@ -264,36 +264,36 @@
       "schedule_display": "50 3-8 * * *",
       "repeat": {
         "times": null,
-        "completed": 272
+        "completed": 279
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:37.191225+02:00",
-      "next_run_at": "2026-11-28T03:50:00+01:00",
-      "last_run_at": "2026-11-27T08:55:42.470691+01:00",
-      "last_status": "delivery_failed",
+      "next_run_at": "2026-11-29T03:50:00+01:00",
+      "last_run_at": "2026-11-28T09:06:40.810890+01:00",
+      "last_status": "ok",
       "last_error": null,
-      "last_delivery_error": "media send failed for /home/thomas/LivingCode/reports/musician-20261127-0850.md: flood_control:900.0 (target telegram:-1004431090317:252)",
-      "deliver": "telegram:-1004431090317:252",
+      "last_delivery_error": null,
+      "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-27T08:50:00+01:00",
-        "dispatched_at": "2026-11-27T08:50:21.465076+01:00",
-        "lateness_seconds": 21.5,
+        "scheduled_at": "2026-11-28T08:50:00+01:00",
+        "dispatched_at": "2026-11-28T08:50:40.652054+01:00",
+        "lateness_seconds": 40.7,
         "kind": "on_time"
       },
       "canonical_completions": [
-        "40c98f460edf4d0e95a58f97f31461e1"
+        "4d5b90144d1241eca49909e341e58032"
       ],
       "last_failure": {
-        "at": "2026-11-24T08:50:27.007766+01:00",
-        "detail": "RuntimeError: Hermes can't reach the model provider. You may be offline. Check your internet connection and try again."
+        "at": "2026-11-28T09:01:01.294623+01:00",
+        "detail": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/dd3470bd045a41b6a6d95e25676e77bb2c9103239b80d7ae7fc5653f32a9f331.json: Gateway connection failed; no local fallback"
       },
       "failure_deliver": "telegram:-1004431090317:252",
       "last_delivery_reached_none": null
@@ -327,14 +327,14 @@
       "schedule_display": "37 */2 * * *",
       "repeat": {
         "times": null,
-        "completed": 484
+        "completed": 492
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.215661+02:00",
-      "last_run_at": "2026-11-28T03:04:05.077186+01:00",
+      "last_run_at": "2026-11-29T03:04:17.766549+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -343,17 +343,17 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "failure_streak": 0,
-      "next_run_at": "2026-11-28T04:37:00+01:00",
+      "next_run_at": "2026-11-29T04:37:00+01:00",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T02:37:00+01:00",
-        "dispatched_at": "2026-11-28T02:37:40.646458+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T02:37:00+01:00",
+        "dispatched_at": "2026-11-29T02:37:53.608827+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-27T21:23:08.030289+01:00",
-        "detail": "Script exited with code 124\nstdout:\n🔄 Ротация моделей: роль «Искатель» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'meta/muse-glimmer-30b', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 2700s\nAttempt 1/9: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=1583s\nRunning (timeout 1583s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_253038_14825648131660.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 1117s бюджета).\nAttempt 2/9: model=stepfun-ai/step-5-preview, provider=nvidia, timeout=634s\nRunning (timeout 634s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model stepfun-ai/step-5-preview --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_253038_16408671108373.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 483s бюджета).\nAttempt 3/9: model=minimaxai/minimax-m3.1-flash, provider=nvidia, timeout=300s\nRunning (timeout 300s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model minimaxai/minimax-m3.1-flash --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_253038_17042695070472.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 183s бюджета).\nAttempt 4/9: model=meta/muse-glimmer-30b, provider=nvidia, timeout=122s\nRunning (timeout 122s, skills=['note-taking/obsidian', 'agent-r"
+        "at": "2026-11-28T21:21:03.986157+01:00",
+        "detail": "Script exited with code 78\nstdout:\n🔄 Ротация моделей: роль «Искатель» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 2700s\nAttempt 1/8: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=1583s\nRunning (timeout 1583s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_142430_8167485917862.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 1117s бюджета).\nAttempt 2/8: model=stepfun-ai/step-5-preview, provider=nvidia, timeout=634s\nRunning (timeout 634s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model stepfun-ai/step-5-preview --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_142430_9750510419635.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 483s бюджета).\nAttempt 3/8: model=minimaxai/minimax-m3.1-flash, provider=nvidia, timeout=300s\nRunning (timeout 300s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default -z <prompt> --model minimaxai/minimax-m3.1-flash --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_142430_10384534781480.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 183s бюджета).\nAttempt 4/8: model=upstage/solar-mini4:free, provider=nous, timeout=122s\nRunning (timeout 122s, skills=['note-taking/obsidian', 'agent-reach']): hermes -p default "
       },
       "failure_deliver": "telegram:-1004431090317:252",
       "last_delivery_reached_none": null
@@ -381,39 +381,39 @@
       "context_from": null,
       "schedule": {
         "kind": "cron",
-        "expr": "13 */2 * * *",
-        "display": "13 */2 * * *"
+        "expr": "47 */2 * * *",
+        "display": "47 */2 * * *"
       },
-      "schedule_display": "13 */2 * * *",
+      "schedule_display": "47 */2 * * *",
       "repeat": {
         "times": null,
-        "completed": 539
+        "completed": 548
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:06:51.251514+02:00",
-      "last_run_at": "2026-11-28T03:12:29.125288+01:00",
-      "last_status": "ok",
-      "last_error": null,
+      "last_run_at": "2026-11-29T03:17:42.482720+01:00",
+      "last_status": "error",
+      "last_error": "Script exited with code 78\nstdout:\n🔄 Ротация моделей: роль «Профессор» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 900s\nAttempt 1/8: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=503s\nRunning (timeout 503s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_81320_5241687586053.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 397s бюджета).\nAttempt 2/8: model=stepfun-ai/step-5-preview, provider=nvidia, timeout=300s\nRunning (timeout 300s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model stepfun-ai/step-5-preview --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_81320_5744708561833.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
       "last_delivery_error": null,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "failure_streak": 0,
-      "next_run_at": "2026-11-28T04:13:00+01:00",
+      "failure_streak": 1,
+      "next_run_at": "2026-11-29T04:47:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T02:13:00+01:00",
-        "dispatched_at": "2026-11-28T02:13:40.645115+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T02:47:00+01:00",
+        "dispatched_at": "2026-11-29T02:47:53.605695+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "fire_claim": null,
       "last_failure": {
-        "at": "2026-11-28T02:28:06.757970+01:00",
-        "detail": "Script exited with code 78\nstdout:\n🔄 Ротация моделей: роль «Профессор» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 900s\nAttempt 1/8: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=503s\nRunning (timeout 503s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_578649_34985635797100.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-29T03:17:42.482720+01:00",
+        "detail": "Script exited with code 78\nstdout:\n🔄 Ротация моделей: роль «Профессор» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 900s\nAttempt 1/8: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=503s\nRunning (timeout 503s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_81320_5241687586053.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 397s бюджета).\nAttempt 2/8: model=stepfun-ai/step-5-preview, provider=nvidia, timeout=300s\nRunning (timeout 300s, skills=['note-taking/obsidian']): hermes -p default -z <prompt> --model stepfun-ai/step-5-preview --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_81320_5744708561833.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
       "failure_deliver": "telegram:-1004431090317:252",
       "last_delivery_reached_none": null
@@ -446,36 +446,36 @@
       "schedule_display": "43 */3 * * *",
       "repeat": {
         "times": null,
-        "completed": 372
+        "completed": 381
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.553895+02:00",
-      "next_run_at": "2026-11-28T03:43:00+01:00",
-      "last_run_at": "2026-11-28T01:34:48.858327+01:00",
+      "next_run_at": "2026-11-29T03:43:00+01:00",
+      "last_run_at": "2026-11-29T01:27:30.914872+01:00",
       "last_status": "error",
-      "last_error": "RuntimeError: Provider has been unresponsive (no response received) for 6 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.",
-      "last_delivery_error": null,
+      "last_error": "interrupted",
+      "last_delivery_error": "live adapter send failed: flood_control:91.46905128356957; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:91.46905128356957; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
       "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
-      "failure_streak": 5,
+      "failure_streak": 2,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T00:43:00+01:00",
-        "dispatched_at": "2026-11-28T00:43:40.648758+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T00:43:00+01:00",
+        "dispatched_at": "2026-11-29T00:43:01.465541+01:00",
+        "lateness_seconds": 1.5,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-28T01:34:48.858327+01:00",
-        "detail": "RuntimeError: Provider has been unresponsive (no response received) for 6 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry."
+        "at": "2026-11-29T01:27:30.914872+01:00",
+        "detail": "interrupted"
       },
       "canonical_completions": [
-        "f2a58b6721ed47bcb7e82a9599711462"
+        "7daddba899084666b351304546e09d67"
       ],
       "failure_deliver": "telegram:-1004431090317:252",
       "last_delivery_reached_none": null
@@ -507,39 +507,39 @@
       "schedule_display": "13 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 244
+        "completed": 245
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:07:05.587162+02:00",
-      "next_run_at": "2026-11-29T03:13:00+01:00",
-      "last_run_at": "2026-11-27T04:01:51.249818+01:00",
+      "next_run_at": "2026-11-30T03:13:00+01:00",
+      "last_run_at": "2026-11-28T04:13:46.775156+01:00",
       "last_status": "error",
       "last_error": "RuntimeError: Provider has been unresponsive (no response received) for 6 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry.",
-      "last_delivery_error": "live adapter send failed: flood_control:348.0; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:348.0; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
+      "last_delivery_error": "live adapter send failed: flood_control:840.0; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:840.0; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
       "deliver": "telegram:-1004431090317:252",
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": {
-        "at": "2026-11-28T03:29:42.679164+01:00",
-        "by": "cathedral:2880:14db85dd4bac492794a1433e601fd41b"
+        "at": "2026-11-29T03:30:54.734107+01:00",
+        "by": "cathedral:2918:4b517b1ba77745ab9172ec8102c397fb"
       },
-      "failure_streak": 3,
+      "failure_streak": 4,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:13:00+01:00",
-        "dispatched_at": "2026-11-28T03:13:40.666895+01:00",
-        "lateness_seconds": 40.7,
+        "scheduled_at": "2026-11-29T03:13:00+01:00",
+        "dispatched_at": "2026-11-29T03:13:53.605845+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "last_failure": {
-        "at": "2026-11-27T04:01:51.249818+01:00",
+        "at": "2026-11-28T04:13:46.775156+01:00",
         "detail": "RuntimeError: Provider has been unresponsive (no response received) for 6 consecutive stale attempts — aborting this call to avoid an indefinite stall. Switch models or start a new session, then retry."
       },
       "canonical_completions": [
-        "97229c61b5d6450482a79e6613713808"
+        "d84b4f1c0cc446b5966b9bf25b6c96d6"
       ],
       "failure_deliver": "telegram:-1004431090317:252"
     },
@@ -568,15 +568,15 @@
       "schedule_display": "40 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 183
+        "completed": 188
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-16T23:27:51.275820+02:00",
-      "next_run_at": "2026-11-28T04:40:00+01:00",
-      "last_run_at": "2026-11-28T00:40:41.798515+01:00",
+      "next_run_at": "2026-11-29T04:40:00+01:00",
+      "last_run_at": "2026-11-29T00:40:03.660175+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -587,9 +587,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T00:40:00+01:00",
-        "dispatched_at": "2026-11-28T00:40:40.650206+01:00",
-        "lateness_seconds": 40.7,
+        "scheduled_at": "2026-11-29T00:40:00+01:00",
+        "dispatched_at": "2026-11-29T00:40:01.469109+01:00",
+        "lateness_seconds": 1.5,
         "kind": "on_time"
       }
     },
@@ -618,15 +618,15 @@
       "schedule_display": "*/30 * * * *",
       "repeat": {
         "times": null,
-        "completed": 875
+        "completed": 910
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T00:47:18.098461+02:00",
-      "next_run_at": "2026-11-28T04:00:00+01:00",
-      "last_run_at": "2026-11-28T03:00:42.250828+01:00",
+      "next_run_at": "2026-11-29T04:00:00+01:00",
+      "last_run_at": "2026-11-29T03:00:55.112615+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -635,14 +635,14 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.hermes/scripts",
       "fire_claim": {
-        "at": "2026-11-28T03:30:42.320460+01:00",
-        "by": "cathedral:2880:52cc89faa47047f08ef972a5db3c5bd9"
+        "at": "2026-11-29T03:30:54.566704+01:00",
+        "by": "cathedral:2918:0e7b7bc4dcd147c2870fb57a736ed0f3"
       },
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:30:00+01:00",
-        "dispatched_at": "2026-11-28T03:30:40.646136+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:30:00+01:00",
+        "dispatched_at": "2026-11-29T03:30:53.606999+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "last_failure": {
@@ -730,15 +730,15 @@
       "schedule_display": "0 */3 * * *",
       "repeat": {
         "times": null,
-        "completed": 13361
+        "completed": 13368
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-08-17T12:57:02.051323+02:00",
-      "next_run_at": "2026-11-28T06:00:00+01:00",
-      "last_run_at": "2026-11-28T03:00:42.932771+01:00",
+      "next_run_at": "2026-11-29T06:00:00+01:00",
+      "last_run_at": "2026-11-29T03:00:55.870497+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -749,9 +749,9 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:00:00+01:00",
-        "dispatched_at": "2026-11-28T03:00:40.643522+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:00:00+01:00",
+        "dispatched_at": "2026-11-29T03:00:53.604773+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "last_failure": {
@@ -782,15 +782,15 @@
       "schedule_display": "30 3 * * *",
       "repeat": {
         "times": null,
-        "completed": 25
+        "completed": 26
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-09-26T02:55:24.419482+02:00",
-      "next_run_at": "2026-11-29T03:30:00+01:00",
-      "last_run_at": "2026-11-27T03:30:52.160823+01:00",
+      "next_run_at": "2026-11-30T03:30:00+01:00",
+      "last_run_at": "2026-11-28T03:30:49.910475+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -804,14 +804,14 @@
       "model_snapshot": "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "provider_snapshot": "nvidia",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:30:00+01:00",
-        "dispatched_at": "2026-11-28T03:30:40.646136+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:30:00+01:00",
+        "dispatched_at": "2026-11-29T03:30:53.606999+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "fire_claim": {
-        "at": "2026-11-28T03:30:42.262476+01:00",
-        "by": "cathedral:2880:483d36a5c2c24dfea0e1865267a57f6a"
+        "at": "2026-11-29T03:30:54.671307+01:00",
+        "by": "cathedral:2918:b2b630e5aae74b8595a2cdcb353f0ce6"
       },
       "last_failure": {
         "at": "2026-11-03T03:32:04.152221+01:00",
@@ -847,7 +847,7 @@
       "schedule_display": "0 0-23/4 * * *",
       "repeat": {
         "times": null,
-        "completed": 184
+        "completed": 189
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -855,15 +855,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project1",
-      "next_run_at": "2026-11-28T04:00:00+01:00",
+      "next_run_at": "2026-11-29T04:00:00+01:00",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T00:00:00+01:00",
-        "dispatched_at": "2026-11-28T00:00:40.643136+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T00:00:00+01:00",
+        "dispatched_at": "2026-11-29T00:00:01.458655+01:00",
+        "lateness_seconds": 1.5,
         "kind": "on_time"
       },
-      "last_run_at": "2026-11-28T00:12:05.072347+01:00",
+      "last_run_at": "2026-11-29T00:11:26.065611+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -906,7 +906,7 @@
       "schedule_display": "0 1-23/4 * * *",
       "repeat": {
         "times": null,
-        "completed": 164
+        "completed": 169
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -914,15 +914,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project2",
-      "next_run_at": "2026-11-28T05:00:00+01:00",
+      "next_run_at": "2026-11-29T05:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T01:00:00+01:00",
-        "dispatched_at": "2026-11-28T01:00:40.644282+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T01:00:00+01:00",
+        "dispatched_at": "2026-11-29T01:00:01.480850+01:00",
+        "lateness_seconds": 1.5,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-28T01:20:07.018430+01:00",
+      "last_run_at": "2026-11-29T01:19:29.528714+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -965,7 +965,7 @@
       "schedule_display": "0 2-23/4 * * *",
       "repeat": {
         "times": null,
-        "completed": 161
+        "completed": 166
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -973,15 +973,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project3",
-      "next_run_at": "2026-11-28T06:00:00+01:00",
+      "next_run_at": "2026-11-29T06:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T02:00:00+01:00",
-        "dispatched_at": "2026-11-28T02:00:40.645860+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T02:00:00+01:00",
+        "dispatched_at": "2026-11-29T02:00:53.604835+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-28T02:12:05.167173+01:00",
+      "last_run_at": "2026-11-29T02:12:18.014422+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1024,7 +1024,7 @@
       "schedule_display": "0 3-23/4 * * *",
       "repeat": {
         "times": null,
-        "completed": 164
+        "completed": 169
       },
       "enabled": true,
       "created_at": "2026-08-16T23:06:14.132681+02:00",
@@ -1032,15 +1032,15 @@
       "origin": null,
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/Project4",
-      "next_run_at": "2026-11-28T07:00:00+01:00",
+      "next_run_at": "2026-11-29T07:00:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:00:00+01:00",
-        "dispatched_at": "2026-11-28T03:00:40.643522+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:00:00+01:00",
+        "dispatched_at": "2026-11-29T03:00:53.604773+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-28T03:20:07.127553+01:00",
+      "last_run_at": "2026-11-29T03:20:20.116919+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1081,15 +1081,15 @@
       "schedule_display": "7 * * * *",
       "repeat": {
         "times": null,
-        "completed": 536
+        "completed": 554
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T00:00:00+01:00",
-      "next_run_at": "2026-11-28T04:07:00+01:00",
-      "last_run_at": "2026-11-28T03:07:42.350568+01:00",
+      "next_run_at": "2026-11-29T04:07:00+01:00",
+      "last_run_at": "2026-11-29T03:07:55.164280+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1100,9 +1100,9 @@
       "fire_claim": null,
       "failure_streak": 0,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:07:00+01:00",
-        "dispatched_at": "2026-11-28T03:07:40.643973+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:07:00+01:00",
+        "dispatched_at": "2026-11-29T03:07:53.605811+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "run_claim": null,
@@ -1134,15 +1134,15 @@
       "schedule_display": "49 */6 * * *",
       "repeat": {
         "times": null,
-        "completed": 48
+        "completed": 52
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T07:42:23.985131+01:00",
-      "next_run_at": "2026-11-28T06:49:00+01:00",
-      "last_run_at": "2026-11-28T00:59:06.931247+01:00",
+      "next_run_at": "2026-11-29T06:49:00+01:00",
+      "last_run_at": "2026-11-29T00:58:30.744682+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1161,9 +1161,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/orchestration",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T00:49:00+01:00",
-        "dispatched_at": "2026-11-28T00:49:40.643743+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T00:49:00+01:00",
+        "dispatched_at": "2026-11-29T00:49:01.471420+01:00",
+        "lateness_seconds": 1.5,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -1248,15 +1248,15 @@
       "schedule_display": "50 */4 * * *",
       "repeat": {
         "times": null,
-        "completed": 75
+        "completed": 80
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T07:42:25.275603+01:00",
-      "next_run_at": "2026-11-28T04:50:00+01:00",
-      "last_run_at": "2026-11-28T00:50:41.636512+01:00",
+      "next_run_at": "2026-11-29T04:50:00+01:00",
+      "last_run_at": "2026-11-29T00:50:03.969643+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1278,9 +1278,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/orchestration",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T00:50:00+01:00",
-        "dispatched_at": "2026-11-28T00:50:40.644461+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T00:50:00+01:00",
+        "dispatched_at": "2026-11-29T00:50:01.485190+01:00",
+        "lateness_seconds": 1.5,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -1310,25 +1310,25 @@
       "schedule_display": "every 120m",
       "repeat": {
         "times": null,
-        "completed": 150
+        "completed": 159
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T22:29:43.164130+01:00",
-      "next_run_at": "2026-11-28T04:23:28.605175+01:00",
-      "last_run_at": "2026-11-28T02:23:28.605175+01:00",
-      "last_status": "delivery_failed",
+      "next_run_at": "2026-11-29T04:48:22.551734+01:00",
+      "last_run_at": "2026-11-29T02:48:22.551734+01:00",
+      "last_status": "ok",
       "last_error": null,
-      "last_delivery_error": "live adapter send to telegram:-1004431090317:252 delivered 1 of 2 chunks, then failed: flood_control:900.0",
+      "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-26T10:38:04.107407+01:00",
-        "detail": "RuntimeError: Connection to the provider timed out before it was established (check the base_url and network path)"
+        "at": "2026-11-28T09:00:00.181312+01:00",
+        "detail": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/b0340957cef33286dc128e42c83d62d30989c89ae82d8b59a32826c1212fbe67.json: Gateway connection failed; no local fallback"
       },
       "failure_streak": 0,
-      "deliver": "telegram:-1004431090317:252",
+      "deliver": "local",
       "origin": {
         "platform": "local",
         "chat_id": "local-ac5c4de55423a4490f4bf1ec5387cbab3097a650a649fc5c0ec654e7481c68f3",
@@ -1340,14 +1340,14 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.w420",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T01:50:07.012865+01:00",
-        "dispatched_at": "2026-11-28T01:50:40.666743+01:00",
-        "lateness_seconds": 33.7,
+        "scheduled_at": "2026-11-29T02:41:11.148199+01:00",
+        "dispatched_at": "2026-11-29T02:41:53.602459+01:00",
+        "lateness_seconds": 42.5,
         "kind": "on_time"
       },
       "fire_claim": null,
       "canonical_completions": [
-        "bc0ab641b5994450a4e3c2cb37ec7b67"
+        "de5a3c9805a94da08429ccc8b995d201"
       ]
     },
     {
@@ -1373,25 +1373,25 @@
       "schedule_display": "every day at 9am",
       "repeat": {
         "times": null,
-        "completed": 16
+        "completed": 18
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T22:29:43.192344+01:00",
-      "next_run_at": "2026-11-28T09:00:00+01:00",
-      "last_run_at": "2026-11-27T09:06:20.998127+01:00",
-      "last_status": "delivery_failed",
+      "next_run_at": "2026-11-29T09:00:00+01:00",
+      "last_run_at": "2026-11-28T09:06:40.699063+01:00",
+      "last_status": "ok",
       "last_error": null,
-      "last_delivery_error": "live adapter send failed: flood_control:37.84681215300225; live adapter delivery to telegram:-1004431090317:252 failed: flood_control:37.84681215300225; standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
+      "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-24T09:05:15.112086+01:00",
-        "detail": "RuntimeError: Hermes can't reach the model provider. You may be offline. Check your internet connection and try again."
+        "at": "2026-11-28T09:04:46.642216+01:00",
+        "detail": "Cron execution unverified; reconcile /home/thomas/.hermes/cron/admissions/7475d072816e1fd4c6102fc990c693703718590f8ea5065a146ef2ebb1c52273.json: Gateway connection failed; no local fallback"
       },
       "failure_streak": 0,
-      "deliver": "telegram:-1004431090317:252",
+      "deliver": "local",
       "origin": {
         "platform": "local",
         "chat_id": "local-ac5c4de55423a4490f4bf1ec5387cbab3097a650a649fc5c0ec654e7481c68f3",
@@ -1403,14 +1403,14 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/.w420",
       "last_dispatch": {
-        "scheduled_at": "2026-11-27T09:00:00+01:00",
-        "dispatched_at": "2026-11-27T09:00:21.468611+01:00",
-        "lateness_seconds": 21.5,
+        "scheduled_at": "2026-11-28T09:00:00+01:00",
+        "dispatched_at": "2026-11-28T09:00:40.723769+01:00",
+        "lateness_seconds": 40.7,
         "kind": "on_time"
       },
       "fire_claim": null,
       "canonical_completions": [
-        "6507103e1dc54ea9a4f36ff4d3196414"
+        "f9961637268244acbc59b1cd4521a9c7"
       ]
     },
     {
@@ -1501,15 +1501,15 @@
       "schedule_display": "15 */2 * * *",
       "repeat": {
         "times": null,
-        "completed": 132
+        "completed": 142
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-05T01:29:59.172433+01:00",
-      "next_run_at": "2026-11-28T04:15:00+01:00",
-      "last_run_at": "2026-11-28T02:15:43.230329+01:00",
+      "next_run_at": "2026-11-29T04:15:00+01:00",
+      "last_run_at": "2026-11-29T02:15:55.806398+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1529,9 +1529,9 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T02:15:00+01:00",
-        "dispatched_at": "2026-11-28T02:15:40.644918+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T02:15:00+01:00",
+        "dispatched_at": "2026-11-29T02:15:53.602384+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       }
     },
@@ -1609,28 +1609,28 @@
       "context_from": null,
       "schedule": {
         "kind": "cron",
-        "expr": "25 1-23/4 * * *",
-        "display": "25 1-23/4 * * *"
+        "expr": "43 1-23/4 * * *",
+        "display": "43 1-23/4 * * *"
       },
-      "schedule_display": "25 1-23/4 * * *",
+      "schedule_display": "43 1-23/4 * * *",
       "repeat": {
         "times": null,
-        "completed": 28
+        "completed": 33
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-21T01:43:13.832610+01:00",
-      "next_run_at": "2026-11-28T05:25:00+01:00",
-      "last_run_at": "2026-11-28T01:33:54.850317+01:00",
+      "next_run_at": "2026-11-29T05:43:00+01:00",
+      "last_run_at": "2026-11-29T02:30:00.104685+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-27T21:33:54.756061+01:00",
-        "detail": "Script exited with code 78\nstdout:\n🔄 Ротация моделей: роль «Владыка Кода» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'meta/muse-glimmer-30b', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 600s\nAttempt 1/9: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=323s\nRunning (timeout 323s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_295061_17705616136766.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-29T01:52:55.017032+01:00",
+        "detail": "Script exited with code 78\nstdout:\n🔄 Ротация моделей: роль «Владыка Кода» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 600s\nAttempt 1/8: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=323s\nRunning (timeout 323s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_11519_417665457635.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 277s бюджета).\nAttempt 2/8: model=stepfun-ai/step-5-preview, provider=nvidia, timeout=216s\nRunning (timeout 216s, skills=—): hermes -p default -z <prompt> --model stepfun-ai/step-5-preview --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_11519_740696949648.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
       },
       "failure_streak": 0,
       "deliver": "local",
@@ -1644,12 +1644,16 @@
       },
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": null,
+      "fire_claim": {
+        "at": "2026-11-29T03:30:44.891096+01:00",
+        "by": "cathedral:106164:e276f038b1394f2e977b413e0e8e9f88",
+        "extra_slot": "2026-11-29T05:43:00+01:00"
+      },
       "failure_deliver": "telegram:-1004431090317:252",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T01:25:00+01:00",
-        "dispatched_at": "2026-11-28T01:25:40.645653+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T01:43:00+01:00",
+        "dispatched_at": "2026-11-29T01:43:53.605172+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "last_delivery_reached_none": null
@@ -1677,15 +1681,15 @@
       "schedule_display": "45 1-23/4 * * *",
       "repeat": {
         "times": null,
-        "completed": 30
+        "completed": 35
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-21T01:43:15.789418+01:00",
-      "next_run_at": "2026-11-28T05:45:00+01:00",
-      "last_run_at": "2026-11-28T01:51:05.001237+01:00",
+      "next_run_at": "2026-11-29T05:45:00+01:00",
+      "last_run_at": "2026-11-29T02:35:24.250745+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1705,9 +1709,9 @@
       "workdir": "/home/thomas/LivingCode",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T01:45:00+01:00",
-        "dispatched_at": "2026-11-28T01:45:40.645941+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T01:45:00+01:00",
+        "dispatched_at": "2026-11-29T01:45:53.603150+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       }
     },
@@ -1742,16 +1746,16 @@
       "paused_reason": null,
       "created_at": "2026-11-21T01:43:18.819642+01:00",
       "next_run_at": "2099-01-01T00:00:00+01:00",
-      "last_run_at": "2026-11-28T02:26:29.926152+01:00",
-      "last_status": "error",
-      "last_error": "Script exited with code 78\nstdout:\n🔄 Ротация моделей: роль «Аудитор» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 900s\nAttempt 1/8: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=503s\nRunning (timeout 503s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_577481_34890149136291.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 397s бюджета).\nAttempt 2/8: model=stepfun-ai/step-5-preview, provider=nvidia, timeout=300s\nRunning (timeout 300s, skills=—): hermes -p default -z <prompt> --model stepfun-ai/step-5-preview --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_577481_35393170745712.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены.",
-      "last_delivery_error": "standalone send to telegram:-1004431090317:252 timed out after 60s (the send may still be in flight)",
+      "last_run_at": "2026-11-29T03:28:44.147006+01:00",
+      "last_status": "ok",
+      "last_error": null,
+      "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-28T02:26:29.926152+01:00",
-        "detail": "Script exited with code 78\nstdout:\n🔄 Ротация моделей: роль «Аудитор» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 900s\nAttempt 1/8: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=503s\nRunning (timeout 503s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_577481_34890149136291.json'\n⏭ Таймаут без результата — переключаюсь на следующую модель (осталось 397s бюджета).\nAttempt 2/8: model=stepfun-ai/step-5-preview, provider=nvidia, timeout=300s\nRunning (timeout 300s, skills=—): hermes -p default -z <prompt> --model stepfun-ai/step-5-preview --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_577481_35393170745712.json'\n⛔ Неизвестный/частичный исход или ошибка запуска: повтор модели и запуск следующей роли остановлены."
+        "at": "2026-11-29T01:33:58.006132+01:00",
+        "detail": "Script exited with code 78\nstdout:\n🔄 Ротация моделей: роль «Аудитор» → mistralai/mistral-large-4-1t-a52b (scheme: зафиксированная лучшая схема)\nЦепочка: ['mistralai/mistral-large-4-1t-a52b', 'stepfun-ai/step-5-preview', 'minimaxai/minimax-m3.1-flash', 'upstage/solar-mini4:free', 'stepfun/step-3.7-flash:free', 'qwen/qwen4-max:free', 'tencent/hy4-flash:free', 'meituan/longcat-2.5:free'] | бюджет 900s\nAttempt 1/8: model=mistralai/mistral-large-4-1t-a52b, provider=nvidia, timeout=503s\nRunning (timeout 503s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nUnknown remote outcome; inspect before retry.\n♻️ rc=75 (unknown remote outcome) — один авто-ретрай через 60s (план v3, фаза 6)...\nRunning (timeout 503s, skills=—): hermes -p default -z <prompt> --model mistralai/mistral-large-4-1t-a52b --provider nvidia\n\nInvalid inference receipt: [Errno 2] No such file or directory: '/home/thomas/LivingCode/orchestration/logs/inference/attempt_599105_25571358070489.json'\n⛔ rc после авто-ретрая — ручная инспекция, цепочка остановлена."
       },
-      "failure_streak": 1,
+      "failure_streak": 0,
       "deliver": "local",
       "origin": {
         "platform": "local",
@@ -1763,11 +1767,7 @@
       },
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
-      "fire_claim": {
-        "at": "2026-11-28T03:30:08.047293+01:00",
-        "by": "cathedral:641883:ae9e2e862e3d4198867e4789558be566",
-        "extra_slot": "2099-01-01T00:00:00+01:00"
-      },
+      "fire_claim": null,
       "failure_deliver": "telegram:-1004431090317:252"
     },
     {
@@ -1793,15 +1793,15 @@
       "schedule_display": "10 * * * *",
       "repeat": {
         "times": null,
-        "completed": 146
+        "completed": 164
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-22T00:00:00.760118+01:00",
-      "next_run_at": "2026-11-28T04:10:00+01:00",
-      "last_run_at": "2026-11-28T03:10:42.558905+01:00",
+      "next_run_at": "2026-11-29T04:10:00+01:00",
+      "last_run_at": "2026-11-29T03:10:56.830667+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1820,9 +1820,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:10:00+01:00",
-        "dispatched_at": "2026-11-28T03:10:40.643959+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:10:00+01:00",
+        "dispatched_at": "2026-11-29T03:10:53.604101+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -1839,15 +1839,15 @@
       "script": "wrappers/role_score_report.sh",
       "enabled": true,
       "description": "Таблица замеров ролей по моделям NVIDIA + рекомендация схемы",
-      "next_run_at": "2026-11-28T04:17:00+01:00",
+      "next_run_at": "2026-11-29T04:17:00+01:00",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T02:17:00+01:00",
-        "dispatched_at": "2026-11-28T02:17:40.645744+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T02:17:00+01:00",
+        "dispatched_at": "2026-11-29T02:17:53.607064+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "fire_claim": null,
-      "last_run_at": "2026-11-28T02:17:41.694329+01:00",
+      "last_run_at": "2026-11-29T02:17:54.579889+01:00",
       "last_status": "ok",
       "last_error": null,
       "failure_streak": 0,
@@ -1877,21 +1877,21 @@
       "schedule_display": "every 240m",
       "repeat": {
         "times": null,
-        "completed": 25
+        "completed": 30
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-23T07:19:02.403596+01:00",
-      "next_run_at": "2026-11-28T05:00:35.411376+01:00",
-      "last_run_at": "2026-11-28T01:00:35.411376+01:00",
+      "next_run_at": "2026-11-29T07:25:43.829207+01:00",
+      "last_run_at": "2026-11-29T03:25:43.829207+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-27T07:34:47.527830+01:00",
+        "at": "2026-11-28T10:05:34.766372+01:00",
         "detail": "Restart-safe cron worker exited with status -15 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.; worker stderr: <frozen runpy>:130: RuntimeWarning: 'cron.scheduler' found in sys.modules after import of package 'cron', but prior to execution of 'cron.scheduler'; this may result in unpredictable behaviour"
       },
       "failure_streak": 0,
@@ -1907,9 +1907,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode/orchestration",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T00:39:22.304126+01:00",
-        "dispatched_at": "2026-11-28T00:39:40.643486+01:00",
-        "lateness_seconds": 18.3,
+        "scheduled_at": "2026-11-29T03:04:12.662727+01:00",
+        "dispatched_at": "2026-11-29T03:04:53.603141+01:00",
+        "lateness_seconds": 40.9,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -1937,15 +1937,15 @@
       "schedule_display": "22 9-20/2 * * *",
       "repeat": {
         "times": null,
-        "completed": 24
+        "completed": 27
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-23T17:38:20.606626+01:00",
-      "next_run_at": "2026-11-28T09:22:00+01:00",
-      "last_run_at": "2026-11-27T19:22:41.811334+01:00",
+      "next_run_at": "2026-11-29T09:22:00+01:00",
+      "last_run_at": "2026-11-28T19:22:02.595361+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -1964,9 +1964,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "last_dispatch": {
-        "scheduled_at": "2026-11-27T19:22:00+01:00",
-        "dispatched_at": "2026-11-27T19:22:40.646711+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-28T19:22:00+01:00",
+        "dispatched_at": "2026-11-28T19:22:01.480533+01:00",
+        "lateness_seconds": 1.5,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -1994,15 +1994,15 @@
       "schedule_display": "26 9-20/2 * * *",
       "repeat": {
         "times": null,
-        "completed": 24
+        "completed": 27
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-23T17:38:20.645428+01:00",
-      "next_run_at": "2026-11-28T09:26:00+01:00",
-      "last_run_at": "2026-11-27T19:26:41.767856+01:00",
+      "next_run_at": "2026-11-29T09:26:00+01:00",
+      "last_run_at": "2026-11-28T19:26:02.546511+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -2021,9 +2021,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "last_dispatch": {
-        "scheduled_at": "2026-11-27T19:26:00+01:00",
-        "dispatched_at": "2026-11-27T19:26:40.647117+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-28T19:26:00+01:00",
+        "dispatched_at": "2026-11-28T19:26:01.456037+01:00",
+        "lateness_seconds": 1.5,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -2051,15 +2051,15 @@
       "schedule_display": "7 3-8 * * *",
       "repeat": {
         "times": null,
-        "completed": 25
+        "completed": 31
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-23T17:38:20.685894+01:00",
-      "next_run_at": "2026-11-28T04:07:00+01:00",
-      "last_run_at": "2026-11-28T03:07:56.513507+01:00",
+      "next_run_at": "2026-11-29T04:07:00+01:00",
+      "last_run_at": "2026-11-29T03:08:15.857833+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -2078,9 +2078,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:07:00+01:00",
-        "dispatched_at": "2026-11-28T03:07:40.643973+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:07:00+01:00",
+        "dispatched_at": "2026-11-29T03:07:53.605811+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -2108,15 +2108,15 @@
       "schedule_display": "11 3-8 * * *",
       "repeat": {
         "times": null,
-        "completed": 25
+        "completed": 31
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-23T17:38:20.719547+01:00",
-      "next_run_at": "2026-11-28T04:11:00+01:00",
-      "last_run_at": "2026-11-28T03:11:44.820492+01:00",
+      "next_run_at": "2026-11-29T04:11:00+01:00",
+      "last_run_at": "2026-11-29T03:12:00.949888+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -2135,9 +2135,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T03:11:00+01:00",
-        "dispatched_at": "2026-11-28T03:11:40.644342+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T03:11:00+01:00",
+        "dispatched_at": "2026-11-29T03:11:53.607965+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -2165,15 +2165,15 @@
       "schedule_display": "*/30 9-23,0-2 * * *",
       "repeat": {
         "times": null,
-        "completed": 85
+        "completed": 107
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-25T17:58:36.536315+01:00",
-      "next_run_at": "2026-11-28T09:00:00+01:00",
-      "last_run_at": "2026-11-28T02:30:54.229275+01:00",
+      "next_run_at": "2026-11-29T09:00:00+01:00",
+      "last_run_at": "2026-11-29T02:31:06.788076+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -2195,9 +2195,9 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "last_dispatch": {
-        "scheduled_at": "2026-11-28T02:30:00+01:00",
-        "dispatched_at": "2026-11-28T02:30:40.645986+01:00",
-        "lateness_seconds": 40.6,
+        "scheduled_at": "2026-11-29T02:30:00+01:00",
+        "dispatched_at": "2026-11-29T02:30:53.604659+01:00",
+        "lateness_seconds": 53.6,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -2225,15 +2225,15 @@
       "schedule_display": "0 9 * * *",
       "repeat": {
         "times": null,
-        "completed": 2
+        "completed": 3
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-25T17:58:36.607276+01:00",
-      "next_run_at": "2026-11-28T09:00:00+01:00",
-      "last_run_at": "2026-11-27T09:00:36.346346+01:00",
+      "next_run_at": "2026-11-29T09:00:00+01:00",
+      "last_run_at": "2026-11-28T09:00:59.062668+01:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -2252,13 +2252,13 @@
       "enabled_toolsets": null,
       "workdir": "/home/thomas/LivingCode",
       "last_dispatch": {
-        "scheduled_at": "2026-11-27T09:00:00+01:00",
-        "dispatched_at": "2026-11-27T09:00:21.468611+01:00",
-        "lateness_seconds": 21.5,
+        "scheduled_at": "2026-11-28T09:00:00+01:00",
+        "dispatched_at": "2026-11-28T09:00:40.723769+01:00",
+        "lateness_seconds": 40.7,
         "kind": "on_time"
       },
       "fire_claim": null
     }
   ],
-  "updated_at": "2026-11-28T03:30:42.321109+01:00"
+  "updated_at": "2026-11-29T03:30:54.734740+01:00"
 }

@@ -1,7 +1,7 @@
 {
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-28-0039.md",
-  "generated": "2026-11-28T01:00:35+01:00",
-  "report_mtime": "2026-11-28T01:00:35+01:00",
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-29-0304.md",
+  "generated": "2026-11-29T03:25:43+01:00",
+  "report_mtime": "2026-11-29T03:25:43+01:00",
   "findings_total": 3,
   "by_severity": {
     "P0": 0,
@@ -19,26 +19,26 @@
   },
   "findings": [
     {
-      "line_no": 15,
+      "line_no": 16,
       "severity": null,
       "ref": "meta_evolver.py:253",
-      "claim": "meta_evolver.py:253 — Архитектурные заглушки (unbuilt loops, цикл for analysis in []), из-за чего контур саморазвития требует ручного вмешательства.",
+      "claim": "meta_evolver.py:253 (Архитектурные заглушки): В контуре саморазвития обнаружен незавершенный цикл (for analysis in []), из-за чего автоматические улучшения требуют ручного вмешательства.",
       "status": "confirmed",
       "detail": "совпало в строках 250-257: analysis"
     },
     {
-      "line_no": 17,
+      "line_no": 18,
       "severity": null,
       "ref": "agency_hub.py:59",
-      "claim": "agency_hub.py:59 — Потенциальная уязвимость SSRF/MITM при подключении к Windows-хостам по незащищенному HTTP в сети Tailscale без строгой валидации.",
+      "claim": "agency_hub.py:59 (Безопасность сетевых подключений): Потенциальный риск SSRF/MITM при подключении к Windows-хостам по незащищенному HTTP в сети Tailscale без строгой валидации.",
       "status": "confirmed",
       "detail": "совпало в строках 56-63: windows"
     },
     {
-      "line_no": 19,
+      "line_no": 20,
       "severity": null,
       "ref": "intake_pick.py:45",
-      "claim": "intake_pick.py:45 — Отсутствие атомарной записи в ledger-файлах (intake_ledger.json), создающее риск повреждения данных при сбоях.",
+      "claim": "intake_pick.py:45 (Надежность данных): Отсутствие атомарной записи в ledger-файлах (intake_ledger.json), создающее риск повреждения данных при сбоях (рекомендуется запись через временный файл с последующим os.replace).",
       "status": "confirmed",
       "detail": "совпало в строках 42-49: ledger"
     }

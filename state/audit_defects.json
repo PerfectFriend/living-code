@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-28T01:00:35+01:00",
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-28-0039.md",
+  "updated": "2026-11-29T03:25:43+01:00",
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-29-0304.md",
   "defects": [
     {
       "id": "audit:agency_hub.py_59:ssrfmitmwindowsh",
@@ -22,10 +22,10 @@
       "ref": "agency_hub.py:59",
       "file": "agency_hub.py",
       "line": "59",
-      "claim": "agency_hub.py:59 — Потенциальная уязвимость SSRF/MITM при подключении к Windows-хостам по незащищенному HTTP в сети Tailscale без строгой валидации.",
+      "claim": "agency_hub.py:59 (Безопасность сетевых подключений): Потенциальный риск SSRF/MITM при подключении к Windows-хостам по незащищенному HTTP в сети Tailscale без строгой валидации.",
       "status": "open",
       "first_seen": "2026-11-28T01:00:35+01:00",
-      "last_seen": "2026-11-28T01:00:35+01:00",
+      "last_seen": "2026-11-29T03:25:43+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-28-0039.md",
       "not_seen_in_latest": false
@@ -134,10 +134,10 @@
       "ref": "intake_pick.py:45",
       "file": "intake_pick.py",
       "line": "45",
-      "claim": "intake_pick.py:45 — Отсутствие атомарной записи в ledger-файлах (intake_ledger.json), создающее риск повреждения данных при сбоях.",
+      "claim": "intake_pick.py:45 (Надежность данных): Отсутствие атомарной записи в ledger-файлах (intake_ledger.json), создающее риск повреждения данных при сбоях (рекомендуется запись через временный файл с последующим os.replace).",
       "status": "open",
       "first_seen": "2026-11-28T01:00:35+01:00",
-      "last_seen": "2026-11-28T01:00:35+01:00",
+      "last_seen": "2026-11-29T03:25:43+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-28-0039.md",
       "not_seen_in_latest": false
@@ -190,10 +190,10 @@
       "ref": "meta_evolver.py:253",
       "file": "meta_evolver.py",
       "line": "253",
-      "claim": "meta_evolver.py:253 — Архитектурные заглушки (unbuilt loops, цикл for analysis in []), из-за чего контур саморазвития требует ручного вмешательства.",
+      "claim": "meta_evolver.py:253 (Архитектурные заглушки): В контуре саморазвития обнаружен незавершенный цикл (for analysis in []), из-за чего автоматические улучшения требуют ручного вмешательства.",
       "status": "open",
       "first_seen": "2026-11-28T01:00:35+01:00",
-      "last_seen": "2026-11-28T01:00:35+01:00",
+      "last_seen": "2026-11-29T03:25:43+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-28-0039.md",
       "not_seen_in_latest": false

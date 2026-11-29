@@ -15,11 +15,12 @@ first, and what regeneration costs. Verify, then delete — never the reverse.
 | `*-partial` blobs (ollama `models/blobs/`, etc.) | Yes | — | None (incomplete download) |
 | `.git/objects/pack/tmp_pack_*` | Yes | — | None (interrupted pack) |
 | Trash | Yes, `gio trash empty` | — | None |
+| `~/.hermes/cache/scratch/` junk subdirs (`tgt-*`, `pytest-of-thomas`, `p4-ci-clone-*`) | Yes, per-subdir only | `lsof | grep <subdir>` per target; never wipe whole scratch (live TMPDIR); keep `audit/` while its browser runs | Rebuilt on next run |
 | Downloads: `*.part*`, `*.part_aa`…, 0-byte files | Yes | — | None |
 | Claimed "duplicate" large files | Only if `sha256sum` equal | Hash both files; keep one copy | None |
-| venvs (`~/venvs/*`, `~/.venv-*`, `~/.cache/venvs/*`) | Only if unreferenced | `grep -r <path> ` in cron, systemd user units, project scripts; `ps aux` for running interpreters | Recreate venv |
+| venvs anywhere (`~/venvs/*`, `~/.venv-*`, `~/.cache/venvs/*`, `/opt/*/venv`) | Only if unreferenced | `grep -r <path>` in cron, systemd units, project scripts AND skills; `lsof` handles; `ps aux` — state.db/log mentions are historical text, not references | Recreate venv |
 | Whole-dir leftover copies (transfer/snapshot dirs) | Only if nothing references the absolute path | grep configs, cron, scripts for the path | None (it is a copy) |
-| apt archives `/var/cache/apt/archives`, system journal, disabled snap revisions | Needs sudo | `sudo -n true` must succeed first | Re-download on demand |
+| apt archives (`apt-get clean` + `archives/partial`), system journal `/var/log/journal` (`journalctl --vacuum-size=200M`), coredumps `/var/lib/systemd/coredump`, `/var/crash`, disabled snap revisions | Needs sudo | obtain a sudo ticket first (`sudo -n true`, else interactive approval — password via terminal UI, never chat); if unavailable, skip and say so | Re-download on demand |
 | `~/models`, project dirs, `~/.var/app`, snap dirs, `state.db` | NO | — | — |
 
 ## Correct HF orphan-blob probe

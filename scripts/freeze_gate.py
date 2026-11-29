@@ -246,13 +246,16 @@ def pytest_runner(project: Path) -> str | None:
 
 
 def run_tests(project: Path) -> dict:
-    """Тесты. Никаких plugin-зависимых флагов (--timeout без pytest-timeout → rc=4)."""
+    """Тесты. Никаких plugin-зависимых флагов (--timeout без pytest-timeout → rc=4).
+    Живые/тяжёлые subprocess-тесты (маркер live, live_vector) исключаются —
+    они вешают гейт на сотни секунд (rc=124); их гоняют отдельным прогоном."""
     runner = pytest_runner(project)
     if not runner:
         return {"rc": None, "ok": False, "note": "pytest не найден (ни venv проекта, ни ~/build/bin/pytest)"}
     budget = int(os.environ.get("GATE_TEST_BUDGET", "600"))
     try:
-        cp = subprocess.run([runner, "-q"], cwd=str(project), capture_output=True,
+        cp = subprocess.run([runner, "-q", "-m", "not live and not live_vector"],
+                            cwd=str(project), capture_output=True,
                             text=True, timeout=budget)
     except subprocess.TimeoutExpired:
         return {"rc": 124, "ok": False,
