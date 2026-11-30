@@ -94,26 +94,11 @@ LOG_DIR = Path(__file__).resolve().parents[1] / "logs" / "inference"
 DEFAULT_PAIR = (PROTOCOL_MODEL, PROTOCOL_PROVIDER)
 ALLOWED_PAIRS = frozenset({
     (PROTOCOL_MODEL, PROTOCOL_PROVIDER),
-    ("mistralai/mistral-large-4-1t-a52b", "nvidia"),
-    ("minimaxai/minimax-m3.1-flash", "nvidia"),  # 21.11.2026 (владелец): запасная облачная модель — MiniMax M3.1 Flash / nvidia
-    # 22.11.2026 (владелец): очередь кодеров по рейтингу NVIDIA (перевод/физика исключены):
-    #   mistral-large-4 62.8 → step-5-preview 60.8 → minimax-m3.1-flash 20.5 → muse-glimmer 12.0
-    # 27.11.2026 (инквизитор): poolside/laguna-xs-2.1 ИСКЛЮЧЕНА из пула — повторные
-    #   фейлы: rc=75 «invalid tool call: shell» ×4 (23.11), Evidence Gate REJECTED
-    #   слоты 25.11, пустой слот профессора 27.11 03:25 (50× web_search, artifacts 0).
-    #   rotation.json с 24.11 уже считает её вне белого списка — теперь то же здесь.
-    # 27.11.2026 (инквизитор): meta/muse-glimmer-30b ВЫВЕДЕНА из пула — EOL,
-    # HTTP 410 с 2026-11-24T09:00Z, каждая попытка давала rc=75 (см. HISTORICALLY_DEAD).
-    ("stepfun-ai/step-5-preview", "nvidia"),  # живой вызов 22.11: ответ «ГОТОВ»
-    # на том же Vulkan-сервере :8083; подхватывается, если основная упала.
-    # 23.11.2026 (владелец): бесплатные модели Nous Portal в стойло лошадок.
-    # Замер (scan_free_models.py): solar-mini4 1048мс, step-3.7-flash 1876мс,
-    # qwen4-max 1887мс, hy4-flash 1990мс, longcat-2.5 2891мс — все HTTP 200.
-    ("upstage/solar-mini4:free", "nous"),
-    ("stepfun/step-3.7-flash:free", "nous"),
-    ("qwen/qwen4-max:free", "nous"),
-    ("tencent/hy4-flash:free", "nous"),
-    ("meituan/longcat-2.5:free", "nous"),
+    # 30.11.2026 (H-step): белый список протокола сведён к единственной паре
+    # mistralai/mistral-large-4-1t-a52b / nvidia — и основная, и фолбэк
+    # (rotation.json scheme_note 24.11 + промпт H-step). minimax-m3.1-flash,
+    # step-5-preview и nous-:free перенесены в HISTORICALLY_DEAD: step-5 дал
+    # rc=75 в слоте Владыки Кода 29.11 21:37 ([RC75_RETRY] в журнале), minimax висел 39-120с.
 })
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -154,6 +139,10 @@ HISTORICALLY_DEAD = frozenset({
     ("nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia"),
     ("nvidia/nemotron-3-ultra-550b-a55b", "nvidia"),
     ("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia"),
+    # 30.11.2026 (H-step): вне белого списка протокола (rotation.json 24.11) —
+    # убраны из ALLOWED_PAIRS синхронно, иначе assert ниже роняет импорт движка.
+    ("minimaxai/minimax-m3.1-flash", "nvidia"),
+    ("stepfun-ai/step-5-preview", "nvidia"),
 })
 assert not (ALLOWED_PAIRS & HISTORICALLY_DEAD), "мёртвая модель попала в белый список"
 
@@ -1223,22 +1212,10 @@ def main():
     state = load_budget_state()
     # Предпочтение внутри NVIDIA-хвоста: единственная разрешённая пара — первая.
     _NVIDIA_PREF = {
-        # 22.11.2026 (владелец): очередь запасных лошадок строго по рейтингу
-        # NVIDIA среди моделей, пригодных для кода (riva-translate и
-        # ising-calibration исключены — не для кода).
-        # 27.11.2026 (инквизитор): laguna-xs-2.1 убрана из очереди (см. ALLOWED_PAIRS).
-        "mistralai/mistral-large-4-1t-a52b": 0,  # 62.8, 0.606 с — единственная разрешённая схема
-        "stepfun-ai/step-5-preview": 1,          # 60.8, 0.705 с
-        "minimaxai/minimax-m3.1-flash": 2,       # 20.5, 19.2 с
-        # 27.11.2026: meta/muse-glimmer-30b убрана из очереди — EOL HTTP 410 с 24.11.
+        # 30.11.2026 (H-step): единственная разрешённая пара — первая и единственная в цепочке.
+        "mistralai/mistral-large-4-1t-a52b": 0,
     }
-    _NOUS_PREF = {
-        "upstage/solar-mini4:free": 0,      # 1048 мс
-        "stepfun/step-3.7-flash:free": 1,   # 1876 мс
-        "qwen/qwen4-max:free": 2,           # 1887 мс
-        "tencent/hy4-flash:free": 3,        # 1990 мс
-        "meituan/longcat-2.5:free": 4,      # 2891 мс
-    }
+    _NOUS_PREF = {}  # 30.11.2026 (H-step): nous-:free вне белого списка (free_first=false, rotation.json 24.11)
     nvidia_pairs = sorted(
         (mp for mp in ALLOWED_PAIRS
          if mp[1] == "nvidia" and not quota_exhausted(state, mp[0])),

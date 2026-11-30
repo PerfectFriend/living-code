@@ -176,7 +176,8 @@ def collect_recent_errors() -> list[str]:
     # Отчёты кодеров с regress
     reports_dir = REPORTS
     if reports_dir.exists():
-        for report_file in sorted(reports_dir.glob("coder-*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[:10]:
+        coder_reports = list(reports_dir.glob("coder-*.md")) + list(reports_dir.glob("кодер-*.md"))
+        for report_file in sorted(coder_reports, key=lambda p: p.stat().st_mtime, reverse=True)[:10]:
             text = read_text(report_file)
             if "regress" in text.lower():
                 errors.append(f"{report_file.name}: найден regress в отчёте кодера")

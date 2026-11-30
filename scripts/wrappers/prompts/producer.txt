@@ -20,7 +20,7 @@
 
 3a. MEASURED-СЛОЙ LAYA (план v3, фаза 4) — до LLM-суждений прогони локального судью над
    последним отчётом кодера:
-     LATEST=$(ls -t /home/thomas/LivingCode/reports/*coder*.md 2>/dev/null | head -1)
+     LATEST=$(ls -t /home/thomas/LivingCode/reports/*coder*.md /home/thomas/LivingCode/reports/*кодер*.md 2>/dev/null | head -1)
      [ -n "$LATEST" ] && python3 /home/thomas/LivingCode/orchestration/scripts/laya_bridge.py verdict --file "$LATEST"
    затем в журнал одной строкой:
      "[LAYA_VERDICT_LOCAL] ProjectN <verdict-строка laya> — [VERIFIED laya_bridge verdict]"
