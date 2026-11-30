@@ -10,6 +10,7 @@ API:  GET /health · GET /api/tasks · POST /api/tasks · GET /api/results · GE
   · 09:00       — забрать результаты: GET /api/results -> agency/results/ + NIGHTLY-AUDIT -> reports/
 """
 import argparse
+import ipaddress
 import json
 import os
 import pathlib
@@ -27,6 +28,13 @@ REPORTS = pathlib.Path('/home/thomas/LivingCode/reports')
 QUEUE_ROOT = pathlib.Path('/home/thomas/LivingCode/queue')
 DEFAULT_PORTS = (8765, 3000, 8080)
 FROM = 'living-code'
+
+
+def _in_net(host: str, net) -> bool:
+    try:
+        return ipaddress.ip_address(host) in net
+    except ValueError:
+        return False
 
 
 def discover_hub() -> str:
@@ -61,6 +69,11 @@ def discover_hub() -> str:
         parts = line.split()
         if len(parts) >= 4 and parts[3] == 'windows':
             peers.append(parts[0])
+    # P2 external-audit 28.11 (SSRF/MITM): зондируем только адреса из CGNAT-диапазона
+    # Tailscale (100.64.0.0/10) — чужой ввод в `tailscale status` отсекается здесь.
+    TS_NET = ipaddress.ip_network('100.64.0.0/10')
+    peers = [h for h in peers
+             if _in_net(h, TS_NET)]
     for host in peers:
         for port in DEFAULT_PORTS:
             url = f'http://{host}:{port}'

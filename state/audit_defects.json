@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-29T03:25:43+01:00",
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-29-0304.md",
+  "updated": "2026-11-29T20:52:18+01:00",
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-29-2032.md",
   "defects": [
     {
       "id": "audit:agency_hub.py_59:ssrfmitmwindowsh",
@@ -25,10 +25,10 @@
       "claim": "agency_hub.py:59 (Безопасность сетевых подключений): Потенциальный риск SSRF/MITM при подключении к Windows-хостам по незащищенному HTTP в сети Tailscale без строгой валидации.",
       "status": "open",
       "first_seen": "2026-11-28T01:00:35+01:00",
-      "last_seen": "2026-11-29T03:25:43+01:00",
+      "last_seen": "2026-11-29T12:08:54+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-28-0039.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:backup-config.sh_25:backupconfigsh25",
@@ -137,10 +137,10 @@
       "claim": "intake_pick.py:45 (Надежность данных): Отсутствие атомарной записи в ledger-файлах (intake_ledger.json), создающее риск повреждения данных при сбоях (рекомендуется запись через временный файл с последующим os.replace).",
       "status": "open",
       "first_seen": "2026-11-28T01:00:35+01:00",
-      "last_seen": "2026-11-29T03:25:43+01:00",
+      "last_seen": "2026-11-29T12:08:54+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-28-0039.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:meta_evolver.py_253:fora",
@@ -193,10 +193,10 @@
       "claim": "meta_evolver.py:253 (Архитектурные заглушки): В контуре саморазвития обнаружен незавершенный цикл (for analysis in []), из-за чего автоматические улучшения требуют ручного вмешательства.",
       "status": "open",
       "first_seen": "2026-11-28T01:00:35+01:00",
-      "last_seen": "2026-11-29T03:25:43+01:00",
+      "last_seen": "2026-11-29T12:08:54+01:00",
       "fixed_at": null,
       "source_report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-28-0039.md",
-      "not_seen_in_latest": false
+      "not_seen_in_latest": true
     },
     {
       "id": "audit:promote_check.py_43:p2promotecheckpy",

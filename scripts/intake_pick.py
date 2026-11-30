@@ -43,8 +43,11 @@ def load_ledger() -> dict:
 
 
 def save_ledger(d: dict) -> None:
+    # Атомарная запись: tmp + os.replace, чтобы сбой не повредил ledger (P2 external-audit 28.11).
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
-    LEDGER.write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf-8")
+    tmp = LEDGER.with_name(LEDGER.name + ".tmp")
+    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf-8")
+    os.replace(tmp, LEDGER)
 
 
 def existing_names() -> set:

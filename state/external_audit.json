@@ -1,8 +1,8 @@
 {
-  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-29-0304.md",
-  "generated": "2026-11-29T03:25:43+01:00",
-  "report_mtime": "2026-11-29T03:25:43+01:00",
-  "findings_total": 3,
+  "report": "/home/thomas/LivingCode/reports/protocol-auditor-2026-11-29-2032.md",
+  "generated": "2026-11-29T20:52:18+01:00",
+  "report_mtime": "2026-11-29T20:52:18+01:00",
+  "findings_total": 0,
   "by_severity": {
     "P0": 0,
     "P1": 0,
@@ -14,33 +14,6 @@
     "P2": 0
   },
   "confirmed_p0": 0,
-  "status_counts": {
-    "confirmed": 3
-  },
-  "findings": [
-    {
-      "line_no": 16,
-      "severity": null,
-      "ref": "meta_evolver.py:253",
-      "claim": "meta_evolver.py:253 (Архитектурные заглушки): В контуре саморазвития обнаружен незавершенный цикл (for analysis in []), из-за чего автоматические улучшения требуют ручного вмешательства.",
-      "status": "confirmed",
-      "detail": "совпало в строках 250-257: analysis"
-    },
-    {
-      "line_no": 18,
-      "severity": null,
-      "ref": "agency_hub.py:59",
-      "claim": "agency_hub.py:59 (Безопасность сетевых подключений): Потенциальный риск SSRF/MITM при подключении к Windows-хостам по незащищенному HTTP в сети Tailscale без строгой валидации.",
-      "status": "confirmed",
-      "detail": "совпало в строках 56-63: windows"
-    },
-    {
-      "line_no": 20,
-      "severity": null,
-      "ref": "intake_pick.py:45",
-      "claim": "intake_pick.py:45 (Надежность данных): Отсутствие атомарной записи в ledger-файлах (intake_ledger.json), создающее риск повреждения данных при сбоях (рекомендуется запись через временный файл с последующим os.replace).",
-      "status": "confirmed",
-      "detail": "совпало в строках 42-49: ledger"
-    }
-  ]
+  "status_counts": {},
+  "findings": []
 }

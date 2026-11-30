@@ -25,14 +25,19 @@ import os
 # ни один исходник никогда не помечался, поэтому критерий «100% холодный код»
 # не был достижим НИКОГДА (релиз не мог случиться в принципе).
 # Расширяем до реальных языков, где '#' — строчный комментарий.
+# 29.11.2026 (инквизитор): из списка ИСКЛЮЧЕНЫ форматы, где '#' НЕ комментарий,
+# хотя раньше числились безопасными — реальный ущерб: .swift (macOS-сборка
+# Project1 сломана маркером '# COLD' в строке 1), .js (server_node/server.js в
+# Project2). Не-'#' языки: .js/.ts/.jsx/.tsx (синтаксис падает), .go/.rs/.scala/
+# .swift/.lua (// или ничего), .erl/.hrl (%).
 # ИСКЛЮЧЕНЫ сознательно: .dart/.kt/.java/.groovy (//), .c/.cpp/.h (# — препроцессор),
-# .css/.html/.xml/.sql/.yaml/.toml/.json (не комментарий), .svg/.png (бинарники).
+# .css/.html/.xml/.sql/.yaml/.toml/.json (не комментарий), .svg/.png (бинарники),
+# .js/.mjs/.cjs/.jsx/.ts/.tsx/.go/.rs/.scala/.swift/.lua/.erl/.hrl (не '#'-комментарий).
 SAFE_SUFFIXES = (
     '.md', '.rst', '.txt',                 # документация
     '.py', '.pyw', '.pyi',                # Python
-    '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx',   # JS/TS
-    '.go', '.rs', '.rb', '.php', '.pl', '.pm', '.lua',  # прочие
-    '.r', '.jl', '.ex', '.exs', '.erl', '.hrl', '.scala', '.swift',
+    '.rb', '.php', '.pl', '.pm',           # Ruby/PHP/Perl: '#' — комментарий
+    '.r', '.jl', '.ex', '.exs',            # R/Julia/Elixir: '#' — комментарий
     '.sh', '.bash', '.zsh', '.fish',       # '#' комментарий; shebang отсекается ниже
 )
 SHEBANG_EXCEPTIONS = ('gradlew', 'gradlew.bat', 'configure')
